@@ -1273,9 +1273,12 @@ function toast(txt,cls,sub){
 function setUnseen(){const n=document.getElementById('evN');if(n)n.textContent=S.unseen?String(S.unseen):''}
 function toggleDrawer(force){openPanel('ev',force)}
 function toggleHelp(force){const h=$('#help');h.classList.toggle('on',force??!h.classList.contains('on'))}
+const extBlocked=()=>!!(S.extSt&&S.extSt.blocked&&S.extSt.until>Date.now());
 function freshTick(){
   const el=$('#upd');if(!el)return;
   if(S.demo){el.innerHTML='modo demonstração';return}
+  // a ESPN bloqueou por excesso de pedidos: a extensão pausou sozinha e diz quando volta
+  if(extBlocked()){el.innerHTML=`<i class="fd off"></i>ESPN pausou o acesso · volta ${new Date(S.extSt.until).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;el.title='A ESPN bloqueia por um tempo quem faz pedidos demais. A extensão parou sozinha e tenta de novo nesse horário.';return}
   if(S.pushAt==null){el.innerHTML='<i class="fd off"></i>aguardando a extensão';return}
   const s=Math.max(0,Math.round((Date.now()-S.pushAt)/1000)),ok=s<90;  // a extensão manda a cada ~30s; o Chrome às vezes atrasa
   el.innerHTML=`<i class="fd ${ok?'':'off'}"></i>${ok?`dados há <b>${s}s</b>`:`extensão parada há <b>${s<120?s+'s':Math.round(s/60)+' min'}</b>`}`;
@@ -3096,6 +3099,7 @@ async function refresh(){
       if(S.plan===undefined||S.planMp!==m.curMp){S.planMp=m.curMp;S.model=S.model||m;loadPlan()}
       if(m.sp===m.spToday)checkInjuries(m);
       api('/api/push-status').then(s=>{S.pushAt=s.ageSeconds!=null?Date.now()-s.ageSeconds*1000:null;freshTick()}).catch(()=>{});
+      api('/api/extra?k=st').then(x=>{S.extSt=x;freshTick()}).catch(()=>{});
       setAlert('');
       delay=m.games.some(g=>g.state==='in')&&m.sp===m.spToday?15000:60000;
     }
@@ -3118,6 +3122,8 @@ async function refresh(){
     S.lineupKey=lk;
   }catch(e){
     const keep=S.model?' A tela mostra os últimos dados recebidos e volta sozinha quando resolver.':'';
+    try{S.extSt=await api('/api/extra?k=st')}catch(err){}
+    if(extBlocked()){setAlert(`<b>A ESPN pausou o acesso por um tempo.</b>Ela bloqueia quem faz pedidos demais. A extensão parou sozinha e volta a buscar às ${new Date(S.extSt.until).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}. Não precisa fazer nada.${keep}`,'info');delay=60000;return}
     if(e.offline)setAlert('<b>O servidor local está desligado.</b>Abra o <code>iniciar.bat</code> em Documentos\\FantasyCast e deixe a janela aberta (pode minimizar).'+keep);
     else if(e.status===401||e.status===403)setAlert('<b>A extensão do Chrome parou de mandar os dados da liga.</b>Deixe o Chrome aberto e logado na ESPN. Se continuar, recarregue a extensão em <code>chrome://extensions</code>.'+keep);
     else if(e.status===400)setAlert('<b>Falta conectar sua liga.</b>Abra "⚙ Liga" e informe o ID. Enquanto isso, veja a demonstração.','info');

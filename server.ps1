@@ -106,7 +106,7 @@ while ($listener.IsListening) {
     elseif ($path -eq '/api/push' -and $req.HttpMethod -eq 'POST') {
       $sp = $qs['sp']
       # numero = dia da liga; 'avg' = medias da temporada; 'fa' = jogadores livres
-      if ($sp -notmatch '^(\d{1,3}|avg|fa|tx)$') { Send-Json $ctx @{ error = 'sp invalido' } 400; continue }
+      if ($sp -notmatch '^(\d{1,3}|avg|fa|tx|st)$') { Send-Json $ctx @{ error = 'sp invalido' } 400; continue }
       $raw = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
       $store[$sp] = @{ t = Get-Date; body = $raw }
       if ($qs['cur']) { $latest = $sp }
@@ -172,7 +172,7 @@ while ($listener.IsListening) {
     }
     elseif ($path -eq '/api/extra') {
       $k = "$($qs['k'])"
-      if ($k -notin @('avg', 'fa', 'tx')) { Send-Json $ctx @{ error = 'k invalido' } 400; continue }
+      if ($k -notin @('avg', 'fa', 'tx', 'st')) { Send-Json $ctx @{ error = 'k invalido' } 400; continue }
       if ($store[$k]) { Send-Bytes $ctx ([Text.Encoding]::UTF8.GetBytes($store[$k].body)) 'application/json; charset=utf-8' }
       else { Send-Json $ctx @{ error = 'ainda nao chegou'; status = 404 } 404 }
     }

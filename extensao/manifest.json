@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "FantasyCast+ Bridge",
-  "version": "1.8",
+  "version": "1.9",
   "description": "Envia os dados da sua liga da ESPN (usando o seu login) para o FantasyCast+ em localhost:8787.",
-  "permissions": ["alarms"],
+  "permissions": ["alarms", "storage"],
   "host_permissions": [
     "https://lm-api-reads.fantasy.espn.com/*",
     "https://fantasy.espn.com/*",
