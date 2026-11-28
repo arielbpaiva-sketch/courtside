@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* versão de teste (pasta staging/ do site): ícones, escudos e service worker vêm da pasta de cima */if(/\/staging\//.test(location.pathname))document.write('<base href="../">')</script>
 <title>Courtside</title>
 <meta name="description" content="Sua liga de ESPN Fantasy Basketball ao vivo, num visual muito melhor.">
 <meta name="theme-color" content="#eef1f6">
@@ -1005,6 +1006,9 @@ html[data-theme="dark"] .rkc.rbot,html[data-theme="dark"] .chip.tr.cold{color:#f
 html[data-theme="dark"] .rkc.rbot{background:rgba(248,113,113,.12)}
 html[data-theme="dark"] .lalert{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35)}
 html[data-theme="dark"] .hc.w{border-color:rgb(var(--ta-rgb) / .3)}html[data-theme="dark"] .hc.l{border-color:rgb(var(--tb-rgb) / .3)}
+/* site divulgado: só Home e Ao vivo (os atalhos das outras abas somem da ajuda) · selo da versão de teste */
+body.lite .full{display:none}
+.stg{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--ta);border-radius:5px;padding:2px 6px;margin-left:2px}
 /* abaixo de 1200px vale o layout de celular / tela média (sem rolar de lado) */
 @media (min-width:1200px){body{min-width:1200px}}
 </style>
@@ -1042,8 +1046,8 @@ html[data-theme="dark"] .hc.w{border-color:rgb(var(--ta-rgb) / .3)}html[data-the
 <!-- atalhos -->
 <div class="helpbox" id="help">
   <b>Atalhos de teclado</b>
-  <div><kbd>H</kbd> Home · <kbd>K</kbd> Ao vivo · <kbd>C</kbd> Liga</div>
-  <div><kbd>L</kbd> Jogadores · <kbd>P</kbd> Planejamento · <kbd>A</kbd> Análise</div>
+  <div><kbd>H</kbd> Home · <kbd>K</kbd> Ao vivo<span class="full"> · <kbd>C</kbd> Liga</span></div>
+  <div class="full"><kbd>L</kbd> Jogadores · <kbd>P</kbd> Planejamento · <kbd>A</kbd> Análise</div>
   <div><kbd>1</kbd>–<kbd>4</kbd> trocar de confronto (Ao vivo)</div>
   <div><kbd>B</kbd> ver banco / titulares</div>
   <div><kbd>[</kbd> <kbd>]</kbd> semana anterior / seguinte</div>
@@ -2244,8 +2248,12 @@ function lineSVG(pts,w,h,mini){
 
 /* ===== HOME (mockup): o que você precisa saber e fazer hoje ===== */
 const VIEWS=[['home','Home','H'],['cast','Ao vivo','K'],['liga','Liga','C'],['jog','Jogadores','L'],['plano','Planejamento','P'],['ana','Análise','A']];
-function tabsHTML(){return VIEWS.map(([k,l,key])=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}" title="${l.replace(/^\S+ /,'')} (tecla ${key})">${l}</button>`).join('')}
+// abas que aparecem: o site divulgado mostra só Home e Ao vivo; a versão de teste (staging) e a do PC mostram todas
+const viewsOn=()=>FULL?VIEWS:VIEWS.filter(([k])=>k==='home'||k==='cast');
+const viewOk=v=>viewsOn().some(([k])=>k===v);
+function tabsHTML(){return viewsOn().map(([k,l,key])=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}" title="${l.replace(/^\S+ /,'')} (tecla ${key})">${l}</button>`).join('')}
 function setView(v){
+  if(!viewOk(v))return;
   S.view=v;
   // Home, Jogadores, Planejamento e Análise são sobre o SEU confronto: volta pra ele se outro estava aberto
   const m=S.model;
@@ -2331,6 +2339,11 @@ function goWeek(dir){
 const WEB=!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]web=1/.test(location.search);
 const ESPN_API='https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/';
 const curSeason=()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:d.getFullYear()};   // temporada 2026-27 = 2027
+// versão de teste: pasta staging/ do site (ou ?staging=1). Ela e a versão do PC têm todas as abas; o site divulgado, só Home e Ao vivo
+const STAGING=WEB&&(/\/staging\//.test(location.pathname)||/[?&]staging=1/.test(location.search));
+const FULL=!WEB||STAGING;
+document.body.classList.toggle('lite',!FULL);
+if(STAGING){document.title='Courtside (teste)';document.querySelector('.brand #leagueName')?.insertAdjacentHTML('beforebegin','<span class="stg" title="Versão de teste: aqui entram as novidades antes de irem pro site">teste</span>')}
 const DEFAULT_LEAGUE='523629367';   // liga que o site abre de cara (dá pra trocar no ⚙)
 function webCfg(){try{return JSON.parse(localStorage.getItem('cs-cfg')||'null')||{}}catch(e){return {}}}
 function webSaveCfg(c){try{localStorage.setItem('cs-cfg',JSON.stringify(c))}catch(e){}}
@@ -2783,6 +2796,7 @@ function teamRowHTML(s){
 
 function render(m){
   S.model=m;
+  if(!viewOk(S.view))S.view='home';
   document.body.dataset.mode=m.mode;
   $('#leagueName').textContent=m.leagueName;
   m.tight=tightSet(m);
