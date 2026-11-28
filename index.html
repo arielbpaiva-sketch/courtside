@@ -1186,6 +1186,9 @@ function applyColors(){
 applyColors();
 const ic=(n,cls)=>`<svg class="ico ${cls||''}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const COLA='var(--a)',COLB='var(--b)';
+// escudo enviado pelo dono do time: a ESPN só entrega pra quem está logado.
+// No PC vem pela extensão (/api/logo); no site, de uma cópia na pasta escudos/ (se não tiver, fica a sigla).
+const teamLogo=u=>{if(!/mystique-api\.fantasy\.espn\.com/.test(u||''))return u||'';const id=u.split('/').pop();return WEB?'escudos/'+id+'.jpg':'/api/logo?id='+id};
 const proLogo=(ab,cls)=>ab?`<img class="${cls||'tl'}" src="https://a.espncdn.com/i/teamlogos/nba/500/${String(ab).toLowerCase()}.png" alt="${esc(ab)}" onerror="this.remove()">`:'';
 
 /* ============ estado ============ */
@@ -2437,7 +2440,7 @@ async function onbLoad(p){
   const own=t=>{const m=members[(t.owners||[])[0]];const n=m?(m.displayName||[m.firstName,m.lastName].filter(Boolean).join(' ')):'';return /^ESPNFAN\d+/i.test(n)?'':n};
   const nm=t=>t.name||[t.location,t.nickname].filter(Boolean).join(' ')||t.abbrev;
   onbShow(`<h2>${esc(L.settings?.name||'Liga')}</h2><p>Qual é o seu time?</p>
-    <div class="onbteams">${(L.teams||[]).map(t=>`<button class="onbt" data-t="${t.id}">${lgHTML({abbrev:t.abbrev,name:nm(t),logo:/mystique/.test(t.logo||'')?'':t.logo},40)}<span><b>${esc(nm(t))}</b><small>${esc(own(t))}</small></span></button>`).join('')}</div>
+    <div class="onbteams">${(L.teams||[]).map(t=>`<button class="onbt" data-t="${t.id}">${lgHTML({abbrev:t.abbrev,name:nm(t),logo:teamLogo(t.logo)},40)}<span><b>${esc(nm(t))}</b><small>${esc(own(t))}</small></span></button>`).join('')}</div>
     <div class="acts"><button class="b" id="onbBack">Trocar de liga</button></div>`);
   $('#onbBack').onclick=()=>onbStart();
   document.querySelectorAll('.onbt').forEach(b=>b.onclick=()=>{const c={leagueId:p.leagueId,season:L.seasonId||p.season,teamId:b.dataset.t};webSaveCfg(c);S.cfg=c;
@@ -2468,7 +2471,7 @@ function normalize(L,SB,sp,cfg){
   const members={};(L.members||[]).forEach(m=>members[m.id]=m);
   (L.teams||[]).forEach(t=>{
     const ow=(t.owners||[])[0],m=members[ow];
-    teams[t.id]={id:t.id,name:t.name||[t.location,t.nickname].filter(Boolean).join(' ')||t.abbrev||('Time '+t.id),abbrev:t.abbrev||'',logo:/mystique-api\.fantasy\.espn\.com/.test(t.logo||'')?(WEB?'':'/api/logo?id='+t.logo.split('/').pop()):(t.logo||''),
+    teams[t.id]={id:t.id,name:t.name||[t.location,t.nickname].filter(Boolean).join(' ')||t.abbrev||('Time '+t.id),abbrev:t.abbrev||'',logo:teamLogo(t.logo),
       owner:(()=>{const n=m?(m.displayName||[m.firstName,m.lastName].filter(Boolean).join(' ')):'';return /^ESPNFAN\d+/i.test(n)?'':n})(),owners:t.owners||[],record:t.record?.overall,
       // elenco completo (pra próxima semana e avaliador de troca)
       roster:((t.roster&&t.roster.entries)||[]).map(e=>{const pl=e.playerPoolEntry?.player||{};return {id:pl.id||e.playerId,name:pl.fullName||'—',pro:PRO[pl.proTeamId]||'',pos:POS[pl.defaultPositionId]||'',inj:pl.injuryStatus,slotId:e.lineupSlotId,acqDate:e.acquisitionDate||0,acqType:e.acquisitionType||'',elig:pl.eligibleSlots||[]}}),
