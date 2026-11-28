@@ -80,6 +80,8 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .lm .r.lo{color:var(--mut)}
 .lg{border-radius:4px;border:1px solid var(--line);background:var(--panel2);display:grid;place-items:center;font-weight:700;overflow:hidden;flex:none;position:relative;color:var(--mut)}
 .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4px;background:var(--panel2)}
+/* as iniciais só aparecem se o escudo não carregar (o onerror tira a imagem); com escudo, elas não vazam por trás dele */
+.lg:has(img) span{visibility:hidden}
 /* categorias: placar de duas linhas + agrupamento (cor por time só aqui) */
 :root{--ta:#0f172a;--tb:#7c7c86;--tt:#0f172a}
 /* ===== painel em tela única (sem rolagem) ===== */
