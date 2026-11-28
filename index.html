@@ -1364,7 +1364,7 @@ function freshTick(){
   if(S.demo){el.innerHTML='modo demonstração';return}
   // a ESPN bloqueou por excesso de pedidos: a extensão pausou sozinha e diz quando volta
   if(extBlocked()){el.innerHTML=`<i class="fd off"></i>ESPN pausou o acesso · volta ${new Date(S.extSt.until).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;el.title='A ESPN bloqueia por um tempo quem faz pedidos demais. A extensão parou sozinha e tenta de novo nesse horário.';return}
-  if(S.pushAt==null){el.innerHTML='<i class="fd off"></i>aguardando a extensão';return}
+  if(S.pushAt==null){el.innerHTML=`<i class="fd off"></i>${WEB?'carregando…':'aguardando a extensão'}`;return}
   const s=Math.max(0,Math.round((Date.now()-S.pushAt)/1000)),ok=s<90;  // a extensão manda a cada ~30s; o Chrome às vezes atrasa
   el.innerHTML=`<i class="fd ${ok?'':'off'}"></i>${ok?`dados há <b>${s}s</b>`:`extensão parada há <b>${s<120?s+'s':Math.round(s/60)+' min'}</b>`}`;
 }
