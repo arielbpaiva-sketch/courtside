@@ -16,10 +16,10 @@ function Get-Cfg {
   return $d
 }
 
-function Send-Bytes($ctx, [byte[]]$bytes, [string]$type, [int]$status = 200) {
+function Send-Bytes($ctx, [byte[]]$bytes, [string]$type, [int]$status = 200, [string]$cache = 'no-store') {
   $ctx.Response.StatusCode  = $status
   $ctx.Response.ContentType = $type
-  $ctx.Response.Headers.Add('Cache-Control', 'no-store')
+  $ctx.Response.Headers.Add('Cache-Control', $cache)
   $ctx.Response.Headers.Add('Access-Control-Allow-Origin', 'https://fantasy.espn.com')
   $ctx.Response.Headers.Add('Access-Control-Allow-Methods', 'POST, GET, OPTIONS')
   $ctx.Response.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
@@ -139,8 +139,9 @@ while ($listener.IsListening) {
         [IO.File]::WriteAllBytes($file, $ms.ToArray())
         Send-Json $ctx @{ ok = $true }
       } elseif (Test-Path $file) {
+        # o escudo nao muda (escudo novo vem com outro id): o navegador guarda por 1 dia em vez de baixar a cada atualizacao
         $b = [IO.File]::ReadAllBytes($file)
-        Send-Bytes $ctx $b (Get-ImgType $b)
+        Send-Bytes $ctx $b (Get-ImgType $b) 200 'max-age=86400'
       } else { Send-Json $ctx @{ error = 'logo ainda nao chegou' } 404 }
     }
     elseif ($path -eq '/api/logos') {
