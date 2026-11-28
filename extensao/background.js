@@ -6,6 +6,8 @@
 //    e antes ela esquecia tudo e buscava medias/movimentacoes de novo a cada vez que acordava);
 //  - bem menos pedidos: liga a cada 30-60 s, movimentacoes a cada 10 min, medias/livres a cada 15 min;
 //  - se a ESPN responder 403/429, a extensao PARA e so tenta de novo depois (15 min, 30, 60... ate 2 h).
+//
+// 1.10: nao manda mais o retrato das categorias pro servidor (a "timeline da noite" saiu do app).
 const B = 'http://localhost:8787';
 const MIN = 60 * 1000;
 let busy = false;
@@ -85,21 +87,6 @@ async function syncTx(s, L, cfg, base, force) {
   await fetch(`${B}/api/push?sp=tx`, { method: 'POST', body: JSON.stringify({ tx, players, at: Date.now() }) });
 }
 
-// retrato das categorias de todos os confrontos (o servidor grava a "timeline da noite"); nao pede nada a ESPN
-async function pushSnap(s, L) {
-  const mp = L.status && L.status.currentMatchupPeriod;
-  const cum = sd => (sd.cumulativeScoreLive && sd.cumulativeScoreLive.scoreByStat) ? sd.cumulativeScoreLive : (sd.cumulativeScore || {});
-  const ms = (L.schedule || []).filter(x => x.matchupPeriodId === mp && x.home && x.away).map(x => {
-    const a = cum(x.home), b = cum(x.away), c = {};
-    for (const id of Object.keys(a.scoreByStat || {})) c[id] = [+(a.scoreByStat[id].score || 0), +((b.scoreByStat || {})[id]?.score || 0)];
-    return { h: x.home.teamId, a: x.away.teamId, w: [a.wins || 0, b.wins || 0], c };
-  });
-  const body = JSON.stringify({ sp: L.scoringPeriodId, mp, m: ms });
-  if (body === s.lastSnap) return;
-  s.lastSnap = body; await save(s);
-  await fetch(`${B}/api/snap?sp=${L.scoringPeriodId}`, { method: 'POST', body });
-}
-
 // logos personalizados dos times (so abrem com login): baixa uma vez e guarda no servidor local
 async function syncLogos(s, L) {
   const done = new Set(s.logos || []);
@@ -142,7 +129,6 @@ async function tick(source) {
     const r = await fetch(`${B}/api/push?sp=${cur}&cur=1`, { method: 'POST', body: t });
     const pr = await r.json();
     await report(s);
-    await pushSnap(s, L);
     await syncLogos(s, L);
     await syncExtra(s, L, cfg, base, !!pr.forceExtra);
     await syncTx(s, L, cfg, base, !!pr.forceExtra);

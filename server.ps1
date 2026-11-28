@@ -58,7 +58,7 @@ $forceExtra = $false  # a página pediu pra extensão buscar médias/livres agor
 # Logos personalizados dos times (a ESPN so entrega para quem esta logado; a extensao traz e guardamos aqui)
 $logoDir = Join-Path $root 'logos'
 if (-not (Test-Path $logoDir)) { New-Item -ItemType Directory $logoDir | Out-Null }
-# histórico gravado no PC (timeline da noite e chance de vencer ao longo da semana)
+# histórico gravado no PC (chance de vencer ao longo da semana)
 $histDir = Join-Path $root 'historico'
 if (-not (Test-Path $histDir)) { New-Item -ItemType Directory $histDir | Out-Null }
 function Get-ImgType([byte[]]$b) {
@@ -115,26 +115,6 @@ while ($listener.IsListening) {
       $fx = $false
       if ($qs['cur'] -and $forceExtra) { $fx = $true; $forceExtra = $false }
       Send-Json $ctx @{ ok = $true; want = $w; forceExtra = $fx }
-    }
-    elseif ($path -eq '/api/snap' -and $req.HttpMethod -eq 'POST') {
-      # retrato das categorias (vem da extensão) -> uma linha por atualização no arquivo do dia
-      $sp = "$($qs['sp'])"
-      if ($sp -notmatch '^\d{1,3}$') { Send-Json $ctx @{ error = 'sp invalido' } 400; continue }
-      $raw = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
-      if ($raw.Length -gt 200000 -or $raw -notmatch '^\{') { Send-Json $ctx @{ error = 'invalido' } 400; continue }
-      $ms = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-      $line = '{"t":' + $ms + ',' + $raw.Substring(1).Replace("`r", '').Replace("`n", '') + "`n"
-      [IO.File]::AppendAllText((Join-Path $histDir "sp-$sp.jsonl"), $line, (New-Object Text.UTF8Encoding($false)))
-      Send-Json $ctx @{ ok = $true }
-    }
-    elseif ($path -eq '/api/snaps') {
-      # devolve a noite gravada como uma lista JSON
-      $sp = "$($qs['sp'])"
-      if ($sp -notmatch '^\d{1,3}$') { Send-Json $ctx @{ error = 'sp invalido' } 400; continue }
-      $f = Join-Path $histDir "sp-$sp.jsonl"
-      $body = '[]'
-      if (Test-Path $f) { $ls = @([IO.File]::ReadAllLines($f) | Where-Object { $_ -match '^\{' }); $body = '[' + ($ls -join ',') + ']' }
-      Send-Bytes $ctx ([Text.Encoding]::UTF8.GetBytes($body)) 'application/json; charset=utf-8'
     }
     elseif ($path -eq '/api/wph') {
       # chance de vencer ao longo da semana (calculada pela página) guardada no PC

@@ -14,8 +14,8 @@ Chrome (logado na ESPN)                 Seu PC
 └──────────────────────────┘           └───────────────────────────┘    └──────────────────────┘
 ```
 
-- **Extensão (`extensao/`)**: busca a liga na ESPN usando a sua sessão do Chrome (nenhum cookie é lido ou copiado) e manda pro servidor local a cada 15–30 s. Também traz médias, jogadores livres, movimentações da liga e grava a "timeline da noite".
-- **Servidor (`server.ps1`)**: PowerShell puro, escuta em `http://localhost:8787`, guarda os dados recebidos e serve o app. Grava o histórico da noite em `historico/`.
+- **Extensão (`extensao/`)**: busca a liga na ESPN usando a sua sessão do Chrome (nenhum cookie é lido ou copiado) e manda pro servidor local a cada 15–30 s. Também traz médias, jogadores livres e movimentações da liga.
+- **Servidor (`server.ps1`)**: PowerShell puro, escuta em `http://localhost:8787`, guarda os dados recebidos e serve o app. Guarda em `historico/` a chance de vencer ao longo da semana.
 - **App (`index.html`)**: um arquivo só, sem build.
 
 ## Instalação
@@ -34,12 +34,12 @@ Chrome (logado na ESPN)                 Seu PC
 
 ## Telas
 
-- **Home** — seu confronto, o que fazer agora (escalação, contratações, jogadores bons soltos), resumo da noite anterior, recomendações e notícias do seu elenco.
+- **Home** — seu confronto, o que fazer agora (escalação, contratações, jogadores bons soltos), resumo da noite anterior e recomendações.
 - **FantasyCast** — placar ao vivo categoria por categoria, figurinhas de todos os jogadores, jogos da NBA do dia e os outros confrontos.
 - **Liga** — classificação com chance de playoff, ranking por categoria, prêmios da semana e mural de movimentações.
 - **Jogadores** — melhores livres, trocas na waiver, avaliador e caçador de trocas, comparador de jogadores.
 - **Planejamento** — escalação ideal (respeitando posições), planejador dia a dia, streaming e prévia da próxima semana.
-- **Análise** — histórico por categoria, relatório do adversário, confronto direto, sua temporada em gráfico e timeline da noite.
+- **Análise** — histórico por categoria, relatório do adversário, confronto direto e sua temporada em gráfico.
 
 Clique em qualquer jogador para abrir a ficha (médias, últimos jogos, notícias) e em qualquer time para o raio-x. Atalhos de teclado: aperte `?` no app.
 
