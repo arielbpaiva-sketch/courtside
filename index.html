@@ -2607,6 +2607,7 @@ function goWeek(dir){
 const WEB=!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]web=1/.test(location.search);
 const ESPN_API='https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/';
 const curSeason=()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:d.getFullYear()};   // temporada 2026-27 = 2027
+const DEFAULT_LEAGUE='523629367';   // liga que o site abre de cara (dá pra trocar no ⚙)
 function webCfg(){try{return JSON.parse(localStorage.getItem('cs-cfg')||'null')||{}}catch(e){return {}}}
 function webSaveCfg(c){try{localStorage.setItem('cs-cfg',JSON.stringify(c))}catch(e){}}
 const W={L:null,lAt:0,extra:{},extraAt:{}};
@@ -3446,6 +3447,8 @@ function startDemo(){S.demo=true;D=null;S.sp=null;S.mid=null;S.prev=null;S.feed=
     // site: liga vem do link (?liga=123) ou do que ficou salvo neste aparelho; sem time escolhido, abre a entrada
     const qp=new URLSearchParams(location.search);const lig=qp.get('liga');let c=webCfg();
     if(lig&&/^\d+$/.test(lig)&&lig!==c.leagueId){c={leagueId:lig,season:+(qp.get('temporada')||curSeason())};webSaveCfg(c)}
+    // liga padrão do site (todo mundo que usa é da mesma liga): quem abre pela primeira vez só escolhe o time
+    if(!c.leagueId&&DEFAULT_LEAGUE)c={leagueId:DEFAULT_LEAGUE,season:curSeason()};
     S.cfg=c;
     if(location.search.includes('demo'))return startDemo();
     if(!c.leagueId)return onbStart();
