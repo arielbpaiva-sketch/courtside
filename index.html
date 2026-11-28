@@ -839,6 +839,48 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 @container (max-width:150px){.st3b b{font-size:18px!important}.st3.avg .st3b b{font-size:15px!important}.st3s b{font-size:13px!important}.st3.avg .st3s b{font-size:11.5px!important}.st3 small,.st3f span{font-size:10.5px}.st3f{grid-template-columns:18px minmax(0,1fr) auto;gap:4px}}
 .mini9 b{font-size:clamp(9.5px,.62vw,12px)!important}
 @media (max-height:880px){.st3b b{font-size:22px}.st3.avg .st3b b{font-size:19px}.st3s b{font-size:15px}.st3s{margin:4px 0 3px;padding:3px 0}.st3f{margin-top:2px}.st3{margin-top:5px;padding-top:5px}}
+/* ===================== Ao vivo: ajustes de leitura (telas menores) ===================== */
+.mt2{display:none}
+/* linha do topo do placar (semana · chance · projeção) aparece também em tela baixa: a linha de baixo saiu */
+.bweek{display:block}
+/* confrontos da esquerda: times, placar e uma categoria por linha com os 2 números (sem bolinhas nem barras); a etiqueta só no seu confronto */
+.d-strip .mini9,.d-strip .lm .cells,.d-strip .mlist .bar2{display:none!important}
+.d-strip .lm .mlist{display:grid!important;gap:0;margin-top:3px;padding-top:3px;border-top:1px solid var(--hair);flex:none}
+/* número do time de cima à esquerda, sigla no meio, número do time de baixo à direita */
+.d-strip .mlist .mr{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px;line-height:1.14}
+.d-strip .mlist .mr b{font-size:12.5px;line-height:1.14;order:2;text-align:center}
+.d-strip .mlist .mr span,.d-strip .mlist .mr span:last-child{font-size:13.5px;line-height:1.14}
+.d-strip .mlist .mr span:first-of-type{order:1;text-align:left}
+.d-strip .mlist .mr span:last-of-type{order:3;text-align:right}
+/* cartões com a altura do conteúdo; se não couberem todos, a coluna rola */
+.d-strip .lstrip{flex:none}
+.d-strip .lm .tag2:not(.me){display:none}
+.d-strip .lm{container-type:normal;padding:6px 12px}
+.d-strip .lstrip{grid-auto-rows:auto;align-content:start}
+.d-strip .lm .r{padding:1px 0}
+.d-strip .lm .r b{font-size:16px}
+.d-strip .lm .r .s{font-size:26px;line-height:1.1}
+.d-strip .lm .lg{width:28px!important;height:28px!important;font-size:11px!important}
+/* nome do jogador: letra um pouco menor quando a figurinha é estreita (o que ainda não couber é abreviado) */
+@container (max-width:150px){.trow .fig .bd .nm{font-size:13px;letter-spacing:-.015em}}
+/* placar: nome do time embaixo do escudo (assim cabe inteiro, em até 2 linhas) */
+.bt,.bt.r{flex-direction:column;gap:6px;text-align:center}
+.bt>div:last-child{width:100%}
+.bt .lg{width:52px!important;height:52px!important}
+.bt b{font-size:18px}
+@media (max-width:1600px){
+  .bt,.bt.r{gap:4px}
+  .bt>div:last-child{display:block}
+  .bt b{font-size:14px;line-height:1.15}
+  .bt .lg{width:36px!important;height:36px!important}
+}
+@media (max-width:1560px){
+  /* topo: "dados há" vira só o tempo; os dias mostram o número embaixo, mais baixinhos */
+  .updl{display:none}
+  #days .day small{display:block;font-size:11px;line-height:1.1}
+  #days .day{padding:3px 7px;line-height:1.15}
+  #days .day.wk{padding:3px 5px}
+}
 /* ===================== CELULAR (até 820px): uma coluna, página rola, abas deslizam ===================== */
 @media (max-width:820px){
   body{min-width:0!important}
@@ -902,6 +944,37 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .bt .lg,.trow h3 .lg,.cc.key .lg{font-size:11px!important}
   .cc.key{display:none}
   .liga-m .lstrip{grid-template-columns:1fr}
+  /* Ao vivo: sem barrinha cinza de rolagem nos dias */
+  #days{scrollbar-width:none}#days::-webkit-scrollbar{display:none}
+  /* placar: as 9 categorias à vista, 3 por linha */
+  .bcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding-bottom:0}
+  .cc{min-width:0;max-width:none}
+  /* placar: nome inteiro do time, embaixo do escudo */
+  .bt,.bt.r{flex-direction:column;align-items:center;gap:4px;text-align:center}
+  .bt b{font-size:13.5px;overflow-wrap:anywhere}
+  .band .bs{font-size:40px}
+  /* time: nome e botão do banco numa linha; contratações e "em quadra" na outra */
+  .trow h3 b{flex:1 1 auto;min-width:0}
+  .trow h3 .benchB{order:1}
+  .trow h3::after{content:'';flex-basis:100%;order:2}
+  .trow h3>.acqs,.trow h3>span{order:3}
+  /* quem não joga hoje: cartão baixinho de uma linha */
+  .d-mid .fig.nog{flex-direction:row;align-items:center;align-self:start}
+  .d-mid .fig:not(.nog)+.fig.nog{grid-column-start:1}
+  .trow h3>span,.trow h3>.acqs{font-size:12px}
+  .d-mid .fig.nog .pic{width:56px;flex:none;aspect-ratio:1;min-height:0}
+  .d-mid .fig.nog .pic img.t,.d-mid .fig.nog .pic .mt{display:none}
+  .d-mid .fig.nog .slotb{font-size:10px;padding:0 4px;right:2px;top:2px}
+  .d-mid .fig.nog .bd{padding:6px 8px;flex:1;min-width:0}
+  .d-mid .fig.nog .st3{display:none}
+  .d-mid .fig.nog .mt2{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+  /* confrontos da liga: um por linha, siglas sem grudar */
+  .d-strip .lstrip{grid-template-columns:1fr}
+  .mini9 b{font-size:11px!important}
+  /* no celular sobra espaço: linhas das categorias mais folgadas */
+  .d-strip .mlist .mr,.d-strip .mlist .mr b{line-height:1.55}
+  .d-strip .mlist .mr b{font-size:13.5px}
+  .d-strip .mlist .mr span,.d-strip .mlist .mr span:last-child{font-size:15px;line-height:1.55}
 }
 /* ===================== janela de cores ===================== */
 .modal.colm{width:min(520px,100%)}
@@ -1145,7 +1218,7 @@ function freshTick(){
   if(extBlocked()){el.innerHTML=`<i class="fd off"></i>ESPN pausou o acesso · volta ${new Date(S.extSt.until).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;el.title='A ESPN bloqueia por um tempo quem faz pedidos demais. A extensão parou sozinha e tenta de novo nesse horário.';return}
   if(S.pushAt==null){el.innerHTML=`<i class="fd off"></i>${WEB?'carregando…':'aguardando a extensão'}`;return}
   const s=Math.max(0,Math.round((Date.now()-S.pushAt)/1000)),ok=s<90;  // a extensão manda a cada ~30s; o Chrome às vezes atrasa
-  el.innerHTML=`<i class="fd ${ok?'':'off'}"></i>${ok?`dados há <b>${s}s</b>`:`extensão parada há <b>${s<120?s+'s':Math.round(s/60)+' min'}</b>`}`;
+  el.innerHTML=`<i class="fd ${ok?'':'off'}"></i>${ok?`<span class="updl">dados há </span><b>${s}s</b>`:`extensão parada há <b>${s<120?s+'s':Math.round(s/60)+' min'}</b>`}`;
 }
 setInterval(freshTick,1000);
 
@@ -2643,7 +2716,7 @@ function leagueStripHTML(m){
     return `<div title="${CAT[id]||id}: ${fv(id,c.a)} × ${fv(id,c.b)}"><b>${CAT[id]||id}</b><i class="dt ${r}"></i></div>`}).join('')}</div>`;
   return `<div class="sth">Confrontos · semana ${m.mp}</div><div class="lstrip">${m.matchups.map(x=>{
     const on=x.home===m.sel.home&&x.away===m.sel.away,mine=x.home===m.my||x.away===m.my;
-    return `<button class="lm ${on?'on':''}" data-h="${x.home}" data-a="${x.away}"><div class="tag2">${mine?'SEU CONFRONTO':'CONFRONTO'}</div>${row(m.teams[x.home],x.hs,x.hs<x.as)}${row(m.teams[x.away],x.as,x.as<x.hs)}${mini(x)}${mlistH(x)}</button>`}).join('')}</div>`;
+    return `<button class="lm ${on?'on':''}" data-h="${x.home}" data-a="${x.away}"><div class="tag2 ${mine?'me':''}">${mine?'SEU CONFRONTO':'CONFRONTO'}</div>${row(m.teams[x.home],x.hs,x.hs<x.as)}${row(m.teams[x.away],x.as,x.as<x.hs)}${mini(x)}${mlistH(x)}</button>`}).join('')}</div>`;
 }
 function matchHeadHTML(m){
   const H=m.home,A=m.away;
@@ -2658,46 +2731,43 @@ function matchHeadHTML(m){
   // faixa de placar estilo TV: times nas pontas, categorias em colunas no meio
   const lead=H.wl.w>A.wl.w?'a':A.wl.w>H.wl.w?'b':'';
   const flipped=id=>S.flips[id]&&Date.now()-S.flips[id]<9000;
+  // placar enxuto: só a sigla e os 2 números; o resto (folga, chance, "menor vence") fica no texto ao passar o mouse
   const ccol=id=>{const w=win(id),tight=margin(id)<TIGHT||w==='t';
-    return `<div class="cc ${tight?'tight':''} ${flipped(id)?'flip':''}"><b>${CAT[id]||'#'+id}${id===11?'<em>menor vence</em>':''}</b><span class="${w==='a'?'on':''}">${fmt(id,H.cats[id].v)}</span><span class="${w==='b'?'on':''}">${fmt(id,A.cats[id].v)}</span>${gapLine(id,tight)}</div>`};
-  // linha embaixo de cada categoria: chance de levar (todas) + quanto falta (só as apertadas)
-  const gapLine=(id,tight)=>{
-    if(m.sp!==m.spToday)return '<i class="gap"></i>';
-    const g=tight?gapInfo(id,H,A):null;const pr=pj?.prob?.[id];
-    const pct=pr!=null?Math.round(pr*100):null;
-    const parts=[];if(g)parts.push(g.t);if(pct!=null)parts.push(`${pct}%`);
-    const tt=[g?.title,pct!=null?`Chance de ${esc(H.team.name)} levar ${CAT[id]} até domingo: ${pct}%`:''].filter(Boolean).join(' · ');
-    return `<i class="gap ${g?.ok?'ok':''} ${pct!=null&&(pct>=80||pct<=20)?'sure':''}" title="${tt}">${parts.join(' · ')}</i>`};
+    return `<div class="cc ${tight?'tight':''} ${flipped(id)?'flip':''}" title="${ccTip(id,tight)}"><b>${CAT[id]||'#'+id}</b><span class="${w==='a'?'on':''}">${fmt(id,H.cats[id].v)}</span><span class="${w==='b'?'on':''}">${fmt(id,A.cats[id].v)}</span></div>`};
+  const ccTip=(id,tight)=>{
+    const t=[`${CAT[id]||id}${id===11?' (menor vence)':''}: ${fmt(id,H.cats[id].v)} × ${fmt(id,A.cats[id].v)}`];
+    if(tight)t.push('apertada');
+    if(m.sp===m.spToday){const g=tight?gapInfo(id,H,A):null;const pr=pj?.prob?.[id];
+      if(g?.t)t.push(g.t);
+      if(pr!=null)t.push(`chance de ${H.team.name} levar até domingo: ${Math.round(pr*100)}%`)}
+    return esc(t.join(' · '))};
   // jogos restantes por dia + projeção até domingo
   const rdH=remainingDays(H,m),rdA=remainingDays(A,m);
-  const perDay=rdH&&rdA?rdH.map((d,i)=>`${d.label} <b>${d.list.length}×${rdA[i]?.list.length??0}</b>`).join(' · '):'';
+  const perDay=rdH&&rdA?rdH.map((d,i)=>`${d.label} ${d.list.length}×${rdA[i]?.list.length??0}`).join(' · '):'';
   const pj=projection(m);
   const you=H.teamId===m.my;
   let pjTxt='';
   if(pj){const flips=ids.filter(id=>pj.res[id]&&pj.res[id]!==win(id)&&!(pj.res[id]==='t'&&win(id)==='t'));
-    const fl=flips.map(id=>{const r=pj.res[id];return `${CAT[id]} ${r==='a'?(you?'vira pra você':'vira pro '+esc(H.team.name)):r==='b'?(you?'vira contra':'vira pro '+esc(A.team.name)):'empata'}`});
+    const fl=flips.map(id=>{const r=pj.res[id];return `${CAT[id]} ${r==='a'?(you?'vira pra você':'vira pro '+H.team.name):r==='b'?(you?'vira contra':'vira pro '+A.team.name):'empata'}`});
     const miss=pj.a.miss+pj.b.miss;
     const pw=Math.round(pj.pWeek*100);
-    pjTxt=`<span title="Placar atual + média da temporada de cada jogador × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''} · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}">Projeção até domingo: <b>${pj.wa} × ${pj.wb}</b>${fl.length?' · '+fl.join(' · '):''}</span>`}
-  else if(m.sp===m.spToday&&m.mode==='cat')pjTxt=`<span class="dimt">Projeção: ${Object.keys(S.avg).length?'carregando calendário…':'aguardando as médias da temporada (extensão)'}</span>`;
-  // uma linha só: jogos restantes · projeção · legenda (folga/apertada já aparecem nas colunas do placar)
-  const legend=m.sp===m.spToday?`<span class="lgd"><i class="sq"></i>na frente <i class="sq dash"></i>apertada</span>`:'';
-  const meta=(perDay||pjTxt)?`<div class="bmeta">${perDay?`<span title="Jogos que ainda contam em cada dia, respeitando as posições">Jogos restantes: ${perDay}</span>`:''}${pjTxt}${legend}</div>`:'';
-  const key=`<div class="cc key"><b></b><span>${lgHTML(H.team,22)}</span><span>${lgHTML(A.team,22)}</span></div>`;
-  const gl=s=>{const n=gamesLeft(s,m);return n==null?'':`<small title="Jogos que ainda contam até o fim da semana (sem lesionados, até ${s.starters.length||7} por dia)">${n} jogos restantes</small>`};
+    const tip=`Placar atual + média da temporada de cada jogador × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''} · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
+    pjTxt=` · <span title="${esc(tip)}">projeção ${pj.wa} × ${pj.wb}</span>`}
+  // número grande: os jogos que faltam ficam no texto ao passar o mouse
+  const glT=s=>{const n=gamesLeft(s,m);return n==null?'':`${n} jogos restantes até domingo (sem lesionados, até ${s.starters.length||7} por dia)${perDay?' · por dia: '+perDay:''}`};
   return `<div class="band">
-    <div class="bt btl">${lgHTML(H.team,64)}<div><b>${esc(H.team.name)}</b><small>${rec(H.team)}</small></div></div>
-    <div class="bs bsl ${lead==='a'?'lead':''}" data-k="ha">${H.wl.w}${gl(H)}</div>
-    <div class="bmid"><div class="bweek">semana ${m.mp}${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}</div><div class="bcats">${key}${ids.map(ccol).join('')}</div></div>
-    <div class="bs bsr ${lead==='b'?'lead':''}" data-k="aa">${A.wl.w}${gl(A)}</div>
-    <div class="bt btr r">${lgHTML(A.team,64)}<div><b>${esc(A.team.name)}</b><small>${rec(A.team)}</small></div></div>
-  </div>${meta}`;
+    <div class="bt btl" title="${esc(rec(H.team))}">${lgHTML(H.team,64)}<div><b>${esc(H.team.name)}</b></div></div>
+    <div class="bs bsl ${lead==='a'?'lead':''}" data-k="ha" title="${esc(glT(H))}">${H.wl.w}</div>
+    <div class="bmid"><div class="bweek">semana ${m.mp}${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${pjTxt}</div><div class="bcats">${ids.map(ccol).join('')}</div></div>
+    <div class="bs bsr ${lead==='b'?'lead':''}" data-k="aa" title="${esc(glT(A))}">${A.wl.w}</div>
+    <div class="bt btr r" title="${esc(rec(A.team))}">${lgHTML(A.team,64)}<div><b>${esc(A.team.name)}</b></div></div>
+  </div>`;
 }
 // figurinha "três grandes": PTS/REB/AST grandes, STL/BLK/3PM/TO numa linha, arremessos com barrinha.
 // Em quadra/encerrado = números do dia; antes do jogo = média da temporada (apagada); sem jogo = traços.
 function nineHTML(p){
   const s=p.stats,on=p.played||p.state==='in';const T=S.model?.tight||new Set();
-  const a=!on&&p.state==='pre'?avgOf(p):null;const r1=x=>(+x||0).toFixed(1);
+  const a=!on&&avgShown(p)?avgOf(p):null;const r1=x=>(+x||0).toFixed(1);
   let v;
   if(on)v={pts:s.pts,reb:s.reb,ast:s.ast,stl:s.stl,blk:s.blk,tpm:s.tpm,to:s.to,fg:`${s.fgm}/${s.fga}`,ft:`${s.ftm}/${s.fta}`,fgp:s.fga?s.fgm/s.fga:0,ftp:s.fta?s.ftm/s.fta:0};
   else if(a){const fgp=+a[14]?+a[13]/+a[14]:0,ftp=+a[16]?+a[15]/+a[16]:0;const pc=x=>x?x.toFixed(3).replace(/^0/,''):'–';
@@ -2710,6 +2780,8 @@ function nineHTML(p){
     <div class="st3s">${big(2,'stl','STL')}${big(1,'blk','BLK')}${big(17,'tpm','3PM')}${big(11,'to','TO')}</div>
     ${sh(19,'fg','fgp','FG')}${sh(20,'ft','ftp','FT')}`;
 }
+// média da temporada no lugar dos números: antes do jogo, e (só no dia de hoje) pra quem não joga hoje
+const avgShown=p=>p.state==='pre'||(p.state==='off'&&S.model&&S.model.sp===S.model.spToday);
 function figHTML(p,tid){
   const key=tid+':'+p.id+':'+p.name;
   // ao vivo: minutos e faltas (5 faltas = risco de ser excluído do jogo)
@@ -2717,9 +2789,24 @@ function figHTML(p,tid){
   const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live+trendChip(p.id);
   const today=S.model&&S.model.sp===S.model.spToday;
   const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
-  return `<div class="fig ${p.state==='in'?'live':''} ${dim?'dim':''} ${S.flash.has(key)?'flash':''}" data-pid="${p.id||''}"><div class="pic">${p.id?`<img class="p" src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}${proLogo(p.pro,'t')}<span class="slotb">${esc(p.slot)}</span><div class="mt">${st}</div></div>
-    <div class="bd"><div class="nm">${esc(p.name)}</div><div class="st3 ${!(p.played||p.state==='in')&&p.state==='pre'&&avgOf(p)?'avg':''} ${!(p.played||p.state==='in')&&!(p.state==='pre'&&avgOf(p))?'off':''}" ${!(p.played||p.state==='in')&&p.state==='pre'&&avgOf(p)?'title="Média da temporada por jogo: o jogo dele ainda não começou"':''}>${nineHTML(p)}</div></div></div>`;
+  // não joga hoje (sem jogo ou fora por lesão): no celular vira um cartão baixinho
+  const nog=today&&!p.played&&p.state!=='in'&&(p.state==='off'||isOutP(p));
+  const on=p.played||p.state==='in',avg=!on&&avgShown(p)&&avgOf(p);
+  const avgT=p.state==='pre'?'o jogo dele ainda não começou':'ele não joga hoje';
+  return `<div class="fig ${p.state==='in'?'live':''} ${dim?'dim':''} ${nog?'nog':''} ${S.flash.has(key)?'flash':''}" data-pid="${p.id||''}"><div class="pic">${p.id?`<img class="p" src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}${proLogo(p.pro,'t')}<span class="slotb">${esc(p.slot)}</span><div class="mt">${st}</div></div>
+    <div class="bd"><div class="nm" title="${esc(p.name)}">${esc(p.name)}</div>${nog?`<div class="mt2">${st}</div>`:''}<div class="st3 ${avg?'avg':''} ${!on&&!avg?'off':''}" ${avg?`title="Média da temporada por jogo: ${avgT}"`:''}>${nineHTML(p)}</div></div></div>`;
 }
+// nome que não cabe na figurinha: abrevia o primeiro nome ("Karl-Anthony Towns" → "K. Towns")
+function fitNames(root){
+  root.querySelectorAll('.fig .nm').forEach(el=>{
+    const full=el.title||el.textContent;el.textContent=full;
+    if(el.scrollWidth<=el.clientWidth+1)return;
+    const w=full.split(' ');if(w.length<2)return;
+    el.textContent=w[0][0]+'. '+w.slice(1).join(' ');
+  });
+}
+// a janela mudou de largura: refaz (o nome pode voltar a caber inteiro)
+new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>fitNames($('#app')),150)}).observe(document.getElementById('app'));
 // ordem das figurinhas: em quadra → mais tarde → encerrado → sem jogo → lesionado (OUT)
 const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
 const ST_ORD={in:0,pre:1,post:2,off:3};
@@ -2772,6 +2859,7 @@ function render(m){
     <div class="d-mid frame37">${teamRowHTML(m.home)}${teamRowHTML(m.away)}</div>
   </div>`;
   const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
+  fitNames($('#app'));
   panelBody();
   $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
   daysHTML(m);
