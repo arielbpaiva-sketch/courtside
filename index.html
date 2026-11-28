@@ -488,7 +488,13 @@ table.ana.rk td,table.ana.rk th{font-size:14px}
 .lg-st{grid-area:st}.lg-cf{grid-area:cf}.lg-aw{grid-area:aw}.lg-tx{grid-area:tx}
 .p-liga .stt th:nth-child(7),.p-liga .stt td:nth-child(7){width:200px}
 .p-liga .stt .nx{max-width:190px}
-@media (min-width:1200px){.p-liga .liga-m .lstrip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1200px){.p-liga .liga-m .lstrip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  /* os 4 cartões ocupam a altura toda do quadro; as linhas das categorias se espalham pelo que sobrar */
+  .p-liga .lg-cf .pgb{display:flex;flex-direction:column}
+  .p-liga .lg-cf .liga-m{flex:1;display:flex;flex-direction:column}
+  .p-liga .liga-m .lstrip{flex:1}
+  .p-liga .liga-m .lm{display:flex;flex-direction:column}
+  .p-liga .liga-m .lm .mlist{flex:1;grid-auto-rows:1fr}}
 /* celular: não cabe tudo; Seq., Esta semana e Próx. saem (os confrontos da semana estão logo abaixo) */
 @media (max-width:820px){.p-liga .stt th:nth-child(n+5):nth-child(-n+7),.p-liga .stt td:nth-child(n+5):nth-child(-n+7){display:none}.pgh .pghn{float:none;display:block;margin-top:4px}}
 /* tela média-baixa (ex.: Chrome num monitor 1080): confrontos mais justos; o aviso da linha de corte sai (continua no "Playoffs" ao passar o mouse) */
