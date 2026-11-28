@@ -315,7 +315,7 @@ html,body{height:100%;overflow:hidden}
 .mk-g{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .mk-gb{display:block;width:100%;height:8px;border-radius:4px;background:var(--inset);overflow:hidden}
 .mk-gb i{display:block;height:100%;background:var(--good);border-radius:4px}
-.mk-d .tfc i.up{color:var(--good);background:#16a34a1a}.mk-d .tfc i.dn{color:var(--bad);background:#dc26261a}
+.mk-d .tfc i.up{color:var(--good);background:#16a34a1a}.mk-d .tfc i.dn{color:var(--bad);background:#dc26261a}.mk-d .tfc i.n{color:var(--mut)}
 .mk-g em{font-style:normal;font-size:12px;font-weight:700;color:var(--good);text-transform:uppercase;white-space:nowrap}
 .pgh .mk-tms{float:right;display:flex;gap:3px;margin:-5px -6px -5px 0}
 .mk-tms button{background:none;border:1px solid transparent;border-radius:7px;padding:2px;cursor:pointer;line-height:0}
@@ -362,6 +362,59 @@ html,body{height:100%;overflow:hidden}
 .mk-res p{margin:4px 0 0;font-size:14px;color:var(--mut);line-height:1.5;max-width:560px}.mk-res p b{color:var(--tx)}.mk-dim{color:var(--dim)}
 .mk-warn{margin-top:4px;font-size:14px;color:var(--warn);display:flex;align-items:center;gap:6px}
 @media (max-width:1199px){.mk-top{position:static;backdrop-filter:none}}
+/* PC: ocupa a tela inteira na vertical. --u = 1px numa tela de 1080 de altura e cresce em telas mais altas (nunca diminui) */
+@media (min-width:1200px){
+  .p-jog{--u:clamp(1px,.0926vh,2px)}
+  .mk-l .pgb,.mk-det .pgb{display:flex;flex-direction:column}
+  /* lista: com poucos nomes, as linhas esticam até o fim da coluna */
+  .mk-list{flex:1 0 auto;display:flex;flex-direction:column}
+  .mk-r{flex:1 0 auto;max-height:calc(120*var(--u));grid-template-columns:calc(52*var(--u)) minmax(0,1.15fr) minmax(0,1fr) calc(110*var(--u));padding:calc(8*var(--u)) 14px}
+  .mk-ph{width:calc(52*var(--u));height:calc(39*var(--u))}
+  .mk-i .nm{font-size:calc(16*var(--u))}.mk-i .mt,.mk-gv{font-size:calc(14*var(--u))}
+  .mk-d .tfc i,.mk-tag,.mk-g em{font-size:calc(12*var(--u))}.mk-gb{height:calc(8*var(--u))}
+  .mk-seg button,.mk-need button{font-size:calc(14*var(--u))}
+  /* montar a troca: cartas no meio, resultado no pé da coluna */
+  /* a área das cartas fica com a altura que sobra na coluna; a foto cresce até caber (cqh = altura dessa área) */
+  .mk-cards{flex:1 1 0;min-height:340px;container-type:size;padding:calc(16*var(--u)) 14px calc(12*var(--u))}
+  .mk-cards.multi{min-height:540px}
+  .mk-cards{--ph:clamp(110px,min(calc(100cqh - 32px - 176*var(--u)),calc((100cqh - 54px)/1.78)),460px);--ph2:clamp(72px,min(calc((100cqh - 40px - 330*var(--u))/2),calc((100cqh - 90px)/3.56)),320px)}
+  .mk-card{width:min(calc(var(--ph)*1.4),40cqw);border-radius:calc(14*var(--u))}
+  .mk-cph{height:var(--ph)}
+  /* texto da carta cresce junto com a foto */
+  .mk-card{--k:var(--ph)}.mk-cards.multi .mk-card{--k:var(--ph2)}
+  .mk-ctag,.mk-ct,.mk-cs div{font-size:max(12px,calc(var(--k)*.05))}
+  .mk-cn{font-size:max(15px,calc(var(--k)*.072))}.mk-cs b{font-size:max(15px,calc(var(--k)*.075))}
+  .mk-cn,.mk-ct{padding-left:calc(var(--k)*.05 + 4px);padding-right:calc(var(--k)*.05 + 4px)}
+  .mk-cs{padding:calc(var(--k)*.04 + 4px) 6px calc(var(--k)*.04 + 6px);row-gap:calc(var(--k)*.03)}
+  .mk-card.none{height:calc(var(--ph) + 176*var(--u));width:min(calc(var(--ph)*1.4),40cqw)}
+  .mk-cards.multi .mk-side:not(.two) .mk-cph{height:var(--ph2)}.mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.5),20cqw)}
+  .mk-cards.multi .mk-card.none{height:calc(var(--ph2) + 165*var(--u))}
+  .mk-side.two{grid-template-columns:repeat(2,minmax(0,min(calc(var(--ph2)*1.5),20cqw)))}
+  .mk-side.two .mk-cph{height:var(--ph2)}.mk-side.two .mk-cn,.mk-side.two .mk-cs b{font-size:calc(14*var(--u))}
+  .mk-tiles{gap:calc(6*var(--u));padding-bottom:calc(12*var(--u))}
+  .mk-tile{padding:calc(6*var(--u)) 2px;font-size:calc(12*var(--u))}.mk-tile b{font-size:calc(13*var(--u))}
+  .mk-avs{padding:calc(12*var(--u)) 14px}
+  .mk-av{width:calc(58*var(--u))}.mk-av small{font-size:calc(12*var(--u));max-width:calc(58*var(--u))}
+  .mk-avi{width:calc(42*var(--u));height:calc(42*var(--u))}
+  .mk-res{margin-top:auto;padding:calc(12*var(--u)) 14px}
+  .mk-v{font-size:calc(16*var(--u))}.mk-res p{font-size:calc(14*var(--u));max-width:calc(560*var(--u))}
+}
+/* PC com tela baixa (até 900 de altura): fotos dos elencos menores e menos espaço, pra caber sem rolar */
+@media (min-width:1200px) and (max-height:900px){
+  .mk-avs{padding:8px 14px;gap:10px}.mk-avs h6{margin-bottom:4px}
+  .mk-av{width:48px;padding:0}.mk-av small{max-width:48px}.mk-avi{width:32px;height:32px}
+  .mk-cards{min-height:300px;padding-top:10px;padding-bottom:8px}
+  .mk-cards{min-height:280px;--ph:clamp(80px,min(calc(100cqh - 26px - 176*var(--u)),calc((100cqh - 54px)/1.78)),300px)}
+  .mk-tiles{padding-bottom:8px}.mk-tile{padding:4px 2px}
+  .mk-res{padding:8px 14px}.mk-res p{line-height:1.4}
+  /* várias cartas: só PTS/REB/AST na carta (o resto está nos quadradinhos) */
+  .mk-cards.multi{min-height:320px;--ph2:clamp(48px,calc((100cqh - 26px - 200px)/2),130px)}
+  .mk-cards.multi .mk-cs div:nth-child(n+4){display:none}
+  .mk-cards.multi .mk-side.two{grid-template-columns:repeat(2,minmax(0,140px))}
+  .mk-cards.multi .mk-side.two .mk-card{width:auto}.mk-cards.multi .mk-side:not(.two) .mk-card{width:min(140px,100%)}
+  .mk-cards.multi .mk-cn,.mk-cards.multi .mk-cs b{font-size:13px}.mk-cards.multi .mk-ct,.mk-cards.multi .mk-cs div{font-size:12px}
+  .mk-cards.multi .mk-card.none{height:calc(var(--ph2) + 90px)}
+}
 @media (max-width:820px){
   .mk-r{grid-template-columns:44px minmax(0,1fr) 72px;grid-template-areas:"ph i g" "ph d d";gap:4px 10px;padding:8px 10px}
   .mk-ph{grid-area:ph;width:44px;height:33px;align-self:start}
@@ -2041,7 +2094,11 @@ function mktEngine(m){
     return r};
   // chance média de vencer um confronto contra os outros times (com o seu vetor v; T/ov = o time da troca com o elenco novo)
   const win=(v,T,ov)=>{let s=0,n=0;for(const o of ids){if(o===m.my)continue;s+=weekWinP(catZ(v,o===T?ov:base[o],m.catIds).map(cdf));n++}return s/n};
-  return {base,swap,ids,val,win};
+  // quanto a chance de vencer cada categoria (média contra os outros times) muda com o seu vetor novo v1
+  const catD=(v1,T,ov)=>{const out=m.catIds.map(()=>0);let n=0;for(const o of ids){if(o===m.my)continue;const z0=catZ(base[m.my],base[o],m.catIds);catZ(v1,o===T?ov:base[o],m.catIds).forEach((z,j)=>out[j]+=cdf(z)-cdf(z0[j]));n++}
+    const r=out.map((x,j)=>[x/n,m.catIds[j]]);
+    return {up:new Set(r.filter(x=>x[0]>.002).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1])),dn:new Set(r.filter(x=>x[0]<-.002).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]))}};
+  return {base,swap,ids,val,win,catD};
 }
 function marketScan(m){
   if(!m||m.mode!=='cat'||!Object.keys(S.avg).length)return null;
@@ -2068,10 +2125,10 @@ function mktGainTxt(w1,w0,nOpp,plain){
   return txt;
 }
 // +PTS −BLK: o que muda no seu time (só o que mexe mais de 3%)
-function mktChips(m,a,b){
+function mktChips(m,a,b,hl){
   return m.catIds.map(id=>{let d;if(id===19||id===20){const [mk,at]=id===19?[13,14]:[15,16];d=(b[at]?b[mk]/b[at]:0)-(a[at]?a[mk]/a[at]:0);d=d>.004?1:d<-.004?-1:0}
     else{const rel=(b[id]-a[id])/Math.max(1,Math.abs(a[id]));d=rel>.03?1:rel<-.03?-1:0;if(id===11)d=-d}
-    return d?`<i class="${d>0?'up':'dn'}">${d>0?'+':'−'}${CAT[id]}</i>`:''}).join('');
+    return d?`<i class="${!hl?(d>0?'up':'dn'):d>0&&hl.up.has(id)?'up':d<0&&hl.dn.has(id)?'dn':'n'}">${d>0?'+':'−'}${CAT[id]}</i>`:''}).join('');
 }
 const mktPh=id=>`<div class="mk-ph" data-pid="${id}"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" loading="lazy" onerror="this.remove()"></div>`;
 const mktInj=p=>p.inj&&p.inj!=='ACTIVE'&&p.inj!=='NORMAL'?`<span class="chip ${isOutP(p)?'inj':'dtd'}">${esc(injLab(p.inj))}</span>`:'';
@@ -2093,7 +2150,7 @@ function mktListHTML(m){
     const own=inf.own!=null?` · ${(+inf.own).toFixed(0)}%`:'';
     return `<div class="mk-r ${on?'on':''}" data-mkpick="${x.kind}|${x.T??''}|${p.id}|${x.give.map(g=>g.id).join(',')}">${mktPh(p.id)}
       <div class="mk-i"><div class="nm"><b data-pid="${p.id}">${esc(p.name)}</b>${mktInj(p)}${trendChip(p.id)}</div><div class="mt">${where}<span>${esc(p.pro)}${inf.pos?' · '+esc(inf.pos):''}${own}</span></div></div>
-      <div class="mk-d"><div class="mk-gv">${x.kind==='fa'?'solte':'dê'} <b>${esc(mktShort(x.give[0].name))}</b></div><div class="tfc">${mktChips(m,r.X.base[m.my],x.nMe)}</div></div>
+      <div class="mk-d"><div class="mk-gv">${x.kind==='fa'?'solte':'dê'} <b>${esc(mktShort(x.give[0].name))}</b></div><div class="tfc">${mktChips(m,r.X.base[m.my],x.nMe,r.X.catD(x.nMe,x.T,x.nT))}</div></div>
       <div class="mk-g" title="${esc(mktGainTxt(r.X.win(x.nMe,x.T,x.nT),w0,nOpp,1))}"><span class="mk-gb"><i style="width:${Math.max(6,Math.round(x.d/max*100))}%"></i></span>${x.kind==='tr'&&x.dT>=0&&x.fair>=0?'<em>boa pros dois</em>':''}</div></div>`}).join('');
   const empty=S.mkt.f==='tr'?'Nenhuma troca 1 por 1 melhora você sem piorar muito o outro time.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
   return head+(rows?`<div class="mk-list">${rows}</div><small class="swnote">Ordem: quanto o jogador melhora o seu time contra a liga, no lugar de quem ele substitui. Trocas só aparecem se o outro time não sai perdendo (no valor dos jogadores e nas categorias). Clique no nome pra ver a ficha.</small>`:`<div class="empty-feed">${empty}</div>`);
@@ -2141,9 +2198,10 @@ function mktDetailHTML(m){
   const dir=(id,b,a)=>{if(a==null||b==null)return 0;const d=a-b;if(Math.abs(d)<(pct(id)?.0005:.05))return 0;return (id===11?d<0:d>0)?1:-1};
   const actMe=mktAct(me,per);const b1=sum(actMe),a1=sum(actMe.filter(p=>!s.give.includes(p.id)).concat(getP));
   let up=0,dn=0;
+  const hl=r.X.catD(res.nMe,T?T.id:null,res.nT);
   const tiles=m.catIds.map(id=>{const d=dir(id,b1[id],a1[id]);if(d>0)up++;if(d<0)dn++;
     const dv=a1[id]!=null&&b1[id]!=null?a1[id]-b1[id]:null;const ds=dv==null||!d?'=':(dv>0?'+':'−')+(pct(id)?Math.abs(dv).toFixed(3).replace(/^0/,''):Math.abs(dv).toFixed(1));
-    return `<div class="mk-tile ${d>0?'g':d<0?'r':''}" title="Seu time (soma das médias por jogo): ${f(id,b1[id])} → ${f(id,a1[id])}"><b>${CAT[id]}</b>${ds}</div>`}).join('');
+    return `<div class="mk-tile ${d>0&&hl.up.has(id)?'g':d<0&&hl.dn.has(id)?'r':d?'n':''}" title="Seu time (soma das médias por jogo): ${f(id,b1[id])} → ${f(id,a1[id])}"><b>${CAT[id]}</b>${ds}</div>`}).join('');
   const gain=mktGainTxt(r.X.win(res.nMe,T?T.id:null,res.nT),r.X.win(r.X.base[m.my]),Object.keys(m.teams).length-1);
   const them=!T?'':res.fair<-.5?'Pra eles é pior: você leva o jogador mais valioso. <b>Difícil aceitarem.</b>'
     :res.dT<-.03?`Pra eles piora o encaixe nas categorias: <b>difícil aceitarem</b>.`
