@@ -2097,7 +2097,9 @@ function mktEngine(m){
   // quanto a chance de vencer cada categoria (média contra os outros times) muda com o seu vetor novo v1
   const catD=(v1,T,ov)=>{const out=m.catIds.map(()=>0);let n=0;for(const o of ids){if(o===m.my)continue;const z0=catZ(base[m.my],base[o],m.catIds);catZ(v1,o===T?ov:base[o],m.catIds).forEach((z,j)=>out[j]+=cdf(z)-cdf(z0[j]));n++}
     const r=out.map((x,j)=>[x/n,m.catIds[j]]);
-    return {up:new Set(r.filter(x=>x[0]>.002).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1])),dn:new Set(r.filter(x=>x[0]<-.002).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]))}};
+    // ups: da que mais melhora pra menos; dns: da que menos piora pra que mais piora
+    const ups=r.filter(x=>x[0]>.002).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]),dns=r.filter(x=>x[0]<-.002).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]).reverse();
+    return {up:new Set(ups),dn:new Set(dns),ups,dns}};
   return {base,swap,ids,val,win,catD};
 }
 function marketScan(m){
@@ -2124,12 +2126,8 @@ function mktGainTxt(w1,w0,nOpp,plain){
   const txt=`${lab}: sua chance de vencer um confronto ${!size?'fica em':d>0?'sobe de':'cai de'} ${plain?'':'<b>'}${p(w0)}${!size?'':' para '+p(w1)}${plain?'':'</b>'} (média contra os ${nOpp} times da liga).`;
   return txt;
 }
-// +PTS −BLK: o que muda no seu time (só o que mexe mais de 3%)
-function mktChips(m,a,b,hl){
-  return m.catIds.map(id=>{let d;if(id===19||id===20){const [mk,at]=id===19?[13,14]:[15,16];d=(b[at]?b[mk]/b[at]:0)-(a[at]?a[mk]/a[at]:0);d=d>.004?1:d<-.004?-1:0}
-    else{const rel=(b[id]-a[id])/Math.max(1,Math.abs(a[id]));d=rel>.03?1:rel<-.03?-1:0;if(id===11)d=-d}
-    return d?`<i class="${!hl?(d>0?'up':'dn'):d>0&&hl.up.has(id)?'up':d<0&&hl.dn.has(id)?'dn':'n'}">${d>0?'+':'−'}${CAT[id]}</i>`:''}).join('');
-}
+// +3PM +PTS −REB −BLK: as 2 que mais melhoram (da maior pra menor) e as 2 que mais pioram (da menor pra maior)
+const mktTop4=hl=>hl.ups.map(id=>`<i class="up">+${CAT[id]}</i>`).join('')+hl.dns.map(id=>`<i class="dn">−${CAT[id]}</i>`).join('');
 const mktPh=id=>`<div class="mk-ph" data-pid="${id}"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" loading="lazy" onerror="this.remove()"></div>`;
 const mktInj=p=>p.inj&&p.inj!=='ACTIVE'&&p.inj!=='NORMAL'?`<span class="chip ${isOutP(p)?'inj':'dtd'}">${esc(injLab(p.inj))}</span>`:'';
 const mktShort=n=>{const w=String(n||'').split(' ');return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n};
@@ -2150,7 +2148,7 @@ function mktListHTML(m){
     const own=inf.own!=null?` · ${(+inf.own).toFixed(0)}%`:'';
     return `<div class="mk-r ${on?'on':''}" data-mkpick="${x.kind}|${x.T??''}|${p.id}|${x.give.map(g=>g.id).join(',')}">${mktPh(p.id)}
       <div class="mk-i"><div class="nm"><b data-pid="${p.id}">${esc(p.name)}</b>${mktInj(p)}${trendChip(p.id)}</div><div class="mt">${where}<span>${esc(p.pro)}${inf.pos?' · '+esc(inf.pos):''}${own}</span></div></div>
-      <div class="mk-d"><div class="mk-gv">${x.kind==='fa'?'solte':'dê'} <b>${esc(mktShort(x.give[0].name))}</b></div><div class="tfc">${mktChips(m,r.X.base[m.my],x.nMe,r.X.catD(x.nMe,x.T,x.nT))}</div></div>
+      <div class="mk-d"><div class="mk-gv">${x.kind==='fa'?'solte':'dê'} <b>${esc(mktShort(x.give[0].name))}</b></div><div class="tfc">${mktTop4(r.X.catD(x.nMe,x.T,x.nT))}</div></div>
       <div class="mk-g" title="${esc(mktGainTxt(r.X.win(x.nMe,x.T,x.nT),w0,nOpp,1))}"><span class="mk-gb"><i style="width:${Math.max(6,Math.round(x.d/max*100))}%"></i></span>${x.kind==='tr'&&x.dT>=0&&x.fair>=0?'<em>boa pros dois</em>':''}</div></div>`}).join('');
   const empty=S.mkt.f==='tr'?'Nenhuma troca 1 por 1 melhora você sem piorar muito o outro time.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
   return head+(rows?`<div class="mk-list">${rows}</div><small class="swnote">Ordem: quanto o jogador melhora o seu time contra a liga, no lugar de quem ele substitui. Trocas só aparecem se o outro time não sai perdendo (no valor dos jogadores e nas categorias). Clique no nome pra ver a ficha.</small>`:`<div class="empty-feed">${empty}</div>`);
