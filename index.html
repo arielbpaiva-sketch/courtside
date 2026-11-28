@@ -532,8 +532,39 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .pol div{display:flex;flex-direction:column}.pol small{font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
 .pol b{font-size:32px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;font-family:var(--num)}
 .sea{padding:6px 14px 4px}.sea h5{margin:10px 0 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.sea svg{width:100%;height:auto;display:block}
-.sea .ax{font-size:12px;fill:var(--dim)}.sea .lv{font-size:12px;fill:var(--tx);font-weight:700}
+/* análise: gráficos da temporada em HTML (medidas em %, esticam com o espaço) */
+.ach{position:relative;display:flex;gap:6px;margin:2px 0 6px}
+.abars{height:170px}.apos{height:120px}
+.aby,.apy{position:relative;width:24px;flex:none}.aby{margin:18px 0 20px}.apy{margin:6px 0 22px}
+.aby span,.apy span{position:absolute;right:0;transform:translateY(-50%);font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.aby span:nth-child(1){top:0}.aby span:nth-child(2){top:50%}.aby span:nth-child(3){top:100%}
+.abcols{position:relative;flex:1;display:flex;min-width:0}
+.abmid{position:absolute;left:0;right:0;top:calc(18px + (100% - 38px) / 2);border-top:1px dashed rgb(var(--ink) / .19)}
+.abc{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.abp{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-top:18px;min-height:0}
+.abp i{position:relative;display:block;width:min(44px,70%);border-radius:3px 3px 0 0;font-style:normal}
+.abp i.w{background:var(--ta)}.abp i.l{background:var(--zero)}.abp i.cur{border:1.5px dashed var(--ta);border-bottom:0}
+.abp i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:3px;font-size:12px;color:var(--tx);white-space:nowrap}
+.abc small{height:20px;line-height:20px;font-size:12px;color:var(--dim)}
+.apw{flex:1;display:flex;flex-direction:column;min-width:0}
+.app{position:relative;flex:1;margin:6px 10px 0}
+.app svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--tx)}
+.apz{position:absolute;left:-10px;right:-10px;top:-6px;background:rgb(var(--ink) / .03);border-bottom:1px dashed rgb(var(--ink) / .33)}
+.apz em{position:absolute;right:4px;bottom:3px;font-size:12px;color:var(--dim);font-style:normal}
+.apd{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--ta);transform:translate(-50%,-50%)}
+.apx{position:relative;height:22px;margin:0 10px}.apx span{position:absolute;top:4px;transform:translateX(-50%);font-size:12px;color:var(--dim)}
+/* PC: cada caixa vira uma coluna flexível; listas e gráficos esticam pra ocupar a altura toda da tela */
+@media (min-width:1200px){
+  .p-ana .pgb{display:flex;flex-direction:column}.p-ana .pgb>*{flex:none}
+  .p-ana .pgb>.arows{flex:1 1 auto;display:grid;grid-auto-rows:minmax(min-content,1fr)}.p-ana .pgb>.arows.apl{flex-grow:.7}
+  .p-ana .pgb>.sea{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}.p-ana .sea>*{flex:none}
+  .p-ana .sea>.abars{height:auto;flex:4 1 0;min-height:120px}.p-ana .sea>.apos{height:auto;flex:2.5 1 0;min-height:90px}
+  .p-ana .sea>.afut{flex:1 0 auto;max-height:220px;grid-auto-rows:1fr}.p-ana .aft{justify-content:center}
+  .p-ana .ana-c2{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}
+  .acat.hd span{white-space:nowrap}
+}
+/* tela grande (ex.: 2560×1440): tudo 25% maior, continua ocupando a tela inteira */
+@media (min-width:2200px) and (min-height:1250px){.p-ana{zoom:1.25}}
 .sea h5 small{text-transform:none;letter-spacing:0;color:var(--dim);font-weight:400}
 .polw{display:flex!important;flex-direction:row!important;align-items:center;gap:6px}.polw b{color:var(--ta-ink)}.polsp{color:var(--ta)}.polsp svg.spark{margin-left:0}
 /* análise: o que falta (uma casinha por semana) */
@@ -549,7 +580,7 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .acat.hd,.avt.hd,.avs.hd{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);padding-top:8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
 .abar{height:10px;border-radius:5px;background:rgb(var(--ink) / 0.07);overflow:hidden}.abar i{display:block;height:100%;background:var(--ta);border-radius:5px}
 .acn{font-variant-numeric:tabular-nums;font-family:var(--num);text-align:right}.acn b{color:var(--tx)}
-.atg{justify-self:start;min-width:0}
+.atg{justify-self:start;min-width:0}.acat .hs2{grid-column:span 2}
 .tg.warn{background:#d977061f;color:var(--warn)}
 /* análise: contra cada time */
 .avt{display:grid;grid-template-columns:minmax(0,1fr) 48px 96px 50px;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair);font-size:14px;color:var(--mut);cursor:pointer}
@@ -573,7 +604,9 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .p-ana .trp{margin:0 8px}
 /* tela média/baixa (ex.: 1366×768): linhas mais justas e as duas caixas do meio dividem a altura */
 @media (min-width:1200px) and (max-height:900px){.acat,.avt{padding-top:4px;padding-bottom:4px}.avs{padding-top:3px;padding-bottom:3px}
-  .p-ana .ana-c2{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}.p-ana .pol{gap:16px;padding:10px 16px}.p-ana .pol b{font-size:26px}.p-ana .swnote{font-size:13px}}
+  .p-ana .pol{gap:16px;padding:10px 16px}.p-ana .pol b{font-size:26px}.p-ana .swnote{font-size:13px}}
+/* tela baixa: some o rodapé explicativo (as explicações ficam nos balões ao passar o mouse) e os jogadores do adversário ficam numa linha só cada */
+@media (min-width:1200px) and (max-height:860px){.p-ana .swnote{display:none}.p-ana .apl .trp{padding:2px 6px}.p-ana .apl .trp>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-ana .apl .trp small{display:inline;margin-left:8px}.p-ana .aoh{padding-top:6px}.p-ana .aotg{padding-top:8px}.p-ana .aoh5{margin-top:8px}}
 @media (max-width:560px){.acat{grid-template-columns:40px minmax(30px,1fr) 34px 46px;row-gap:4px}.acat .rkc{justify-self:center}.atg{grid-column:2/-1}.atg:empty{display:none}
   .avt{grid-template-columns:minmax(0,1fr) 38px 74px 42px;gap:6px;padding:6px 12px}.avs{grid-template-columns:40px 28px minmax(40px,1fr) 28px 58px;gap:6px;padding:5px 12px}}
 /* ===== ficha do jogador / comparar ===== */
@@ -915,7 +948,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .pgb{overflow-x:auto;overflow-y:visible;max-height:none}
   .tcg{grid-template-columns:1fr}
   /* Análise: casinhas das semanas quebram em mais linhas; etiqueta da categoria vai pra linha de baixo no celular */
-  .afut{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.p-ana .sea svg{max-width:640px}
+  .afut{grid-template-columns:repeat(auto-fill,minmax(56px,1fr))}.p-ana .ach{max-width:680px}
   /* janelas */
   .modal.pcard{max-height:94vh}
   .cmph{grid-template-columns:1fr}.cmph>div+div{border-left:0;border-top:1px solid var(--line)}
@@ -1709,8 +1742,8 @@ function anaCatsHTML(m){
     else if(punt)tag='<span class="tg punt" title="Abrir mão (punt) = desistir de uma categoria que você quase sempre perde e montar o time pra ganhar as outras">abrir mão?</span>';
     return {id,o,rk,sc,tag,cls:rk==null?'':good?'rtop':bad?'rbot':'rmid'}});
   rows.sort((a,b)=>b.sc-a.sc||(a.rk||99)-(b.rk||99));
-  return `<div class="acat hd"><span>Cat.</span><span>semanas vencidas</span><span></span><span>elenco</span><span></span></div>`+
-    rows.map(x=>`<div class="acat" title="${CAT[x.id]}: ${x.o.w} vitória${x.o.w===1?'':'s'}, ${x.o.l} derrota${x.o.l===1?'':'s'}${x.o.t?`, ${x.o.t} empate${x.o.t===1?'':'s'}`:''}${x.rk?` · elenco ${x.rk}º de ${nt} na liga`:''}"><b>${CAT[x.id]}</b><span class="abar"><i style="width:${Math.round(x.sc*100)}%"></i></span><span class="acn"><b>${x.o.w}</b>/${n}</span><span class="rkc ${x.cls}">${x.rk?x.rk+'º':'–'}</span><span class="atg">${x.tag}</span></div>`).join('')+
+  return `<div class="acat hd" title="Semanas vencidas: em quantas das ${n} semanas encerradas você ganhou a categoria. Elenco: posição do seu elenco na liga pela média da temporada (1º é o melhor; em TO, menos é melhor)."><span>Cat.</span><span class="hs2">semanas vencidas</span><span>elenco</span><span></span></div>`+
+    `<div class="arows">`+rows.map(x=>`<div class="acat" title="${CAT[x.id]}: ${x.o.w} vitória${x.o.w===1?'':'s'}, ${x.o.l} derrota${x.o.l===1?'':'s'}${x.o.t?`, ${x.o.t} empate${x.o.t===1?'':'s'}`:''}${x.rk?` · elenco ${x.rk}º de ${nt} na liga`:''}"><b>${CAT[x.id]}</b><span class="abar"><i style="width:${Math.round(x.sc*100)}%"></i></span><span class="acn"><b>${x.o.w}</b>/${n}</span><span class="rkc ${x.cls}">${x.rk?x.rk+'º':'–'}</span><span class="atg">${x.tag}</span></div>`).join('')+`</div>`+
     `<small class="swnote">Semanas vencidas: em quantas das ${n} semanas encerradas você ganhou a categoria. Elenco: posição do seu elenco na liga pela média da temporada (1º é o melhor; em TO, menos é melhor).</small>`;
 }
 // contra cada time: o que já aconteceu e a chance no que falta
@@ -1720,8 +1753,8 @@ function anaVsHTML(m,po){
     const nx=(m.fut||[]).filter(x=>x.mp>=m.curMp&&((x.h===m.my&&x.a===t.id)||(x.a===m.my&&x.h===t.id))).map(x=>x.mp).sort((a,b)=>a-b);
     const ps=(po?.dec||[]).filter(d=>d.opp===t.id).map(d=>d.mp===m.curMp&&wk!=null?wk:d.pWin);
     return {t,h,nx,p:ps.length?ps.reduce((s,x)=>s+x,0)/ps.length:null}}).sort((a,b)=>(a.nx[0]??999)-(b.nx[0]??999));
-  return `<div class="avt hd"><span>Time</span><span>já foi</span><span>próximas</span><span>chance</span></div>`+
-    rows.map(({t,h,nx,p})=>`<div class="avt" data-tid="${t.id}"><span class="dtn">${lgHTML(t,20)}<span>${esc(t.name)}</span>${t.id===riv?'<span class="tg rival" title="Quem você mais enfrentou com placar apertado">rival</span>':''}</span><span>${h.games.length?`<b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b>`:'<span class="dimt">–</span>'}</span><span>${nx.length?nx.map(k=>k===m.curMp?'<b>agora</b>':'S'+k).join(', '):'<span class="dimt">–</span>'}</span><span class="apc ${anaPc(p)}">${p==null?'–':pct0(p)}</span></div>`).join('')+
+  return `<div class="avt hd" title="Já foi: seus confrontos contra o time nesta temporada. Chance: sua chance média de vencer os confrontos que faltam contra ele."><span>Time</span><span>já foi</span><span>próximas</span><span>chance</span></div>`+
+    `<div class="arows">`+rows.map(({t,h,nx,p})=>`<div class="avt" data-tid="${t.id}"><span class="dtn">${lgHTML(t,20)}<span>${esc(t.name)}</span>${t.id===riv?'<span class="tg rival" title="Quem você mais enfrentou com placar apertado">rival</span>':''}</span><span>${h.games.length?`<b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b>`:'<span class="dimt">–</span>'}</span><span>${nx.length?nx.map(k=>k===m.curMp?'<b>agora</b>':'S'+k).join(', '):'<span class="dimt">–</span>'}</span><span class="apc ${anaPc(p)}">${p==null?'–':pct0(p)}</span></div>`).join('')+`</div>`+
     `<small class="swnote">Já foi: seus confrontos contra o time nesta temporada. Chance: sua chance média de vencer os confrontos que faltam contra ele.</small>`;
 }
 // relatório do adversário: você × ele por categoria (posição dos elencos na liga)
@@ -1742,11 +1775,11 @@ function anaOppHTML(m,po){
     const list=k=>rows.filter(x=>x.e===k).map(x=>CAT[x.id]).join(', ')||'nenhuma';
     const w=k=>Math.round((nt+1-k)/nt*100);
     cmp=`<p class="aol"><b class="ka">Vantagem sua:</b> ${list('me')} · <b class="kb">dele:</b> ${list('op')}${rows.some(x=>x.e==='eq')?` · <b>parelho:</b> ${list('eq')}`:''}</p>
-      <div class="avs hd"><span>Cat.</span><span>você</span><span></span><span>ele</span><span></span></div>`+
-      rows.map(x=>`<div class="avs" title="${CAT[x.id]}: seu elenco é ${x.a}º e o dele ${x.b}º na liga"><b>${CAT[x.id]}</b><span class="avr">${x.a}º</span><span class="abf"><span><i class="ka" style="width:${w(x.a)}%"></i></span><span><i class="kb" style="width:${w(x.b)}%"></i></span></span><span class="avr">${x.b}º</span><span class="ave ${x.e}">${x.e==='me'?'você':x.e==='op'?'ele':'parelho'}</span></div>`).join('')+
+      <div class="avs hd" title="Posição de cada elenco na liga em cada categoria, pela média da temporada. Barra maior = elenco mais forte na categoria."><span>Cat.</span><span>você</span><span></span><span>ele</span><span></span></div>`+
+      `<div class="arows">`+rows.map(x=>`<div class="avs" title="${CAT[x.id]}: seu elenco é ${x.a}º e o dele ${x.b}º na liga"><b>${CAT[x.id]}</b><span class="avr">${x.a}º</span><span class="abf"><span><i class="ka" style="width:${w(x.a)}%"></i></span><span><i class="kb" style="width:${w(x.b)}%"></i></span></span><span class="avr">${x.b}º</span><span class="ave ${x.e}">${x.e==='me'?'você':x.e==='op'?'ele':'parelho'}</span></div>`).join('')+`</div>`+
       `<small class="swnote">Posição de cada elenco na liga em cada categoria, pela média da temporada. Barra maior = elenco mais forte na categoria.</small>`}
   const tops=(op.roster||[]).filter(p=>p.slotId!==13).map(p=>({p,v:formIdx(avgOf(p))})).sort((a,b)=>b.v-a.v).slice(0,4);
-  const pl=hasAvg?`<h5 class="aoh5">Principais jogadores</h5>${tops.map(({p})=>{const a=avgOf(p)||{};return `<div class="trp" data-pid="${p.id}"><span>${esc(p.name)}<small>${esc(p.pro)} · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST${isOutP(p)?' · OUT':''}</small></span>${trendChip(p.id)}</div>`}).join('')}`:'';
+  const pl=hasAvg?`<h5 class="aoh5">Principais jogadores</h5><div class="arows apl">${tops.map(({p})=>{const a=avgOf(p)||{};return `<div class="trp" data-pid="${p.id}"><span>${esc(p.name)}<small>${esc(p.pro)} · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST${isOutP(p)?' · OUT':''}</small></span>${trendChip(p.id)}</div>`}).join('')}</div>`:'';
   return seg+head+cmp+pl;
 }
 function rankHTML(m){
@@ -1877,7 +1910,7 @@ function anaLeftHTML(m,po){
   const ds=po.dec.slice().sort((a,b)=>b.delta-a.delta);const flat=ds[0].delta-ds[ds.length-1].delta<.03;
   const hot=new Set(flat?[]:ds.slice(0,3).map(d=>d.mp));const avg=po.dec.reduce((s,d)=>s+d.delta,0)/po.dec.length;
   return `<h5>O que falta <small>· ${po.left} semana${po.left===1?'':'s'} até a ${po.reg} · cada vitória vale ~+${Math.round(avg*100)} na sua chance de playoff</small></h5>
-    <div class="afut">${po.dec.map(d=>{const t=m.teams[d.opp];const p=pw(d);
+    <div class="afut" title="Sua chance de vencer cada semana: verde = você é favorito, vermelho = mais difícil. Passe o mouse numa casinha pra ver quanto ela mexe na chance de playoff.">${po.dec.map(d=>{const t=m.teams[d.opp];const p=pw(d);
       return `<div class="aft ${anaPc(p)} ${hot.has(d.mp)?'hot':''} ${d.mp===m.curMp?'now':''}" data-tid="${d.opp}" title="Semana ${d.mp} contra ${esc(t?.name||'')}: chance de vencer ${pct0(p)} · se vencer, playoff ${pct0(d.ifW)}; se perder, ${pct0(d.ifL)}"><small>${d.mp===m.curMp?'agora':'S'+d.mp}</small>${lgHTML(t||{},26)}<b>${pct0(p)}</b></div>`}).join('')}</div>
     <small class="swnote">Sua chance de vencer cada semana: verde = você é favorito, vermelho = mais difícil. ${flat?'Por enquanto nenhuma semana pesa mais que outra; perto do fim, as que mais mexem na sua chance de playoff ganham borda.':'As casinhas com borda são as semanas que mais mexem na sua chance de playoff.'}</small>`;
 }
@@ -1894,30 +1927,23 @@ function seasonHTML(m,po){
   const done=[...new Set(Object.values(m.hist||{}).flat().map(x=>x.mp))].sort((a,b)=>a-b);
   for(const k of done){for(const i of ids){const r=(m.hist[i]||[]).find(x=>x.mp===k);if(!r)continue;cum[i].w+=r.w>r.l?1:r.w===r.l?.5:0;cum[i].pf+=r.w}
     const order=ids.slice().sort((a,b)=>cum[b].w-cum[a].w||cum[b].pf-cum[a].pf);pos.push({mp:k,p:order.indexOf(m.my)+1})}
-  const W=560,Hb=136;const bw=Math.min(44,(W-40)/Math.max(1,bars.length)-8);
-  const X=i=>30+i*((W-40)/Math.max(1,bars.length))+((W-40)/Math.max(1,bars.length)-bw)/2,Yb=v=>Hb-22-(v/nc)*(Hb-40);
-  const half=Yb(nc/2);
-  const barSVG=bars.length?`<svg viewBox="0 0 ${W} ${Hb}"><line x1="26" x2="${W-6}" y1="${half}" y2="${half}" stroke="currentColor" stroke-opacity="0.19" stroke-dasharray="3 3"/>
-    <text x="2" y="${Yb(nc)+4}" class="ax">${nc}</text><text x="2" y="${half+4}" class="ax">${(nc/2).toString().replace('.',',')}</text><text x="2" y="${Yb(0)+4}" class="ax">0</text>
-    ${bars.map((b,i)=>{const y=Yb(b.w),h=Yb(0)-y;const t=m.teams[b.opp];
-      return `<g><title>Semana ${b.mp} contra ${esc(t?.name||'')}: ${b.w}-${b.l}${b.res==='cur'?' (em andamento)':''}</title>
-        <rect x="${X(i)}" y="${y}" width="${bw}" height="${Math.max(1,h)}" rx="2" style="fill:${b.res==='W'?'var(--ta)':b.res==='cur'?'none;stroke:var(--ta)':'var(--zero)'}" ${b.res==='cur'?'stroke-dasharray="3 2"':''}/>
-        <text x="${X(i)+bw/2}" y="${y-5}" text-anchor="middle" class="lv">${b.w}-${b.l}</text>
-        <text x="${X(i)+bw/2}" y="${Hb-6}" text-anchor="middle" class="ax">${b.res==='cur'?'agora':'S'+b.mp}</text></g>`}).join('')}</svg>`:'<div class="empty-feed">Nenhuma semana encerrada ainda.</div>';
-  const Hp=104,Xp=i=>30+(pos.length>1?i*((W-50)/(pos.length-1)):(W-50)/2),Yp=p=>10+(p-1)/(Math.max(2,nt)-1)*(Hp-32);
-  const cut=m.po?.n||4;
-  const posSVG=pos.length?`<svg viewBox="0 0 ${W} ${Hp}"><rect x="26" y="${Yp(1)-6}" width="${W-30}" height="${Yp(cut)+((Yp(cut+1)-Yp(cut))/2)-Yp(1)+6}" fill="currentColor" fill-opacity="0.03"/>
-    <line x1="26" x2="${W-4}" y1="${(Yp(cut)+Yp(cut+1))/2}" y2="${(Yp(cut)+Yp(cut+1))/2}" stroke="currentColor" stroke-opacity="0.33" stroke-dasharray="3 3"/>
-    <text x="${W-6}" y="${(Yp(cut)+Yp(cut+1))/2-4}" text-anchor="end" class="ax">zona de playoff</text>
-    ${[1,cut,nt].map(p=>`<text x="2" y="${Yp(p)+4}" class="ax">${p}º</text>`).join('')}
-    <path d="${pos.map((q,i)=>(i?'L':'M')+Xp(i).toFixed(1)+' '+Yp(q.p).toFixed(1)).join(' ')}" fill="none" stroke="currentColor" stroke-width="2"/>
-    ${pos.map((q,i)=>`<circle cx="${Xp(i)}" cy="${Yp(q.p)}" r="3.5" style="fill:var(--ta)"><title>Semana ${q.mp}: ${q.p}º</title></circle><text x="${Xp(i)}" y="${Hp-6}" text-anchor="middle" class="ax">S${q.mp}</text>`).join('')}</svg>`:'';
+  // os dois gráficos são HTML com medidas em %: esticam pra ocupar o espaço que a tela der
+  const barH=bars.length?`<div class="ach abars"><div class="aby"><span>${nc}</span><span>${(nc/2).toString().replace('.',',')}</span><span>0</span></div>
+    <div class="abcols"><i class="abmid"></i>${bars.map(b=>{const t=m.teams[b.opp];
+      return `<div class="abc" title="Semana ${b.mp} contra ${esc(t?.name||'')}: ${b.w}-${b.l}${b.res==='cur'?' (em andamento)':''}"><div class="abp"><i class="${b.res==='W'?'w':b.res==='cur'?'cur':'l'}" style="height:${Math.max(1,b.w/nc*100).toFixed(1)}%"><b>${b.w}-${b.l}</b></i></div><small>${b.res==='cur'?'agora':'S'+b.mp}</small></div>`}).join('')}</div></div>`
+    :'<div class="empty-feed">Nenhuma semana encerrada ainda.</div>';
+  const cut=m.po?.n||4;const Y=p=>((p-1)/(Math.max(2,nt)-1)*100).toFixed(2),Xq=i=>(pos.length>1?i/(pos.length-1)*100:50).toFixed(2);
+  const posH=pos.length?`<div class="ach apos"><div class="apy">${[1,cut,nt].map(p=>`<span style="top:${Y(p)}%">${p}º</span>`).join('')}</div>
+    <div class="apw"><div class="app"><i class="apz" style="height:calc(${((cut-.5)/(Math.max(2,nt)-1)*100).toFixed(2)}% + 6px)"><em>zona de playoff</em></i>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${pos.map((q,i)=>(i?'L':'M')+Xq(i)+' '+Y(q.p)).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+      ${pos.map((q,i)=>`<i class="apd" style="left:${Xq(i)}%;top:${Y(q.p)}%" title="Semana ${q.mp}: ${q.p}º"></i>`).join('')}</div>
+      <div class="apx">${pos.map((q,i)=>`<span style="left:${Xq(i)}%">S${q.mp}</span>`).join('')}</div></div></div>`:'';
   const me=po?.teams[m.my];const rec=m.teams[m.my]?.record||{};
   // chance de vencer a semana: mais um número no topo, com a linhazinha quando já tem mais de 1h de histórico
   const wk=anaWeekP(m);const wp=wphLoad();
   const wkK=wk!=null?`<div><small>esta semana</small><span class="polw"><b>${pct0(wk)}</b>${wp.length>1&&wp[wp.length-1].t-wp[0].t>3600*1000?`<span class="polsp">${lineSVG(wp,96,30,true)}</span>`:''}</span></div>`:'';
   const head=`<div class="pol"><div><small>campanha</small><b>${rec.wins||0}-${rec.losses||0}${rec.ties?'-'+rec.ties:''}</b></div>${me?`<div><small>chance de playoff</small><b>${pct0(me.p)}</b></div><div><small>posição média no fim</small><b>${me.seed.toFixed(1).replace('.',',')}º</b></div><div><small>1º lugar</small><b>${pct0(me.top)}</b></div>`:'<div><small>chance de playoff</small><span class="dimt">aguardando médias…</span></div>'}${wkK}</div>`;
-  return head+`<div class="sea"><h5>Categorias vencidas por semana</h5>${barSVG}${posSVG?`<h5>Sua posição na classificação</h5>${posSVG}`:''}${anaLeftHTML(m,po)}</div>`+
+  return head+`<div class="sea"><h5>Categorias vencidas por semana</h5>${barH}${posH?`<h5>Sua posição na classificação</h5>${posH}`:''}${anaLeftHTML(m,po)}</div>`+
     (po?`<small class="swnote">A chance de playoff simula ${po.N.toLocaleString('pt-BR')} vezes as ${po.left} semanas que faltam, com a força dos elencos pela média da temporada. Passam ${po.n} pros playoffs.</small>`:'');
 }
 
