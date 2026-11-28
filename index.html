@@ -305,16 +305,16 @@ html,body{height:100%;overflow:hidden}
 .mk-i .nm{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
 .mk-i .nm b{overflow:hidden;text-overflow:ellipsis}
 .mk-r .nm b:hover,.mk-who b[data-pid]:hover{text-decoration:underline;text-underline-offset:3px}
-.mk-i .mt{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px;white-space:nowrap;overflow:hidden}
-.mk-i .mt>span:last-child{overflow:hidden;text-overflow:ellipsis}
+.mk-i .mt{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px;white-space:nowrap;overflow:hidden;flex-wrap:nowrap}
+.mk-i .mt>span:last-child{flex:none}
 .mk-tag{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:3px;padding:0 5px;background:#16a34a1f;color:var(--good);flex:none}
 .mk-tag.wv{background:#d977061f;color:var(--warn)}
-.mk-tm{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:170px;color:var(--tx);font-weight:600;flex:none}
+.mk-tm{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:170px;color:var(--tx);font-weight:600;flex:0 1 auto}
 .mk-tm>span{overflow:hidden;text-overflow:ellipsis}
 .mk-gv{font-size:14px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}.mk-gv b{color:var(--tx)}
-.mk-g{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
-.mk-gb{display:block;width:100%;height:8px;border-radius:4px;background:var(--inset);overflow:hidden}
-.mk-gb i{display:block;height:100%;background:var(--good);border-radius:4px}
+.mk-g{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.mk-gn{font-size:20px;font-weight:800;color:var(--good);font-family:var(--num);line-height:1.1;font-variant-numeric:tabular-nums}
+.mk-g small{font-size:12px;color:var(--dim);white-space:nowrap}
 .mk-d .tfc i.up{color:var(--good);background:#16a34a1a}.mk-d .tfc i.dn{color:var(--bad);background:#dc26261a}.mk-d .tfc i.n{color:var(--mut)}
 .mk-g em{font-style:normal;font-size:12px;font-weight:700;color:var(--good);text-transform:uppercase;white-space:nowrap}
 .pgh .mk-tms{float:right;display:flex;gap:3px;margin:-5px -6px -5px 0}
@@ -366,18 +366,20 @@ html,body{height:100%;overflow:hidden}
 @media (min-width:1200px){
   .p-jog{--u:clamp(1px,.0926vh,2px)}
   .mk-l .pgb,.mk-det .pgb{display:flex;flex-direction:column}
-  /* lista: com poucos nomes, as linhas esticam até o fim da coluna */
-  .mk-list{flex:1 0 auto;display:flex;flex-direction:column}
-  .mk-r{flex:1 0 auto;max-height:calc(120*var(--u));grid-template-columns:calc(52*var(--u)) minmax(0,1.15fr) minmax(0,1fr) calc(110*var(--u));padding:calc(8*var(--u)) 14px}
+  /* lista: altura da linha vem só da altura da tela (cabem ~12 linhas), igual pra qualquer filtro */
+  .mk-r{min-height:calc((100vh - 110px - 120*var(--u))/12);grid-template-columns:calc(52*var(--u)) minmax(0,1.15fr) minmax(0,1fr) calc(110*var(--u));padding:calc(8*var(--u)) 14px}
   .mk-ph{width:calc(52*var(--u));height:calc(39*var(--u))}
   .mk-i .nm{font-size:calc(16*var(--u))}.mk-i .mt,.mk-gv{font-size:calc(14*var(--u))}
-  .mk-d .tfc i,.mk-tag,.mk-g em{font-size:calc(12*var(--u))}.mk-gb{height:calc(8*var(--u))}
+  .mk-d .tfc i,.mk-tag,.mk-g em,.mk-g small{font-size:calc(12*var(--u))}.mk-gn{font-size:calc(20*var(--u))}
   .mk-seg button,.mk-need button{font-size:calc(14*var(--u))}
   /* montar a troca: cartas no meio, resultado no pé da coluna */
-  /* a área das cartas fica com a altura que sobra na coluna; a foto cresce até caber (cqh = altura dessa área) */
-  .mk-cards{flex:1 1 0;min-height:340px;container-type:size;padding:calc(16*var(--u)) 14px calc(12*var(--u))}
-  .mk-cards.multi{min-height:540px}
-  .mk-cards{--ph:clamp(110px,min(calc(100cqh - 32px - 176*var(--u)),calc((100cqh - 54px)/1.78)),460px);--ph2:clamp(72px,min(calc((100cqh - 40px - 330*var(--u))/2),calc((100cqh - 90px)/3.56)),320px)}
+  /* o tamanho das cartas vem só da altura da tela (--A = espaço que sobra pras cartas, estimado), então não muda
+     de um jogador pro outro; a área das cartas estica pra preencher e centraliza */
+  .mk-cards{flex:1 0 auto;container-type:inline-size;padding:calc(16*var(--u)) 14px calc(12*var(--u));--A:calc(100vh - 200px - 300*var(--u))}
+  .mk-cards{--ph:clamp(110px,min(calc(var(--A) - 32px - 176*var(--u)),calc((var(--A) - 54px)/1.78)),460px);--ph2:clamp(72px,min(calc((var(--A) - 40px - 330*var(--u))/2),calc((var(--A) - 90px)/3.56)),320px)}
+  /* elencos e resultado com altura fixa (2 fileiras de fotos, 3 linhas de texto), pra não empurrar as cartas */
+  .mk-avs{min-height:calc(142*var(--u) + 38px);align-content:start}
+  .mk-res{min-height:calc(112*var(--u))}
   .mk-card{width:min(calc(var(--ph)*1.4),40cqw);border-radius:calc(14*var(--u))}
   .mk-cph{height:var(--ph)}
   /* texto da carta cresce junto com a foto */
@@ -386,9 +388,9 @@ html,body{height:100%;overflow:hidden}
   .mk-cn{font-size:max(15px,calc(var(--k)*.072))}.mk-cs b{font-size:max(15px,calc(var(--k)*.075))}
   .mk-cn,.mk-ct{padding-left:calc(var(--k)*.05 + 4px);padding-right:calc(var(--k)*.05 + 4px)}
   .mk-cs{padding:calc(var(--k)*.04 + 4px) 6px calc(var(--k)*.04 + 6px);row-gap:calc(var(--k)*.03)}
-  .mk-card.none{height:calc(var(--ph) + 176*var(--u));width:min(calc(var(--ph)*1.4),40cqw)}
+  .mk-card.none{height:calc(var(--ph) + max(190*var(--u),var(--ph)*.745 + 50px));width:min(calc(var(--ph)*1.4),40cqw)}
   .mk-cards.multi .mk-side:not(.two) .mk-cph{height:var(--ph2)}.mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.5),20cqw)}
-  .mk-cards.multi .mk-card.none{height:calc(var(--ph2) + 165*var(--u))}
+  .mk-cards.multi .mk-card.none{height:calc(var(--ph2) + max(165*var(--u),var(--ph2)*.745 + 50px))}
   .mk-side.two{grid-template-columns:repeat(2,minmax(0,min(calc(var(--ph2)*1.5),20cqw)))}
   .mk-side.two .mk-cph{height:var(--ph2)}.mk-side.two .mk-cn,.mk-side.two .mk-cs b{font-size:calc(14*var(--u))}
   .mk-tiles{gap:calc(6*var(--u));padding-bottom:calc(12*var(--u))}
@@ -403,12 +405,13 @@ html,body{height:100%;overflow:hidden}
 @media (min-width:1200px) and (max-height:900px){
   .mk-avs{padding:8px 14px;gap:10px}.mk-avs h6{margin-bottom:4px}
   .mk-av{width:48px;padding:0}.mk-av small{max-width:48px}.mk-avi{width:32px;height:32px}
-  .mk-cards{min-height:300px;padding-top:10px;padding-bottom:8px}
-  .mk-cards{min-height:280px;--ph:clamp(80px,min(calc(100cqh - 26px - 176*var(--u)),calc((100cqh - 54px)/1.78)),300px)}
+  .mk-cards{padding-top:10px;padding-bottom:8px;--A:calc(100vh - 445px)}
+  .mk-cards{--ph:clamp(80px,min(calc(var(--A) - 26px - 176*var(--u)),calc((var(--A) - 54px)/1.78)),300px)}
+  .mk-avs{min-height:142px}.mk-res{min-height:97px}
   .mk-tiles{padding-bottom:8px}.mk-tile{padding:4px 2px}
   .mk-res{padding:8px 14px}.mk-res p{line-height:1.4}
   /* várias cartas: só PTS/REB/AST na carta (o resto está nos quadradinhos) */
-  .mk-cards.multi{min-height:320px;--ph2:clamp(48px,calc((100cqh - 26px - 200px)/2),130px)}
+  .mk-cards.multi{--ph2:clamp(48px,calc((var(--A) - 26px - 200px)/2),130px)}
   .mk-cards.multi .mk-cs div:nth-child(n+4){display:none}
   .mk-cards.multi .mk-side.two{grid-template-columns:repeat(2,minmax(0,140px))}
   .mk-cards.multi .mk-side.two .mk-card{width:auto}.mk-cards.multi .mk-side:not(.two) .mk-card{width:min(140px,100%)}
@@ -418,7 +421,7 @@ html,body{height:100%;overflow:hidden}
 @media (max-width:820px){
   .mk-r{grid-template-columns:44px minmax(0,1fr) 72px;grid-template-areas:"ph i g" "ph d d";gap:4px 10px;padding:8px 10px}
   .mk-ph{grid-area:ph;width:44px;height:33px;align-self:start}
-  .mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}
+  .mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}.mk-g small{display:none}
   .mk-tm{max-width:130px}
   .mk-top{padding:8px 10px}.mk-seg button{padding:4px 9px}
   .pgh .mk-tms{float:none;margin:8px 0 0;flex-wrap:wrap}
@@ -2115,7 +2118,9 @@ function marketScan(m){
     for(const q of mktAct(m.teams[T],per)){let best=null;
       for(const p of mine){const r=X.swap(T,[p],[q]);if(r.d<.02||r.dT<-.03||r.fair<-.5)continue;if(!best||r.d>best.d)best={...r,give:[p]}}
       if(best)list.push({kind:'tr',T,p:q,...best})}}
-  list.sort((a,b)=>b.d-a.d);
+  // wg = quanto sobe a chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem é por ele
+  const w0=X.win(X.base[m.my]);for(const x of list)x.wg=X.win(x.nMe,x.T,x.nT)-w0;
+  list.sort(S.mkt.need.size?(a,b)=>b.d-a.d:(a,b)=>b.wg-a.wg);
   const res={list,X};S.mktCache={key,fa:S.fa,res};return res;
 }
 // ganho em palavras: tamanho (pequeno/médio/grande) + chance de vencer um confronto antes → depois
@@ -2140,18 +2145,20 @@ function mktListHTML(m){
   const head=`<div class="mk-top"><div class="mk-bar">${seg('f',[['all',`Todos <small>${r.list.length}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]])}${seg('per',[['season','Temporada'],['l15','Últimos 15 dias']])}</div>
     <div class="mk-need"><span title="As categorias marcadas pesam o dobro na ordem da lista. O número é a sua posição na liga em cada uma.">Preciso de</span>${m.catIds.map(id=>`<button class="${S.mkt.need.has(id)?'on':''}" data-need="${id}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${S.mkt.need.has(id)?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}<small>${rk[id]?rk[id]+'º':''}</small></button>`).join('')}</div></div>`;
   const list=r.list.filter(x=>S.mkt.f==='all'||x.kind===S.mkt.f).slice(0,40);
-  const max=Math.max(...list.map(x=>x.d),.01);const s=S.mkt.sel||S.mkt.auto;
+  const s=S.mkt.sel||S.mkt.auto;
   const w0=r.X.win(r.X.base[m.my]),nOpp=Object.keys(m.teams).length-1;
   const rows=list.map(x=>{const p=x.p,inf=mktInfo(p)||{},t=x.kind==='tr'?m.teams[x.T]:null;
+    // ganho em pontos de porcentagem na chance de vencer um confronto
+    const w1=w0+x.wg,v=x.wg*100,gn=(v>=0?'+':'−')+(Math.abs(v)>=10?Math.round(Math.abs(v)):Math.abs(v).toFixed(1).replace('.',','))+'%';
     const on=s&&s.kind===x.kind&&(s.T??null)===(x.T??null)&&s.get.length===1&&s.get[0]===p.id;
     const where=t?`<span class="mk-tm" title="${esc(t.name)}">${lgHTML(t,16)}<span>${esc(t.name)}</span></span>`:`<span class="mk-tag ${p.status==='WAIVERS'?'wv':''}">${p.status==='WAIVERS'?'waiver':'livre'}</span>`;
     const own=inf.own!=null?` · ${(+inf.own).toFixed(0)}%`:'';
     return `<div class="mk-r ${on?'on':''}" data-mkpick="${x.kind}|${x.T??''}|${p.id}|${x.give.map(g=>g.id).join(',')}">${mktPh(p.id)}
       <div class="mk-i"><div class="nm"><b data-pid="${p.id}">${esc(p.name)}</b>${mktInj(p)}${trendChip(p.id)}</div><div class="mt">${where}<span>${esc(p.pro)}${inf.pos?' · '+esc(inf.pos):''}${own}</span></div></div>
       <div class="mk-d"><div class="mk-gv">${x.kind==='fa'?'solte':'dê'} <b>${esc(mktShort(x.give[0].name))}</b></div><div class="tfc">${mktTop4(r.X.catD(x.nMe,x.T,x.nT))}</div></div>
-      <div class="mk-g" title="${esc(mktGainTxt(r.X.win(x.nMe,x.T,x.nT),w0,nOpp,1))}"><span class="mk-gb"><i style="width:${Math.max(6,Math.round(x.d/max*100))}%"></i></span>${x.kind==='tr'&&x.dT>=0&&x.fair>=0?'<em>boa pros dois</em>':''}</div></div>`}).join('');
+      <div class="mk-g" title="${esc(mktGainTxt(w1,w0,nOpp,1))}"><b class="mk-gn">${gn}</b><small>chance de vencer</small>${x.kind==='tr'&&x.dT>=0&&x.fair>=0?'<em>boa pros dois</em>':''}</div></div>`}).join('');
   const empty=S.mkt.f==='tr'?'Nenhuma troca 1 por 1 melhora você sem piorar muito o outro time.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
-  return head+(rows?`<div class="mk-list">${rows}</div><small class="swnote">Ordem: quanto o jogador melhora o seu time contra a liga, no lugar de quem ele substitui. Trocas só aparecem se o outro time não sai perdendo (no valor dos jogadores e nas categorias). Clique no nome pra ver a ficha.</small>`:`<div class="empty-feed">${empty}</div>`);
+  return head+(rows?`<div class="mk-list">${rows}</div><small class="swnote">O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; a lista vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. Trocas só aparecem se o outro time não sai perdendo (no valor dos jogadores e nas categorias). Clique no nome pra ver a ficha.</small>`:`<div class="empty-feed">${empty}</div>`);
 }
 // seleção atual do painel da direita (se você não escolheu nada, é o 1º da lista)
 function mktSel(m){
