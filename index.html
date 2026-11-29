@@ -1348,6 +1348,27 @@ html[data-theme="dark"] .lalert{background:rgba(248,113,113,.1);border-color:rgb
 html[data-theme="dark"] .hc.w{border-color:rgb(var(--ta-rgb) / .3)}html[data-theme="dark"] .hc.l{border-color:rgb(var(--tb-rgb) / .3)}
 /* site divulgado: só Home e Ao vivo (os atalhos das outras abas somem da ajuda) · selo da versão de teste */
 body.lite .full{display:none}
+/* abas que ainda não estão prontas no site divulgado: aparecem borradas com o selo "work in progress" */
+.tab.soon{position:relative}
+.tab.soon::after{content:'';position:absolute;top:4px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--warn)}
+.wip{position:relative;height:100%;min-height:440px;max-height:max(440px,calc(100vh - 130px));overflow:hidden;border-radius:8px}
+.wip-c{height:100%;filter:blur(10px) saturate(.5);opacity:.5;pointer-events:none;user-select:none}
+.wsk{display:grid;gap:10px;height:100%}
+.wsk-p{border:1px solid var(--line);border-radius:8px;padding:14px;overflow:hidden}
+.wsk-p i{display:block;background:var(--mut);opacity:.35;border-radius:4px}
+.wsk-h{height:14px;margin-bottom:16px}
+.wsk-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.wsk-r span{flex:1;display:flex;flex-direction:column;gap:6px}
+.wsk-r span i{height:9px}
+.wsk-p .wsk-o{width:30px;height:30px;border-radius:50%;flex:none}
+.wsk-p .wsk-n{width:34px;height:14px;flex:none}
+@media (max-width:760px){.wsk{grid-template-columns:1fr!important}.wsk-p:nth-child(n+2){display:none}}
+.wip-o{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
+.wip-card{position:relative;overflow:hidden;max-width:380px;width:100%;padding:34px 24px 22px;text-align:center;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px rgb(0 0 0 / .18)}
+.wip-tape{position:absolute;top:0;left:0;right:0;height:10px;background:repeating-linear-gradient(-45deg,var(--warn) 0 12px,#111 12px 24px)}
+.wip-card b{display:block;font-size:22px;letter-spacing:-.01em;margin-bottom:8px}
+.wip-card p{margin:0 0 10px;font-size:15px;line-height:1.5}
+.wip-card small{color:var(--mut);font-size:13px}
 .stg{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--ta);border-radius:5px;padding:2px 6px;margin-left:2px}
 /* abaixo de 1200px vale o layout de celular / tela média (sem rolar de lado) */
 @media (min-width:1200px){body{min-width:1200px}}
@@ -2711,10 +2732,21 @@ function lineSVG(pts,w,h,mini){
 
 /* ===== HOME (mockup): o que você precisa saber e fazer hoje ===== */
 const VIEWS=[['home','Home','H'],['cast','Ao vivo','K'],['liga','Liga','C'],['jog','Mercado','M'],['plano','Planejamento','P'],['ana','Análise','A']];
-// abas que aparecem: o site divulgado mostra só Home e Ao vivo; a versão de teste (staging) e a do PC mostram todas
-const viewsOn=()=>FULL?VIEWS:VIEWS.filter(([k])=>k==='home'||k==='cast');
+// todas as abas aparecem; no site divulgado só Home e Ao vivo funcionam, as outras abrem borradas com o selo "work in progress"
+// (a versão de teste, staging, e a do PC funcionam inteiras)
+const viewsOn=()=>VIEWS;
 const viewOk=v=>viewsOn().some(([k])=>k===v);
-function tabsHTML(){return viewsOn().map(([k,l,key])=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}" title="${l.replace(/^\S+ /,'')} (tecla ${key})">${l}</button>`).join('')}
+const isSoon=v=>!FULL&&v!=='home'&&v!=='cast';
+function tabsHTML(){return viewsOn().map(([k,l,key])=>`<button class="tab ${S.view===k?'on':''} ${isSoon(k)?'soon':''}" data-v="${k}" title="${isSoon(k)?l+': em breve':l+' (tecla '+key+')'}">${l}</button>`).join('')}
+// prévia borrada de uma aba que ainda não está pronta no site divulgado.
+// Por baixo do selo vai só um esqueleto falso (blocos cinza), nunca os dados de verdade: nada pra ler nem no inspecionar
+function wipSkel(v){
+  const cols={liga:[9,7],jog:[8,8,6],plano:[7,9,5],ana:[6,8]}[v]||[8,8];let n=0;
+  const w=()=>[62,48,74,55,68,40,58,70][n++%8];
+  const row=()=>`<div class="wsk-r"><i class="wsk-o"></i><span><i style="width:${w()}%"></i><i style="width:${w()-25}%"></i></span><i class="wsk-n"></i></div>`;
+  return `<div class="wsk" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(k=>`<div class="wsk-p"><i class="wsk-h" style="width:${w()-20}%"></i>${Array.from({length:k},row).join('')}</div>`).join('')}</div>`}
+function wipHTML(v){const l=(VIEWS.find(([k])=>k===v)||[])[1]||'';
+  return `<div class="wip"><div class="wip-c" aria-hidden="true" inert>${wipSkel(v)}</div><div class="wip-o"><div class="wip-card" role="status"><div class="wip-tape"></div><b>Work in progress</b><p>A aba <strong>${l}</strong> está sendo construída e chega em breve no Courtside.</p><small>Enquanto isso, acompanhe tudo na Home e no Ao vivo.</small></div></div></div>`}
 function setView(v){
   if(!viewOk(v))return;
   S.view=v;
@@ -3446,8 +3478,10 @@ function goWeek(dir){
 const WEB=!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]web=1/.test(location.search);
 const ESPN_API='https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/';
 const curSeason=()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:d.getFullYear()};   // temporada 2026-27 = 2027
-// versão de teste: pasta staging/ do site (ou ?staging=1). Ela e a versão do PC têm todas as abas; o site divulgado, só Home e Ao vivo
-const STAGING=WEB&&(/\/staging\//.test(location.pathname)||/[?&]staging=1/.test(location.search));
+// versão de teste: pasta staging/ do site. Ela e a versão do PC têm todas as abas; o site divulgado, só Home e Ao vivo
+// (?staging=1 só vale no PC, pra testar com ?web=1; no site público ele não liga nada)
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const STAGING=WEB&&(/\/staging\//.test(location.pathname)||(LOCAL&&/[?&]staging=1/.test(location.search)));
 const FULL=!WEB||STAGING;
 document.body.classList.toggle('lite',!FULL);
 if(STAGING){document.title='Courtside (teste)';document.querySelector('.brand #leagueName')?.insertAdjacentHTML('beforebegin','<span class="stg" title="Versão de teste: aqui entram as novidades antes de irem pro site">teste</span>')}
@@ -3968,6 +4002,7 @@ function render(m){
   if(['liga','jog','plano','ana'].includes(S.view)){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop);
+    if(isSoon(S.view)){$('#app').innerHTML=wipHTML(S.view);daysHTML(m);panelBody();freshTick();return}
     $('#app').innerHTML=pageHTML(S.view,m);bindPanel($('#app'));
     [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i])x.scrollTop=sc[i]});
     daysHTML(m);panelBody();freshTick();return}
