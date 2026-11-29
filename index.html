@@ -4014,10 +4014,10 @@ new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>fitNames($('#
 const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
 const ST_ORD={in:0,pre:1,post:2,off:3};
 const stRank=p=>isOutP(p)?4:(ST_ORD[p.state]??3);
-// ordem dos cards: por status e, entre quem está em quadra, quem tem mais jogo pela frente fica à esquerda;
-// o jogo mais perto de acabar fica mais à direita, colado nos que já terminaram (FINAL)
+// ordem dos cards: por status e, entre quem está em quadra, o jogo mais perto de acabar fica mais à esquerda;
+// quem ainda tem mais jogo pela frente vai pra direita
 const liveLeft=p=>p.state==='in'&&!isOutP(p)?(p.game?.left??1):0;
-const figOrd=(a,b)=>stRank(a)-stRank(b)||liveLeft(b)-liveLeft(a);
+const figOrd=(a,b)=>stRank(a)-stRank(b)||liveLeft(a)-liveLeft(b);
 function gamesStripHTML(m){
   if(!m.games.length)return '<div class="gstrip"><span class="gnone2">Sem jogos da NBA hoje</span></div>';
   const mine=new Set([...m.home.players,...m.away.players].map(p=>p.pro));
