@@ -932,7 +932,7 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .dcs.mv{box-shadow:inset 3px 0 0 var(--good)}.dcs.mv span{color:var(--good)}
 .dcs .ico{color:var(--dim)}
 .dcb{padding:7px 12px;font-size:14px;color:var(--bad);line-height:1.6}
-.dcp{flex:none;width:24px;height:24px;border-radius:50%;background:var(--inset);overflow:hidden;display:inline-block;border:1px solid var(--line)}.dcp img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}.dcn .dcp{width:20px;height:20px}
+.dcp{flex:none;width:34px;height:34px;border-radius:50%;background:var(--inset);overflow:hidden;display:inline-block;border:1px solid var(--line)}.dcp img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}.dcn .dcp{width:26px;height:26px}
 .dcn{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin-right:6px}.dcn b{font-weight:600}
 .dcx{width:20px;height:20px;border-radius:4px;border:1px solid var(--line);background:var(--inset);color:var(--mut);font-weight:700;line-height:1;flex:none;opacity:0;padding:0}
 .dc:hover .dcx,.dcx:focus-visible{opacity:1}.dcx:hover{color:var(--tx);border-color:var(--mut)}
@@ -945,8 +945,15 @@ table.plc td.c{font-weight:700;color:var(--tx);width:52px}table.plc td.rn{font-f
 .rkb{display:flex;gap:3px;min-width:96px}.rkb i{flex:1;max-width:24px;height:11px;border-radius:3px;background:rgb(var(--ink) / 0.08)}
 .rkb i.on{background:var(--mut)}.rkb.top i.on{background:var(--good)}.rkb.bot i.on{background:var(--bad)}
 .plp{font-family:var(--num);font-weight:700;color:var(--tx)}.plp.hi{color:var(--good)}.plp.lo{color:var(--bad)}
+/* títulos de coluna que ordenam a tabela (Planejamento) */
+th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover,th.srt.on{color:var(--tx)}
+th.srt i{font-style:normal;margin-left:2px;font-size:11px}th.srt i:empty{display:none}
+/* ranking da liga: nome do time maior */
+.p-plano table.ana.rk td.tn2{font-size:16px;max-width:280px}
+@media (min-width:1200px){.p-plano table.ana.rk td.tn2{font-size:17px}}
+@media (min-width:1200px) and (max-height:900px){.p-plano table.ana.rk td.tn2{font-size:15px}.p-plano table.ana.rk td{padding-top:3px;padding-bottom:3px}}
 /* tela grande: cartões e tabelas esticam pra ocupar a altura toda, sem sobrar espaço embaixo */@media (min-width:1200px){.p-plano .pgb{display:flex;flex-direction:column}.dcards{flex:1;align-items:stretch}.dc.past{align-self:start}.dcs{flex:1}  .p-plano .pgb>table{flex:1 0 auto}table.plc .rkb i{max-width:40px;height:14px}table.plc td.c,table.plc td.rn,table.plc td .plp{font-size:16px}}
-@media (min-width:1200px) and (max-height:900px){.p-plano{grid-template-rows:auto minmax(0,1fr)}table.plc td.c,table.plc td.rn,table.plc td .plp{font-size:14px}.dcs{min-height:26px;padding-top:2px;padding-bottom:2px}.dcs .dcp{width:22px;height:22px}.dc h4{padding:6px 12px}.dcards{padding:10px 14px}table.plc td{padding:4px 6px}table.plc th{padding:4px 6px}}
+@media (min-width:1200px) and (max-height:900px){.p-plano{grid-template-rows:auto minmax(0,1fr)}table.plc td.c,table.plc td.rn,table.plc td .plp{font-size:14px}.dcs{min-height:26px;padding-top:2px;padding-bottom:2px}.dcs .dcp{width:28px;height:28px}.dc h4{padding:6px 12px}.dcards{padding:10px 14px}table.plc td{padding:4px 6px}table.plc th{padding:4px 6px}}
 /* regra de cores: verde = bom pra você · vermelho = ruim pra você · branco = neutro / ação */
 .chip.in{background:rgb(var(--ink) / 0.122);color:var(--tx)}
 .fig .pic .mt .chip.in{background:#000d;color:var(--tx)}
@@ -1208,7 +1215,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .pl-bot{display:flex;flex-direction:column}
   .dcards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   /* cartão estreito: vaga, foto e espaços menores pra sobrar lugar pro nome */
-  .dcs{gap:5px;padding:4px 8px;font-size:13px}.dcs i{width:26px;font-size:11px}.dcs .dcp{width:20px;height:20px}
+  .dcs{gap:5px;padding:4px 8px;font-size:13px}.dcs i{width:26px;font-size:11px}.dcs .dcp{width:28px;height:28px}
   .plsm{margin-left:0}
   .pgb{overflow-x:auto;overflow-y:visible;max-height:none}
   .tcg{grid-template-columns:1fr}
@@ -1891,11 +1898,14 @@ function planViewHTML(m){
   else{const {rk,n}=leagueRanks(m);const k=rk[m.my]||{};const prob=r.pj?.prob;
     const strong=m.catIds.filter(id=>k[id]<=2),weak=m.catIds.filter(id=>k[id]>=n-1);
     catSum=`<span class="plsm">${strong.length?`forte em <b>${strong.map(id=>CAT[id]).join(', ')}</b>`:''}${strong.length&&weak.length?' · ':''}${weak.length?`fraco em <b>${weak.map(id=>CAT[id]).join(', ')}</b>`:''}</span>`;
-    cats=`<table class="plc"><tr><th>Cat.</th><th>Posição na liga</th><th></th><th>Chance ${wk==='next'?'na próxima':'nesta semana'}</th><th></th></tr>${m.catIds.map(id=>{const x=k[id];const cl=x<=2?'top':x>=n-1?'bot':'';const p=prob?.[id];
+    const cs=sortOf('cat'),ci=id=>m.catIds.indexOf(id);
+    const cids=[...m.catIds].sort((a,b)=>cs.d*(cs.k==='rk'?k[a]-k[b]:cs.k==='p'?(prob?.[b]??-1)-(prob?.[a]??-1):0)||ci(a)-ci(b));
+    if(cs.k==='cat'&&cs.d<0)cids.reverse();
+    cats=`<table class="plc"><tr>${sortTh('cat','cat','Cat.')}${sortTh('cat','rk','Posição na liga',' colspan="2"')}${sortTh('cat','p',`Chance ${wk==='next'?'na próxima':'nesta semana'}`)}<th></th></tr>${cids.map(id=>{const x=k[id];const cl=x<=2?'top':x>=n-1?'bot':'';const p=prob?.[id];
       return `<tr><td class="c">${CAT[id]}</td><td><div class="rkb ${cl}">${Array.from({length:n},(_,i)=>`<i class="${i<=n-x?'on':''}"></i>`).join('')}</div></td><td class="rn">${x}º</td>
         <td>${p==null?'–':`<span class="plp ${p>=.6?'hi':p<=.4?'lo':''}">${pc(p)}</span>`}</td><td>${x<=2?'<span class="tg strong">forte</span>':x>=n-1?'<span class="tg punt">fraco</span>':''}</td></tr>`}).join('')}</table>`}
-  const catTitle=`Seu time por categoria ${tipI('Posição na liga: soma das médias da temporada do elenco (sem IR) comparada com a dos outros times. 1º é o melhor; em TO, menos é melhor. Chance: projeção da semana escolhida no calendário.')}${catSum}`;
-  const rankTitle=`Ranking da liga por categoria ${tipI('Posição de cada time em cada categoria, pela soma das médias da temporada do elenco (sem IR). Ordenado pela média das posições. Em TO, menos é melhor. Laranja = você, azul = seu adversário desta semana.')}`;
+  const catTitle=`Seu time por categoria ${tipI('Posição na liga: soma das médias da temporada do elenco (sem IR) comparada com a dos outros times. 1º é o melhor; em TO, menos é melhor. Chance: projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
+  const rankTitle=`Ranking da liga por categoria ${tipI('Posição de cada time em cada categoria, pela soma das médias da temporada do elenco (sem IR). Começa ordenado pela média das posições; clique no título de uma coluna pra ordenar por ela (clique de novo pra inverter). Em TO, menos é melhor. Laranja = você, azul = seu adversário desta semana.')}`;
   return {title,body,catTitle,cats,rankTitle};
 }
 function bindPanel(root){
@@ -1905,6 +1915,8 @@ function bindPanel(root){
     const sp=+b.dataset.sp,id=+b.dataset.id;S.plan=S.plan||{};S.plan[sp]=S.plan[sp]||{};
     S.plan[sp][id]=b.dataset.on!=='1';savePlan();render(S.model)});
   f.querySelectorAll('.plw button').forEach(b=>b.onclick=()=>{S.planWk=b.dataset.w;repaint()});
+  // tabelas do planejamento: clique no título da coluna ordena; na mesma coluna, inverte
+  f.querySelectorAll('th[data-st]').forEach(th=>th.onclick=()=>{const t=th.dataset.st,k=th.dataset.sk,s=sortOf(t);S.sortT[t]={k,d:s.k===k?-s.d:1};repaint()});
   const r=f.querySelector('#planReset');if(r)r.onclick=()=>{S.plan={};savePlan();render(S.model)};
   const ad=f.querySelector('#awDl');if(ad)ad.onclick=downloadAwards;
   f.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>{S.anaOpp=b.dataset.opp;repaint()});
@@ -2030,14 +2042,22 @@ function anaOppHTML(m,po){
   const pl=hasAvg?`<h5 class="aoh5">Principais jogadores</h5><div class="arows apl">${tops.map(({p})=>{const a=avgOf(p)||{};return `<div class="trp" data-pid="${p.id}"><span>${esc(p.name)}<small>${esc(p.pro)} · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST${isOutP(p)?' · OUT':''}</small></span>${trendChip(p.id)}</div>`}).join('')}</div>`:'';
   return seg+head+cmp+pl;
 }
+// ordenação das tabelas do Planejamento (fica só nesta aba aberta): k = coluna, d = 1 na ordem natural (melhor primeiro), -1 invertida
+S.sortT={};
+const SORT_DEF={rk:'avg',cat:'cat'};
+const sortOf=t=>S.sortT[t]||{k:SORT_DEF[t],d:1};
+function sortTh(t,k,label,attrs){const s=sortOf(t),on=s.k===k;
+  return `<th data-st="${t}" data-sk="${k}" class="srt ${on?'on':''}"${attrs||''} title="Ordenar por ${esc(label)}">${label}<i>${on?(s.d>0?'▾':'▴'):''}</i></th>`}
 function rankHTML(m){
   if(!Object.keys(S.avg).length)return '<div class="empty-feed">O ranking aparece quando as médias da temporada chegarem (aperte ↻).</div>';
   const {rk,n:nt}=leagueRanks(m);
-  const ts=Object.values(m.teams).sort((a,b)=>Object.values(rk[a.id]).reduce((x,y)=>x+y,0)-Object.values(rk[b.id]).reduce((x,y)=>x+y,0));
+  const tot=t=>Object.values(rk[t.id]).reduce((x,y)=>x+y,0);
+  const s=sortOf('rk');
+  const ts=Object.values(m.teams).sort((a,b)=>s.d*(s.k==='name'?String(a.name).localeCompare(String(b.name),'pt'):s.k==='avg'?tot(a)-tot(b):(rk[a.id][s.k]-rk[b.id][s.k])||tot(a)-tot(b)));
   const opp=m.matchups.find(x=>x.home===m.my||x.away===m.my);const oppId=opp?(opp.home===m.my?opp.away:opp.home):null;
   // a explicação fica na dica (i) do título da seção, no Planejamento
-  return `<table class="ana rk"><tr><th>Time</th>${m.catIds.map(id=>`<th>${CAT[id]}</th>`).join('')}<th>média</th></tr>${ts.map(t=>{const r=rk[t.id];const avg=(Object.values(r).reduce((x,y)=>x+y,0)/m.catIds.length).toFixed(1);
-      return `<tr class="${t.id===m.my?'me':t.id===oppId?'op':''}"><td class="tn2" data-tid="${t.id}">${lgHTML(t,18)} ${esc(t.name)}</td>${m.catIds.map(id=>`<td><span class="rkc r${r[id]<=2?'top':r[id]>=nt-1?'bot':'mid'}">${r[id]}º</span></td>`).join('')}<td>${avg}</td></tr>`}).join('')}</table>`;
+  return `<table class="ana rk"><tr>${sortTh('rk','name','Time')}${m.catIds.map(id=>sortTh('rk',id,CAT[id])).join('')}${sortTh('rk','avg','média')}</tr>${ts.map(t=>{const r=rk[t.id];const avg=(Object.values(r).reduce((x,y)=>x+y,0)/m.catIds.length).toFixed(1);
+      return `<tr class="${t.id===m.my?'me':t.id===oppId?'op':''}"><td class="tn2" data-tid="${t.id}">${lgHTML(t,32)} ${esc(t.name)}</td>${m.catIds.map(id=>`<td><span class="rkc r${r[id]<=2?'top':r[id]>=nt-1?'bot':'mid'}">${r[id]}º</span></td>`).join('')}<td>${avg}</td></tr>`}).join('')}</table>`;
 }
 /* ===== foto do jogador (rosto da ESPN) ===== */
 const headshot=(id,cls)=>id?`<div class="${cls||'mph'}"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" onerror="this.remove()"></div>`:`<div class="${cls||'mph'}"></div>`;
