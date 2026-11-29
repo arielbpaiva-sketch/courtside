@@ -932,7 +932,7 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .dcs.mv{box-shadow:inset 3px 0 0 var(--good)}.dcs.mv span{color:var(--good)}
 .dcs .ico{color:var(--dim)}
 .dcb{padding:7px 12px;font-size:14px;color:var(--bad);line-height:1.6}
-.dcp{flex:none;width:24px;height:24px;border-radius:50%;background:var(--inset);overflow:hidden;display:inline-block;border:1px solid var(--line)}.dcp img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}.dcn .dcp{width:20px;height:20px}
+.dcp{flex:none;width:34px;height:34px;border-radius:50%;background:var(--inset);overflow:hidden;display:inline-block;border:1px solid var(--line)}.dcp img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}.dcn .dcp{width:26px;height:26px}
 .dcn{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin-right:6px}.dcn b{font-weight:600}
 .dcx{width:20px;height:20px;border-radius:4px;border:1px solid var(--line);background:var(--inset);color:var(--mut);font-weight:700;line-height:1;flex:none;opacity:0;padding:0}
 .dc:hover .dcx,.dcx:focus-visible{opacity:1}.dcx:hover{color:var(--tx);border-color:var(--mut)}
@@ -946,7 +946,7 @@ table.plc td.c{font-weight:700;color:var(--tx);width:52px}table.plc td.rn{font-f
 .rkb i.on{background:var(--mut)}.rkb.top i.on{background:var(--good)}.rkb.bot i.on{background:var(--bad)}
 .plp{font-family:var(--num);font-weight:700;color:var(--tx)}.plp.hi{color:var(--good)}.plp.lo{color:var(--bad)}
 /* tela grande: cartões e tabelas esticam pra ocupar a altura toda, sem sobrar espaço embaixo */@media (min-width:1200px){.p-plano .pgb{display:flex;flex-direction:column}.dcards{flex:1;align-items:stretch}.dc.past{align-self:start}.dcs{flex:1}  .p-plano .pgb>table{flex:1 0 auto}table.plc .rkb i{max-width:40px;height:14px}table.plc td.c,table.plc td.rn,table.plc td .plp{font-size:16px}}
-@media (min-width:1200px) and (max-height:900px){.p-plano{grid-template-rows:auto minmax(0,1fr)}table.plc td.c,table.plc td.rn,table.plc td .plp{font-size:14px}.dcs{min-height:26px;padding-top:2px;padding-bottom:2px}.dcs .dcp{width:22px;height:22px}.dc h4{padding:6px 12px}.dcards{padding:10px 14px}table.plc td{padding:4px 6px}table.plc th{padding:4px 6px}}
+@media (min-width:1200px) and (max-height:900px){.p-plano{grid-template-rows:auto minmax(0,1fr)}table.plc td.c,table.plc td.rn,table.plc td .plp{font-size:14px}.dcs{min-height:26px;padding-top:2px;padding-bottom:2px}.dcs .dcp{width:28px;height:28px}.dc h4{padding:6px 12px}.dcards{padding:10px 14px}table.plc td{padding:4px 6px}table.plc th{padding:4px 6px}}
 /* regra de cores: verde = bom pra você · vermelho = ruim pra você · branco = neutro / ação */
 .chip.in{background:rgb(var(--ink) / 0.122);color:var(--tx)}
 .fig .pic .mt .chip.in{background:#000d;color:var(--tx)}
@@ -1208,7 +1208,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .pl-bot{display:flex;flex-direction:column}
   .dcards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
   /* cartão estreito: vaga, foto e espaços menores pra sobrar lugar pro nome */
-  .dcs{gap:5px;padding:4px 8px;font-size:13px}.dcs i{width:26px;font-size:11px}.dcs .dcp{width:20px;height:20px}
+  .dcs{gap:5px;padding:4px 8px;font-size:13px}.dcs i{width:26px;font-size:11px}.dcs .dcp{width:28px;height:28px}
   .plsm{margin-left:0}
   .pgb{overflow-x:auto;overflow-y:visible;max-height:none}
   .tcg{grid-template-columns:1fr}
