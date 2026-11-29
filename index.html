@@ -1408,7 +1408,7 @@ html[data-theme="dark"] .rkc.rbot,html[data-theme="dark"] .chip.tr.cold{color:#f
 html[data-theme="dark"] .rkc.rbot{background:rgba(248,113,113,.12)}
 html[data-theme="dark"] .lalert{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35)}
 html[data-theme="dark"] .hc.w{border-color:rgb(var(--ta-rgb) / .3)}html[data-theme="dark"] .hc.l{border-color:rgb(var(--tb-rgb) / .3)}
-/* site divulgado: só Home e Ao vivo (os atalhos das outras abas somem da ajuda) · selo da versão de teste */
+/* site divulgado: só Home, Ao vivo, Mercado e Análise (os atalhos das outras abas somem da ajuda) · selo da versão de teste */
 body.lite .full{display:none}
 /* abas que ainda não estão prontas no site divulgado: aparecem borradas com o selo "work in progress" */
 .tab.soon{position:relative}
@@ -1465,7 +1465,7 @@ body.lite .full{display:none}
 <div class="helpbox" id="help">
   <b>Atalhos de teclado</b>
   <div><kbd>H</kbd> Home · <kbd>K</kbd> Ao vivo<span class="full"> · <kbd>C</kbd> Liga</span></div>
-  <div class="full"><kbd>M</kbd> Mercado · <kbd>P</kbd> Planejamento · <kbd>A</kbd> Análise</div>
+  <div><kbd>M</kbd> Mercado<span class="full"> · <kbd>P</kbd> Planejamento</span> · <kbd>A</kbd> Análise</div>
   <div><kbd>1</kbd>–<kbd>4</kbd> trocar de confronto (Ao vivo)</div>
   <div><kbd>B</kbd> ver banco / titulares</div>
   <div><kbd>[</kbd> <kbd>]</kbd> semana anterior / seguinte</div>
@@ -2821,11 +2821,12 @@ function lineSVG(pts,w,h,mini){
 
 /* ===== HOME (mockup): o que você precisa saber e fazer hoje ===== */
 const VIEWS=[['home','Home','H'],['cast','Ao vivo','K'],['liga','Liga','C'],['jog','Mercado','M'],['plano','Planejamento','P'],['ana','Análise','A']];
-// todas as abas aparecem; no site divulgado só Home e Ao vivo funcionam, as outras abrem borradas com o selo "work in progress"
+// todas as abas aparecem; no site divulgado só Home, Ao vivo, Mercado e Análise funcionam, as outras abrem borradas com o selo "work in progress"
 // (a versão de teste, staging, e a do PC funcionam inteiras)
 const viewsOn=()=>VIEWS;
 const viewOk=v=>viewsOn().some(([k])=>k===v);
-const isSoon=v=>!FULL&&v!=='home'&&v!=='cast';
+const PUB=['home','cast','jog','ana'];   // abas liberadas no site divulgado
+const isSoon=v=>!FULL&&!PUB.includes(v);
 function tabsHTML(){return viewsOn().map(([k,l,key])=>`<button class="tab ${S.view===k?'on':''} ${isSoon(k)?'soon':''}" data-v="${k}" title="${isSoon(k)?l+': em breve':l+' (tecla '+key+')'}">${l}</button>`).join('')}
 // prévia borrada de uma aba que ainda não está pronta no site divulgado.
 // Por baixo do selo vai só um esqueleto falso (blocos cinza), nunca os dados de verdade: nada pra ler nem no inspecionar
@@ -2835,7 +2836,7 @@ function wipSkel(v){
   const row=()=>`<div class="wsk-r"><i class="wsk-o"></i><span><i style="width:${w()}%"></i><i style="width:${w()-25}%"></i></span><i class="wsk-n"></i></div>`;
   return `<div class="wsk" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(k=>`<div class="wsk-p"><i class="wsk-h" style="width:${w()-20}%"></i>${Array.from({length:k},row).join('')}</div>`).join('')}</div>`}
 function wipHTML(v){const l=(VIEWS.find(([k])=>k===v)||[])[1]||'';
-  return `<div class="wip"><div class="wip-c" aria-hidden="true" inert>${wipSkel(v)}</div><div class="wip-o"><div class="wip-card" role="status"><div class="wip-tape"></div><b>Work in progress</b><p>A aba <strong>${l}</strong> está sendo construída e chega em breve no Courtside.</p><small>Enquanto isso, acompanhe tudo na Home e no Ao vivo.</small></div></div></div>`}
+  return `<div class="wip"><div class="wip-c" aria-hidden="true" inert>${wipSkel(v)}</div><div class="wip-o"><div class="wip-card" role="status"><div class="wip-tape"></div><b>Work in progress</b><p>A aba <strong>${l}</strong> está sendo construída e chega em breve no Courtside.</p><small>Enquanto isso, acompanhe tudo na Home, no Ao vivo, no Mercado e na Análise.</small></div></div></div>`}
 function setView(v){
   if(!viewOk(v))return;
   S.view=v;
@@ -3567,7 +3568,7 @@ function goWeek(dir){
 const WEB=!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]web=1/.test(location.search);
 const ESPN_API='https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/';
 const curSeason=()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:d.getFullYear()};   // temporada 2026-27 = 2027
-// versão de teste: pasta staging/ do site. Ela e a versão do PC têm todas as abas; o site divulgado, só Home e Ao vivo
+// versão de teste: pasta staging/ do site. Ela e a versão do PC têm todas as abas; o site divulgado, só Home, Ao vivo, Mercado e Análise
 // (?staging=1 só vale no PC, pra testar com ?web=1; no site público ele não liga nada)
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const STAGING=WEB&&(/\/staging\//.test(location.pathname)||(LOCAL&&/[?&]staging=1/.test(location.search)));
@@ -4290,6 +4291,10 @@ $('#fSave').onclick=async()=>{
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado).
    Itens com full:true falam de abas que o site divulgado ainda não tem: só aparecem no PC e na versão de teste. */
 const RELEASES=[
+  {id:'2026-11-29.2',data:'29 de novembro de 2026',itens:[
+    {ic:'troca',t:'Aba Mercado liberada',d:'Veja os livres e os jogadores dos outros times que mais ajudariam o seu, com as categorias que melhoram e as que pioram. Dá pra montar uma troca e comparar quem sai e quem chega.'},
+    {ic:'tabela',t:'Aba Análise liberada',d:'Sua temporada, todos os times em todas as categorias da semana com a sua posição em cada uma, e o relatório do seu adversário.'},
+  ]},
   {id:'2026-11-29',data:'29 de novembro de 2026',itens:[
     {ic:'placar',t:'Placar do jogo na figurinha',d:'Quem está em quadra agora mostra o placar do jogo da NBA no canto da figurinha.'},
     {ic:'ordem',t:'Quem está acabando aparece primeiro',d:'No Ao vivo, entre os jogadores em quadra, o jogo mais perto do fim fica à esquerda.'},
@@ -4304,6 +4309,7 @@ const NOV_IC={
   ordem:'<path d="M4 7h16M4 12h10M4 17h6"/><path d="M17 14l3 3-3 3"/>',
   aviso:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
   tabela:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  troca:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
 };
 const novIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${NOV_IC[k]||NOV_IC.estrela}</svg>`;
 const NOV_KEY='fc-novidades';
