@@ -932,6 +932,7 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .dcs.mv{box-shadow:inset 3px 0 0 var(--good)}.dcs.mv span{color:var(--good)}
 .dcs .ico{color:var(--dim)}
 .dcb{padding:7px 12px;font-size:14px;color:var(--bad);line-height:1.6}
+.dcp{flex:none;width:24px;height:24px;border-radius:50%;background:var(--inset);overflow:hidden;display:inline-block;border:1px solid var(--line)}.dcp img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}.dcn .dcp{width:20px;height:20px}
 .dcn{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin-right:6px}.dcn b{font-weight:600}
 .dcx{width:20px;height:20px;border-radius:4px;border:1px solid var(--line);background:var(--inset);color:var(--mut);font-weight:700;line-height:1;flex:none;opacity:0;padding:0}
 .dc:hover .dcx,.dcx:focus-visible{opacity:1}.dcx:hover{color:var(--tx);border-color:var(--mut)}
@@ -945,7 +946,7 @@ table.plc td.c{font-weight:700;color:var(--tx);width:52px}table.plc td.rn{font-f
 .rkb i.on{background:var(--mut)}.rkb.top i.on{background:var(--good)}.rkb.bot i.on{background:var(--bad)}
 .plp{font-family:var(--num);font-weight:700;color:var(--tx)}.plp.hi{color:var(--good)}.plp.lo{color:var(--bad)}
 /* tela grande: cartões e tabelas esticam pra ocupar a altura toda, sem sobrar espaço embaixo */@media (min-width:1200px){.p-plano .pgb{display:flex;flex-direction:column}.dcards{flex:1;align-items:stretch}.dc.past{align-self:start}.dcs{flex:1}  .p-plano .pgb>table{flex:1 0 auto}table.plc .rkb i{max-width:40px;height:14px}table.plc td.c,table.plc td.rn,table.plc td .plp{font-size:16px}}
-@media (min-width:1200px) and (max-height:900px){.p-plano{grid-template-rows:auto minmax(0,1fr)}table.plc td.c,table.plc td.rn,table.plc td .plp{font-size:14px}.dcs{min-height:26px;padding-top:2px;padding-bottom:2px}.dc h4{padding:6px 12px}.dcards{padding:10px 14px}table.plc td{padding:4px 6px}table.plc th{padding:4px 6px}}
+@media (min-width:1200px) and (max-height:900px){.p-plano{grid-template-rows:auto minmax(0,1fr)}table.plc td.c,table.plc td.rn,table.plc td .plp{font-size:14px}.dcs{min-height:26px;padding-top:2px;padding-bottom:2px}.dcs .dcp{width:22px;height:22px}.dc h4{padding:6px 12px}.dcards{padding:10px 14px}table.plc td{padding:4px 6px}table.plc th{padding:4px 6px}}
 /* regra de cores: verde = bom pra você · vermelho = ruim pra você · branco = neutro / ação */
 .chip.in{background:rgb(var(--ink) / 0.122);color:var(--tx)}
 .fig .pic .mt .chip.in{background:#000d;color:var(--tx)}
@@ -1206,6 +1207,8 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .pcol,.pcol2{display:flex;flex-direction:column}
   .pl-bot{display:flex;flex-direction:column}
   .dcards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  /* cartão estreito: vaga, foto e espaços menores pra sobrar lugar pro nome */
+  .dcs{gap:5px;padding:4px 8px;font-size:13px}.dcs i{width:26px;font-size:11px}.dcs .dcp{width:20px;height:20px}
   .plsm{margin-left:0}
   .pgb{overflow-x:auto;overflow-y:visible;max-height:none}
   .tcg{grid-template-columns:1fr}
@@ -1810,11 +1813,12 @@ function planWeek(m){
 function dayCardHTML(o){
   if(o.past)return `<div class="dc past"><h4>${o.label}<small>${o.date}</small></h4><div class="dcg">já foi</div></div>`;
   const n=o.rows.filter(r=>r.p).length;
+  const ph=p=>`<em class="dcp">${p&&p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" loading="lazy" onerror="this.remove()">`:''}</em>`;
   const bt=(p,on)=>o.edit?`<button class="dcx" data-sp="${o.sp}" data-id="${p.id}" data-on="${on?1:0}" title="${on?'Tirar deste dia (só simula, não muda a ESPN)':'Escalar neste dia (só simula, não muda a ESPN)'}">${on?'−':'+'}</button>`:'';
-  const nm=(p,t)=>`<span class="dcn"><b data-pid="${p.id}"${t?` title="${esc(t)}"`:''}>${esc(shortName(p.name))}</b>${bt(p,0)}</span>`;
+  const nm=(p,t)=>`<span class="dcn">${ph(p)}<b data-pid="${p.id}"${t?` title="${esc(t)}"`:''}>${esc(shortName(p.name))}</b>${bt(p,0)}</span>`;
   return `<div class="dc ${o.today?'today':''}"><h4>${o.label}<small>${o.date} · <b>${n}</b>/${o.rows.length} jogos</small></h4>
-    ${o.rows.map(r=>`<div class="dcs ${r.p?'':'e'} ${r.mv?'mv':''}" ${r.mv?`title="Mude na ESPN: hoje ele está em ${esc(r.p.slot)}"`:''}><i>${SLOT[r.slot]}</i>${r.p?`<span data-pid="${r.p.id}">${esc(shortName(r.p.name))}</span>${r.lock?ic('lock','sm'):bt(r.p,1)}`:'<span>vazia</span>'}</div>`).join('')}
-    ${o.over.length?`<div class="dcb">sem vaga: ${o.over.map(p=>`<span class="dcn"><b data-pid="${p.id}">${esc(shortName(p.name))}</b>${bt(p,1)}</span>`).join(' ')}</div>`:''}
+    ${o.rows.map(r=>`<div class="dcs ${r.p?'':'e'} ${r.mv?'mv':''}" ${r.mv?`title="Mude na ESPN: hoje ele está em ${esc(r.p.slot)}"`:''}><i>${SLOT[r.slot]}</i>${ph(r.p)}${r.p?`<span data-pid="${r.p.id}">${esc(shortName(r.p.name))}</span>${r.lock?ic('lock','sm'):bt(r.p,1)}`:'<span>vazia</span>'}</div>`).join('')}
+    ${o.over.length?`<div class="dcb">sem vaga: ${o.over.map(p=>`<span class="dcn">${ph(p)}<b data-pid="${p.id}">${esc(shortName(p.name))}</b>${bt(p,1)}</span>`).join(' ')}</div>`:''}
     ${o.bench.length?`<div class="dcb">banco com jogo: ${o.bench.map(p=>nm(p,o.today&&p.slotId<12?'Hoje ele está escalado na ESPN: tire ele de lá':'')).join(' ')}</div>`:''}
     ${o.foot||''}</div>`;
 }
