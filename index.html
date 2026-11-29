@@ -1883,11 +1883,7 @@ function bindPanel(root){
     S.plan[sp][id]=b.dataset.on!=='1';savePlan();render(S.model)});
   f.querySelectorAll('.plw button').forEach(b=>b.onclick=()=>{S.planWk=b.dataset.w;repaint()});
   const r=f.querySelector('#planReset');if(r)r.onclick=()=>{S.plan={};savePlan();render(S.model)};
-  const ts=f.querySelector('#trTeam');if(ts)ts.onchange=()=>{S.trade={team:+ts.value,give:new Set(),get:new Set()};ts.blur();repaint()};
-  f.querySelectorAll('.trc').forEach(c=>c.onchange=()=>{const set=c.dataset.side==='give'?S.trade.give:S.trade.get;const id=+c.dataset.id;c.checked?set.add(id):set.delete(id);repaint()});
-  const co=f.querySelector('#cmpOpen');if(co)co.onclick=()=>openPlayer(null);
   const ad=f.querySelector('#awDl');if(ad)ad.onclick=downloadAwards;
-  f.querySelectorAll('.tfOpen').forEach(b=>b.onclick=()=>{S.trade={team:+b.dataset.t,give:new Set([+b.dataset.g]),get:new Set([+b.dataset.r])};repaint();toast('Troca aberta no avaliador','', 'confira o antes e depois logo acima')});
   f.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>{S.anaOpp=b.dataset.opp;repaint()});
   // num confronto (Liga): abre ele no FantasyCast
   f.querySelectorAll('.lm').forEach(b=>b.onclick=()=>{S.mid={home:+b.dataset.h,away:+b.dataset.a};S.feed=[];S.prev=null;S.flash.clear();S.view='cast';clearTimeout(S.timer);refresh()});
@@ -2020,44 +2016,8 @@ function rankHTML(m){
   return `<table class="ana rk"><tr><th>Time</th>${m.catIds.map(id=>`<th>${CAT[id]}</th>`).join('')}<th>média</th></tr>${ts.map(t=>{const r=rk[t.id];const avg=(Object.values(r).reduce((x,y)=>x+y,0)/m.catIds.length).toFixed(1);
       return `<tr class="${t.id===m.my?'me':t.id===oppId?'op':''}"><td class="tn2" data-tid="${t.id}">${lgHTML(t,18)} ${esc(t.name)}</td>${m.catIds.map(id=>`<td><span class="rkc r${r[id]<=2?'top':r[id]>=nt-1?'bot':'mid'}">${r[id]}º</span></td>`).join('')}<td>${avg}</td></tr>`}).join('')}</table>`;
 }
-/* ===== planejador de streaming: pega e solta dia a dia, respeitando o limite de contratações ===== */
+/* ===== foto do jogador (rosto da ESPN) ===== */
 const headshot=(id,cls)=>id?`<div class="${cls||'mph'}"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" onerror="this.remove()"></div>`:`<div class="${cls||'mph'}"></div>`;
-function streamPlan(m){
-  const H=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;
-  if(!H)return {msg:'Abra o seu confronto pra planejar o streaming.'};
-  if(m.sp!==m.spToday)return {msg:'O streaming vale pros dias que ainda faltam. Volte pro dia de hoje.'};
-  if(!S.fa||!S.fa.length||!Object.keys(S.avg).length)return {msg:'Aguardando médias e livres (chegam pela extensão; aperte ↻).'};
-  const O=H===m.home?m.away:m.home;
-  const days=remainingDays(H,m);if(!days)return {msg:'Carregando o calendário da NBA…'};
-  const base=projectionFor(H,O,m);if(!base)return {msg:'Aguardando a projeção…'};
-  const q=acqInfo(m)||{};const lim=q.lim>0?q.lim:null;
-  const key=[m.sp,m.catIds.map(id=>H.cats[id]?.v+'/'+O.cats[id]?.v).join(','),S.fa.length,S.extraAt,JSON.stringify(S.plan||{}),q.today,q.week,Object.keys(S.sched).length,H.players.map(p=>p.id+p.state+p.inj).join(',')].join('|');
-  if(S.streamCache?.key===key)return S.streamCache.res;
-  const gState=pro=>{const g=m.games.find(x=>x.home===pro||x.away===pro);return g?g.state:'off'};
-  const fs=faScored(m);
-  const cands=(fs?.scored||[]).filter(p=>p.status!=='WAIVERS').slice(0,12);
-  let weekLeft=lim==null||q.perDay?99:Math.max(0,lim-q.week);
-  const perDay=sp=>lim==null?99:q.perDay?(sp===m.spToday?Math.max(0,lim-q.today):lim):weekLeft;
-  const gamesFrom=(pro,sp)=>days.filter(d=>d.sp>=sp&&(d.sp===m.spToday?gState(pro)==='pre':S.sched[dateForSp(d.sp)]?.has(pro))).length;
-  let cur={...H,players:H.players.map(p=>({...p}))},curP=base.pWeek,curPj=base;const steps=[];const used=new Set();
-  for(const d of days){
-    let n=Math.min(perDay(d.sp),weekLeft);
-    while(n-->0){
-      // quem pode sair: os 4 mais fracos (lesionado OUT primeiro) e quem já entrou pelo streaming
-      const drops=cur.players.filter(p=>p.slotId!==13&&p.toSp==null).map(p=>({p,v:p.fromSp!=null?-.5:isOutP(p)?-1:formIdx(avgOf(p))})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
-      let best=null;
-      for(const c of cands){if(used.has(c.id)||!gamesFrom(c.pro,d.sp))continue;
-        const fa={id:c.id,name:c.name,pro:c.pro,inj:c.inj,elig:c.elig||[],slotId:12,slot:'BE',state:d.sp===m.spToday?gState(c.pro):'pre',game:{},stats:{},fromSp:d.sp};
-        for(const dr of drops){const sim={...cur,players:cur.players.map(p=>p.id===dr.id?{...p,toSp:d.sp-1}:p).concat(fa)};
-          const pj=projectionFor(sim,O,m);if(pj&&(!best||pj.pWeek>best.pj.pWeek))best={c,dr,pj,sim}}}
-      if(!best||best.pj.pWeek<curP+.01)break;
-      steps.push({sp:d.sp,label:d.label,add:best.c,drop:best.dr,from:curP,to:best.pj.pWeek,games:gamesFrom(best.c.pro,d.sp),pj:best.pj});
-      used.add(best.c.id);cur=best.sim;curP=best.pj.pWeek;curPj=best.pj;weekLeft--;
-    }
-  }
-  const res={base,steps,final:curP,finalPj:curPj,lim,perDay:q.perDay,todayFull:lim!=null&&q.perDay&&q.today>=lim};
-  S.streamCache={key,res};return res;
-}
 
 /* ===== chance de playoff: simula o resto da temporada regular ===== */
 // força de cada time numa semana: média dos 10 melhores (sem IR) × ~3,4 jogos
