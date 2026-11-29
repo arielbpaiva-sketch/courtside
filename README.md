@@ -15,7 +15,9 @@ Pra chamar a galera: mande o link com a liga já preenchida, por exemplo `…/co
 
 ## Versão de teste
 
-O endereço principal mostra a **Home** e o **Ao vivo**. As outras abas (Liga, Jogadores, Planejamento e Análise) e as novidades ainda em desenvolvimento ficam na versão de teste, em `…/courtside/staging/`.
+No endereço principal, a **Home** e o **Ao vivo** estão prontos. As outras abas (Liga, Mercado, Planejamento e Análise) já aparecem, mas com o selo *work in progress* até ficarem prontas. Elas, e as novidades ainda em desenvolvimento, funcionam na versão de teste, em `…/courtside/staging/`.
+
+O código do app é desenvolvido no repositório [`fantasycast-plus`](https://github.com/arielbpaiva-sketch/fantasycast-plus). Aqui ficam só as cópias publicadas: `index.html` na raiz (versão divulgada), `staging/index.html` (versão de teste) e `escudos/` (escudos personalizados dos times).
 
 ## Requisito: liga visível ao público
 
