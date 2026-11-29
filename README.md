@@ -9,7 +9,7 @@ O app se chama **Courtside**. Ele é um arquivo só (`index.html`, sem build) qu
 | Onde | `http://localhost:8787` | GitHub Pages, repositório [`courtside`](https://github.com/arielbpaiva-sketch/courtside) |
 | De onde vêm os dados | Extensão do Chrome, com o seu login da ESPN | Direto da API pública da ESPN, sem login |
 | Liga | Qualquer liga sua, inclusive privada | Só liga **visível ao público** |
-| Abas | Todas | Home e Ao vivo funcionando; as outras com selo *work in progress* |
+| Abas | Todas | Home, Ao vivo, Mercado e Análise funcionando; Liga e Planejamento com selo *work in progress* |
 
 Este repositório (`fantasycast-plus`) é onde o app é desenvolvido. O repositório `courtside` só guarda as cópias publicadas.
 
@@ -55,10 +55,10 @@ Quando o `index.html` é aberto fora de `localhost` (ou com `?web=1`), ele entra
 
 O site tem duas cópias do mesmo `index.html`:
 
-- **Raiz** (`…/courtside/`): a versão divulgada. Home e Ao vivo funcionam; Liga, Mercado, Planejamento e Análise aparecem nas abas, mas abrem um cartão *work in progress* por cima de um esqueleto desfocado (sem dados reais).
+- **Raiz** (`…/courtside/`): a versão divulgada. Home, Ao vivo, Mercado e Análise funcionam; Liga e Planejamento aparecem nas abas, mas abrem um cartão *work in progress* por cima de um esqueleto desfocado (sem dados reais).
 - **`staging/`** (`…/courtside/staging/`): a versão de teste, com todas as abas funcionando e um selo laranja "teste". Usa `<base href="../">` para pegar ícones, escudos e service worker da raiz.
 
-Quem decide isso é o próprio código: `WEB` (está no site?), `STAGING` (está na pasta `staging/`?) e `FULL` (`!WEB || STAGING`, ou seja, todas as abas). `isSoon()` diz quais abas ganham o selo. Para liberar uma aba no site, mexa em `isSoon()`.
+Quem decide isso é o próprio código: `WEB` (está no site?), `STAGING` (está na pasta `staging/`?) e `FULL` (`!WEB || STAGING`, ou seja, todas as abas). `isSoon()` diz quais abas ganham o selo: tudo que não está na lista `PUB` (hoje `home`, `cast`, `jog` e `ana`). Para liberar uma aba no site, acrescente ela em `PUB`.
 
 ## Telas
 
