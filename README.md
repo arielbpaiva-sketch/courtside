@@ -13,6 +13,10 @@ Sua liga de **ESPN Fantasy Basketball** (categorias H2H) ao vivo, num visual mui
 
 Pra chamar a galera: mande o link com a liga já preenchida, por exemplo `…/courtside/?liga=123456789`. Cada um só escolhe o próprio time.
 
+## Novidades
+
+Quando sai uma versão nova, quem está com o Courtside aberto vê um aviso com o botão **Atualizar**. Depois de atualizar (ou na próxima vez que abrir), aparece uma janela curta contando o que mudou.
+
 ## Versão de teste
 
 No endereço principal, a **Home** e o **Ao vivo** estão prontos. As outras abas (Liga, Mercado, Planejamento e Análise) já aparecem, mas com o selo *work in progress* até ficarem prontas. Elas, e as novidades ainda em desenvolvimento, funcionam na versão de teste, em `…/courtside/staging/`.
