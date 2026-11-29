@@ -82,6 +82,9 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4px;background:var(--panel2)}
 /* as iniciais só aparecem se o escudo não carregar (o onerror tira a imagem); com escudo, elas não vazam por trás dele */
 .lg:has(img) span{visibility:hidden}
+/* escudo: só a logo, sem quadrinho nem fundo (as iniciais, quando não há escudo, mantêm o quadrinho) */
+.lg:has(img){background:none;border:0;border-radius:0}
+.lg img{background:none;padding:0}
 /* categorias: placar de duas linhas + agrupamento (cor por time só aqui) */
 :root{--ta:#0f172a;--tb:#7c7c86;--tt:#0f172a}
 /* ===== painel em tela única (sem rolagem) ===== */
@@ -1146,9 +1149,6 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .bt,.bt.r{flex-direction:column;gap:6px;text-align:center}
 .bt>div:last-child{width:100%}
 .bt .lg{width:68px!important;height:68px!important}
-/* placar: só o escudo, sem quadrinho nem fundo (as iniciais, quando não há escudo, mantêm o quadrinho) */
-.bt .lg:has(img){background:none;border:0;border-radius:0}
-.bt .lg img{background:none;padding:0}
 .bt b{font-size:22px}
 @media (max-width:1600px){
   .bt,.bt.r{gap:4px}
@@ -3785,7 +3785,7 @@ function daysHTML(m){
   const on=el.querySelector('.day.on');if(on&&el.scrollWidth>el.clientWidth)el.scrollLeft=Math.max(0,on.offsetLeft+on.offsetWidth-el.clientWidth+4);
 }
 /* ---- painel da liga + figurinhas (3 + 7) ---- */
-// escudo sem fundo (placar): os escudos da ESPN são JPEG, com o fundo branco dentro da imagem.
+// escudo sem fundo: os escudos da ESPN são JPEG, com o fundo branco dentro da imagem.
 // Pinta de transparente o branco que encosta nas bordas (o branco de dentro do escudo fica) e guarda o resultado.
 const LGCLEAN={};
 function cleanLogo(src){
@@ -3817,7 +3817,7 @@ function cleanLogo(src){
   }catch(e){done('none')}};
   im.src=src;
 }
-function lgHTML(t,s,clean){
+function lgHTML(t,s,clean=true){
   const ini=(t.abbrev||t.name||'?').slice(0,3).toUpperCase();
   let img='';
   if(t.logo){
@@ -3876,11 +3876,11 @@ function matchHeadHTML(m){
   // número grande: os jogos que faltam ficam no texto ao passar o mouse
   const glT=s=>{const n=gamesLeft(s,m);return n==null?'':`${n} jogos restantes até domingo (sem lesionados, até ${s.starters.length||7} por dia)${perDay?' · por dia: '+perDay:''}`};
   return `<div class="band">
-    <div class="bt btl" title="${esc(rec(H.team))}">${lgHTML(H.team,64,1)}<div><b>${esc(H.team.name)}</b></div></div>
+    <div class="bt btl" title="${esc(rec(H.team))}">${lgHTML(H.team,64)}<div><b>${esc(H.team.name)}</b></div></div>
     <div class="bs bsl ${lead==='a'?'lead':''}" data-k="ha" title="${esc(glT(H))}">${H.wl.w}</div>
     <div class="bmid"><div class="bweek">semana ${m.mp}${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${pjTxt}</div><div class="bcats">${ids.map(ccol).join('')}</div></div>
     <div class="bs bsr ${lead==='b'?'lead':''}" data-k="aa" title="${esc(glT(A))}">${A.wl.w}</div>
-    <div class="bt btr r" title="${esc(rec(A.team))}">${lgHTML(A.team,64,1)}<div><b>${esc(A.team.name)}</b></div></div>
+    <div class="bt btr r" title="${esc(rec(A.team))}">${lgHTML(A.team,64)}<div><b>${esc(A.team.name)}</b></div></div>
   </div>`;
 }
 // figurinha "três grandes": PTS/REB/AST grandes, STL/BLK/3PM/TO numa linha, arremessos com barrinha.
