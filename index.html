@@ -521,7 +521,7 @@ body.vhome #days{display:none}
 .tab{padding:7px 12px;border-radius:5px;font-size:14px;font-weight:600;color:var(--mut)}
 .tab:hover{color:var(--tx);background:var(--hov)}
 .tab.on{color:var(--bg);background:var(--tx)}
-.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%}
+.home{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%}
 .h-hero{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:26px;padding:16px 22px}
 .hh-t{display:flex;align-items:center;gap:14px;min-width:0}
 .hh-t small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700}
@@ -564,15 +564,54 @@ body.vhome #days{display:none}
 .hr small{color:var(--mut);font-size:14px}.hr span{color:var(--mut);font-size:14px}
 .hrn{white-space:nowrap;color:var(--mut)}.hrn b{color:var(--good);font-size:18px}
 .h-col .dimt{display:block;padding:0 16px;color:var(--dim);font-size:14px}
+/* Home · notícias da liga (esquerda, larga) + seus jogadores (direita) */
+@media (min-width:1200px) and (max-width:1700px){.h-col .ha{flex-wrap:wrap}.h-col .ha .hab{flex-basis:100%;padding-left:32px}}
+.h-news .ha{margin-bottom:10px}
+.hnw{padding:14px 16px;border:1px solid rgba(255,255,255,.9);border-radius:12px;background:var(--panel2);box-shadow:0 1px 4px rgba(30,41,80,.05);min-width:0}
+.hnw-top{margin:0 12px 10px;padding:20px 24px 22px}
+.hnw-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px 4px}
+.hnw-k{display:flex;align-items:center;gap:6px;margin-bottom:8px;min-width:0}
+.hnw-lg{display:flex;flex:none;cursor:pointer}
+.hnw-tag{margin-left:4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--mut);white-space:nowrap}
+.hnw-tag.t-conf,.hnw-tag.t-op{color:var(--ta)}.hnw-tag.t-trade,.hnw-tag.t-add{color:var(--good)}.hnw-tag.t-drop,.hnw-tag.t-inj,.hnw-tag.t-dm{color:var(--bad)}.hnw-tag.t-ret{color:var(--good)}.hnw-tag.t-star{color:var(--tb)}
+.hnw-k small{margin-left:auto;color:var(--dim);font-size:12px;white-space:nowrap}
+.hnw h3{margin:0 0 6px;font-size:17px;line-height:1.28;font-weight:700;letter-spacing:-.01em}
+.hnw-top h3{font-size:30px;line-height:1.15;margin-bottom:12px;letter-spacing:-.02em}
+.hnw p{margin:0;font-size:14px;line-height:1.55;color:var(--mut)}.hnw-top p{font-size:16px}
+.hnw p b{color:var(--tx);font-weight:600}.hnw p b[data-pid]{cursor:pointer}.hnw p b[data-pid]:hover{text-decoration:underline;text-underline-offset:3px}
+html[data-theme="dark"] .hnw{border-color:rgba(255,255,255,.08);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.hnw{cursor:pointer;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
+.hnw:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(30,41,80,.10)}.hnw:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.hnw-grid .hnw p{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.hnw-more{margin-top:auto;padding-top:8px;font-size:13px;font-weight:600;color:var(--ta)}
+/* matéria completa (na janela da ficha) */
+.nart{padding:24px 30px 26px;max-width:760px;margin:0 auto}
+.nart h2{margin:6px 0 8px;font-size:32px;line-height:1.15;letter-spacing:-.02em}
+.nart-by{font-size:13px;color:var(--dim);margin-bottom:16px}
+.nart p{font-size:16px;line-height:1.65;color:var(--tx);margin:0 0 14px}.nart p.nart-lede{font-size:18px}
+.nart p b[data-pid]{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.nart-box{margin:18px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow-x:auto}
+.nart-t{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.nart-t th{text-align:left;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--dim);font-weight:700;padding:4px 8px;border-bottom:1px solid var(--line)}
+.nart-t td{padding:6px 8px;border-bottom:1px solid var(--hair)}.nart-t tr:last-child td{border-bottom:0}.nart-t small{color:var(--mut)}
+.nart-sub{margin-top:10px;font-size:14px;color:var(--mut)}
+.nart-v{margin:18px 0;padding:14px 18px;border-left:4px solid var(--ta);border-radius:0 12px 12px 0;background:rgb(var(--ink) / 0.04)}
+.nart-v>b{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--ta)}.nart-v p{margin:6px 0 0;font-size:17px;font-style:italic}
+.nart-more{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+.nart-more h5{margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.nart-l{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:9px 0;font:inherit;font-size:15px;font-weight:600;color:var(--tx);cursor:pointer}
+.nart-l:hover{text-decoration:underline;text-underline-offset:3px}.nart-l .hnw-tag{display:block;margin:0 0 2px}
+@media (max-width:700px){.nart{padding:18px 16px}.nart h2{font-size:24px}.nart p.nart-lede{font-size:16px}}
+@media (max-width:1199px){.hnw-grid{grid-template-columns:1fr}.hnw-top{padding:16px 18px}.hnw-top h3{font-size:23px}.hnw-top p{font-size:15px}}
 .h-league{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0}
 .hl-m{border-right:1px solid var(--line)}
-.hl-ms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 12px 12px}
+.hl-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px 12px}
 .hlm{border:1px solid var(--line);border-radius:5px;padding:6px 10px;background:var(--panel2)}
 .hlm div{display:flex;align-items:center;gap:8px;padding:2px 0;font-size:14px}
-.hlm span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hlm b{font-size:20px;font-weight:700}.hlm b.lo{color:var(--dim)}
-.hl-ss{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 10px;padding:0 14px 12px}
+.hlm span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hlm b{font-size:20px;font-weight:700}.hlm b.lo{color:var(--dim)}
+.hl-ss{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 10px;padding:0 14px 12px}
 .hls{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px 6px;border-radius:4px}
-.hls i{font-style:normal;color:var(--dim);width:14px;font-weight:700}.hls span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hls i{font-style:normal;color:var(--dim);width:14px;font-weight:700}.hls span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hls b{font-variant-numeric:tabular-nums;font-family:var(--num)}.hls.me{background:rgb(var(--ink) / 0.071)}
 /* ===== páginas das abas ===== */
 .page{display:grid;gap:10px;height:100%;min-height:0}
@@ -1140,7 +1179,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hh-p{grid-column:1/-1;align-items:flex-start;text-align:left}
   .h-col{overflow:visible;max-height:none}
   .h-league{grid-template-columns:1fr}.hl-m{border-right:0}
-  .hl-ms,.hl-ss{grid-template-columns:1fr 1fr}
+  .hl-ms,.hl-ss{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* abas com várias colunas viram uma coluna só */
   .page,.p-liga,.p-jog,.p-plano,.p-ana{display:flex;flex-direction:column;height:auto}
   .pcol,.pcol2{display:flex;flex-direction:column}
@@ -1206,7 +1245,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .d-mid .figs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   .d-strip .lstrip,.liga-m .lstrip{grid-template-columns:1fr 1fr}
   .hh-c{grid-template-columns:repeat(9,minmax(0,1fr))}
-  .hl-ms{grid-template-columns:repeat(3,1fr)}.hl-ss{grid-template-columns:repeat(4,1fr)}
+  .hl-ms{grid-template-columns:repeat(3,minmax(0,1fr))}.hl-ss{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 /* ===================== janela de cores ===================== */
 .modal.colm{width:min(520px,100%)}
@@ -2191,6 +2230,7 @@ function playerIndex(){
 function pcRender(){
   const pc=S.pc;if(!pc)return;
   if(pc.team){$('#pcBody').innerHTML=teamCardHTML(pc.team);return}
+  if(pc.news){$('#pcBody').innerHTML=newsArticleHTML(pc.news);return}
   const body=$('#pcBody');const idx=playerIndex();
   const opts=[...idx.keys()].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">`).join('');
   const main=pc.a&&pc.b?playerCmpHTML(pc.a,pc.b):pc.a?playerCardHTML(pc.a):`<div class="pch" style="padding-bottom:16px"><div class="pi"><h2>Comparar jogadores</h2><div class="pm">Digite o nome de dois jogadores (do seu time, de outros times ou livres).</div></div></div>`;
@@ -2217,7 +2257,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 S.tx=null;S.txP={};S.txAt=0;
 async function loadTx(force){
   if(!force&&Date.now()-S.txAt<60*1000)return;S.txAt=Date.now();
-  try{const j=await api('/api/extra?k=tx');S.txP=parseKonaAvg({players:j.players||[]});S.tx=(j.tx||[]).slice().sort((a,b)=>b.date-a.date);checkDrops()}catch(e){}
+  try{const j=await api('/api/extra?k=tx');S.txP=parseKonaAvg({players:j.players||[]});S.tx=(j.tx||[]).slice().sort((a,b)=>b.date-a.date);checkDrops();if(S.model&&S.view==='home')render(S.model)}catch(e){}
 }
 const txName=id=>S.txP[id]?.name||pInfo(id)?.name||('#'+id);
 // jogador bom que foi solto e está disponível (livre ou waiver)
@@ -2698,48 +2738,692 @@ function homeHTML(m){
     <div class="hh-c">${cats}</div>
     <div class="hh-p">${pj?`<small>chance de vencer a semana</small><b>${Math.round(pj.pWeek*100)}%</b>${wp.length>1?lineSVG(wp,140,30,true):''}<span>projeção até domingo <b>${pj.wa} × ${pj.wb}</b></span>${rd&&rdo?`<span>jogos restantes <b>${rd.reduce((a,d)=>a+d.list.length,0)} × ${rdo.reduce((a,d)=>a+d.list.length,0)}</b></span>`:''}`:'<small>projeção</small><span class="dimt">aguardando médias e calendário…</span>'}</div>
   </div>`;
-  // --- alertas
-  // "faça agora" = pede uma ação sua na ESPN; "pra saber" = informação. Categorias apertadas já aparecem no placar acima.
-  const now=[],info=[];
-  const fsc=faScored(m);const fs0=fsc?bestSwaps(m,fsc.scored,3):null;
+  // --- pendências urgentes (escalação, titular fora): faixa no topo das notícias
   const iss=today?lineupIssue(H,m):null;
   const lr=today?lockReminder(m):null;const tip=lr&&lr.mins<=120?` · primeiro jogo em ${lr.mins} min`:'';
-  if(iss)now.push({c:'bad',i:ic('alert'),t:`Escalação: dá pra usar mais ${iss.gain} jogo${iss.gain>1?'s':''} hoje${tip}`,s:`coloque ${iss.good.map(p=>p.name+' ('+iss.slotOf[p.id]+')').join(', ')}${iss.bad.length?' · tire '+iss.bad.map(p=>p.name+' ('+whyOut(p)+')').join(', '):''}`,btn:espnBtn('lineup')});
-  const hurt=H.starters.filter(p=>p.inj&&p.inj!=='ACTIVE'&&p.inj!=='NORMAL');
-  if(hurt.length)(hurt.some(isOutP)?now:info).push({c:hurt.some(isOutP)?'bad':'',i:ic('injury'),t:`${hurt.length} titular${hurt.length>1?'es':''} com lesão`,s:hurt.map(p=>`${p.name} (${injLab(p.inj)})`).join(', ')});
-  const q=acqInfo(m);
-  if(q&&q.lim>0){const used=q.perDay?q.today:q.week;
-    if(used<q.lim){const sug=fs0?.top?.[0];now.push({c:'good',i:ic('userPlus'),t:`Você ainda pode fazer ${q.lim-used} contratação${q.lim-used>1?'ões':''} ${q.perDay?'hoje':'nesta semana'}`,s:sug?`melhor opção agora: ${sug.ad.name} no lugar de ${sug.dr.name} (${Math.round(fs0.base.pWeek*100)}→${Math.round(sug.pj.pWeek*100)}%)`:'veja as sugestões ao lado',btn:espnBtn('add',sug?.ad.name||'')})}
-    else info.push({c:'',i:ic('swap'),t:'Contratação de hoje já usada',s:`${q.week} nesta semana · waivers processam ${q.waiver||'—'}${q.hour!=null?' às '+q.hour+'h':''}`})}
-  const po=playoffSim(m);
-  if(po){const me=po.teams[m.my];const ds=po.dec.slice().sort((a,b)=>b.delta-a.delta);const d=ds[0];const flat=!d||d.delta-ds[ds.length-1].delta<.03;
-    info.push({c:me.p<.3?'bad':'',i:ic('trophy'),t:`Chance de playoff: ${pct0(me.p)}`,s:`posição média ${me.seed.toFixed(1).replace('.',',')}º${!d?'':flat?` · cada vitória vale ~+${Math.round(d.delta*100)} pts`:` · semana mais decisiva: ${d.mp===m.curMp?'esta':'a '+d.mp}, contra ${m.teams[d.opp]?.name||''}`}`})}
-  const injEv=S.feed.filter(e=>e.kind==='inj'&&Date.now()-e.t<24*3600*1000).slice(0,2);
-  for(const e of injEv)info.push({c:e.cls||'',i:ic('injury'),t:e.txt,s:'mudou de status nas últimas 24h'});
-  const haRow=a=>`<div class="ha ${a.c}" ${a.pid?`data-pid="${a.pid}"`:''}><i>${a.i}</i><div class="hat"><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}</div>${a.btn?`<div class="hab">${a.btn}</div>`:''}</div>`;
-  const alerts=`<div class="h-col frame37">${bomDiaHTML(m)}<h4 class="hh">Faça agora</h4>${now.length?now.map(haRow).join(''):`<div class="ha ok"><i>${ic('check')}</i><div><b>Nada pendente</b><small>escalação e contratações em dia</small></div></div>`}
-    ${(()=>{const gd=goodDrops().slice(0,S.yday&&bomDiaHTML(m)?1:2);return gd.length?`<h4 class="hh sub">Oportunidades</h4>${gd.map(d=>haRow({c:'good',pid:d.pid,i:ic('userPlus'),t:`${d.k.name} está disponível (${(+d.k.own).toFixed(0)}% escalado)`,s:`${d.k.pro} · solto por ${d.team?.name||'outro time'} · ${d.k.status==='WAIVERS'?'na waiver':'livre'}`,btn:espnBtn('add',d.k.name,d.k.status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN')})).join('')}`:''})()}
-    ${info.length?`<h4 class="hh sub">Pra saber</h4>${info.map(haRow).join('')}`:''}</div>`;
+  const urg=[];
+  if(iss)urg.push({c:'bad',i:ic('alert'),t:`Escalação: dá pra usar mais ${iss.gain} jogo${iss.gain>1?'s':''} hoje${tip}`,s:`coloque ${iss.good.map(p=>p.name+' ('+iss.slotOf[p.id]+')').join(', ')}${iss.bad.length?' · tire '+iss.bad.map(p=>p.name+' ('+whyOut(p)+')').join(', '):''}`,btn:espnBtn('lineup')});
+  const outSt=today?H.starters.filter(isOutP):[];
+  if(outSt.length&&!iss)urg.push({c:'bad',i:ic('injury'),t:`${outSt.length} titular${outSt.length>1?'es':''} fora`,s:outSt.map(p=>`${p.name} (${injLab(p.inj)})`).join(', '),btn:espnBtn('lineup')});
+  const haRow=a=>`<div class="ha ${a.c}"><i>${a.i}</i><div class="hat"><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}</div>${a.btn?`<div class="hab">${a.btn}</div>`:''}</div>`;
+  const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
+  // --- notícias da liga
+  const fsc=today?faScored(m):null;const bs=fsc?bestSwaps(m,fsc.scored,3):null;
+  const news=leagueNews(m,{H,O,pj,rd,rdo,bs,today});S.nwFeed=news;
+  const logos=(n,s)=>(n.teams||[]).filter(id=>m.teams[id]).map(id=>`<span class="hnw-lg" data-tid="${id}">${lgHTML(m.teams[id],s)}</span>`).join('');
+  const card=(n,top)=>`<article class="hnw ${top?'hnw-top':''}" data-nw="${news.indexOf(n)}" title="Abrir a notícia completa"><div class="hnw-k">${logos(n,top?30:22)}<span class="hnw-tag t-${n.k}">${NW_TAG[n.k]}</span>${n.when?`<small>${n.when}</small>`:''}</div><h3>${n.h}</h3>${n.lede?`<p>${[n.lede,...(n.body||[]).slice(0,top?2:1)].join(' ')}</p>`:''}<span class="hnw-more">Ler mais</span></article>`;
+  const [top,...rest]=news;
+  const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>semana ${m.mp}</span></h4>${bomDiaHTML(m)}${urg.map(haRow).join('')}
+    ${top?card(top,true):'<small class="dimt">carregando as notícias…</small>'}<div class="hnw-grid">${rest.map(n=>card(n)).join('')}</div></div>`;
   // --- seus jogadores hoje
   const mine=H.players.filter(p=>p.slotId!==13).slice().sort((a,b)=>stRank(a)-stRank(b)||a.slotId-b.slotId);
-  const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
-  const plist=`<div class="h-col frame37"><h4 class="hh">Seus jogadores ${today?'hoje':'no dia '+m.sp}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${mine.map(p=>{const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
+  const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':'no dia '+m.sp}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${mine.map(p=>{const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
     return `<div class="hp ${dim?'dim':''} ${p.state==='in'?'live':''}" data-pid="${p.id}"><div class="hph">${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}</div>
       <div class="hpi"><b>${esc(p.name)}</b><small>${proLogo(p.pro,'fa-tl')}${esc(p.pro)} · ${esc(p.slot)} ${chip(p)} ${trendChip(p.id)}${S.news[p.id]?.items.some(it=>it.r&&Date.now()-it.t<24*3600*1000&&!isStatLine(it.h))?` <span class="chip nwc" title="Notícia nova nas últimas 24h">${ic('news')}</span>`:''}</small></div><div class="hps">${line(p)}</div></div>`}).join('')}</div>`;
-  // --- recomendações
-  const fs=faScored(m);const bs=fs?bestSwaps(m,fs.scored,3):null;
-  const hc=H.players.filter(p=>p.slotId!==13).map(p=>({p,t:trendOf(p.id)})).filter(x=>x.t).sort((a,b)=>b.t.d-a.t.d);
-  const recs=`<div class="h-col frame37"><h4 class="hh">Recomendações</h4>
-    <h6>Melhores trocas na waiver</h6>${bs&&bs.top.length?bs.top.map(r=>`<div class="hr"><div><b>+ ${esc(r.ad.name)}</b> <small>${esc(r.ad.pro)} · ${r.ad.games} jogo${r.ad.games===1?'':'s'}${r.ad.status==='WAIVERS'?' · waiver':''}</small><br><span>− ${esc(r.dr.name)}</span></div><div class="hrn">${Math.round(bs.base.pWeek*100)}→<b>${Math.round(r.pj.pWeek*100)}%</b></div></div>`).join(''):`<small class="dimt">${fs?'nenhuma troca melhora sua chance agora':'aguardando a lista de livres'}</small>`}
-    <h6>Em forma no seu elenco</h6>${hc.length?hc.slice(0,4).map(x=>`<div class="hr" data-pid="${x.p.id}"><div><b>${esc(x.p.name)}</b> <small>${esc(x.p.pro)}</small></div><div>${trendChip(x.p.id)}</div></div>`).join(''):'<small class="dimt">sem variação relevante nos últimos 15 dias</small>'}
-  </div>`;
   // --- liga num relance
   const others=m.matchups.filter(x=>x.home!==m.my&&x.away!==m.my);
   const ts=standingsOrder(m);
   const league=`<div class="h-league frame37"><div class="hl-m"><h4 class="hh">Outros confrontos</h4><div class="hl-ms">${others.map(x=>{const a=m.teams[x.home],b=m.teams[x.away];return `<div class="hlm"><div data-tid="${a.id}">${lgHTML(a,22)}<span>${esc(a.name)}</span><b class="${x.hs>=x.as?'':'lo'}">${x.hs}</b></div><div data-tid="${b.id}">${lgHTML(b,22)}<span>${esc(b.name)}</span><b class="${x.as>=x.hs?'':'lo'}">${x.as}</b></div></div>`}).join('')}</div></div>
     <div class="hl-s"><h4 class="hh">Classificação</h4><div class="hl-ss">${ts.map((t,i)=>`<div class="hls ${t.id===m.my?'me':''}" data-tid="${t.id}"><i>${i+1}</i>${lgHTML(t,18)}<span>${esc(t.name)}</span><b>${t.record?.wins||0}-${t.record?.losses||0}</b></div>`).join('')}</div></div></div>`;
-  return `<div class="home">${hero}${alerts}${plist}${recs}${league}</div>`;
+  return `<div class="home">${hero}${feed}${plist}${league}</div>`;
 }
+
+/* ===== notícias da liga: matérias montadas a partir do que aconteceu, no tom das colunas de fantasy da ESPN =====
+   Cada tipo tem vários jeitos de escrever título, abertura, corpo e opinião. A escolha muda a cada dia (e quando a
+   situação muda) e nunca repete o mesmo modelo na mesma página. Clicar numa notícia abre a matéria completa. */
+const NW_TAG={conf:'Em foco',duel:'Confronto',trade:'Troca',add:'Contratação',drop:'Dispensa',op:'Coluna',exp:'Expectativa',star:'Destaque',flop:'Em baixa',num:'Número da semana',inj:'Lesão',next:'Próxima semana',ret:'Retorno',dm:'Departamento médico'};
+const nwHash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+function nwRng(seed){let a=nwHash(seed);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+const nwList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+const nwAgo=t=>{const s=(Date.now()-t)/1000;if(s<3600)return Math.max(1,Math.round(s/60))+' min';if(s<86400)return Math.round(s/3600)+' h';const d=Math.round(s/86400);return d+(d>1?' dias':' dia')};
+const nwF1=v=>(Math.round((+v||0)*10)/10).toFixed(1).replace('.',',');
+// banco de frases: cada item é uma função dos dados da notícia; devolve null quando falta o dado que ela usa
+const NWB={
+  // ---- seu confronto
+  confLead:[
+    v=>`${v.me} abre ${v.a} a ${v.b} sobre ${v.op} e vê a semana ao alcance`,
+    v=>v.pw!=null&&`${v.me} na frente por ${v.a} a ${v.b}, com ${v.pw}% de chance de vitória`,
+    v=>v.dec&&`${v.me} x ${v.op}: vantagem de ${v.a} a ${v.b}, e ${v.dec} decide o resto`,
+    v=>`${v.me} lidera por ${v.a} a ${v.b}. Dá pra relaxar? Ainda não`,
+    v=>v.dec&&`${v.a} a ${v.b}: ${v.me} controla, mas ${v.dec} pode mudar tudo`,
+    v=>`${v.me} segura ${v.op} por ${v.a} a ${v.b} e mira o fim de semana`,
+    v=>v.pw!=null&&`${v.me} tem a mão na semana: ${v.a} a ${v.b} e ${v.pw}% de chance`,
+    v=>v.dec&&`Na frente por ${v.a} a ${v.b}, ${v.me} precisa fechar ${v.dec}`,
+    v=>`Placar de ${v.a} a ${v.b} deixa ${v.me} em vantagem contra ${v.op}`,
+    v=>v.wa!=null&&`${v.me} vence por ${v.a} a ${v.b}, e a projeção vê ${v.wa} a ${v.wb} no domingo`],
+  confBehind:[
+    v=>`${v.me} fica atrás de ${v.op}, ${v.a} a ${v.b}, mas ainda respira`,
+    v=>v.dec&&`${v.op} abre ${v.b} a ${v.a}; ${v.me} precisa de ${v.dec} pra reagir`,
+    v=>`${v.me} perde por ${v.a} a ${v.b} e corre atrás do ${v.op}`,
+    v=>v.pw!=null&&`${v.a} a ${v.b} pro ${v.op}. Dá pra virar? A conta diz ${v.pw}%`,
+    v=>`${v.me} em desvantagem: ${v.op} lidera por ${v.b} a ${v.a}`,
+    v=>v.dec&&`${v.op} controla o confronto, mas ${v.dec} segue em aberto`,
+    v=>`Alerta no confronto: ${v.me} atrás por ${v.b} a ${v.a}`,
+    v=>v.pw!=null&&`Virada à vista? ${v.me} perde por ${v.a} a ${v.b}, com ${v.pw}% de chance`,
+    v=>`${v.me} precisa reagir contra ${v.op}: ${v.a} a ${v.b} no placar`],
+  confTie:[
+    v=>`${v.me} e ${v.op} empatados em ${v.a} a ${v.b}: semana no cara ou coroa`,
+    v=>`Tudo igual: ${v.a} a ${v.b} entre ${v.me} e ${v.op}`,
+    v=>v.dec&&`Empate em ${v.a} a ${v.b}, e ${v.dec} vira a categoria de ouro`,
+    v=>`${v.me} e ${v.op} lado a lado, ${v.a} a ${v.b}`,
+    v=>`Ninguém cede: ${v.me} e ${v.op} em ${v.a} a ${v.b}`,
+    v=>v.pw!=null&&`${v.a} a ${v.b} com ${v.op}, e a conta dá ${v.pw}% pro ${v.me}`],
+  confLede:[
+    v=>`O ${v.B} chega a esta altura da semana ${v.st} contra o ${v.O}.${v.pw!=null?` Pelas contas do Courtside, a chance de levar a semana é de <b>${v.pw}%</b>.`:''}`,
+    v=>`${v.a} a ${v.b} no placar entre ${v.B} e ${v.O}.${v.left?` Ainda ${v.left>1?`faltam ${v.left} dias`:'falta um dia'} de jogos, e muita coisa pode mudar.`:''}`,
+    v=>v.pw!=null&&`Se a semana acabasse hoje, o ${v.B} ${v.a>v.b?'levaria':v.a<v.b?'perderia':'empataria'}. Ela não acaba hoje, e a chance projetada de vitória está em <b>${v.pw}%</b>.`,
+    v=>`O confronto da semana ${v.mp} tem o ${v.B} ${v.st} contra o ${v.O}. Abaixo, o que está em jogo categoria por categoria.`,
+    v=>v.wa!=null&&`A projeção até domingo aponta <b>${v.wa} a ${v.wb}</b> para o ${v.wa>=v.wb?v.B:v.O}, mas os detalhes contam outra história.`],
+  confOpen:[
+    v=>v.open&&`A semana se decide em ${v.open}.`,
+    v=>v.open&&`As categorias em aberto são ${v.open}. É ali que a escalação dos próximos dias faz diferença.`,
+    v=>v.open&&`${v.open} ainda podem ir pros dois lados, e é ali que mora o perigo pro ${v.B}.`,
+    v=>v.open&&`O jogo de verdade está em ${v.open}. O resto já tem dono, ou quase.`],
+  confSafe:[
+    v=>(v.won||v.lost)&&`${v.won?`${v.won} ${v.wonN>1?'estão bem encaminhadas':'está bem encaminhada'} pro ${v.B}`:''}${v.won&&v.lost?'; ':''}${v.lost?`${v.lost} ${v.lostN>1?'estão praticamente perdidas':'está praticamente perdida'}${v.won?'':' pro '+v.B}`:''}.`,
+    v=>(v.won||v.lost)&&`${v.won?`O ${v.B} pode contar com ${v.won}.`:''}${v.lost?` Já ${v.lost} parece fora de alcance.`:''}`,
+    v=>(v.won||v.lost)&&`${v.lost?`${v.lost} ficou longe demais pro ${v.B}.`:''}${v.won?` Em compensação, ${v.won} ${v.wonN>1?'parecem garantidas':'parece garantida'}.`:''}`],
+  confGames:[
+    v=>v.gA!=null&&`Restam <b>${v.gA}</b> jogos do ${v.B} contra <b>${v.gB}</b> do ${v.O}.`,
+    v=>v.gA!=null&&(v.gA>v.gB?`Vantagem de calendário pro ${v.B}: ${v.gA} jogos contra ${v.gB} do ${v.O}.`:v.gA<v.gB?`O calendário pesa contra o ${v.B}: ${v.gA} jogos contra ${v.gB} do ${v.O}.`:`Calendário igual: ${v.gA} jogos pra cada lado até domingo.`),
+    v=>v.gA!=null&&`No volume de jogos até domingo, ${v.gA>v.gB?`o ${v.B} leva vantagem`:v.gA<v.gB?`o ${v.O} leva vantagem`:'ninguém leva vantagem'} (${v.gA} × ${v.gB}).`],
+  confVerdict:[
+    v=>v.pw>=70&&`O ${v.B} pode jogar seguro: nada de contratação maluca, só não deixar vaga vazia nos próximos dias.`,
+    v=>v.pw>=70&&`Semana bem encaminhada. O único jeito de o ${v.B} perder é dormir no ponto com a escalação.`,
+    v=>v.pw>=70&&`Dá pra ficar confiante. Mas o dono do ${v.B} ainda precisa acompanhar ${v.dec||'as categorias apertadas'} jogo a jogo.`,
+    v=>v.pw>=35&&v.pw<70&&`Semana na moeda. Se o ${v.B} tiver contratação sobrando, é hora de usar em quem joga mais vezes até domingo.`,
+    v=>v.pw>=35&&v.pw<70&&v.dec&&`Tudo passa por ${v.dec}. A escalação do ${v.B} deveria ser montada pensando só nisso.`,
+    v=>v.pw>=35&&v.pw<70&&`Dá pra ganhar, dá pra perder. Quem aproveitar melhor os jogos que restam leva.`,
+    v=>v.pw!=null&&v.pw<35&&`Não está perdido, mas o ${v.B} precisa de ajuda. Streaming agressivo nas categorias de volume é o caminho.`,
+    v=>v.pw!=null&&v.pw<35&&`Hora de o ${v.B} arriscar: com ${v.pw}% de chance, ficar parado não adianta.`,
+    v=>v.pw!=null&&v.pw<35&&`O caminho pro ${v.B} é abrir mão de ${v.lost||'uma categoria perdida'} e concentrar forças no resto.`],
+  // ---- outros confrontos
+  duelBlow:[
+    v=>`${v.W} atropela ${v.L}: ${v.w} a ${v.l}`,
+    v=>`${v.W} passeia contra ${v.L}, ${v.w} a ${v.l}`,
+    v=>`Massacre: ${v.W} faz ${v.w} a ${v.l} no ${v.L}`,
+    v=>`${v.W} não toma conhecimento do ${v.L}: ${v.w} a ${v.l}`,
+    v=>`${v.w} a ${v.l}: ${v.W} transforma o duelo com ${v.L} em treino`,
+    v=>`Semana de pesadelo pro ${v.L}, que perde por ${v.l} a ${v.w}`,
+    v=>`${v.W} domina e abre ${v.w} a ${v.l} sobre o ${v.L}`,
+    v=>`Sem chance pro ${v.L}: ${v.W} lidera por ${v.w} a ${v.l}`],
+  duelClose:[
+    v=>`Duelo apertado: ${v.W} ${v.w} x ${v.l} ${v.L}`,
+    v=>`${v.W} e ${v.L} brigam ponto a ponto: ${v.w} a ${v.l}`,
+    v=>v.cl&&`${v.W} e ${v.L} se decidem em ${v.cl}`,
+    v=>`Na unha: ${v.W} lidera o ${v.L} por ${v.w} a ${v.l}`,
+    v=>`${v.w} a ${v.l} e tudo em aberto entre ${v.W} e ${v.L}`,
+    v=>`${v.W} x ${v.L}: o confronto mais quente da semana`,
+    v=>`Por um fio: ${v.W} na frente do ${v.L}, ${v.w} a ${v.l}`,
+    v=>v.cl&&`${v.cl} separam ${v.W} e ${v.L} num duelo de ${v.w} a ${v.l}`],
+  duelLead:[
+    v=>`${v.W} lidera o ${v.L} por ${v.w} a ${v.l}`,
+    v=>`${v.W} abre vantagem sobre o ${v.L}: ${v.w} a ${v.l}`,
+    v=>`${v.W} controla o duelo com o ${v.L}, ${v.w} a ${v.l}`,
+    v=>`${v.L} corre atrás do ${v.W}, que vence por ${v.w} a ${v.l}`,
+    v=>`Vantagem do ${v.W}: ${v.w} a ${v.l} sobre o ${v.L}`,
+    v=>`${v.W} vai construindo a semana: ${v.w} a ${v.l} no ${v.L}`],
+  duelTie:[
+    v=>`${v.W} e ${v.L} empatam em ${v.w} a ${v.l}`,
+    v=>`Ninguém sai na frente: ${v.W} e ${v.L} em ${v.w} a ${v.l}`,
+    v=>`Equilíbrio total entre ${v.W} e ${v.L}`,
+    v=>v.cl&&`${v.W} x ${v.L} empatado, com ${v.cl} decidindo`,
+    v=>`${v.w} a ${v.l}: ${v.W} e ${v.L} seguem iguais`],
+  duelZebra:[
+    v=>`Zebra: ${v.W} (${v.pW}º) vence o ${v.L} (${v.pL}º) por ${v.w} a ${v.l}`,
+    v=>`Surpresa na rodada: ${v.W} derruba o ${v.L}, ${v.w} a ${v.l}`,
+    v=>`O ${v.L} é ${v.pL}º, o ${v.W} é ${v.pW}º, e o placar diz ${v.w} a ${v.l} pro ${v.W}`,
+    v=>`${v.W} ignora a tabela e abre ${v.w} a ${v.l} no ${v.L}`,
+    v=>`Quem diria: ${v.W} lidera o ${v.L} por ${v.w} a ${v.l}`],
+  duelLede:[
+    v=>`O ${v.WB} (${v.pW}º, ${v.rW}) ${v.d?'está na frente contra':'divide o placar com'} o ${v.LB} (${v.pL}º, ${v.rL}).`,
+    v=>`${v.w} a ${v.l} é o placar entre ${v.WB} e ${v.LB} até aqui.${v.left?` ${v.left>1?`Faltam ${v.left} dias`:'Falta um dia'} de jogos.`:''}`,
+    v=>`De um lado, o ${v.WB}, ${v.pW}º com ${v.rW}. Do outro, o ${v.LB}, ${v.pL}º com ${v.rL}. Por enquanto, ${v.d?`vantagem de ${v.w} a ${v.l} pro primeiro`:'empate'}.`,
+    v=>`O duelo entre ${v.WB} e ${v.LB} ${v.d>=5?'virou passeio':v.d<=2?'está pegando fogo':'tem dono, mas não está fechado'}.`],
+  duelCats:[
+    v=>v.cl&&`${v.clN>1?'As categorias mais disputadas':'A categoria mais disputada'}: ${v.cl}.`,
+    v=>v.cl&&`É em ${v.cl} que esse confronto ainda pode virar.`,
+    v=>v.cl&&`A diferença está mínima em ${v.cl}. Um jogo bom de um lado e muda tudo.`],
+  duelStar:[
+    v=>v.sW&&`Pelo ${v.WB}, quem puxa é ${v.sW}, com ${v.sWl} na semana.`,
+    v=>v.sW&&`${v.sW} tem sido a diferença pro ${v.WB}: ${v.sWl}.`,
+    v=>v.sL&&`O ${v.LB} depende de ${v.sL}, que soma ${v.sLl}.`],
+  duelStakes:[
+    v=>`Na tabela, ${v.W2} ${v.d?'ganha fôlego':'segue igual'}: ${v.pW}º contra ${v.pL}º.`,
+    v=>v.pL<=4&&v.pW>4?`Resultado que mexe na briga por playoff: o ${v.LB} está dentro da zona e pode perder terreno.`:null,
+    v=>v.pW<=4&&v.pL<=4?`Confronto direto entre times da zona de playoff. Vale mais que uma vitória comum.`:null,
+    v=>v.pW>4&&v.pL>4?`Dois times fora da zona de playoff, e quem vencer encosta no pelotão.`:null],
+  duelVerdict:[
+    v=>v.d>=5&&`Esse aí já era. O ${v.LB} deveria pensar na semana que vem.`,
+    v=>v.d>=5&&`Não tem conta que salve o ${v.LB} aqui.`,
+    v=>v.d<=2&&`Ninguém é favorito aqui. Vai na última noite.`,
+    v=>v.d<=2&&`Moeda pro alto. Leva vantagem quem tiver mais jogos no domingo.`,
+    v=>v.d>2&&v.d<5&&`O ${v.WB} é favorito, mas não está fechado.`,
+    v=>v.d>2&&v.d<5&&`O ${v.WB} leva leve favoritismo, sem muita margem.`],
+  // ---- movimentações
+  txBoth:[
+    v=>`${v.T} contrata ${v.A} e dispensa ${v.D}`,
+    v=>`${v.T} troca ${v.D} por ${v.A}`,
+    v=>`Sai ${v.D}, entra ${v.A}: o movimento do ${v.T}`,
+    v=>`${v.T} aposta em ${v.A} e abre mão de ${v.D}`,
+    v=>`${v.A} chega ao ${v.T}; ${v.D} vai pro mercado`,
+    v=>`Movimento no ${v.T}: ${v.A} no lugar de ${v.D}`,
+    v=>`${v.T} vai às compras e traz ${v.A}`,
+    v=>`${v.T} se despede de ${v.D} pra abrir vaga pra ${v.A}`,
+    v=>v.up&&`Upgrade no ${v.T}: ${v.A} substitui ${v.D}`,
+    v=>v.bold&&`${v.T} solta ${v.D} (${v.oD}% escalado). Ousadia ou erro?`,
+    v=>v.bold&&`Movimento ousado: ${v.T} troca ${v.D} por ${v.A}`,
+    v=>v.lat&&`${v.T} troca seis por meia dúzia: ${v.A} por ${v.D}`],
+  txAdd:[
+    v=>`${v.T} contrata ${v.A}`,
+    v=>`${v.A} é o reforço do ${v.T}`,
+    v=>`${v.T} vai ao mercado e fecha com ${v.A}`,
+    v=>`${v.T} aposta em ${v.A}`,
+    v=>v.oA!=null&&`${v.T} traz ${v.A}, escalado em ${v.oA}% das ligas`,
+    v=>`Reforço no ${v.T}: chega ${v.A}`,
+    v=>`${v.A} ganha casa nova: ${v.T}`,
+    v=>`${v.T} mexe no elenco e contrata ${v.A}`],
+  txDrop:[
+    v=>`${v.T} dispensa ${v.D}`,
+    v=>`${v.D} está fora do ${v.T}`,
+    v=>`Fim da linha pra ${v.D} no ${v.T}`,
+    v=>`${v.T} abre mão de ${v.D}`,
+    v=>v.hot&&`${v.D} no mercado: ${v.T} libera um jogador de ${v.oD}%`,
+    v=>v.hot&&`${v.T} dispensa ${v.D}, e alguém vai agradecer`,
+    v=>`${v.T} corta ${v.D}`,
+    v=>`${v.D} é dispensado pelo ${v.T}`],
+  txLede:[
+    v=>`O ${v.TB} ${v.both?`colocou ${v.AP} no lugar de ${v.DP}`:v.A?`contratou ${v.AP}`:`dispensou ${v.DP}`} ${v.ago}.`,
+    v=>`Movimentação ${v.ago} no ${v.TB}: ${v.both?`entra ${v.AP}, sai ${v.DP}`:v.A?`chega ${v.AP}`:`sai ${v.DP}`}.`,
+    v=>`${v.both?`${v.AP} chega e ${v.DP} sai`:v.A?`${v.AP} chega`:`${v.DP} sai`}: foi assim que o ${v.TB} mexeu no elenco ${v.ago}.`,
+    v=>`O ${v.TB} não ficou parado. ${v.both?`Trocou ${v.DP} por ${v.AP}`:v.A?`Foi buscar ${v.AP}`:`Liberou ${v.DP}`} ${v.ago}.`],
+  txStats:[
+    v=>v.aA&&`${v.AP} chega com média de ${v.aA} por jogo${v.oA!=null?` e é escalado em ${v.oA}% das ligas da ESPN`:''}.`,
+    v=>v.aA&&`Nos números: ${v.aA} por jogo pra ${v.AP}.`,
+    v=>v.aA&&`O que ${v.AP} entrega: ${v.aA} por partida na temporada.`],
+  txUp:[
+    v=>`Upgrade claro: ${v.A} é escalado em ${v.oA}% das ligas da ESPN, contra ${v.oD}% de ${v.DP}.`,
+    v=>`A ESPN concorda com o movimento: ${v.oA}% das ligas escalam ${v.A}; ${v.D}, só ${v.oD}%.`,
+    v=>`É melhora no papel: ${v.oA}% de escalação pra quem chega, ${v.oD}% pra quem sai.`],
+  txBold:[
+    v=>`Movimento ousado: ${v.DP} é escalado em ${v.oD}% das ligas, e ${v.A} em só ${v.oA}%.`,
+    v=>`A conta não fecha fácil: ${v.oD}% das ligas da ESPN escalam ${v.D}, contra ${v.oA}% de ${v.A}.`,
+    v=>`Na contramão do mercado: ${v.D} (${v.oD}% escalado) sai pra entrada de ${v.A} (${v.oA}%).`],
+  txLat:[
+    v=>`Troca lateral: os dois têm escalação parecida na ESPN (${v.oA}% e ${v.oD}%).`,
+    v=>`No papel, dá quase no mesmo: ${v.oA}% de escalação contra ${v.oD}%.`,
+    v=>`Nem melhora, nem piora muito: ${v.oA}% contra ${v.oD}% nas ligas da ESPN.`],
+  txHot:[
+    v=>`E ${v.DP} está ${v.wv} agora: quem for rápido leva.`,
+    v=>`Detalhe: ${v.DP} continua ${v.wv}. Fica a dica.`,
+    v=>`Quem estiver de olho em ${v.DP}: ele está ${v.wv}.`,
+    v=>`${v.DP} segue ${v.wv}, esperando dono.`,
+    v=>`Quem tiver vaga no elenco pode correr: ${v.DP} está ${v.wv}.`],
+  txVerdict:[
+    v=>v.up&&`Movimento certeiro. Sem muito o que discutir.`,
+    v=>v.up&&`Bom movimento: o ${v.TB} melhorou o elenco sem gastar nada.`,
+    v=>v.bold&&`Difícil de entender. Talvez o dono do ${v.TB} tenha visto algo que os números não mostram.`,
+    v=>v.bold&&`Arriscado. Se ${v.A} não render em uma semana, vai ter arrependimento.`,
+    v=>v.lat&&`Movimento de ajuste, sem grande impacto.`,
+    v=>v.hot&&`O mais interessante aqui é quem saiu, não quem chegou.`,
+    v=>v.A&&!v.D&&`Vaga aberta bem usada? Os próximos jogos dizem.`,
+    v=>v.D&&!v.A&&`Dispensa sem reposição imediata: vaga aberta pra próxima oportunidade.`],
+  trade:[
+    v=>`Troca! ${v.T1} e ${v.T2} fecham negócio`,
+    v=>`${v.T1} e ${v.T2} trocam jogadores`,
+    v=>`Negócio fechado entre ${v.T1} e ${v.T2}`,
+    v=>`${v.T1} manda ${v.G1} pro ${v.T2}`,
+    v=>`Bomba na liga: ${v.T1} e ${v.T2} se acertam`,
+    v=>`${v.G2} troca de time: vai do ${v.T2} pro ${v.T1}`,
+    v=>`${v.T2} recebe ${v.G1}, ${v.T1} fica com ${v.G2}`,
+    v=>`Mercado aquecido: ${v.T1} e ${v.T2} fazem troca`],
+  tradeVerdict:[
+    v=>`Troca é sempre bom pra liga. Quem ganhou, só o tempo diz.`,
+    v=>`Na primeira olhada, parece equilibrada. Vamos ver em duas semanas.`,
+    v=>`Liga movimentada é liga viva. Agora é ver quem encaixa melhor.`,
+    v=>`O veredito justo só sai daqui a um mês.`],
+  // ---- coluna de opinião (contratação pra você)
+  opStrong:[
+    v=>`Coluna: ${v.AD} pode decidir a semana do ${v.me}`,
+    v=>`Coluna: está na hora de buscar ${v.AD}`,
+    v=>`Por que o ${v.me} deveria pegar ${v.AD} agora`,
+    v=>`Coluna: ${v.AD} no lugar de ${v.DR} vale ${v.g} pontos de chance`,
+    v=>`O movimento da semana pro ${v.me}: ${v.AD}`,
+    v=>`Coluna: ${v.DR} sai, ${v.AD} entra, e a chance sobe pra ${v.p1}%`,
+    v=>`Por que ${v.AD} é a contratação que o ${v.me} precisa`,
+    v=>`Coluna: o ${v.me} não pode dormir no ${v.AD}`],
+  opWeak:[
+    v=>`Coluna: vale trocar ${v.DR} por ${v.AD}?`,
+    v=>`${v.AD} no lugar de ${v.DR}? Ganho pequeno, mas existe`,
+    v=>`Coluna: o caso (fraco) a favor de ${v.AD}`,
+    v=>`Coluna: ${v.AD} ajuda, mas não muda a semana`,
+    v=>`Pequeno ajuste: ${v.AD} por ${v.DR}`,
+    v=>`Coluna: dá pra esperar algo melhor que ${v.AD}?`],
+  opBody:[
+    v=>`Pelas contas do Courtside, ${v.ADP} (${v.pro}, ${v.gm} jogo${v.gm===1?'':'s'} até domingo) no lugar de ${v.DRP} leva a chance de vencer a semana de <b>${v.p0}%</b> para <b>${v.p1}%</b>.`,
+    v=>`Se o ${v.me} trocar ${v.DRP} por ${v.ADP}, a chance de vencer a semana vai de <b>${v.p0}%</b> a <b>${v.p1}%</b>. ${v.gm>1?`São ${v.gm} jogos dele até domingo.`:'É um jogo dele até domingo.'}`,
+    v=>`A simulação é simples: mesma escalação, só que com ${v.ADP} (${v.pro}) no lugar de ${v.DRP}. Resultado: <b>${v.p0}% → ${v.p1}%</b>.`,
+    v=>`${v.ADP} tem ${v.gm} jogo${v.gm===1?'':'s'} até domingo pelo ${v.pro}. Encaixado no lugar de ${v.DRP}, ele leva a chance de <b>${v.p0}%</b> pra <b>${v.p1}%</b>.`],
+  opWaiver:[
+    v=>v.wv?`Ele está na waiver, então só chega quando ela processar.`:`Ele está livre: dá pra pegar hoje.`,
+    v=>v.wv?`O porém: está na waiver, e o jogo de hoje não conta.`:`Está livre, sem precisar esperar waiver.`,
+    v=>v.wv?`Waiver primeiro, depois ele entra em quadra pelo ${v.me}.`:`Livre no mercado. É clicar e escalar.`],
+  opVerdict:[
+    v=>v.used&&`O detalhe: a contratação de hoje já foi usada. Fica pra amanhã, se ele ainda estiver lá.`,
+    v=>v.used&&`Pena que a contratação do dia do ${v.me} já foi. Fica o nome pra amanhã.`,
+    v=>!v.used&&v.g>=3&&`O Courtside faria. ${v.g} pontos de chance numa semana ${v.p0>=50?'que o '+v.me+' já lidera':'apertada'} não é pouco.`,
+    v=>!v.used&&v.g>=3&&`Não há o que pensar duas vezes.`,
+    v=>!v.used&&v.g>=3&&`É o tipo de movimento que não deveria esperar.`,
+    v=>!v.used&&v.g<3&&`O ganho é pequeno; o ${v.me} pode esperar coisa melhor.`,
+    v=>!v.used&&v.g<3&&`Melhor o ${v.me} guardar a contratação pra um movimento que mude mais.`,
+    v=>!v.used&&v.g<3&&`Só vale se não aparecer nada melhor até amanhã.`],
+  // ---- destaque e em baixa
+  star:[
+    v=>`${v.N} é o nome da semana`,
+    v=>`${v.N} carrega o ${v.T}`,
+    v=>`Semana de MVP: ${v.N} soma ${v.pts} pontos`,
+    v=>`${v.N} está pegando fogo pelo ${v.T}`,
+    v=>`Ninguém produz mais que ${v.N} nesta semana`,
+    v=>`${v.N}: ${v.pts} pontos, ${v.reb} rebotes e ${v.ast} assistências na semana`,
+    v=>`O ${v.T} agradece: ${v.N} faz semana de gala`,
+    v=>v.mine&&`${v.N} é o melhor da liga na semana, e joga pelo ${v.T}`,
+    v=>v.opp&&`${v.N} é o melhor da semana, e o ${v.me} vai ter que lidar com ele`,
+    v=>`${v.N} lidera a liga na semana e põe o ${v.T} nas costas`],
+  starLede:[
+    v=>`${v.NP} soma ${v.line} na semana pelo ${v.TB}.`,
+    v=>`Ninguém na liga produziu mais que ${v.NP} nesta semana: ${v.line}.`,
+    v=>`O ${v.TB} tem o melhor jogador da semana até aqui. ${v.NP} acumula ${v.line}.`],
+  starVerdict:[
+    v=>v.mine?`O ${v.TB} tem o jogador mais quente da liga. Que aproveite enquanto dura.`:v.opp?`É o principal nome do adversário do ${v.meB}, e ele sozinho explica parte do placar.`:`Se alguém oferecer troca por ele agora, vai pagar caro.`,
+    v=>`Semana assim não se repete toda hora. Mas fica o sinal.`,
+    v=>`Está na fase. Quem tem, segura.`],
+  flop:[
+    v=>`${v.N} decepciona o ${v.T} na semana`,
+    v=>`Cadê o ${v.N}? Semana fraca pelo ${v.T}`,
+    v=>`${v.N} vive semana para esquecer`,
+    v=>`${v.N} rende bem abaixo do normal`,
+    v=>`O ${v.T} esperava mais de ${v.N}`,
+    v=>`Sinal amarelo pra ${v.N}`,
+    v=>`${v.N} em baixa: ${v.pg} pontos por jogo na semana`,
+    v=>v.mine&&`${v.N} não está ajudando: semana bem abaixo da média`],
+  flopLede:[
+    v=>`${v.NP} tem média de ${v.sPts} pontos na temporada, mas na semana está em ${v.pg} por jogo pelo ${v.TB}.`,
+    v=>`Semana dura pra ${v.NP}: ${v.line} em ${v.gp} jogos, bem abaixo do que costuma entregar.`,
+    v=>`Quem escalou ${v.NP} esperando o de sempre se frustrou: ${v.pg} pontos por jogo, contra ${v.sPts} na temporada.`],
+  flopVerdict:[
+    v=>`Ainda é cedo pra desistir dele. Uma semana ruim não apaga uma temporada.`,
+    v=>`Ainda não é hora de pânico. Mas é hora de prestar atenção.`,
+    v=>`Se continuar assim mais uma semana, vira conversa de troca.`,
+    v=>`Quem tiver jogador sobrando talvez consiga ele barato agora.`],
+  num:[
+    v=>`${v.val} ${v.lab}: o número do ${v.T} na semana`,
+    v=>`Número da semana: ${v.val} ${v.lab} do ${v.T}`,
+    v=>`O ${v.T} lidera a liga em ${v.cat} na semana, com ${v.val}`,
+    v=>`${v.T} sobra em ${v.cat}: ${v.val} na semana`,
+    v=>`Ninguém chega perto do ${v.T} em ${v.cat}`,
+    v=>`${v.val}: ${v.T} dispara em ${v.cat}`,
+    v=>`${v.cat} tem dono nesta semana: ${v.T}`,
+    v=>`A estatística da semana é do ${v.T}: ${v.val} ${v.lab}`],
+  numLede:[
+    v=>`O ${v.TB} tem <b>${v.val}</b> ${v.lab} na semana, o melhor número da liga. O segundo é o ${v.T2B}, com ${v.val2}.`,
+    v=>`Em ${v.cat}, o ${v.TB} está sozinho: ${v.val}, contra ${v.val2} do ${v.T2B}, o segundo colocado.`,
+    v=>`${v.val} ${v.lab} até aqui. É isso que o ${v.TB} produziu na semana, mais que qualquer outro time.`],
+  // ---- expectativa: playoffs e próxima semana
+  po:[
+    v=>`Corrida pelos playoffs: ${v.me} tem ${v.pp}% de chance`,
+    v=>`${v.L1} lidera; ${v.me} tem ${v.pp}% de chance de playoff`,
+    v=>`Tabela: ${v.L1} na ponta, ${v.Lz} na lanterna`,
+    v=>`Quem vai aos playoffs? As simulações do Courtside respondem`,
+    v=>`${v.me} é ${v.pos}º, e a chance de playoff está em ${v.pp}%`,
+    v=>v.pp>=70&&`${v.me} encaminha vaga: ${v.pp}% de chance de playoff`,
+    v=>v.pp<40&&`${v.me} precisa reagir: ${v.pp}% de chance de playoff`,
+    v=>`${v.L1} disparou? ${v.l1p}% de chance de playoff pro líder`,
+    v=>`Lanterna, ${v.Lz} tem ${v.lzp}% de chance de playoff`,
+    v=>`A briga pela 4ª vaga: quem está dentro e quem está fora`],
+  poLede:[
+    v=>`O ${v.L1B} lidera com ${v.r1}. Pelas simulações do resto da temporada, as chances de ir aos playoffs são: ${v.rank}.`,
+    v=>`Quatro times vão aos playoffs. Hoje, as simulações do Courtside apontam: ${v.rank}.`,
+    v=>`Faltam algumas semanas pro fim da temporada regular. A tabela de chances: ${v.rank}.`],
+  poVerdict:[
+    v=>v.pp>=70?`O ${v.meB} está bem. Uma vitória a mais e praticamente garante.`:v.pp>=40?`O ${v.meB} está na briga. Cada vitória daqui pra frente vale muito.`:`O ${v.meB} precisa de uma sequência boa pra entrar.`,
+    v=>`Na lanterna, o ${v.LzB} (${v.rz}) precisa reagir logo.`,
+    v=>`Do jeito que está, a 4ª vaga vai ser decidida nas últimas semanas.`],
+  next:[
+    v=>`Semana que vem: ${v.me} encara ${v.nx}`,
+    v=>`Próximo desafio do ${v.me}: ${v.nx}`,
+    v=>`${v.me} x ${v.nx}: o que esperar da semana que vem`,
+    v=>`Prévia: ${v.nx} (${v.pos}º) é o próximo adversário`,
+    v=>v.hw!=null&&`${v.me} x ${v.nx}, a revanche`,
+    v=>`De olho no ${v.nx}: a próxima parada do ${v.me}`,
+    v=>v.st&&`${v.nx} vem aí, forte em ${v.st}`,
+    v=>v.wk&&`${v.nx} vem aí, e é fraco em ${v.wk}`,
+    v=>`Semana ${v.mp1}: ${v.me} contra ${v.nx}`,
+    v=>`O próximo da fila: ${v.nx}, ${v.pos}º com ${v.rec}`],
+  nextLede:[
+    v=>`O ${v.nxB} é ${v.pos}º, com ${v.rec}.${v.hw!=null?` No confronto direto desta temporada, ${v.h2}.`:' É o primeiro encontro dos dois na temporada.'}`,
+    v=>`Na semana ${v.mp1}, o adversário é o ${v.nxB} (${v.pos}º, ${v.rec}).${v.st?` Pontos fortes deles: ${v.st}.`:''}`,
+    v=>`Depois deste fim de semana vem o ${v.nxB}.${v.hw!=null?` Os dois já se enfrentaram: ${v.h2}.`:''}`],
+  nextVerdict:[
+    v=>v.wk&&`A waiver de domingo do ${v.me} deveria mirar ${v.wk}, que é onde o ${v.nx} sofre.`,
+    v=>v.st&&`Brigar em ${v.st} é perda de tempo: é onde o ${v.nx} é mais forte.`,
+    v=>`O número de jogos de cada lado vai pesar na hora de mexer na waiver.`],
+  inj:[
+    v=>`${v.t}`,
+    v=>`Lesão: ${v.t}`,
+    v=>`Atenção na escalação: ${v.t}`,
+    v=>`Boletim médico: ${v.t}`,
+    v=>`Mudança de status: ${v.t}`,
+    v=>`Atualização médica: ${v.t}`]
+};
+// lesões, retornos, departamento médico e parágrafos extras (deixam as matérias mais completas)
+Object.assign(NWB,{
+  injH:[
+    v=>v.hard&&`${v.N} se machuca e vira desfalque pro ${v.T}`,
+    v=>`Baixa no ${v.T}: ${v.N} está ${v.stS}`,
+    v=>v.hard&&`${v.N} vai pro departamento médico, e o ${v.T} sente`,
+    v=>!v.hard&&`${v.N} vira dúvida pro ${v.T}`,
+    v=>`Sinal de alerta: ${v.N} aparece como ${v.stS}`,
+    v=>v.hard&&v.rk<=4&&`${v.T} perde ${v.N}, o ${v.rk}º melhor do elenco`,
+    v=>`Lesão de ${v.N} complica a semana do ${v.T}`,
+    v=>v.hard&&v.pts&&`${v.N} fora: o ${v.T} precisa se virar sem ${v.pts} pontos por jogo`,
+    v=>!v.hard&&`${v.N} entra no dia a dia, e o ${v.T} prende a respiração`,
+    v=>v.hard&&`Problema físico tira ${v.N} de combate`,
+    v=>`${v.T} em alerta: ${v.N} está ${v.stS}`,
+    v=>!v.hard&&`${v.N} preocupa o ${v.T}`,
+    v=>v.pts&&`Desfalque no ${v.T}: ${v.N} (${v.pts} pontos por jogo) está ${v.stS}`,
+    v=>v.oppMine&&`${v.N}, do ${v.T}, está ${v.stS}, e o duelo com o ${v.me} muda de figura`,
+    v=>v.mine&&`${v.N} está ${v.stS}, e o ${v.T} perde força na semana`],
+  injLede:[
+    v=>`O status de ${v.NP} mudou de ${v.from} para <b>${v.st}</b> ${v.ago}. Ele é o ${v.rk}º jogador mais produtivo do ${v.TB} na temporada.`,
+    v=>v.line&&`${v.NP} (${v.pro}) aparece agora como <b>${v.st}</b> na ESPN. Até aqui, ele vinha com ${v.line} por jogo pelo ${v.TB}.`,
+    v=>v.line&&`Notícia ruim pro ${v.TB}: ${v.NP} passou a constar como <b>${v.st}</b>. São ${v.line} por jogo que podem fazer falta.`,
+    v=>`${v.NP} saiu de ${v.from} para <b>${v.st}</b> ${v.ago}, segundo a ESPN. O ${v.TB} acompanha de perto.`],
+  injCats:[
+    v=>v.cats&&`O que o ${v.TB} mais perde: ${v.cats}, categorias em que ${v.N} está bem acima da média dos jogadores da liga.`,
+    v=>v.cats&&`O peso dele está em ${v.cats}. Repor isso no mercado não é simples.`,
+    v=>v.cats&&`É em ${v.cats} que a ausência de ${v.N} deve aparecer primeiro.`],
+  injCtx:[
+    v=>v.score&&`O ${v.TB} está ${v.score} nesta semana, e cada jogo perdido de ${v.N} pesa na conta.`,
+    v=>v.score&&`No confronto da semana, o ${v.TB} está ${v.score}. A lesão chega numa hora ruim.`,
+    v=>v.score&&`Com o placar do ${v.TB} em ${v.score}, o time vai precisar de alguém que cubra a vaga.`],
+  injSev:[
+    v=>v.hard?`Com status ${v.st}, ${v.N} não soma nada enquanto não voltar, e a vaga precisa ser preenchida pra o ${v.TB} não jogar com um a menos.`:`Status ${v.st} não é sentença: ele pode jogar. Mas a dúvida atrapalha a escalação do ${v.TB} até sair o boletim.`,
+    v=>v.hard?`Enquanto ${v.N} estiver ${v.stS}, o ${v.TB} pode usar a vaga de IR, se tiver, pra abrir espaço no elenco.`:`Jogador ${v.stS} costuma ser decidido perto da hora do jogo. Isso complica quem precisa escalar cedo.`],
+  injVerdict:[
+    v=>v.hard&&v.rk<=3&&`Desfalque pesado. O ${v.TB} precisa ir ao mercado.`,
+    v=>v.hard&&`Hora de o ${v.TB} olhar a waiver atrás de uma reposição.`,
+    v=>!v.hard&&`Dá pra esperar, mas com plano B na manga.`,
+    v=>!v.hard&&`Ainda não é caso de soltar. Mas é caso de acompanhar o boletim.`,
+    v=>v.oppMine&&`Notícia que ajuda o ${v.meB} no confronto da semana.`,
+    v=>v.mine&&`O ${v.meB} sente o golpe. A escalação dos próximos dias precisa de ajuste.`],
+  retH:[
+    v=>`${v.N} está de volta pelo ${v.T}`,
+    v=>`Reforço em casa: ${v.N} retorna ao ${v.T}`,
+    v=>`${v.N} é liberado e volta a ser opção pro ${v.T}`,
+    v=>`Boa notícia pro ${v.T}: ${v.N} volta de lesão`,
+    v=>`O ${v.T} recupera ${v.N}`,
+    v=>`${v.N} deixa o departamento médico`,
+    v=>`Fim da espera: ${v.N} volta a jogar`,
+    v=>v.pts&&`${v.N} volta, e o ${v.T} recupera ${v.pts} pontos por jogo`,
+    v=>`${v.N} deixa o status ${v.from} e está ativo de novo`,
+    v=>`${v.T} comemora: ${v.N} está liberado`,
+    v=>v.oppMine&&`${v.N} volta, e o ${v.me} ganha um problema`,
+    v=>v.rk<=3&&`O ${v.T} tem de volta o ${v.rk}º melhor jogador do elenco: ${v.N}`],
+  retLede:[
+    v=>`${v.NP} deixou o status ${v.from} e aparece como <b>ativo</b> na ESPN ${v.ago}.`,
+    v=>`O ${v.TB} recebeu uma boa notícia ${v.ago}: ${v.NP} voltou a constar como ativo.`,
+    v=>v.line&&`Depois de um período como ${v.from}, ${v.NP} está liberado. Na temporada, ele soma ${v.line} por jogo.`],
+  retCtx:[
+    v=>`${v.N} é o ${v.rk}º jogador mais produtivo do ${v.TB}.${v.cats?` Com ele, o time volta a ter força em ${v.cats}.`:''}`,
+    v=>v.score&&`O ${v.TB} está ${v.score} e ganha uma peça importante pro resto da semana.`,
+    v=>`A volta costuma vir com minutos controlados nos primeiros jogos, então a produção cheia pode demorar um pouco.`,
+    v=>v.line&&`Os números de antes da lesão: ${v.line} por jogo.`],
+  retVerdict:[
+    v=>`Se ele estava no banco ou na IR, é hora de o ${v.TB} colocar de volta na escalação.`,
+    v=>`Reforço que vale como contratação.`,
+    v=>`Primeiros jogos com cautela, mas o ${v.TB} fica mais forte.`,
+    v=>v.oppMine&&`Má notícia pro ${v.meB}: o adversário da semana fica mais forte.`],
+  dmH:[
+    v=>`Departamento médico: ${v.n} desfalques entre os times da liga`,
+    v=>v.nw>1&&`${v.Tw} é o time mais castigado por lesões`,
+    v=>`Boletim da semana: quem está fora na liga`,
+    v=>`${v.n} jogadores fora ou em dúvida: o mapa das lesões da liga`,
+    v=>v.nw>1&&`${v.Tw} sofre com ${v.nw} jogadores fora`,
+    v=>v.top&&`${v.top} é o principal desfalque da liga`,
+    v=>`Lesões na liga: o boletim completo, time por time`],
+  dmLede:[
+    v=>`Hoje, ${v.n} jogadores escalados nos times da liga aparecem como fora, IR ou dúvida na ESPN. O ${v.TwB} é o mais afetado, com ${v.nw}.`,
+    v=>`A lista de desfalques da liga está grande: ${v.n} jogadores entre fora, IR e dúvida. Os principais: ${v.list}.`,
+    v=>`O departamento médico da liga tem ${v.n} nomes hoje. Quem mais sofre é o ${v.TwB}, com ${v.nw} jogador${v.nw>1?'es':''} fora ou em dúvida.`],
+  dmMore:[
+    v=>v.list&&`Os desfalques de mais peso: ${v.list}.`,
+    v=>v.mineN!=null&&`O ${v.meB} tem ${v.mineN?v.mineN+' jogador'+(v.mineN>1?'es':'')+' na lista':'o elenco inteiro saudável'}${v.oppN!=null?`, e o adversário da semana tem ${v.oppN}`:''}.`,
+    v=>v.clean&&`Times sem nenhum desfalque: ${v.clean}.`],
+  dmVerdict:[
+    v=>`Quem tem elenco saudável leva vantagem nessa reta.`,
+    v=>`Lesão também decide semana. O boletim vale ser acompanhado todo dia.`,
+    v=>`Elenco curto e muita gente machucada é a receita pra perder semana sem perceber.`],
+  // ---- parágrafos extras
+  confStars:[
+    v=>v.sA&&`Do lado do ${v.B}, o destaque da semana é ${v.sA} (${v.sAl}).${v.sB?` Pelo ${v.O}, quem puxa é ${v.sB} (${v.sBl}).`:''}`,
+    v=>v.sA&&v.sB&&`O duelo particular da semana é entre ${v.sA} e ${v.sB}: o primeiro tem ${v.sAl}; o segundo, ${v.sBl}.`,
+    v=>v.sB&&`O ${v.O} depende muito de ${v.sB}, que soma ${v.sBl} na semana.${v.sA?` O ${v.B} responde com ${v.sA}.`:''}`],
+  confTable:[
+    v=>`Na classificação, o ${v.B} é ${v.pA}º (${v.rA}) e o ${v.O} é ${v.pB}º (${v.rB}).${v.ppA!=null?` A chance de playoff do ${v.B} está em ${v.ppA}%.`:''}`,
+    v=>v.ppA!=null&&`O resultado mexe com a tabela: o ${v.B}, ${v.pA}º, tem ${v.ppA}% de chance de playoff, e o ${v.O}, ${v.pB}º, ${v.ppB}%.`,
+    v=>`Em jogo também está a tabela: ${v.pA}º contra ${v.pB}º, campanhas de ${v.rA} e ${v.rB}.`],
+  confH2H:[
+    v=>v.h2&&`No confronto direto desta temporada, ${v.h2}.`,
+    v=>v.h2&&`Os dois já se cruzaram antes: ${v.h2}.`,
+    v=>v.h2==null&&`É o primeiro encontro dos dois na temporada.`],
+  confToday:[
+    v=>v.tA!=null&&`Hoje, o ${v.B} tem ${v.tA} jogador${v.tA===1?'':'es'} em ação, contra ${v.tB} do ${v.O}.`,
+    v=>v.tA!=null&&(v.tA>v.tB?`A noite favorece o ${v.B}, com ${v.tA} jogos contra ${v.tB}.`:v.tA<v.tB?`A noite favorece o ${v.O}, com ${v.tB} jogos contra ${v.tA}.`:`Noite equilibrada: ${v.tA} jogos pra cada lado.`)],
+  duelH2H:[
+    v=>v.h2&&`Na temporada, os dois já se enfrentaram: ${v.h2}.`,
+    v=>v.h2==null&&`É o primeiro duelo entre eles na temporada.`],
+  duelWins:[
+    v=>v.wc&&`O ${v.WB} vence em ${v.wc}${v.lc?`; o ${v.LB} reage em ${v.lc}`:''}.`,
+    v=>v.wc&&`As categorias do ${v.WB} até aqui: ${v.wc}.${v.lc?` As do ${v.LB}: ${v.lc}.`:''}`],
+  duelPO:[
+    v=>v.ppW!=null&&`Pelas simulações, a chance de playoff do ${v.WB} é de ${v.ppW}%, e a do ${v.LB}, ${v.ppL}%.`,
+    v=>v.ppW!=null&&`Na corrida pelos playoffs, o ${v.WB} tem ${v.ppW}% e o ${v.LB}, ${v.ppL}%. Esse resultado mexe nos dois números.`],
+  txCtx:[
+    v=>v.score&&`O ${v.TB} é ${v.pos}º (${v.rec}) e está ${v.score} nesta semana.`,
+    v=>v.score&&`O movimento chega com o ${v.TB} ${v.score} no confronto da semana.`,
+    v=>`Na tabela, o ${v.TB} é ${v.pos}º, com ${v.rec}.`],
+  txTrend:[
+    v=>v.l15&&`Nos últimos 15 dias, ${v.AP} tem ${v.l15}, ${v.hotA?'acima':'abaixo'} da média da temporada.`,
+    v=>v.l15&&`A fase recente ${v.hotA?'ajuda a explicar a aposta':'não é das melhores'}: ${v.l15} nos últimos 15 dias.`],
+  opCats:[
+    v=>v.cats&&`O ganho vem principalmente em ${v.cats}.`,
+    v=>v.cats&&`Onde a troca faz diferença: ${v.cats}.`],
+  opCtx:[
+    v=>v.score&&`O ${v.meB} está ${v.score} nesta semana${v.left?`, com ${v.left>1?v.left+' dias':'um dia'} de jogos pela frente`:''}.`,
+    v=>`Com o placar em ${v.a} a ${v.b} contra o ${v.opB}, cada ponto de chance conta.`],
+  starCtx:[
+    v=>v.sPts&&`Na temporada, a média dele é de ${v.sPts} pontos por jogo. Nesta semana, está em ${v.pg}.`,
+    v=>v.score&&`E não é produção vazia: o ${v.TB} está ${v.score} no confronto da semana.`,
+    v=>v.score&&`O ${v.TB}, aliás, está ${v.score} nesta semana.`],
+  flopCtx:[
+    v=>v.score&&`E o ${v.TB} sente: está ${v.score} no confronto da semana.`,
+    v=>v.score&&`Pra piorar, o ${v.TB} está ${v.score} nesta semana.`],
+  numCtx:[
+    v=>v.score&&`No confronto da semana, o ${v.TB} está ${v.score}.`,
+    v=>v.score&&`A estatística ajuda a explicar o placar: o ${v.TB} está ${v.score}.`],
+  poDec:[
+    v=>v.dmp&&`Pro ${v.meB}, a semana mais decisiva é ${v.dmp}, contra o ${v.dopp}: uma vitória ali vale cerca de ${v.dd} pontos de chance.`,
+    v=>v.dmp&&`As simulações apontam ${v.dmp}, contra o ${v.dopp}, como o duelo que mais pesa pro ${v.meB}.`],
+  poMe:[
+    v=>`O ${v.meB} é ${v.pos}º, com ${v.rme}, e tem ${v.pp}% de chance de ir aos playoffs.`,
+    v=>`Pro ${v.meB}, ${v.pos}º colocado, a conta dá ${v.pp}%.`]
+});
+function leagueNews(m,{H,O,pj,rd,rdo,bs}){
+  const out=[];const T=id=>m.teams[id];const DAY=S.baseDate||new Date().toISOString().slice(0,10);const used={};
+  // escolhe uma frase do banco: aleatória mas estável no dia, sem repetir o mesmo modelo na página
+  const say=(pool,v,seed)=>{const arr=NWB[pool];if(!arr)return '';const r=nwRng(pool+'|'+seed+'|'+DAY);const u=used[pool]||(used[pool]=new Set());
+    const order=[...arr.keys()].sort(()=>r()-.5);const pick=order.filter(i=>!u.has(i)).concat(order.filter(i=>u.has(i)));
+    for(const i of pick){const s=arr[i](v);if(s){u.add(i);return s}}return ''};
+  const N=t=>esc(t?.name||'?');const B=t=>`<b>${N(t)}</b>`;const P=(id,name)=>`<b data-pid="${id}">${esc(name)}</b>`;
+  const ts=standingsOrder(m);const pos=id=>ts.findIndex(t=>t.id===id)+1;const rec=t=>`${t?.record?.wins||0}-${t?.record?.losses||0}`;
+  const live=m.mp===m.curMp;const left=live?m.days.filter(d=>d>=m.spToday).length:0;const pc=x=>Math.round(x*100);
+  const fv=(id,x)=>id===19||id===20?(+x).toFixed(3).replace(/^0/,''):Math.round(+x);
+  const line=s=>{const r=k=>Math.round(+s[k]||0);return `${r(0)} pontos, ${r(6)} rebotes, ${r(3)} assistências${r(2)?`, ${r(2)} roubos`:''}${r(1)?` e ${r(1)} tocos`:''}`};
+  const avgL=a=>a?`${nwF1(a[0])} pontos, ${nwF1(a[6])} rebotes e ${nwF1(a[3])} assistências`:'';
+  const tbl=(head,rows)=>`<table class="nart-t"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+  const push=(n)=>{n.p=n.lede;out.push(n)};
+  const po=playoffSim(m);const ppOf=id=>po?.teams?.[id]?pc(po.teams[id].p):null;
+  const mt=id=>{const x=m.matchups.find(z=>z.home===id||z.away===id);if(!x)return null;const me=x.home===id;return {opp:T(me?x.away:x.home),a:me?x.hs:x.as,b:me?x.as:x.hs}};
+  const scoreS=id=>{const z=mt(id);if(!z||!z.opp)return '';return z.a>z.b?`vencendo o ${B(z.opp)} por ${z.a} a ${z.b}`:z.a<z.b?`perdendo para o ${B(z.opp)} por ${z.b} a ${z.a}`:`empatado em ${z.a} a ${z.b} com o ${B(z.opp)}`};
+  const wkTop=id=>{const w2=(m.wk||[]).find(z=>z.id===id);const p=w2?.pl?.slice().sort((p1,p2)=>formIdx(p2.st)-formIdx(p1.st))[0];return p&&formIdx(p.st)>0?p:null};
+  const h2s=(a2,b2)=>{const hh=h2h(m,a2,b2);return hh.games.length?`${hh.w}-${hh.l}${hh.t?'-'+hh.t:''} pro ${B(T(a2))} (${hh.games.map(g=>`semana ${g.mp}: ${g.w} a ${g.l}`).join('; ')})`:null};
+  // média da liga por categoria (jogadores escalados): mostra em que cada jogador se destaca
+  let lgMean=null;const meanOf=()=>{if(lgMean)return lgMean;const s2={},n2={};for(const t of Object.values(m.teams))for(const p of t.roster||[]){const a=avgOf(p);if(!a)continue;for(const k of [0,6,3,2,1,17]){s2[k]=(s2[k]||0)+(+a[k]||0);n2[k]=(n2[k]||0)+1}}lgMean={};for(const k in s2)lgMean[k]=s2[k]/n2[k];return lgMean};
+  const bestCats=a=>{if(!a)return null;const mn=meanOf();const c=[0,6,3,2,1,17].filter(k=>mn[k]>0).map(k=>({k,r:(+a[k]||0)/mn[k]})).filter(x=>x.r>1.3).sort((x,y)=>y.r-x.r).slice(0,2);return c.length?nwList(c.map(x=>CAT[x.k])):null};
+  // 1) seu confronto
+  {const a=H.wl.w,b=O.wl.w,s=`c${m.mp}${a}${b}`;
+    const open=pj?m.catIds.filter(id=>pj.prob[id]>=.25&&pj.prob[id]<=.75&&H.cats[id]):m.catIds.filter(id=>{const u=+H.cats[id]?.v,z=+O.cats[id]?.v;if(isNaN(u)||isNaN(z))return false;return id===19||id===20?Math.abs(u-z)<.015:Math.abs(u-z)/Math.max(1,u,z)<.05}).slice(0,3);
+    const won=pj?m.catIds.filter(id=>pj.prob[id]>.9):[],lost=pj?m.catIds.filter(id=>pj.prob[id]<.1):[];
+    const decId=pj?m.catIds.filter(id=>pj.prob[id]!=null).sort((x,y)=>Math.abs(pj.prob[x]-.5)-Math.abs(pj.prob[y]-.5))[0]:open[0];
+    const gA=rd?rd.reduce((t,d)=>t+d.list.length,0):null,gB=rdo?rdo.reduce((t,d)=>t+d.list.length,0):null;
+    const v={me:N(H.team),op:N(O.team),B:B(H.team),O:B(O.team),a,b,mp:m.mp,left,pw:pj?pc(pj.pWeek):null,wa:pj?.wa,wb:pj?.wb,dec:decId!=null?CAT[decId]:null,
+      st:a>b?`na frente, ${a} a ${b},`:a<b?`atrás, ${a} a ${b},`:`empatado em ${a} a ${b}`,
+      open:open.length?nwList(open.map(id=>{const g=gapInfo(id,H,O);return `<b>${CAT[id]}</b>${g?' ('+esc(g.t)+')':''}`})):null,
+      won:won.length?nwList(won.map(id=>CAT[id])):null,wonN:won.length,lost:lost.length?nwList(lost.map(id=>CAT[id])):null,lostN:lost.length,gA,gB};
+    {const sa=wkTop(H.teamId),sb=wkTop(O.teamId);const now0=m.sp===m.spToday;
+      Object.assign(v,{sA:sa?P(sa.id,sa.name):null,sAl:sa?line(sa.st):'',sB:sb?P(sb.id,sb.name):null,sBl:sb?line(sb.st):'',pA:pos(H.teamId),pB:pos(O.teamId),rA:rec(H.team),rB:rec(O.team),
+        ppA:ppOf(H.teamId),ppB:ppOf(O.teamId),h2:h2s(H.teamId,O.teamId),tA:now0&&rd?.[0]?rd[0].list.length+(rd[0].live||[]).length:null,tB:now0&&rdo?.[0]?rdo[0].list.length+(rdo[0].live||[]).length:null})}
+    const box=tbl(['Cat.',N(H.team),N(O.team),...(pj?['Chance do '+N(H.team)]:[])],m.catIds.filter(id=>H.cats[id]&&O.cats[id]).map(id=>[`<b>${CAT[id]}</b>`,fv(id,H.cats[id].v),fv(id,O.cats[id].v),...(pj&&pj.prob[id]!=null?[pc(pj.prob[id])+'%']:pj?['–']:[])]));
+    push({k:'conf',w:100,teams:[H.team.id,O.team.id],when:live?'agora':'',h:say(a>b?'confLead':a<b?'confBehind':'confTie',v,s),lede:say('confLede',v,s),
+      body:[say('confOpen',v,s),say('confSafe',v,s),say('confGames',v,s),say('confToday',v,s),say('confStars',v,s),say('confTable',v,s),say('confH2H',v,s)].filter(Boolean),box,verdict:pj?say('confVerdict',v,s):''})}
+  // 2) coluna: a melhor contratação pra você
+  if(bs&&bs.top[0]){const r=bs.top[0],g=Math.round((r.pj.pWeek-bs.base.pWeek)*100);const q=acqInfo(m);const used2=!!(q&&q.lim>0&&(q.perDay?q.today:q.week)>=q.lim);
+    const v={AD:esc(r.ad.name),DR:esc(r.dr.name),ADP:P(r.ad.id,r.ad.name),DRP:P(r.dr.id,r.dr.name),pro:esc(r.ad.pro),gm:r.ad.games,p0:pc(bs.base.pWeek),p1:pc(r.pj.pWeek),g,me:N(H.team),wv:r.ad.status==='WAIVERS',used:used2},s='o'+r.ad.id+r.dr.id;
+    {const gc=m.catIds.filter(id=>r.pj.prob[id]!=null&&bs.base.prob[id]!=null).map(id=>({id,d:r.pj.prob[id]-bs.base.prob[id]})).filter(z=>z.d>.03).sort((x,y)=>y.d-x.d).slice(0,2);
+      Object.assign(v,{cats:gc.length?nwList(gc.map(z=>`<b>${CAT[z.id]}</b> (de ${pc(bs.base.prob[z.id])}% para ${pc(r.pj.prob[z.id])}%)`)):null,meB:B(H.team),opB:B(O.team),score:scoreS(m.my),a:H.wl.w,b:O.wl.w,left})}
+    const box=tbl(['','Hoje','Com a troca'],[['Chance de vencer a semana',v.p0+'%',`<b>${v.p1}%</b>`],['Placar projetado',`${bs.base.wa} × ${bs.base.wb}`,`<b>${r.pj.wa} × ${r.pj.wb}</b>`]])+(bs.top.length>1?`<div class="nart-sub">Outras opções: ${bs.top.slice(1).map(x=>`${P(x.ad.id,x.ad.name)} no lugar de ${esc(x.dr.name)} (${pc(x.pj.pWeek)}%)`).join(' · ')}</div>`:'');
+    push({k:'op',w:g>=3?82:58,teams:[m.my],h:say(g>=3?'opStrong':'opWeak',v,s),lede:say('opBody',v,s),body:[say('opCats',v,s),say('opWaiver',v,s),say('opCtx',v,s)].filter(Boolean),box,verdict:say('opVerdict',v,s)+(q?.lim>0?'':'')})}
+  // 3) os outros confrontos
+  for(const x of m.matchups){if(x.home===m.my||x.away===m.my)continue;
+    const hw=x.hs>=x.as,Wt=T(hw?x.home:x.away),Lt=T(hw?x.away:x.home),w=Math.max(x.hs,x.as),l=Math.min(x.hs,x.as),d=w-l,s=`d${m.mp}${x.home}${x.hs}${x.as}`;
+    const zebra=d>0&&pos(Wt.id)>pos(Lt.id)+2;
+    const ww=(m.wk||[]).find(z=>z.id===Wt.id),wl=(m.wk||[]).find(z=>z.id===Lt.id);
+    let cl=[];if(ww&&wl)cl=m.catIds.filter(id=>ww.sb[id]!=null&&wl.sb[id]!=null).map(id=>{const u=+ww.sb[id],z=+wl.sb[id];return {id,c:id===19||id===20?Math.abs(u-z)*10:Math.abs(u-z)/Math.max(1,u,z)}}).filter(z=>z.c<.08).sort((a2,b2)=>a2.c-b2.c).slice(0,3);
+    const top=w2=>w2?.pl?.slice().sort((p1,p2)=>formIdx(p2.st)-formIdx(p1.st))[0]||null;const tW=top(ww),tL=top(wl);
+    const v={W:N(Wt),L:N(Lt),WB:B(Wt),LB:B(Lt),W2:`o ${B(Wt)}`,w,l,d,pW:pos(Wt.id),pL:pos(Lt.id),rW:rec(Wt),rL:rec(Lt),left,cl:cl.length?nwList(cl.map(z=>CAT[z.id])):null,clN:cl.length,
+      sW:tW&&formIdx(tW.st)>0?P(tW.id,tW.name):null,sWl:tW?line(tW.st):'',sL:tL&&formIdx(tL.st)>0?P(tL.id,tL.name):null,sLl:tL?line(tL.st):''};
+    {const winC=(a2,b2)=>a2&&b2?m.catIds.filter(id=>a2.sb[id]!=null&&b2.sb[id]!=null&&(id===11?+a2.sb[id]<+b2.sb[id]:+a2.sb[id]>+b2.sb[id])).map(id=>CAT[id]):[];const wc=winC(ww,wl),lc=winC(wl,ww);
+      Object.assign(v,{wc:wc.length?nwList(wc):null,lc:lc.length?nwList(lc):null,ppW:ppOf(Wt.id),ppL:ppOf(Lt.id),h2:h2s(Wt.id,Lt.id)})}
+    const box=ww&&wl?tbl(['Cat.',N(Wt),N(Lt)],m.catIds.filter(id=>ww.sb[id]!=null).map(id=>[`<b>${CAT[id]}</b>`,fv(id,ww.sb[id]),fv(id,wl.sb[id])])):'';
+    push({k:'duel',w:50+(d<=1?10:0)+(zebra?8:0)+(d>=5?4:0),teams:[Wt.id,Lt.id],when:live?'esta semana':'',h:say(zebra?'duelZebra':d===0?'duelTie':d>=5?'duelBlow':d<=2?'duelClose':'duelLead',v,s),
+      lede:say('duelLede',v,s),body:[say('duelCats',v,s),say('duelWins',v,s),say('duelStar',v,s),say('duelStar',v,s+'b'),say('duelStakes',v,s),say('duelPO',v,s),say('duelH2H',v,s)].filter(Boolean),box,verdict:say('duelVerdict',v,s)})}
+  // 4) movimentações (últimos 3 dias)
+  const own=pid=>S.txP[pid]?.own!=null?Math.round(+S.txP[pid].own):null;const nmP=pid=>txName(pid);
+  for(const t of (S.tx||[]).filter(t=>Date.now()-t.date<72*3600*1000).slice(0,4)){
+    const recency=Math.max(0,12-Math.round((Date.now()-t.date)/(3600*1000*4)));const s='t'+t.id;
+    if(t.items.some(i=>i.type==='TRADE')){const tos=[...new Set(t.items.map(i=>i.to))].filter(id=>T(id));if(tos.length<2)continue;
+      const got=to=>nwList(t.items.filter(i=>i.to===to).map(i=>esc(nmP(i.pid))));
+      const v={T1:N(T(tos[0])),T2:N(T(tos[1])),G1:got(tos[1]),G2:got(tos[0])};
+      const box=tbl(['Time','Recebe'],tos.map(to=>[B(T(to)),nwList(t.items.filter(i=>i.to===to).map(i=>{const a2=S.txP[i.pid]?.avg;return `${P(i.pid,nmP(i.pid))}${a2?` <small>(${avgL(a2)})</small>`:''}`}))]));
+      push({k:'trade',w:95,teams:tos,when:nwAgo(t.date),h:say('trade',v,s),lede:tos.map(to=>`O ${B(T(to))} recebe ${nwList(t.items.filter(i=>i.to===to).map(i=>P(i.pid,nmP(i.pid))))}`).join('; ')+'.',body:[],box,verdict:say('tradeVerdict',v,s)});continue}
+    const tm=T(t.teamId);if(!tm)continue;const ad=t.items.filter(i=>i.type==='ADD'),dr=t.items.filter(i=>i.type==='DROP');const a0=ad[0],d0=dr[0];
+    const oA=a0?own(a0.pid):null,oD=d0?own(d0.pid):null;const k0=d0&&S.txP[d0.pid];
+    const hot=!!(k0&&oD>=50&&['FREEAGENT','WAIVERS'].includes(k0.status));
+    const both=!!(a0&&d0);const up=both&&oA!=null&&oD!=null&&oA>oD+15,bold=both&&oA!=null&&oD!=null&&oD>oA+15,lat=both&&!up&&!bold&&oA!=null&&oD!=null;
+    const aAv=a0?S.txP[a0.pid]?.avg:null;
+    const v={T:N(tm),TB:B(tm),A:a0?esc(nwList(ad.map(i=>nmP(i.pid)))):null,D:d0?esc(nwList(dr.map(i=>nmP(i.pid)))):null,AP:a0?P(a0.pid,nmP(a0.pid)):'',DP:d0?P(d0.pid,nmP(d0.pid)):'',
+      oA,oD,hot,both,up,bold,lat,ago:'há '+nwAgo(t.date),aA:aAv?avgL(aAv):null,wv:k0?.status==='WAIVERS'?'na waiver':'livre',
+      score:scoreS(tm.id),pos:pos(tm.id),rec:rec(tm)};
+    {const l15=a0?S.txP[a0.pid]?.l15?.avg:null;if(l15&&aAv){v.l15=avgL(l15);v.hotA=formIdx(l15)>=formIdx(aAv)}}
+    const body=[a0?say('txStats',v,s):'',up?say('txUp',v,s):bold?say('txBold',v,s):lat?say('txLat',v,s):'',hot?say('txHot',v,s):(d0&&!a0&&oD!=null?`${v.DP} era escalado em ${oD}% das ligas da ESPN.`:''),a0?say('txTrend',v,s):'',say('txCtx',v,s)].filter(Boolean);
+    const prow=(i,lab)=>{const k=S.txP[i.pid];const a2=k?.avg;return [lab,P(i.pid,nmP(i.pid)),esc(k?.pro||''),a2?nwF1(a2[0]):'–',a2?nwF1(a2[6]):'–',a2?nwF1(a2[3]):'–',k?.own!=null?Math.round(+k.own)+'%':'–']};
+    const box=tbl(['','Jogador','Time','PTS','REB','AST','Escalado'],[...ad.map(i=>prow(i,'Entra')),...dr.map(i=>prow(i,'Sai'))]);
+    push({k:a0?'add':'drop',w:36+recency+(hot?6:0),teams:[tm.id],when:nwAgo(t.date),h:say(both?'txBoth':a0?'txAdd':'txDrop',v,s),lede:say('txLede',v,s),body,box,verdict:say('txVerdict',v,s)})}
+  // 5) destaque e em baixa da semana
+  const allPl=(m.wk||[]).flatMap(t=>(t.pl||[]).map(p=>({...p,team:t.id})));
+  {const mvp=allPl.slice().sort((a2,b2)=>formIdx(b2.st)-formIdx(a2.st))[0];
+    if(mvp&&formIdx(mvp.st)>0){const st=mvp.st,r=k=>Math.round(+st[k]||0);const tm=T(mvp.team);const s='s'+mvp.id+m.mp;
+      const v={me:N(T(m.my)),meB:B(T(m.my)),N:esc(mvp.name),NP:P(mvp.id,mvp.name),T:N(tm),TB:B(tm),pts:r(0),reb:r(6),ast:r(3),line:line(st),mine:mvp.team===m.my,opp:mvp.team===O.teamId,score:scoreS(mvp.team),
+        sPts:S.avg[mvp.id]?.avg?nwF1(S.avg[mvp.id].avg[0]):null,pg:r(42)?nwF1(r(0)/r(42)):null};
+      const box=tbl(['PTS','REB','AST','STL','BLK','3PM','Jogos'],[[r(0),r(6),r(3),r(2),r(1),r(17),r(42)||'–']]);
+      push({k:'star',w:55,teams:[mvp.team],when:live?'parcial':'',h:say('star',v,s),lede:say('starLede',v,s),body:[v.pg?say('starCtx',v,s):'',say('starCtx',v,s+'b')].filter(Boolean),box,verdict:say('starVerdict',v,s)})}}
+  {const cand=allPl.filter(p=>(+p.st[42]||0)>=2&&S.avg[p.id]?.avg).map(p=>{const sa=S.avg[p.id].avg,gp=+p.st[42];const si=formIdx(sa);return {p,gp,si,ratio:si>0?(formIdx(p.st)/gp)/si:1,sa}}).filter(x=>x.si>0);
+    const top40=cand.slice().sort((a2,b2)=>b2.si-a2.si).slice(0,40);const fl=top40.filter(x=>x.ratio<.7).sort((a2,b2)=>a2.ratio-b2.ratio)[0];
+    if(fl){const tm=T(fl.p.team);const s='f'+fl.p.id+m.mp;
+      const v={N:esc(fl.p.name),NP:P(fl.p.id,fl.p.name),T:N(tm),TB:B(tm),gp:fl.gp,pg:nwF1((+fl.p.st[0]||0)/fl.gp),sPts:nwF1(fl.sa[0]),line:line(fl.p.st),mine:fl.p.team===m.my,score:scoreS(fl.p.team)};
+      const box=tbl(['','PTS','REB','AST','STL','BLK'],[['Na semana (por jogo)',...[0,6,3,2,1].map(k=>nwF1((+fl.p.st[k]||0)/fl.gp))],['Na temporada',...[0,6,3,2,1].map(k=>nwF1(fl.sa[k]))]]);
+      push({k:'flop',w:44,teams:[fl.p.team],when:live?'parcial':'',h:say('flop',v,s),lede:say('flopLede',v,s),body:[say('flopCtx',v,s)].filter(Boolean),box,verdict:say('flopVerdict',v,s)})}}
+  // 6) número da semana: uma categoria em que um time sobra (muda a cada dia)
+  {const wk=(m.wk||[]).filter(t=>T(t.id));const cats=m.catIds.filter(id=>wk.every(t=>t.sb[id]!=null));
+    if(wk.length>2&&cats.length){const r=nwRng('n'+DAY);const id=cats[Math.floor(r()*cats.length)];const asc=id===11;
+      const ord=wk.slice().sort((a2,b2)=>asc?a2.sb[id]-b2.sb[id]:b2.sb[id]-a2.sb[id]);const t1=ord[0],t2=ord[1];
+      const LAB={0:'pontos',6:'rebotes',3:'assistências',2:'roubos',1:'tocos',17:'bolas de três',11:'turnovers (o menor da liga)',19:'de aproveitamento nos arremessos',20:'de aproveitamento nos lances livres'};
+      const v={T:N(T(t1.id)),TB:B(T(t1.id)),T2B:B(T(t2.id)),val:fv(id,t1.sb[id]),val2:fv(id,t2.sb[id]),lab:LAB[id]||CAT[id],cat:CAT[id],score:scoreS(t1.id)};const s='n'+id+t1.id;
+      const box=tbl(['','Time',CAT[id]],ord.map((t,i)=>[i+1+'º',B(T(t.id)),fv(id,t.sb[id])]));
+      push({k:'num',w:40,teams:[t1.id],when:live?'parcial':'',h:say('num',v,s),lede:say('numLede',v,s),body:[say('numCtx',v,s)].filter(Boolean),box,verdict:''})}}
+  // 7) lesões e retornos na liga inteira: o app anota no navegador o status de cada jogador escalado e,
+  //    quando muda, vira notícia por 3 dias. Mais o boletim do departamento médico (quem está fora hoje).
+  {const SEV={OUT:3,INJURY_RESERVE:3,SUSPENSION:3,DOUBTFUL:2,QUESTIONABLE:1,DAY_TO_DAY:1};const norm=x=>!x||x==='NORMAL'?'ACTIVE':x;
+    const STS={OUT:'fora',INJURY_RESERVE:'na lista de lesionados (IR)',SUSPENSION:'suspenso',DOUBTFUL:'duvidoso',QUESTIONABLE:'questionável',DAY_TO_DAY:'no dia a dia (DTD)',ACTIVE:'ativo'};
+    let log={};try{log=JSON.parse(localStorage.getItem('fc-injlog')||'{}')||{}}catch(e){}
+    const lk=(S.cfg?.leagueId||'')+'-'+(S.cfg?.season||'');if(log.k!==lk||!log.p)log={k:lk,p:{}};
+    const now=Date.now();let dirty=false;const ev=[];
+    for(const t of Object.values(m.teams))for(const p of t.roster||[]){if(!p.id)continue;const s2=norm(p.inj);const o=log.p[p.id];
+      if(!o){log.p[p.id]={s:s2,t:0};dirty=true;continue}
+      if(o.s!==s2){log.p[p.id]={s:s2,f:o.s,t:now};dirty=true}
+      const c=log.p[p.id];if(c.t&&c.f&&now-c.t<72*3600*1000)ev.push({p,t,c})}
+    if(dirty)try{localStorage.setItem('fc-injlog',JSON.stringify(log))}catch(e){}
+    const rkOf=(t,p)=>(t.roster||[]).slice().sort((x,y)=>formIdx(avgOf(y))-formIdx(avgOf(x))).findIndex(x=>x.id===p.id)+1;
+    const items=ev.map(({p,t,c})=>{const a=avgOf(p);const rk=rkOf(t,p);const ret=c.s==='ACTIVE';
+      const v={N:esc(p.name),NP:P(p.id,p.name),T:N(t),TB:B(t),pro:esc(p.pro||''),st:STS[c.s]||injLab(c.s),stS:STS[c.s]||injLab(c.s),from:STS[c.f]||injLab(c.f),hard:(SEV[c.s]||0)>=3,rk,
+        pts:a?nwF1(a[0]):null,line:a?avgL(a):null,cats:bestCats(a),score:scoreS(t.id),ago:'há '+nwAgo(c.t),mine:t.id===m.my,oppMine:t.id===O.teamId,me:N(T(m.my)),meB:B(T(m.my))};
+      const w=(ret?44:50)+(rk<=3?15:rk<=6?8:0)+(v.mine||v.oppMine?12:0)+Math.max(0,8-Math.round((now-c.t)/(3600*1000*9)));
+      return {ret,v,w,t,p,a,s:'j'+p.id+c.s+c.t}}).sort((x,y)=>y.w-x.w).slice(0,4);
+    for(const it of items){const {v,a,s}=it;const st6=a?[0,6,3,2,1,17].map(k=>nwF1(a[k])):['–','–','–','–','–','–'];
+      const box=tbl(['Status','PTS','REB','AST','STL','BLK','3PM'],[[`${esc(v.from)} → <b>${esc(v.st)}</b>`,...st6]]);
+      if(it.ret)push({k:'ret',w:it.w,teams:[it.t.id],when:nwAgo(log.p[it.p.id].t),h:say('retH',v,s),lede:say('retLede',v,s),body:[say('retCtx',v,s),say('retCtx',v,s+'b'),say('retCtx',v,s+'c')].filter(Boolean),box,verdict:say('retVerdict',v,s)});
+      else push({k:'inj',w:it.w,teams:[it.t.id],when:nwAgo(log.p[it.p.id].t),h:say('injH',v,s),lede:say('injLede',v,s),body:[say('injCats',v,s),say('injSev',v,s),say('injCtx',v,s)].filter(Boolean),box,verdict:say('injVerdict',v,s)})}
+    const outs=[];for(const t of Object.values(m.teams))for(const p of t.roster||[]){const s2=norm(p.inj);if(SEV[s2])outs.push({p,t,s:s2,si:formIdx(avgOf(p))})}
+    if(outs.length){const byT={};for(const o of outs)(byT[o.t.id]=byT[o.t.id]||[]).push(o);
+      const tw=Object.keys(byT).map(Number).sort((x,y)=>byT[y].length-byT[x].length||byT[y].reduce((q,o)=>q+o.si,0)-byT[x].reduce((q,o)=>q+o.si,0))[0];
+      const top=outs.slice().sort((x,y)=>y.si-x.si);const clean=Object.values(m.teams).filter(t=>!byT[t.id]).map(t=>N(t));
+      const v={n:outs.length,Tw:N(T(tw)),TwB:B(T(tw)),nw:byT[tw].length,top:top[0]?esc(top[0].p.name):null,
+        list:nwList(top.slice(0,4).map(o=>`${P(o.p.id,o.p.name)} (${N(o.t)}, ${esc(STS[o.s]||injLab(o.s))})`)),meB:B(T(m.my)),mineN:(byT[m.my]||[]).length,oppN:(byT[O.teamId]||[]).length,clean:clean.length?nwList(clean):null};
+      const box=tbl(['Time','Jogador','Status','PTS'],outs.slice().sort((x,y)=>pos(x.t.id)-pos(y.t.id)||y.si-x.si).map(o=>[B(o.t),P(o.p.id,o.p.name),esc(injLab(o.s)),avgOf(o.p)?nwF1(avgOf(o.p)[0]):'–']));
+      const s='m'+DAY+outs.length;
+      push({k:'dm',w:items.length?42:52,teams:[tw],when:'hoje',h:say('dmH',v,s),lede:say('dmLede',v,s),body:[say('dmMore',v,s),say('dmMore',v,s+'b'),say('dmMore',v,s+'c')].filter(Boolean),box,verdict:say('dmVerdict',v,s)})}}
+  // 8) corrida pelos playoffs
+  if(po&&ts.length){const me=po.teams[m.my];const L1=ts[0],Lz=ts[ts.length-1];const ids=Object.keys(po.teams).map(Number).filter(id=>T(id)).sort((a2,b2)=>po.teams[b2].p-po.teams[a2].p);
+    const v={me:N(T(m.my)),meB:B(T(m.my)),pp:pc(me.p),pos:pos(m.my),L1:N(L1),L1B:B(L1),r1:rec(L1),l1p:pc(po.teams[L1.id].p),Lz:N(Lz),LzB:B(Lz),rz:rec(Lz),lzp:pc(po.teams[Lz.id].p),rank:ids.slice(0,5).map(id=>`${N(T(id))} ${pc(po.teams[id].p)}%`).join(', ')};const s='p'+m.mp+v.pp;
+    {v.rme=rec(T(m.my));const d=(po.dec||[]).slice().sort((x,y)=>y.delta-x.delta)[0];if(d&&d.delta>.02){v.dmp=d.mp===m.curMp?'esta semana':'a semana '+d.mp;v.dopp=B(T(d.opp));v.dd=Math.round(d.delta*100)}}
+    const box=tbl(['','Time','Campanha','Chance de playoff'],ts.map((t,i)=>[i+1+'º',B(t),rec(t),pc(po.teams[t.id].p)+'%']));
+    push({k:'exp',w:45,teams:[L1.id],h:say('po',v,s),lede:say('poLede',v,s),body:[say('poMe',v,s),say('poDec',v,s)].filter(Boolean),box,verdict:say('poVerdict',v,s)})}
+  // 9) semana que vem
+  const nx=T(m.next?.[m.my]);
+  if(live&&nx){const hh=h2h(m,m.my,nx.id);let stS=null,wkS=null;
+    if(Object.keys(S.avg).length){const rk=leagueRanks(m),n=rk.n;const st=m.catIds.filter(id=>rk.rk[nx.id][id]<=2).map(id=>CAT[id]),wk=m.catIds.filter(id=>rk.rk[nx.id][id]>=n-1).map(id=>CAT[id]);stS=st.length?nwList(st):null;wkS=wk.length?nwList(wk):null}
+    const v={me:N(T(m.my)),nx:N(nx),nxB:B(nx),pos:pos(nx.id),rec:rec(nx),mp1:m.mp+1,hw:hh.games.length?hh.w:null,h2:hh.games.length?`${hh.w}-${hh.l}${hh.t?'-'+hh.t:''} pro ${B(T(m.my))}`:'',st:stS,wk:wkS};const s='x'+nx.id;
+    push({k:'next',w:35,teams:[nx.id],h:say('next',v,s),lede:say('nextLede',v,s),body:[stS?`Pontos fortes do ${v.nxB}: ${stS}.`:'',wkS?`Pontos fracos: ${wkS}.`:'',hh.games.length?`Histórico: ${h2s(m.my,nx.id)}.`:'',
+      `Neste momento, o ${v.nxB} está ${scoreS(nx.id)||'em jogo'} na semana ${m.mp}${ppOf(nx.id)!=null?`, com ${ppOf(nx.id)}% de chance de playoff`:''}.`].filter(Boolean),verdict:say('nextVerdict',v,s)})}
+  return out.sort((a2,b2)=>b2.w-a2.w);
+}
+// matéria completa (abre na mesma janela da ficha do jogador)
+function newsArticleHTML(n){
+  const m=S.model;if(!n||!m)return '<div class="empty-feed">Notícia não encontrada.</div>';
+  const day=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+  const more=(S.nwFeed||[]).filter(x=>x!==n).slice(0,4);
+  return `<article class="nart"><div class="hnw-k">${(n.teams||[]).filter(id=>m.teams[id]).map(id=>`<span class="hnw-lg" data-tid="${id}">${lgHTML(m.teams[id],30)}</span>`).join('')}<span class="hnw-tag t-${n.k}">${NW_TAG[n.k]}</span>${n.when?`<small>${n.when}</small>`:''}</div>
+    <h2>${n.h}</h2><div class="nart-by">Por ${n.k==='op'?'Coluna do Courtside':'Redação Courtside'} · ${day} · ${esc(m.leagueName||'')}</div>
+    <p class="nart-lede">${n.lede||''}</p>${(n.body||[]).map(p=>`<p>${p}</p>`).join('')}
+    ${n.box?`<div class="nart-box">${n.box}</div>`:''}
+    ${n.verdict?`<div class="nart-v"><b>${n.k==='op'?'Veredito':'A opinião do Courtside'}</b><p>${n.verdict}</p></div>`:''}
+    ${more.length?`<div class="nart-more"><h5>Leia também</h5>${more.map(x=>`<button class="nart-l" data-nw="${S.nwFeed.indexOf(x)}"><span class="hnw-tag t-${x.k}">${NW_TAG[x.k]}</span>${x.h}</button>`).join('')}</div>`:''}</article>`;
+}
+function openNews(i){const n=S.nwFeed?.[i];if(!n)return;S.pc={news:n};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  // dentro da matéria: jogador abre a ficha, time abre o raio-x
+  if(t.closest('.nart')){const p=t.closest('[data-pid]');if(p){openPlayer(+p.dataset.pid);return}const tm=t.closest('[data-tid]');if(tm){openTeam(+tm.dataset.tid);return}}
+  const el=t.closest('[data-nw]');if(!el||t.closest('[data-pid],[data-tid],a'))return;openNews(+el.dataset.nw)});
 
 /* ---- navegar pelas semanas ---- */
 function weekNavHTML(m){
