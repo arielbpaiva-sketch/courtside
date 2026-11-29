@@ -632,7 +632,7 @@ html[data-theme="dark"] .hnw{border-color:rgba(255,255,255,.08);box-shadow:0 2px
 /* ===== páginas das abas ===== */
 .page{display:grid;gap:10px;height:100%;min-height:0}
 .p-jog{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-.p-ana{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p-ana{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.8fr)}
 .pcol{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
 .pg{display:flex;flex-direction:column;min-height:0}
 .pgh{margin:0;padding:12px 16px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);flex:none}
@@ -785,7 +785,7 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
   .p-ana .sea>.abars{height:auto;flex:4 1 0;min-height:120px}.p-ana .sea>.apos{height:auto;flex:2.5 1 0;min-height:90px}
   .p-ana .sea>.afut{flex:1 0 auto;max-height:220px;grid-auto-rows:1fr}.p-ana .aft{justify-content:center}
   .p-ana .ana-c2{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}
-  .acat.hd span{white-space:nowrap}
+  .p-ana .pgb>.awk{flex:1 1 auto;min-height:0;display:flex}.p-ana .awt{height:100%}
 }
 /* tela grande (ex.: 2560×1440): tudo 25% maior, continua ocupando a tela inteira */
 @media (min-width:2200px) and (min-height:1250px){.p-ana{zoom:1.25}}
@@ -798,13 +798,26 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .aft small{font-size:12px;color:var(--dim);font-weight:700}.aft b{font-size:14px;font-family:var(--num);color:var(--mut);font-variant-numeric:tabular-nums}
 .aft.fav{background:#16a34a14}.aft.fav b{color:var(--good)}.aft.dif{background:#dc262614}.aft.dif b{color:var(--bad)}
 .aft.now{border:1.5px dashed var(--ta)}.aft.now small{color:var(--ta-ink)}.aft.hot{border:2px solid var(--tx)}
-/* análise: suas categorias */
-.acat{display:grid;grid-template-columns:44px minmax(40px,1fr) 38px 36px 172px;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair);font-size:14px;color:var(--mut)}
-.acat>b{color:var(--tx)}.acat .rkc{text-align:center}
+/* análise: essa semana (todos os times × todas as categorias) */
+.awk{overflow-x:auto}
+.awt{width:100%;min-width:540px;table-layout:fixed;border-collapse:collapse;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.awt col.cwn{width:84px}
+.awt th.srt i{display:inline-block;width:0;overflow:visible;margin-left:1px}
+.awt th.awv{white-space:normal;line-height:1.15}
+.awt th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:400;padding:8px 4px 5px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.awt td{padding:5px 3px;text-align:center;font-family:var(--num);font-size:13px;border-bottom:1px solid var(--hair);white-space:nowrap}
+.awt th{padding-left:3px;padding-right:3px}
+.awt .awn{text-align:left;padding-left:14px;overflow:hidden}
+.awt .awv{color:var(--tx);font-weight:700}
+.awt .dtn{display:flex;align-items:center;gap:6px;min-width:0;color:var(--tx);font-weight:600;font-family:var(--ui)}.awt .dtn>span{overflow:hidden;text-overflow:ellipsis}
+.awt tbody tr{cursor:pointer}.awt tbody tr:hover td{box-shadow:inset 0 0 0 999px var(--hov)}
+.awt td.aw1{color:var(--tx);font-weight:700}
+.awt .awa{color:var(--tx);font-weight:700;border-left:1px solid var(--line)}
+.awt tr.awmy td{color:var(--tx);border-top:1.5px solid var(--ta);border-bottom:1.5px solid var(--ta)}.awt tr.awmy .awn{box-shadow:inset 3px 0 0 var(--ta)}
+.awt tr.awme{cursor:default}.awt tr.awme:hover td{box-shadow:none}
+.awt tr.awme td{font-weight:700;color:var(--tx);border-bottom:1px solid var(--line)}
+.awt tr.awme .awn{font-family:inherit;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ta-ink)}
 .acat.hd,.avt.hd,.avs.hd{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);padding-top:8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
-.abar{height:10px;border-radius:5px;background:rgb(var(--ink) / 0.07);overflow:hidden}.abar i{display:block;height:100%;background:var(--ta);border-radius:5px}
-.acn{font-variant-numeric:tabular-nums;font-family:var(--num);text-align:right}.acn b{color:var(--tx)}
-.atg{justify-self:start;min-width:0}.acat .hs2{grid-column:span 2}
 .tg.warn{background:#d977061f;color:var(--warn)}
 /* análise: contra cada time */
 .avt{display:grid;grid-template-columns:minmax(0,1fr) 48px 96px 50px;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair);font-size:14px;color:var(--mut);cursor:pointer}
@@ -827,11 +840,11 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .aoh5{margin:14px 16px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .p-ana .trp{margin:0 8px}
 /* tela média/baixa (ex.: 1366×768): linhas mais justas e as duas caixas do meio dividem a altura */
-@media (min-width:1200px) and (max-height:900px){.acat,.avt{padding-top:4px;padding-bottom:4px}.avs{padding-top:3px;padding-bottom:3px}
+@media (min-width:1200px) and (max-height:900px){.avt{padding-top:4px;padding-bottom:4px}.awt td{padding-top:3px;padding-bottom:3px}.avs{padding-top:3px;padding-bottom:3px}
   .p-ana .pol{gap:16px;padding:10px 16px}.p-ana .pol b{font-size:26px}.p-ana .swnote{font-size:13px}}
 /* tela baixa: some o rodapé explicativo (as explicações ficam nos balões ao passar o mouse) e os jogadores do adversário ficam numa linha só cada */
 @media (min-width:1200px) and (max-height:860px){.p-ana .swnote{display:none}.p-ana .apl .trp{padding:2px 6px}.p-ana .apl .trp>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-ana .apl .trp small{display:inline;margin-left:8px}.p-ana .aoh{padding-top:6px}.p-ana .aotg{padding-top:8px}.p-ana .aoh5{margin-top:8px}}
-@media (max-width:560px){.acat{grid-template-columns:40px minmax(30px,1fr) 34px 46px;row-gap:4px}.acat .rkc{justify-self:center}.atg{grid-column:2/-1}.atg:empty{display:none}
+@media (max-width:560px){.awt .awn{padding-left:12px}
   .avt{grid-template-columns:minmax(0,1fr) 38px 74px 42px;gap:6px;padding:6px 12px}.avs{grid-template-columns:40px 28px minmax(40px,1fr) 28px 58px;gap:6px;padding:5px 12px}}
 /* ===== ficha do jogador / comparar ===== */
 [data-pid]{cursor:pointer}
@@ -1993,11 +2006,6 @@ function leagueRanks(m){
   for(const id of m.catIds){const order=ts.slice().sort((a,b)=>id===11?sums[a.id][id]-sums[b.id][id]:sums[b.id][id]-sums[a.id][id]);order.forEach((t,i)=>{(rk[t.id]=rk[t.id]||{})[id]=i+1})}
   return {rk,sums,n:ts.length};
 }
-function catHistory(m,teamId){
-  const weeks=(m.hist?.[teamId]||[]).slice().sort((a,b)=>a.mp-b.mp);const out={};
-  for(const id of m.catIds){const r=weeks.map(w=>w.res[id]);out[id]={w:r.filter(x=>x==='WIN').length,l:r.filter(x=>x==='LOSS').length,t:r.filter(x=>x==='TIE').length,seq:r}}
-  return {weeks,out};
-}
 /* ===== aba Análise: sua temporada · suas categorias e contra cada time · adversário ===== */
 // chance de vencer a semana agora: a projeção (se for o dia de hoje); senão, o último ponto guardado
 function anaWeekP(m){
@@ -2009,26 +2017,57 @@ const anaPc=p=>p==null?'':p>=.65?'fav':p<.55?'dif':'';
 function anaPageHTML(m,sec){
   if(!m||m.mode!=='cat')return `<div class="page p-ana">${sec('Análise','<div class="empty-feed">A Análise funciona em ligas por categorias.</div>')}</div>`;
   const po=playoffSim(m);
-  return `<div class="page p-ana">${sec('Sua temporada',seasonHTML(m,po))}<div class="pcol ana-c2">${sec('Suas categorias',anaCatsHTML(m))}${sec('Contra cada time',anaVsHTML(m,po))}</div>${sec('Adversário',anaOppHTML(m,po))}</div>`;
+  return `<div class="page p-ana">${sec('Sua temporada',seasonHTML(m,po))}<div class="pcol ana-c2">${sec(anaWeekTitle(m),anaWeekHTML(m))}${sec('Contra cada time',anaVsHTML(m,po))}</div>${sec('Adversário',anaOppHTML(m,po))}</div>`;
 }
-// suas categorias: em quantas semanas venceu cada uma × posição do seu elenco na liga
-function anaCatsHTML(m){
-  const h=catHistory(m,m.my);const n=h.weeks.length;
-  if(!n)return '<div class="empty-feed">Aparece depois da primeira semana encerrada.</div>';
-  const r=Object.keys(S.avg).length?leagueRanks(m):null;const nt=Object.keys(m.teams).length;
-  const rows=m.catIds.map(id=>{const o=h.out[id];const rk=r?r.rk[m.my][id]:null;const sc=(o.w+o.t/2)/n;
-    const good=rk!=null&&rk<=3,bad=rk!=null&&rk>=nt-2;
-    const strong=n>=3&&o.w>=Math.ceil(n*.8),punt=n>=3&&o.l>=Math.max(3,Math.ceil(n*.7));
-    let tag='';
-    if(n>=3&&sc>=.6&&bad)tag='<span class="tg warn" title="Você vem ganhando essa categoria, mas seu elenco está entre os piores da liga nela: pode não durar">vence com elenco fraco</span>';
-    else if(n>=3&&sc<=.4&&good)tag='<span class="tg warn" title="Você vem perdendo essa categoria, mas seu elenco está entre os melhores da liga nela: deve melhorar">perde com elenco bom</span>';
-    else if(strong)tag='<span class="tg strong">ponto forte</span>';
-    else if(punt)tag='<span class="tg punt" title="Abrir mão (punt) = desistir de uma categoria que você quase sempre perde e montar o time pra ganhar as outras">abrir mão?</span>';
-    return {id,o,rk,sc,tag,cls:rk==null?'':good?'rtop':bad?'rbot':'rmid'}});
-  rows.sort((a,b)=>b.sc-a.sc||(a.rk||99)-(b.rk||99));
-  return `<div class="acat hd" title="Semanas vencidas: em quantas das ${n} semanas encerradas você ganhou a categoria. Elenco: posição do seu elenco na liga pela média da temporada (1º é o melhor; em TO, menos é melhor)."><span>Cat.</span><span class="hs2">semanas vencidas</span><span>elenco</span><span></span></div>`+
-    `<div class="arows">`+rows.map(x=>`<div class="acat" title="${CAT[x.id]}: ${x.o.w} vitória${x.o.w===1?'':'s'}, ${x.o.l} derrota${x.o.l===1?'':'s'}${x.o.t?`, ${x.o.t} empate${x.o.t===1?'':'s'}`:''}${x.rk?` · elenco ${x.rk}º de ${nt} na liga`:''}"><b>${CAT[x.id]}</b><span class="abar"><i style="width:${Math.round(x.sc*100)}%"></i></span><span class="acn"><b>${x.o.w}</b>/${n}</span><span class="rkc ${x.cls}">${x.rk?x.rk+'º':'–'}</span><span class="atg">${x.tag}</span></div>`).join('')+`</div>`+
-    `<small class="swnote">Semanas vencidas: em quantas das ${n} semanas encerradas você ganhou a categoria. Elenco: posição do seu elenco na liga pela média da temporada (1º é o melhor; em TO, menos é melhor).</small>`;
+// essa semana: todos os times × todas as categorias, com os números da semana (cor = posição na liga na categoria)
+function anaWeekTitle(m){
+  const live=m.mp===m.curMp&&m.spToday<=Math.max(...m.days);
+  return `${m.mp===m.curMp?'Essa semana':'Semana '+m.mp} <small class="pghn">semana ${m.mp}${live?' · parcial':''}</small>`;
+}
+function anaWeekHTML(m){
+  const wk=(m.wk||[]).filter(t=>m.teams[t.id]);const cats=m.catIds;
+  if(wk.length<2)return '<div class="empty-feed">Sem números desta semana ainda.</div>';
+  const val=(t,id)=>{const sb=t.sb;if(id===19)return sb[19]??(sb[14]?sb[13]/sb[14]:null);if(id===20)return sb[20]??(sb[16]?sb[15]/sb[16]:null);return sb[id]??0};
+  if(wk.every(t=>cats.every(id=>!val(t,id))))return '<div class="empty-feed">A semana ainda não começou: a tabela aparece depois dos primeiros jogos.</div>';
+  const lowBest=id=>id===11;const n=wk.length;
+  const better=(id,a,b)=>a==null?false:b==null?true:lowBest(id)?a<b:a>b;
+  const V={};for(const t of wk){V[t.id]={};for(const id of cats)V[t.id][id]=val(t,id)}
+  // posição de cada time em cada categoria (empate divide a posição)
+  const RK={};for(const t of wk){RK[t.id]={};for(const id of cats)RK[t.id][id]=1+wk.filter(o=>better(id,V[o.id][id],V[t.id][id])).length}
+  // placar contra cada um dos outros times, se tivessem se enfrentado com os números desta semana
+  const VS={};for(const t of wk){let w=0,l=0,e=0,cw=0;for(const o of wk){if(o.id===t.id)continue;let a=0,b=0;
+    for(const id of cats){if(better(id,V[t.id][id],V[o.id][id]))a++;else if(better(id,V[o.id][id],V[t.id][id]))b++}
+    cw+=a;if(a>b)w++;else if(b>a)l++;else e++}VS[t.id]={w,l,e,cw}}
+  const RANKSUM={};for(const t of wk)RANKSUM[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0);
+  // ordem: clique no título da coluna (padrão: média). Na ordem natural o melhor vem primeiro; clicar de novo inverte
+  const so=sortOf('wk'),sk=String(so.k);
+  const byAvg=(a,b)=>RANKSUM[a.id]-RANKSUM[b.id]||VS[b.id].w-VS[a.id].w||VS[a.id].l-VS[b.id].l;
+  const cmp=sk==='name'?(a,b)=>String(m.teams[a.id].name).localeCompare(String(m.teams[b.id].name),'pt')
+    :sk==='vs'?(a,b)=>VS[b.id].w-VS[a.id].w||VS[a.id].l-VS[b.id].l||byAvg(a,b)
+    :sk==='avg'?byAvg:(a,b)=>RK[a.id][+sk]-RK[b.id][+sk]||byAvg(a,b);
+  const rows=wk.slice().sort((a,b)=>so.d*cmp(a,b));
+  const fv=(id,v)=>v==null?'–':id===19||id===20?(+v).toFixed(3).replace(/^0/,''):Math.round(+v);
+  // calor: 1º = verde mais forte, último = vermelho mais forte, meio da tabela sem cor
+  const heat=r=>{const x=n>1?(n-r)/(n-1):1;const k=Math.abs(x-.5)*2;if(k<.2)return '';
+    return `background:color-mix(in srgb,var(${x>.5?'--good':'--bad'}) ${Math.round(k*(x>.5?30:24))}%,transparent)`};
+  // posição média do time nas categorias da semana
+  const AVG={};for(const t of wk)AVG[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0)/cats.length;
+  const f1=x=>x.toFixed(1).replace('.',',');
+  const me=wk.find(t=>t.id===m.my);
+  const th=(k,label,cls,tip)=>{const on=sk===k;return `<th data-st="wk" data-sk="${k}" class="srt ${cls}${on?' on':''}" title="${esc(tip)} · clique pra ordenar">${label}<i>${on?(so.d>0?'▾':'▴'):''}</i></th>`};
+  // sigla do time na tabela (o nome completo fica no balão do mouse) pra sobrar espaço pros números
+  const ab=tm=>esc((tm.abbrev||tm.name||'?').slice(0,4).toUpperCase());
+  const head=`<tr>${th('name','Time','awn','Ordenar pelo nome')}${cats.map(id=>th(String(id),CAT[id],'',`${CAT[id]}${lowBest(id)?' (menos é melhor)':''}`)).join('')}${th('avg','média','awa',`Posição média do time nas ${cats.length} categorias desta semana (1º é o melhor)`)}${th('vs','vs todos','awv','Seu placar se você enfrentasse cada time da liga com os números desta semana (vitórias-derrotas-empates)')}</tr>`;
+  const mine=me?`<tr class="awme"><td class="awn" title="Sua posição na liga em cada categoria nesta semana. Verde: entre os melhores; vermelho: entre os piores (em TO, menos é melhor)">você</td>${cats.map(id=>{const r=RK[me.id][id];return `<td style="${heat(r)}" title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" style="${heat(AVG[me.id])}" title="Sua posição média nas categorias desta semana">${f1(AVG[me.id])}º</td><td class="awv"></td></tr>`:'';
+  const body=rows.map(t=>{const tm=m.teams[t.id];const vs=VS[t.id];
+    return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn" title="${esc(tm.name)}"><span class="dtn">${lgHTML(tm,18)}<span>${ab(tm)}</span></span></td>`+
+      cats.map(id=>{const r=RK[t.id][id];return `<td style="${heat(r)}" title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[t.id][id])} (${r}º de ${n})" class="${r===1?'aw1':''}">${fv(id,V[t.id][id])}</td>`}).join('')+
+      `<td class="awa" style="${heat(AVG[t.id])}" title="${esc(tm.name)}: posição média de ${f1(AVG[t.id])} nas categorias desta semana">${f1(AVG[t.id])}º</td>`+
+      `<td class="awv">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td></tr>`}).join('');
+  // larguras fixas (não mudam com a ordenação): a coluna do time tem largura certa e as de números dividem o resto por igual
+  const cols=`<colgroup><col class="cwn">${'<col>'.repeat(cats.length+2)}</colgroup>`;
+  // "sua posição" vai no corpo da tabela (sempre em cima, fora da ordenação) pra ter a mesma altura das outras linhas
+  return `<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>`;
 }
 // contra cada time: o que já aconteceu e a chance no que falta
 function anaVsHTML(m,po){
@@ -2068,7 +2107,7 @@ function anaOppHTML(m,po){
 }
 // ordenação das tabelas do Planejamento (fica só nesta aba aberta): k = coluna, d = 1 na ordem natural (melhor primeiro), -1 invertida
 S.sortT={};
-const SORT_DEF={rk:'avg',cat:'cat'};
+const SORT_DEF={rk:'avg',cat:'cat',wk:'avg'};
 const sortOf=t=>S.sortT[t]||{k:SORT_DEF[t],d:1};
 function sortTh(t,k,label,attrs){const s=sortOf(t),on=s.k===k;
   return `<th data-st="${t}" data-sk="${k}" class="srt ${on?'on':''}"${attrs||''} title="Ordenar por ${esc(label)}">${label}<i>${on?(s.d>0?'▾':'▴'):''}</i></th>`}
