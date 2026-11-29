@@ -1323,6 +1323,23 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .onbt:hover{border-color:var(--ta);background:var(--ta-soft)}
 .onbt b{display:block;font-size:16px}.onbt small{display:block;color:var(--mut);font-size:13px}
 .onbsteps{margin:8px 0 4px;padding-left:20px;line-height:1.7;color:var(--tx)}
+/* ===================== novidades: janela do que mudou + aviso de versão nova ===================== */
+.modal.novm{width:min(500px,100%);padding:24px 24px 20px}
+.novm h2{margin:0;font-size:22px}
+.novm .novdt{margin:2px 0 14px;font-size:14px;color:var(--mut)}
+.novm h5{margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+.novl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.novl li{padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}
+.novl b{display:block;font-size:15.5px;margin-bottom:2px}
+.novl span{display:block;font-size:14px;line-height:1.5;color:var(--mut)}
+.novbar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:60;display:flex;align-items:center;gap:12px;
+  width:max-content;max-width:calc(100vw - 32px);padding:10px 10px 10px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);
+  box-shadow:0 12px 34px rgba(30,41,80,.22);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);font-size:15px;transition:opacity .3s,transform .3s}
+.novbar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.novbar .b{white-space:nowrap}
+.novbar .novx{background:none;border:0;color:var(--mut);font-size:16px;padding:6px 8px;cursor:pointer}
+html[data-theme="dark"] .novbar{background:rgba(17,24,39,.94);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+@media (max-width:520px){.novbar{left:16px;right:16px;width:auto;transform:translateY(30px)}.novbar.on{transform:none}.novbar span{flex:1}}
 /* ===================== MODO ESCURO do mesmo tema (vidro + cor dos times) ===================== */
 html[data-theme="dark"]{
   --bg:#0a0f1c;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.085);--line:rgba(255,255,255,.1);
@@ -1433,6 +1450,10 @@ body.lite .full{display:none}
   <div><kbd>F</kbd> tela cheia · <kbd>?</kbd> mostrar / esconder atalhos</div>
   <div>Clique em qualquer jogador pra abrir a ficha e comparar</div>
 </div>
+
+<!-- novidades: o que mudou na última versão, e o aviso de versão nova pra quem está com o site aberto -->
+<div class="ov" id="novOv"><div class="modal novm"><div id="novBody"></div></div></div>
+<div class="novbar" id="novBar" role="status"><span><b>Saiu uma versão nova.</b> Atualize pra ver as novidades.</span><button class="b pri" id="novGo">Atualizar</button><button class="novx" id="novX" title="Agora não">✕</button></div>
 
 <!-- cores dos times -->
 <div class="ov" id="colorsOv"><div class="modal colm"><div id="colBody"></div></div></div>
@@ -4235,6 +4256,57 @@ $('#fSave').onclick=async()=>{
   }catch(e){alert('Não consegui salvar: '+e.message)}
 };
 
+/* ===================== NOVIDADES =====================
+   A cada PR staging → main, acrescente uma entrada NO TOPO da lista, com um id maior que o anterior
+   (data do merge, AAAA-MM-DD; se sair mais de uma no mesmo dia, AAAA-MM-DD.2). O texto é confirmado antes de subir.
+   - quem abre ou recarrega o site vê, uma vez, a janela com o que mudou desde a última versão que viu;
+   - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
+     (a página confere de tempos em tempos o id da primeira entrada no index.html publicado).
+   Itens com full:true falam de abas que o site divulgado ainda não tem: só aparecem no PC e na versão de teste. */
+const RELEASES=[
+  {id:'2026-11-29',data:'29 de novembro de 2026',itens:[
+    {t:'Placar do jogo na figurinha',d:'Quem está em quadra agora mostra o placar do jogo da NBA no canto da figurinha.'},
+    {t:'Quem está acabando aparece primeiro',d:'No Ao vivo, entre os jogadores em quadra, o jogo mais perto do fim fica à esquerda.'},
+    {t:'Aviso de versão nova',d:'Se sair uma atualização com o site aberto, aparece um aviso com o botão Atualizar. Depois, esta janela conta o que mudou.'},
+    {t:'"Essa semana" na Análise',d:'Uma tabela com todos os times em todas as categorias da semana, com a sua posição em cada uma. Clique no nome de uma coluna pra ordenar.',full:true},
+  ]},
+];
+const NOV_KEY='fc-novidades';
+function novSeen(){try{return localStorage.getItem(NOV_KEY)}catch(e){return null}}
+function novMark(){try{localStorage.setItem(NOV_KEY,RELEASES[0].id)}catch(e){}}
+// abre a janela com o que mudou desde a última versão vista (quem nunca viu nenhuma vê só a última)
+function novShow(){
+  const seen=novSeen();
+  const rels=RELEASES.filter((r,i)=>seen?r.id>seen:i===0)
+    .map(r=>({...r,itens:r.itens.filter(x=>FULL||!x.full)})).filter(r=>r.itens.length);
+  if(!rels.length){novMark();return}
+  const lista=r=>`<ul class="novl">${r.itens.map(x=>`<li><b>${esc(x.t)}</b><span>${esc(x.d)}</span></li>`).join('')}</ul>`;
+  $('#novBody').innerHTML=`<h2>Novidades</h2><div class="novdt">${esc(rels.length>1?'Desde a sua última visita':rels[0].data)}</div>`+
+    (rels.length>1?rels.map(r=>`<h5>${esc(r.data)}</h5>${lista(r)}`).join(''):lista(rels[0]))+
+    `<div class="acts"><button class="b pri" id="novOk">Entendi</button></div>`;
+  $('#novOv').classList.add('on');
+  $('#novOk').onclick=novClose;
+}
+function novClose(){if(!$('#novOv').classList.contains('on'))return;$('#novOv').classList.remove('on');novMark()}
+$('#novOv').addEventListener('click',e=>{if(e.target.id==='novOv')novClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')novClose()});
+// primeira vez no app (escolhendo liga/time): não mostra novidades, só guarda que já está na versão atual
+function novStart(novo){if(novo)return novMark();if(novSeen()!==RELEASES[0].id)setTimeout(novShow,600)}
+// versão nova publicada com a página aberta: confere a cada 5 min e quando a aba volta a ficar visível
+let novLast=0,novOn=false;
+async function novCheck(){
+  if(novOn||!/^https?:$/.test(location.protocol)||Date.now()-novLast<60000)return;novLast=Date.now();
+  try{
+    const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/const RELEASES=\[\s*\{id:'([^']+)'/);
+    if(m&&m[1]>RELEASES[0].id){novOn=true;$('#novBar').classList.add('on')}
+  }catch(e){}
+}
+$('#novGo').onclick=()=>location.reload();
+$('#novX').onclick=()=>$('#novBar').classList.remove('on');
+setInterval(novCheck,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')novCheck()});
+
 (async function init(){
   // site: registra o service worker (deixa instalar na tela inicial e abrir mesmo com internet ruim)
   if(WEB&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -4244,12 +4316,13 @@ $('#fSave').onclick=async()=>{
     if(lig&&/^\d+$/.test(lig)&&lig!==c.leagueId){c={leagueId:lig,season:+(qp.get('temporada')||curSeason())};webSaveCfg(c)}
     // liga padrão do site (todo mundo que usa é da mesma liga): quem abre pela primeira vez só escolhe o time
     if(!c.leagueId&&DEFAULT_LEAGUE)c={leagueId:DEFAULT_LEAGUE,season:curSeason()};
-    S.cfg=c;
+    S.cfg=c;novStart(!c.leagueId||!c.teamId);
     if(!c.leagueId)return onbStart();
     if(!c.teamId)return onbLoad({leagueId:c.leagueId,season:c.season||curSeason()});
     return refresh();
   }
   try{S.cfg=await api('/api/config')}catch{S.cfg={}}
+  novStart(!S.cfg.leagueId);
   if(S.cfg.leagueId)refresh();
   else{setAlert('<b>Falta conectar sua liga.</b>Abra "⚙ Liga" e informe o ID.','info');openCfg()}
 })();
