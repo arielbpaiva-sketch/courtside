@@ -2035,7 +2035,13 @@ function anaWeekHTML(m){
     for(const id of cats){if(better(id,V[t.id][id],V[o.id][id]))a++;else if(better(id,V[o.id][id],V[t.id][id]))b++}
     cw+=a;if(a>b)w++;else if(b>a)l++;else e++}VS[t.id]={w,l,e,cw}}
   const RANKSUM={};for(const t of wk)RANKSUM[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0);
-  const rows=wk.slice().sort((a,b)=>RANKSUM[a.id]-RANKSUM[b.id]||VS[b.id].w-VS[a.id].w||VS[a.id].l-VS[b.id].l);
+  // ordem: clique no título da coluna (padrão: média). Na ordem natural o melhor vem primeiro; clicar de novo inverte
+  const so=sortOf('wk'),sk=String(so.k);
+  const byAvg=(a,b)=>RANKSUM[a.id]-RANKSUM[b.id]||VS[b.id].w-VS[a.id].w||VS[a.id].l-VS[b.id].l;
+  const cmp=sk==='name'?(a,b)=>String(m.teams[a.id].name).localeCompare(String(m.teams[b.id].name),'pt')
+    :sk==='vs'?(a,b)=>VS[b.id].w-VS[a.id].w||VS[a.id].l-VS[b.id].l||byAvg(a,b)
+    :sk==='avg'?byAvg:(a,b)=>RK[a.id][+sk]-RK[b.id][+sk]||byAvg(a,b);
+  const rows=wk.slice().sort((a,b)=>so.d*cmp(a,b));
   const fv=(id,v)=>v==null?'–':id===19||id===20?(+v).toFixed(3).replace(/^0/,''):Math.round(+v);
   // calor: 1º = verde mais forte, último = vermelho mais forte, meio da tabela sem cor
   const heat=r=>{const x=n>1?(n-r)/(n-1):1;const k=Math.abs(x-.5)*2;if(k<.2)return '';
@@ -2044,7 +2050,8 @@ function anaWeekHTML(m){
   const AVG={};for(const t of wk)AVG[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0)/cats.length;
   const f1=x=>x.toFixed(1).replace('.',',');
   const me=wk.find(t=>t.id===m.my);
-  const head=`<tr><th class="awn">Time</th>${cats.map(id=>`<th title="${CAT[id]}${lowBest(id)?' (menos é melhor)':''}">${CAT[id]}</th>`).join('')}<th class="awa" title="Posição média do time nas ${cats.length} categorias desta semana (1º é o melhor)">média</th><th class="awv" title="Seu placar se você enfrentasse cada time da liga com os números desta semana (vitórias-derrotas-empates)">vs todos</th></tr>`;
+  const th=(k,label,cls,tip)=>{const on=sk===k;return `<th data-st="wk" data-sk="${k}" class="srt ${cls}${on?' on':''}" title="${esc(tip)} · clique pra ordenar">${label}<i>${on?(so.d>0?'▾':'▴'):''}</i></th>`};
+  const head=`<tr>${th('name','Time','awn','Ordenar pelo nome')}${cats.map(id=>th(String(id),CAT[id],'',`${CAT[id]}${lowBest(id)?' (menos é melhor)':''}`)).join('')}${th('avg','média','awa',`Posição média do time nas ${cats.length} categorias desta semana (1º é o melhor)`)}${th('vs','vs todos','awv','Seu placar se você enfrentasse cada time da liga com os números desta semana (vitórias-derrotas-empates)')}</tr>`;
   const mine=me?`<tr class="awme"><td class="awn">sua posição</td>${cats.map(id=>{const r=RK[me.id][id];return `<td style="${heat(r)}" title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" style="${heat(AVG[me.id])}" title="Sua posição média nas categorias desta semana">${f1(AVG[me.id])}º</td><td class="awv"></td></tr>`:'';
   const body=rows.map(t=>{const tm=m.teams[t.id];const vs=VS[t.id];
     return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn"><span class="dtn">${lgHTML(tm,18)}<span>${esc(tm.name)}</span></span></td>`+
@@ -2092,7 +2099,7 @@ function anaOppHTML(m,po){
 }
 // ordenação das tabelas do Planejamento (fica só nesta aba aberta): k = coluna, d = 1 na ordem natural (melhor primeiro), -1 invertida
 S.sortT={};
-const SORT_DEF={rk:'avg',cat:'cat'};
+const SORT_DEF={rk:'avg',cat:'cat',wk:'avg'};
 const sortOf=t=>S.sortT[t]||{k:SORT_DEF[t],d:1};
 function sortTh(t,k,label,attrs){const s=sortOf(t),on=s.k===k;
   return `<th data-st="${t}" data-sk="${k}" class="srt ${on?'on':''}"${attrs||''} title="Ordenar por ${esc(label)}">${label}<i>${on?(s.d>0?'▾':'▴'):''}</i></th>`}
