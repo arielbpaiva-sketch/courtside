@@ -82,6 +82,9 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4px;background:var(--panel2)}
 /* as iniciais só aparecem se o escudo não carregar (o onerror tira a imagem); com escudo, elas não vazam por trás dele */
 .lg:has(img) span{visibility:hidden}
+/* escudo: só a logo, sem quadrinho nem fundo (as iniciais, quando não há escudo, mantêm o quadrinho) */
+.lg:has(img){background:none;border:0;border-radius:0}
+.lg img{background:none;padding:0}
 /* categorias: placar de duas linhas + agrupamento (cor por time só aqui) */
 :root{--ta:#0f172a;--tb:#7c7c86;--tt:#0f172a}
 /* ===== painel em tela única (sem rolagem) ===== */
@@ -1145,13 +1148,13 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 /* placar: nome do time embaixo do escudo (assim cabe inteiro, em até 2 linhas) */
 .bt,.bt.r{flex-direction:column;gap:6px;text-align:center}
 .bt>div:last-child{width:100%}
-.bt .lg{width:52px!important;height:52px!important}
-.bt b{font-size:18px}
+.bt .lg{width:68px!important;height:68px!important}
+.bt b{font-size:22px}
 @media (max-width:1600px){
   .bt,.bt.r{gap:4px}
   .bt>div:last-child{display:block}
-  .bt b{font-size:14px;line-height:1.15}
-  .bt .lg{width:36px!important;height:36px!important}
+  .bt b{font-size:17px;line-height:1.15}
+  .bt .lg{width:48px!important;height:48px!important}
 }
 @media (max-width:1560px){
   /* topo: "dados há" vira só o tempo; os dias mostram o número embaixo, mais baixinhos */
@@ -1187,8 +1190,8 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .evmore{display:block;width:100%;padding:9px;font-size:14px;font-weight:600;color:var(--mut);border-top:1px solid var(--hair);flex:none}
   .band{grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);grid-template-areas:"ta sa sb tb" "mid mid mid mid";gap:8px 10px;padding:12px}
   .btl{grid-area:ta}.bsl{grid-area:sa}.bmid{grid-area:mid}.bsr{grid-area:sb}.btr{grid-area:tb}
-  .bt>div:last-child{display:block!important}.bt small{display:none}.bt b{font-size:15px}
-  .bt .lg{width:34px!important;height:34px!important}
+  .bt>div:last-child{display:block!important}.bt small{display:none}.bt b{font-size:17px}
+  .bt .lg{width:44px!important;height:44px!important}
   .band .bs{font-size:44px}.band .bs small{display:none}
   .bcats{overflow-x:auto;padding-bottom:4px}.cc{min-width:60px;flex:none}
   .bmeta{font-size:12.5px;gap:4px 14px}
@@ -1242,7 +1245,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .cc{min-width:0;max-width:none}
   /* placar: nome inteiro do time, embaixo do escudo */
   .bt,.bt.r{flex-direction:column;align-items:center;gap:4px;text-align:center}
-  .bt b{font-size:13.5px;overflow-wrap:anywhere}
+  .bt b{font-size:15.5px;overflow-wrap:anywhere}
   .band .bs{font-size:40px}
   /* time: nome e botão do banco numa linha; contratações e "em quadra" na outra */
   .trow h3 b{flex:1 1 auto;min-width:0}
@@ -3782,9 +3785,47 @@ function daysHTML(m){
   const on=el.querySelector('.day.on');if(on&&el.scrollWidth>el.clientWidth)el.scrollLeft=Math.max(0,on.offsetLeft+on.offsetWidth-el.clientWidth+4);
 }
 /* ---- painel da liga + figurinhas (3 + 7) ---- */
-function lgHTML(t,s){
+// escudo sem fundo: os escudos da ESPN são JPEG, com o fundo branco dentro da imagem.
+// Pinta de transparente o branco que encosta nas bordas (o branco de dentro do escudo fica) e guarda o resultado.
+const LGCLEAN={};
+function cleanLogo(src){
+  if(LGCLEAN[src])return;
+  LGCLEAN[src]='wait';
+  const done=v=>{LGCLEAN[src]=v;document.querySelectorAll('img[data-cl]').forEach(i=>{if(i.dataset.cl===src){if(v!=='none')i.src=v;i.style.opacity=''}})};
+  const im=new Image();
+  im.onerror=()=>done('none');
+  im.onload=()=>{try{
+    const N=160,c=document.createElement('canvas');c.width=c.height=N;
+    const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,N,N);
+    const d=x.getImageData(0,0,N,N),p=d.data;
+    // cor do fundo = a mais comum nas bordas da imagem (branco, creme, preto...)
+    const ring=[];for(let k=0;k<N;k++)ring.push(k,(N-1)*N+k,k*N,k*N+N-1);
+    const med=ch=>{const a=ring.map(i=>p[i*4+ch]).sort((u,v)=>u-v);return a[a.length>>1]};
+    const bg=[med(0),med(1),med(2)],dist=i=>Math.max(Math.abs(p[i*4]-bg[0]),Math.abs(p[i*4+1]-bg[1]),Math.abs(p[i*4+2]-bg[2]));
+    const T=30,seen=new Uint8Array(N*N),st=[];
+    const ok=[0,0,0,0]; // os 4 lados (cima, baixo, esquerda, direita)
+    ring.forEach((i,n)=>{if(dist(i)<=T){ok[n%4]++;if(!seen[i]){seen[i]=1;st.push(i)}}});
+    if(ok.some(v=>v<N*.8))return done('none'); // algum lado não é fundo liso (foto, desenho até a borda): deixa como está
+    while(st.length){const i=st.pop(),r=i%N;
+      for(const j of [r>0?i-1:-1,r<N-1?i+1:-1,i-N,i+N])if(j>=0&&j<N*N&&!seen[j]&&dist(j)<=T){seen[j]=1;st.push(j)}}
+    for(let i=0;i<N*N;i++){
+      if(seen[i]){p[i*4+3]=0;continue}
+      // borda do escudo: o que ainda lembra a cor do fundo vira meio transparente, sem serrilhado
+      const r=i%N,nb=(r>0&&seen[i-1])||(r<N-1&&seen[i+1])||seen[i-N]||seen[i+N];
+      const q=dist(i);if(nb&&q<90)p[i*4+3]=Math.round(255*(q-T)/(90-T))}
+    x.putImageData(d,0,0);done(c.toDataURL('image/png'));
+  }catch(e){done('none')}};
+  im.src=src;
+}
+function lgHTML(t,s,clean=true){
   const ini=(t.abbrev||t.name||'?').slice(0,3).toUpperCase();
-  return `<div class="lg" style="width:${s}px;height:${s}px;font-size:${Math.round(s/3)}px"><span>${esc(ini)}</span>${t.logo?`<img src="${esc(t.logo)}" alt="" onerror="this.remove()">`:''}</div>`;
+  let img='';
+  if(t.logo){
+    const cl=clean&&LGCLEAN[t.logo];
+    if(clean&&!cl)setTimeout(()=>cleanLogo(t.logo));
+    const src=cl&&cl!=='wait'&&cl!=='none'?cl:t.logo,hide=clean&&(!cl||cl==='wait');
+    img=`<img src="${esc(src)}" alt="" onerror="this.remove()"${clean?` data-cl="${esc(t.logo)}"`:''}${hide?' style="opacity:0"':''}>`}
+  return `<div class="lg" style="width:${s}px;height:${s}px;font-size:${Math.round(s/3)}px"><span>${esc(ini)}</span>${img}</div>`;
 }
 function leagueStripHTML(m){
   if(m.matchups.length<2)return '';
