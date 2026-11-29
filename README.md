@@ -37,7 +37,7 @@ Chrome (logado na ESPN)                 Seu PC
 - **Home** — seu confronto, o que fazer agora (escalação, contratações, jogadores bons soltos), resumo da noite anterior e recomendações.
 - **FantasyCast** — placar ao vivo categoria por categoria, figurinhas de todos os jogadores, jogos da NBA do dia e os outros confrontos.
 - **Liga** — classificação com chance de playoff, ranking por categoria, prêmios da semana e mural de movimentações.
-- **Jogadores** — melhores livres, trocas na waiver, avaliador e caçador de trocas, comparador de jogadores.
+- **Mercado** (tecla M) — quem melhoraria seu time: livres e jogadores dos outros times, com filtro por categoria e período, e um montador de troca com as cartas de quem sai e quem chega.
 - **Planejamento** — escalação ideal (respeitando posições), planejador dia a dia, streaming e prévia da próxima semana.
 - **Análise** — histórico por categoria, relatório do adversário, confronto direto e sua temporada em gráfico.
 
