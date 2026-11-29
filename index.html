@@ -800,19 +800,23 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .aft.now{border:1.5px dashed var(--ta)}.aft.now small{color:var(--ta-ink)}.aft.hot{border:2px solid var(--tx)}
 /* análise: essa semana (todos os times × todas as categorias) */
 .awk{overflow-x:auto}
-.awt{width:100%;border-collapse:collapse;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.awt{width:100%;min-width:540px;table-layout:fixed;border-collapse:collapse;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.awt col.cwn{width:84px}
+.awt th.srt i{display:inline-block;width:0;overflow:visible;margin-left:1px}
+.awt th.awv{white-space:normal;line-height:1.15}
 .awt th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:400;padding:8px 4px 5px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
 .awt td{padding:5px 3px;text-align:center;font-family:var(--num);font-size:13px;border-bottom:1px solid var(--hair);white-space:nowrap}
 .awt th{padding-left:3px;padding-right:3px}
-.awt .awn{text-align:left;padding-left:14px;max-width:150px;overflow:hidden}
-.awt .awv{text-align:right;padding-right:14px;color:var(--tx);font-weight:700}
+.awt .awn{text-align:left;padding-left:14px;overflow:hidden}
+.awt .awv{color:var(--tx);font-weight:700}
 .awt .dtn{display:flex;align-items:center;gap:6px;min-width:0;color:var(--tx);font-weight:600;font-family:var(--ui)}.awt .dtn>span{overflow:hidden;text-overflow:ellipsis}
 .awt tbody tr{cursor:pointer}.awt tbody tr:hover td{box-shadow:inset 0 0 0 999px var(--hov)}
 .awt td.aw1{color:var(--tx);font-weight:700}
-.awt .awa{color:var(--tx);font-weight:700;border-left:1px solid var(--line);padding-left:8px;padding-right:6px}
+.awt .awa{color:var(--tx);font-weight:700;border-left:1px solid var(--line)}
 .awt tr.awmy td{color:var(--tx);border-top:1.5px solid var(--ta);border-bottom:1.5px solid var(--ta)}.awt tr.awmy .awn{box-shadow:inset 3px 0 0 var(--ta)}
-.awt tr.awme td{font-size:12px;font-weight:700;color:var(--tx);padding-top:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
-.awt tr.awme .awn{font-family:inherit;text-transform:uppercase;letter-spacing:.06em;color:var(--ta-ink)}
+.awt tr.awme{cursor:default}.awt tr.awme:hover td{box-shadow:none}
+.awt tr.awme td{font-weight:700;color:var(--tx);border-bottom:1px solid var(--line)}
+.awt tr.awme .awn{font-family:inherit;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ta-ink)}
 .acat.hd,.avt.hd,.avs.hd{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);padding-top:8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
 .tg.warn{background:#d977061f;color:var(--warn)}
 /* análise: contra cada time */
@@ -840,7 +844,7 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
   .p-ana .pol{gap:16px;padding:10px 16px}.p-ana .pol b{font-size:26px}.p-ana .swnote{font-size:13px}}
 /* tela baixa: some o rodapé explicativo (as explicações ficam nos balões ao passar o mouse) e os jogadores do adversário ficam numa linha só cada */
 @media (min-width:1200px) and (max-height:860px){.p-ana .swnote{display:none}.p-ana .apl .trp{padding:2px 6px}.p-ana .apl .trp>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-ana .apl .trp small{display:inline;margin-left:8px}.p-ana .aoh{padding-top:6px}.p-ana .aotg{padding-top:8px}.p-ana .aoh5{margin-top:8px}}
-@media (max-width:560px){.awt .awn{padding-left:12px;max-width:130px}.awt .awv{padding-right:12px}
+@media (max-width:560px){.awt .awn{padding-left:12px}
   .avt{grid-template-columns:minmax(0,1fr) 38px 74px 42px;gap:6px;padding:6px 12px}.avs{grid-template-columns:40px 28px minmax(40px,1fr) 28px 58px;gap:6px;padding:5px 12px}}
 /* ===== ficha do jogador / comparar ===== */
 [data-pid]{cursor:pointer}
@@ -2051,15 +2055,19 @@ function anaWeekHTML(m){
   const f1=x=>x.toFixed(1).replace('.',',');
   const me=wk.find(t=>t.id===m.my);
   const th=(k,label,cls,tip)=>{const on=sk===k;return `<th data-st="wk" data-sk="${k}" class="srt ${cls}${on?' on':''}" title="${esc(tip)} · clique pra ordenar">${label}<i>${on?(so.d>0?'▾':'▴'):''}</i></th>`};
+  // sigla do time na tabela (o nome completo fica no balão do mouse) pra sobrar espaço pros números
+  const ab=tm=>esc((tm.abbrev||tm.name||'?').slice(0,4).toUpperCase());
   const head=`<tr>${th('name','Time','awn','Ordenar pelo nome')}${cats.map(id=>th(String(id),CAT[id],'',`${CAT[id]}${lowBest(id)?' (menos é melhor)':''}`)).join('')}${th('avg','média','awa',`Posição média do time nas ${cats.length} categorias desta semana (1º é o melhor)`)}${th('vs','vs todos','awv','Seu placar se você enfrentasse cada time da liga com os números desta semana (vitórias-derrotas-empates)')}</tr>`;
-  const mine=me?`<tr class="awme"><td class="awn">sua posição</td>${cats.map(id=>{const r=RK[me.id][id];return `<td style="${heat(r)}" title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" style="${heat(AVG[me.id])}" title="Sua posição média nas categorias desta semana">${f1(AVG[me.id])}º</td><td class="awv"></td></tr>`:'';
+  const mine=me?`<tr class="awme"><td class="awn" title="Sua posição na liga em cada categoria nesta semana. Verde: entre os melhores; vermelho: entre os piores (em TO, menos é melhor)">você</td>${cats.map(id=>{const r=RK[me.id][id];return `<td style="${heat(r)}" title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" style="${heat(AVG[me.id])}" title="Sua posição média nas categorias desta semana">${f1(AVG[me.id])}º</td><td class="awv"></td></tr>`:'';
   const body=rows.map(t=>{const tm=m.teams[t.id];const vs=VS[t.id];
-    return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn"><span class="dtn">${lgHTML(tm,18)}<span>${esc(tm.name)}</span></span></td>`+
+    return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn" title="${esc(tm.name)}"><span class="dtn">${lgHTML(tm,18)}<span>${ab(tm)}</span></span></td>`+
       cats.map(id=>{const r=RK[t.id][id];return `<td style="${heat(r)}" title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[t.id][id])} (${r}º de ${n})" class="${r===1?'aw1':''}">${fv(id,V[t.id][id])}</td>`}).join('')+
       `<td class="awa" style="${heat(AVG[t.id])}" title="${esc(tm.name)}: posição média de ${f1(AVG[t.id])} nas categorias desta semana">${f1(AVG[t.id])}º</td>`+
       `<td class="awv">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td></tr>`}).join('');
-  return `<div class="awk"><table class="awt"><thead>${head}${mine}</thead><tbody>${body}</tbody></table></div>`+
-    `<small class="swnote">Os números de cada time na semana${m.mp===m.curMp?' até agora':''}. Verde: entre os melhores da liga na categoria; vermelho: entre os piores (em TO, menos é melhor). Média: a posição média do time nas categorias. Vs todos: seu placar se enfrentasse cada time com esses números.</small>`;
+  // larguras fixas (não mudam com a ordenação): a coluna do time tem largura certa e as de números dividem o resto por igual
+  const cols=`<colgroup><col class="cwn">${'<col>'.repeat(cats.length+2)}</colgroup>`;
+  // "sua posição" vai no corpo da tabela (sempre em cima, fora da ordenação) pra ter a mesma altura das outras linhas
+  return `<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>`;
 }
 // contra cada time: o que já aconteceu e a chance no que falta
 function anaVsHTML(m,po){
