@@ -3478,8 +3478,10 @@ function goWeek(dir){
 const WEB=!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]web=1/.test(location.search);
 const ESPN_API='https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/';
 const curSeason=()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:d.getFullYear()};   // temporada 2026-27 = 2027
-// versão de teste: pasta staging/ do site (ou ?staging=1). Ela e a versão do PC têm todas as abas; o site divulgado, só Home e Ao vivo
-const STAGING=WEB&&(/\/staging\//.test(location.pathname)||/[?&]staging=1/.test(location.search));
+// versão de teste: pasta staging/ do site. Ela e a versão do PC têm todas as abas; o site divulgado, só Home e Ao vivo
+// (?staging=1 só vale no PC, pra testar com ?web=1; no site público ele não liga nada)
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const STAGING=WEB&&(/\/staging\//.test(location.pathname)||(LOCAL&&/[?&]staging=1/.test(location.search)));
 const FULL=!WEB||STAGING;
 document.body.classList.toggle('lite',!FULL);
 if(STAGING){document.title='Courtside (teste)';document.querySelector('.brand #leagueName')?.insertAdjacentHTML('beforebegin','<span class="stg" title="Versão de teste: aqui entram as novidades antes de irem pro site">teste</span>')}
