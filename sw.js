@@ -1,6 +1,6 @@
 // Courtside: guarda a página do app pra abrir rápido e funcionar com internet ruim.
 // Os dados da liga sempre vêm da ESPN na hora (não ficam guardados aqui).
-const CACHE = 'courtside-v1';
+const CACHE = 'courtside-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {
