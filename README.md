@@ -74,10 +74,10 @@ Clique em qualquer jogador para abrir a ficha (médias, últimos jogos, notícia
 ## Como as mudanças chegam ao site
 
 1. Tudo é feito na branch **`staging`** deste repositório (ou em branches que entram nela por PR).
-2. Para testar no site, o `index.html` é copiado para `staging/index.html` do repositório `courtside` e publicado. A raiz do site não muda.
-3. Quando a versão de teste está aprovada, abre-se um **PR `staging` → `main`** aqui (nunca push direto no `main`), e o mesmo `index.html` é copiado para a raiz do `courtside`.
+2. Assim que algo entra na `staging`, a automação **Publicar no site** ([`.github/workflows/publicar-site.yml`](.github/workflows/publicar-site.yml)) copia o `index.html` para `staging/index.html` do repositório `courtside`. A raiz do site não muda.
+3. Quando a versão de teste está aprovada, abre-se um **PR `staging` → `main`** aqui (nunca push direto no `main`). No merge, a mesma automação copia o `index.html` para a raiz do `courtside`.
 
-Resumo: `main` aqui é o que está no ar na raiz do site; `staging` aqui é o que está em `…/courtside/staging/`.
+Ninguém copia nada à mão: `main` aqui é sempre o que está na raiz do site, e `staging` aqui é sempre o que está em `…/courtside/staging/`. A automação grava no `courtside` com uma chave de deploy que só tem acesso a ele (segredo `COURTSIDE_DEPLOY_KEY` deste repositório). Se precisar publicar de novo sem mudar nada, rode a automação na aba Actions (*Run workflow*, que o GitHub só mostra depois que o arquivo chega na `main`). Escudos, ícones, `sw.js` e manifest ficam só no `courtside` e continuam sendo mexidos lá.
 
 ## Arquivos
 
