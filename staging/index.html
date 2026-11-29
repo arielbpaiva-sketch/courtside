@@ -2047,9 +2047,6 @@ function anaWeekHTML(m){
     :sk==='avg'?byAvg:(a,b)=>RK[a.id][+sk]-RK[b.id][+sk]||byAvg(a,b);
   const rows=wk.slice().sort((a,b)=>so.d*cmp(a,b));
   const fv=(id,v)=>v==null?'–':id===19||id===20?(+v).toFixed(3).replace(/^0/,''):Math.round(+v);
-  // calor: 1º = verde mais forte, último = vermelho mais forte, meio da tabela sem cor
-  const heat=r=>{const x=n>1?(n-r)/(n-1):1;const k=Math.abs(x-.5)*2;if(k<.2)return '';
-    return `background:color-mix(in srgb,var(${x>.5?'--good':'--bad'}) ${Math.round(k*(x>.5?30:24))}%,transparent)`};
   // posição média do time nas categorias da semana
   const AVG={};for(const t of wk)AVG[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0)/cats.length;
   const f1=x=>x.toFixed(1).replace('.',',');
@@ -2058,11 +2055,11 @@ function anaWeekHTML(m){
   // sigla do time na tabela (o nome completo fica no balão do mouse) pra sobrar espaço pros números
   const ab=tm=>esc((tm.abbrev||tm.name||'?').slice(0,4).toUpperCase());
   const head=`<tr>${th('name','Time','awn','Ordenar pelo nome')}${cats.map(id=>th(String(id),CAT[id],'',`${CAT[id]}${lowBest(id)?' (menos é melhor)':''}`)).join('')}${th('avg','média','awa',`Posição média do time nas ${cats.length} categorias desta semana (1º é o melhor)`)}${th('vs','vs todos','awv','Seu placar se você enfrentasse cada time da liga com os números desta semana (vitórias-derrotas-empates)')}</tr>`;
-  const mine=me?`<tr class="awme"><td class="awn" title="Sua posição na liga em cada categoria nesta semana. Verde: entre os melhores; vermelho: entre os piores (em TO, menos é melhor)">você</td>${cats.map(id=>{const r=RK[me.id][id];return `<td style="${heat(r)}" title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" style="${heat(AVG[me.id])}" title="Sua posição média nas categorias desta semana">${f1(AVG[me.id])}º</td><td class="awv"></td></tr>`:'';
+  const mine=me?`<tr class="awme"><td class="awn" title="Sua posição na liga em cada categoria nesta semana (1º é o melhor; em TO, menos é melhor)">você</td>${cats.map(id=>{const r=RK[me.id][id];return `<td title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" title="Sua posição média nas categorias desta semana">${f1(AVG[me.id])}º</td><td class="awv"></td></tr>`:'';
   const body=rows.map(t=>{const tm=m.teams[t.id];const vs=VS[t.id];
     return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn" title="${esc(tm.name)}"><span class="dtn">${lgHTML(tm,18)}<span>${ab(tm)}</span></span></td>`+
-      cats.map(id=>{const r=RK[t.id][id];return `<td style="${heat(r)}" title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[t.id][id])} (${r}º de ${n})" class="${r===1?'aw1':''}">${fv(id,V[t.id][id])}</td>`}).join('')+
-      `<td class="awa" style="${heat(AVG[t.id])}" title="${esc(tm.name)}: posição média de ${f1(AVG[t.id])} nas categorias desta semana">${f1(AVG[t.id])}º</td>`+
+      cats.map(id=>{const r=RK[t.id][id];return `<td title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[t.id][id])} (${r}º de ${n})" class="${r===1?'aw1':''}">${fv(id,V[t.id][id])}</td>`}).join('')+
+      `<td class="awa" title="${esc(tm.name)}: posição média de ${f1(AVG[t.id])} nas categorias desta semana">${f1(AVG[t.id])}º</td>`+
       `<td class="awv">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td></tr>`}).join('');
   // larguras fixas (não mudam com a ordenação): a coluna do time tem largura certa e as de números dividem o resto por igual
   const cols=`<colgroup><col class="cwn">${'<col>'.repeat(cats.length+2)}</colgroup>`;
