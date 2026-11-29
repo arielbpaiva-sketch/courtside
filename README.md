@@ -63,21 +63,31 @@ Quem decide isso é o próprio código: `WEB` (está no site?), `STAGING` (está
 ## Telas
 
 - **Home**: seu confronto em destaque (placar, categorias com a chance de cada uma, chance de vencer a semana com gráfico, projeção até domingo e jogos restantes), avisos urgentes de escalação e titular fora, e as notícias da liga, escritas a partir dos números do confronto.
-- **Ao vivo**: placar ao vivo categoria por categoria, eventos do confronto na coluna da esquerda, figurinhas de todos os jogadores, jogos da NBA do dia e os outros confrontos com números por categoria.
+- **Ao vivo**: placar ao vivo categoria por categoria, eventos do confronto na coluna da esquerda, figurinhas de todos os jogadores (quem está em quadra mostra o placar do jogo no canto, e o jogo mais perto de acabar fica à esquerda), jogos da NBA do dia e os outros confrontos com números por categoria.
 - **Liga**: classificação inteira na ordem da ESPN, com chance de playoff, os confrontos lado a lado, prêmios da semana e o mural de movimentações.
 - **Mercado** (tecla M): livres e jogadores dos outros times que melhoram o seu, mostrando as 2 categorias que mais melhoram e as 2 que mais pioram, e um montador de troca com as cartas de quem sai e quem chega.
 - **Planejamento**: um cartão por dia com a escalação (foto em cada vaga), seu time por categoria e o ranking da liga por categoria, com colunas que ordenam ao clicar.
-- **Análise**: três colunas: sua temporada, suas categorias e o resultado contra cada time, e o relatório do adversário.
+- **Análise**: três colunas: sua temporada; **Essa semana** (todos os times em todas as categorias nos números da semana, com a sua posição, a posição média e o "vs todos", colunas que ordenam ao clicar) e o resultado contra cada time; e o relatório do adversário.
 
 Clique em qualquer jogador para abrir a ficha (médias, últimos jogos, notícias) e em qualquer time para o raio-x. Atalhos de teclado: aperte `?` no app. Modo claro e escuro no botão de sol/lua (ou tecla `D`). As cores de cada time podem ser trocadas.
 
 ## Como as mudanças chegam ao site
 
 1. Tudo é feito na branch **`staging`** deste repositório (ou em branches que entram nela por PR).
-2. Para testar no site, o `index.html` é copiado para `staging/index.html` do repositório `courtside` e publicado. A raiz do site não muda.
-3. Quando a versão de teste está aprovada, abre-se um **PR `staging` → `main`** aqui (nunca push direto no `main`), e o mesmo `index.html` é copiado para a raiz do `courtside`.
+2. Assim que algo entra na `staging`, a automação **Publicar no site** ([`.github/workflows/publicar-site.yml`](.github/workflows/publicar-site.yml)) copia o `index.html` para `staging/index.html` do repositório `courtside`. A raiz do site não muda.
+3. Quando a versão de teste está aprovada, abre-se um **PR `staging` → `main`** aqui (nunca push direto no `main`). No merge, a mesma automação copia o `index.html` para a raiz do `courtside`.
 
-Resumo: `main` aqui é o que está no ar na raiz do site; `staging` aqui é o que está em `…/courtside/staging/`.
+Ninguém copia nada à mão: `main` aqui é sempre o que está na raiz do site, e `staging` aqui é sempre o que está em `…/courtside/staging/`. A automação grava no `courtside` com uma chave de deploy que só tem acesso a ele (segredo `COURTSIDE_DEPLOY_KEY` deste repositório). Se precisar publicar de novo sem mudar nada, rode a automação na aba Actions (*Run workflow*, que o GitHub só mostra depois que o arquivo chega na `main`). Escudos, ícones, `sw.js` e manifest ficam só no `courtside` e continuam sendo mexidos lá.
+
+### Novidades (release notes)
+
+Toda versão que vai para a `main` leva uma entrada nova na lista `RELEASES` do `index.html` (no topo, com um `id` maior que o anterior: a data, `AAAA-MM-DD`). O texto é curto, para quem só usa o site, e é aprovado antes de subir. Com isso:
+
+- quem abre ou recarrega o site vê uma vez a janela **Novidades** com o que mudou desde a última versão que viu (quem está entrando pela primeira vez não vê);
+- quem já está com o site aberto recebe o aviso **"Saiu uma versão nova"** com o botão **Atualizar**: a página confere o `index.html` publicado a cada 5 minutos e quando a aba volta a ficar visível;
+- itens com `full:true` falam de abas que o site divulgado ainda não tem e só aparecem no PC e na versão de teste.
+
+A automação **Novidades** ([`.github/workflows/novidades.yml`](.github/workflows/novidades.yml)) roda em todo PR para a `main` e falha se o `index.html` mudou sem uma entrada nova em `RELEASES`.
 
 ## Arquivos
 

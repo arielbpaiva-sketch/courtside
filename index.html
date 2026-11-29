@@ -260,6 +260,12 @@ html,body{height:100%;overflow:hidden}
 .chip.post{background:#64748b14;color:var(--dim)}
 .chip.inj{background:#dc262622;color:var(--bad)}
 .chip.dtd{background:#d9770622;color:var(--warn)}
+/* placar do jogo na figurinha (ao vivo): mesmo jeito da faixa de jogos do topo, quem perde fica apagado */
+.chip.sc{display:inline-flex;align-items:center;gap:3px}.chip.sc b{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:800}
+.chip.sc b.lo{opacity:.5}.chip.sc i{font-style:normal;opacity:.5;font-weight:500;font-size:.8em;margin:0 1px}
+.chip.sc img.scl{width:14px;height:14px;object-fit:contain}
+.fig .pic>.chip.sc{position:absolute;left:6px;top:6px;z-index:1;font-size:13px;padding:2px 6px;background:#000d;color:var(--tx);backdrop-filter:blur(2px)}
+.trow .fig .pic>.chip.sc{font-size:12px;padding:1px 5px;gap:2px}.trow .fig .pic>.chip.sc img.scl{width:12px;height:12px}
 /* lateral */
 .feed{max-height:520px;overflow:auto;scrollbar-width:thin}
 .ev{display:grid;grid-template-columns:8px 1fr auto;gap:10px;padding:10px 14px;border-bottom:1px solid var(--hair);font-size:14px}
@@ -632,7 +638,7 @@ html[data-theme="dark"] .hnw{border-color:rgba(255,255,255,.08);box-shadow:0 2px
 /* ===== páginas das abas ===== */
 .page{display:grid;gap:10px;height:100%;min-height:0}
 .p-jog{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-.p-ana{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p-ana{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.8fr)}
 .pcol{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
 .pg{display:flex;flex-direction:column;min-height:0}
 .pgh{margin:0;padding:12px 16px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);flex:none}
@@ -785,7 +791,7 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
   .p-ana .sea>.abars{height:auto;flex:4 1 0;min-height:120px}.p-ana .sea>.apos{height:auto;flex:2.5 1 0;min-height:90px}
   .p-ana .sea>.afut{flex:1 0 auto;max-height:220px;grid-auto-rows:1fr}.p-ana .aft{justify-content:center}
   .p-ana .ana-c2{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}
-  .acat.hd span{white-space:nowrap}
+  .p-ana .pgb>.awk{flex:1 1 auto;min-height:0;display:flex}.p-ana .awt{height:100%}
 }
 /* tela grande (ex.: 2560×1440): tudo 25% maior, continua ocupando a tela inteira */
 @media (min-width:2200px) and (min-height:1250px){.p-ana{zoom:1.25}}
@@ -798,13 +804,26 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .aft small{font-size:12px;color:var(--dim);font-weight:700}.aft b{font-size:14px;font-family:var(--num);color:var(--mut);font-variant-numeric:tabular-nums}
 .aft.fav{background:#16a34a14}.aft.fav b{color:var(--good)}.aft.dif{background:#dc262614}.aft.dif b{color:var(--bad)}
 .aft.now{border:1.5px dashed var(--ta)}.aft.now small{color:var(--ta-ink)}.aft.hot{border:2px solid var(--tx)}
-/* análise: suas categorias */
-.acat{display:grid;grid-template-columns:44px minmax(40px,1fr) 38px 36px 172px;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair);font-size:14px;color:var(--mut)}
-.acat>b{color:var(--tx)}.acat .rkc{text-align:center}
+/* análise: essa semana (todos os times × todas as categorias) */
+.awk{overflow-x:auto}
+.awt{width:100%;min-width:540px;table-layout:fixed;border-collapse:collapse;font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
+.awt col.cwn{width:84px}
+.awt th.srt i{display:inline-block;width:0;overflow:visible;margin-left:1px}
+.awt th.awv{white-space:normal;line-height:1.15}
+.awt th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);font-weight:400;padding:8px 4px 5px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.awt td{padding:5px 3px;text-align:center;font-family:var(--num);font-size:13px;border-bottom:1px solid var(--hair);white-space:nowrap}
+.awt th{padding-left:3px;padding-right:3px}
+.awt .awn{text-align:left;padding-left:14px;overflow:hidden}
+.awt .awv{color:var(--tx);font-weight:700}
+.awt .dtn{display:flex;align-items:center;gap:6px;min-width:0;color:var(--tx);font-weight:600;font-family:var(--ui)}.awt .dtn>span{overflow:hidden;text-overflow:ellipsis}
+.awt tbody tr{cursor:pointer}.awt tbody tr:hover td{box-shadow:inset 0 0 0 999px var(--hov)}
+.awt td.aw1{color:var(--tx);font-weight:700}
+.awt .awa{color:var(--tx);font-weight:700;border-left:1px solid var(--line)}
+.awt tr.awmy td{color:var(--tx);border-top:1.5px solid var(--ta);border-bottom:1.5px solid var(--ta)}.awt tr.awmy .awn{box-shadow:inset 3px 0 0 var(--ta)}
+.awt tr.awme{cursor:default}.awt tr.awme:hover td{box-shadow:none}
+.awt tr.awme td{font-weight:700;color:var(--tx);border-bottom:1px solid var(--line)}
+.awt tr.awme .awn{font-family:inherit;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ta-ink)}
 .acat.hd,.avt.hd,.avs.hd{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);padding-top:8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
-.abar{height:10px;border-radius:5px;background:rgb(var(--ink) / 0.07);overflow:hidden}.abar i{display:block;height:100%;background:var(--ta);border-radius:5px}
-.acn{font-variant-numeric:tabular-nums;font-family:var(--num);text-align:right}.acn b{color:var(--tx)}
-.atg{justify-self:start;min-width:0}.acat .hs2{grid-column:span 2}
 .tg.warn{background:#d977061f;color:var(--warn)}
 /* análise: contra cada time */
 .avt{display:grid;grid-template-columns:minmax(0,1fr) 48px 96px 50px;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair);font-size:14px;color:var(--mut);cursor:pointer}
@@ -827,11 +846,11 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .aoh5{margin:14px 16px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .p-ana .trp{margin:0 8px}
 /* tela média/baixa (ex.: 1366×768): linhas mais justas e as duas caixas do meio dividem a altura */
-@media (min-width:1200px) and (max-height:900px){.acat,.avt{padding-top:4px;padding-bottom:4px}.avs{padding-top:3px;padding-bottom:3px}
+@media (min-width:1200px) and (max-height:900px){.avt{padding-top:4px;padding-bottom:4px}.awt td{padding-top:3px;padding-bottom:3px}.avs{padding-top:3px;padding-bottom:3px}
   .p-ana .pol{gap:16px;padding:10px 16px}.p-ana .pol b{font-size:26px}.p-ana .swnote{font-size:13px}}
 /* tela baixa: some o rodapé explicativo (as explicações ficam nos balões ao passar o mouse) e os jogadores do adversário ficam numa linha só cada */
 @media (min-width:1200px) and (max-height:860px){.p-ana .swnote{display:none}.p-ana .apl .trp{padding:2px 6px}.p-ana .apl .trp>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-ana .apl .trp small{display:inline;margin-left:8px}.p-ana .aoh{padding-top:6px}.p-ana .aotg{padding-top:8px}.p-ana .aoh5{margin-top:8px}}
-@media (max-width:560px){.acat{grid-template-columns:40px minmax(30px,1fr) 34px 46px;row-gap:4px}.acat .rkc{justify-self:center}.atg{grid-column:2/-1}.atg:empty{display:none}
+@media (max-width:560px){.awt .awn{padding-left:12px}
   .avt{grid-template-columns:minmax(0,1fr) 38px 74px 42px;gap:6px;padding:6px 12px}.avs{grid-template-columns:40px 28px minmax(40px,1fr) 28px 58px;gap:6px;padding:5px 12px}}
 /* ===== ficha do jogador / comparar ===== */
 [data-pid]{cursor:pointer}
@@ -1047,7 +1066,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .ha.bad{border-left-color:var(--bad)}.ha.good,.ha.ok{border-left-color:var(--good)}
 .bomdia{border-left:3px solid var(--ta)}
 .fig .pic{background:linear-gradient(180deg,rgba(241,245,249,.9),rgba(226,232,240,.6))}
-.fig .pic .mt .chip,.fig .pic .mt .chip.in,.fig .pic .mt .chip.pre{background:rgba(255,255,255,.88);color:var(--tx);backdrop-filter:blur(6px)}
+.fig .pic .mt .chip,.fig .pic>.chip.sc,.fig .pic .mt .chip.in,.fig .pic .mt .chip.pre{background:rgba(255,255,255,.88);color:var(--tx);backdrop-filter:blur(6px)}
 /* 5+ faltas: aviso vermelho na foto do jogador (a 6ª falta tira ele do jogo) */
 .fig .pic .mt .chip.foul,html[data-theme="dark"] .fig .pic .mt .chip.foul{background:#dc2626;color:#fff;font-weight:800;animation:foulp 1.6s ease-in-out infinite}
 @keyframes foulp{50%{box-shadow:0 0 0 4px rgb(220 38 38 / .35)}}
@@ -1304,6 +1323,49 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .onbt:hover{border-color:var(--ta);background:var(--ta-soft)}
 .onbt b{display:block;font-size:16px}.onbt small{display:block;color:var(--mut);font-size:13px}
 .onbsteps{margin:8px 0 4px;padding-left:20px;line-height:1.7;color:var(--tx)}
+/* ===================== novidades: janela do que mudou + aviso de versão nova ===================== */
+.modal.novm{width:min(480px,100%);padding:0;overflow:hidden auto;animation:novin .35s cubic-bezier(.2,.9,.3,1.2)}
+.modal.novm{background:rgba(255,255,255,.96)}html[data-theme="dark"] .modal.novm{background:rgba(17,24,39,.97)}
+#novOv{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@keyframes novin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.novhd{position:relative;padding:26px 24px 22px;overflow:hidden;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,#f59e0b 0%,transparent 55%),linear-gradient(135deg,var(--ta),#c2410c)}
+.novhd::before,.novhd::after{content:'';position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.18);pointer-events:none}
+.novhd::before{width:220px;height:220px;right:-70px;top:-110px}
+.novhd::after{width:140px;height:140px;right:40px;bottom:-95px;border-color:rgba(255,255,255,.12)}
+.novtag{display:inline-flex;align-items:center;gap:6px;font:800 11px var(--num);letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.novtag i{width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+.novhd h2{margin:12px 0 2px;font-size:27px;letter-spacing:-.02em;line-height:1.1;color:#fff}
+.novhd .novdt{font-size:14px;opacity:.88}
+.novbd{padding:8px 24px 0}
+.novft{position:sticky;bottom:0;padding:6px 24px 20px;background:linear-gradient(transparent,rgba(255,255,255,.96) 14px)}
+html[data-theme="dark"] .novft{background:linear-gradient(transparent,rgba(17,24,39,.97) 14px)}
+@media (max-width:520px){.novhd{padding:22px 20px 18px}.novhd h2{font-size:23px}.novbd{padding:4px 20px 0}.novft{padding:6px 20px 16px}.novl li{padding:12px 0}}
+.novbd h5{margin:18px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.novl{list-style:none;margin:0;padding:0}
+.novl li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);opacity:0;animation:novli .4s ease-out forwards}
+.novl li:last-child{border-bottom:0}
+@keyframes novli{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.novic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--ta);background:var(--ta-soft);box-shadow:inset 0 0 0 1px rgb(var(--ta-rgb) / .22)}
+.novic svg{width:21px;height:21px}
+.novl b{display:block;font-size:16px;margin:1px 0 3px;letter-spacing:-.005em}
+.novl span{display:block;font-size:14.5px;line-height:1.5;color:var(--mut)}
+.novok{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;font:700 16px inherit;color:#fff;cursor:pointer;
+  background:linear-gradient(135deg,var(--ta),#c2410c);box-shadow:0 8px 20px rgb(var(--ta-rgb) / .3);transition:transform .15s,box-shadow .15s}
+.novok:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgb(var(--ta-rgb) / .38)}
+.novok:active{transform:none}
+.novbar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:60;display:flex;align-items:center;gap:12px;
+  width:max-content;max-width:calc(100vw - 32px);padding:10px 10px 10px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);
+  box-shadow:0 12px 34px rgba(30,41,80,.22);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);font-size:15px;transition:opacity .3s,transform .3s}
+.novbar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.novbar span{font-size:14px;color:var(--mut);line-height:1.35}
+.novbar span b{display:block;font-size:15.5px;color:var(--tx)}
+.novbar .novic{width:38px;height:38px;border-radius:11px}.novbar .novic svg{width:19px;height:19px}
+.novbar .novok{width:auto;margin:0;padding:10px 18px;font-size:15px;white-space:nowrap}
+.novbar .novx{background:none;border:0;color:var(--mut);font-size:16px;padding:6px 8px;cursor:pointer}
+html[data-theme="dark"] .novbar{background:rgba(17,24,39,.94);box-shadow:0 12px 34px rgba(0,0,0,.5)}
+@media (max-width:520px){.novbar{left:16px;right:16px;width:auto;transform:translateY(30px)}.novbar.on{transform:none}.novbar span{flex:1}}
 /* ===================== MODO ESCURO do mesmo tema (vidro + cor dos times) ===================== */
 html[data-theme="dark"]{
   --bg:#0a0f1c;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.085);--line:rgba(255,255,255,.1);
@@ -1329,7 +1391,7 @@ html[data-theme="dark"] .ha,html[data-theme="dark"] .bomdia{border-top-color:rgb
 html[data-theme="dark"] .d-mid .trow:nth-child(1) .fig{border-top-color:var(--ta)}
 html[data-theme="dark"] .d-mid .trow:nth-child(2) .fig{border-top-color:var(--tb)}
 html[data-theme="dark"] .fig .pic{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
-html[data-theme="dark"] .fig .pic .mt .chip,html[data-theme="dark"] .fig .slotb{background:rgba(10,15,28,.82);color:var(--tx)}
+html[data-theme="dark"] .fig .pic .mt .chip,html[data-theme="dark"] .fig .pic>.chip.sc,html[data-theme="dark"] .fig .slotb{background:rgba(10,15,28,.82);color:var(--tx)}
 html[data-theme="dark"] .cc.tight{background:rgba(255,255,255,.03);border-color:#64748b}
 html[data-theme="dark"] .ideal span,html[data-theme="dark"] .pill.btn.espn{background:var(--panel2)}
 html[data-theme="dark"] .pc{background:var(--inset)}
@@ -1414,6 +1476,10 @@ body.lite .full{display:none}
   <div><kbd>F</kbd> tela cheia · <kbd>?</kbd> mostrar / esconder atalhos</div>
   <div>Clique em qualquer jogador pra abrir a ficha e comparar</div>
 </div>
+
+<!-- novidades: o que mudou na última versão, e o aviso de versão nova pra quem está com o site aberto -->
+<div class="ov" id="novOv"><div class="modal novm"><div id="novBody"></div></div></div>
+<div class="novbar" id="novBar" role="status"><div class="novic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></div><span><b>Saiu uma versão nova</b>Atualize pra ver as novidades.</span><button class="novok" id="novGo">Atualizar</button><button class="novx" id="novX" title="Agora não">✕</button></div>
 
 <!-- cores dos times -->
 <div class="ov" id="colorsOv"><div class="modal colm"><div id="colBody"></div></div></div>
@@ -1993,11 +2059,6 @@ function leagueRanks(m){
   for(const id of m.catIds){const order=ts.slice().sort((a,b)=>id===11?sums[a.id][id]-sums[b.id][id]:sums[b.id][id]-sums[a.id][id]);order.forEach((t,i)=>{(rk[t.id]=rk[t.id]||{})[id]=i+1})}
   return {rk,sums,n:ts.length};
 }
-function catHistory(m,teamId){
-  const weeks=(m.hist?.[teamId]||[]).slice().sort((a,b)=>a.mp-b.mp);const out={};
-  for(const id of m.catIds){const r=weeks.map(w=>w.res[id]);out[id]={w:r.filter(x=>x==='WIN').length,l:r.filter(x=>x==='LOSS').length,t:r.filter(x=>x==='TIE').length,seq:r}}
-  return {weeks,out};
-}
 /* ===== aba Análise: sua temporada · suas categorias e contra cada time · adversário ===== */
 // chance de vencer a semana agora: a projeção (se for o dia de hoje); senão, o último ponto guardado
 function anaWeekP(m){
@@ -2009,26 +2070,54 @@ const anaPc=p=>p==null?'':p>=.65?'fav':p<.55?'dif':'';
 function anaPageHTML(m,sec){
   if(!m||m.mode!=='cat')return `<div class="page p-ana">${sec('Análise','<div class="empty-feed">A Análise funciona em ligas por categorias.</div>')}</div>`;
   const po=playoffSim(m);
-  return `<div class="page p-ana">${sec('Sua temporada',seasonHTML(m,po))}<div class="pcol ana-c2">${sec('Suas categorias',anaCatsHTML(m))}${sec('Contra cada time',anaVsHTML(m,po))}</div>${sec('Adversário',anaOppHTML(m,po))}</div>`;
+  return `<div class="page p-ana">${sec('Sua temporada',seasonHTML(m,po))}<div class="pcol ana-c2">${sec(anaWeekTitle(m),anaWeekHTML(m))}${sec('Contra cada time',anaVsHTML(m,po))}</div>${sec('Adversário',anaOppHTML(m,po))}</div>`;
 }
-// suas categorias: em quantas semanas venceu cada uma × posição do seu elenco na liga
-function anaCatsHTML(m){
-  const h=catHistory(m,m.my);const n=h.weeks.length;
-  if(!n)return '<div class="empty-feed">Aparece depois da primeira semana encerrada.</div>';
-  const r=Object.keys(S.avg).length?leagueRanks(m):null;const nt=Object.keys(m.teams).length;
-  const rows=m.catIds.map(id=>{const o=h.out[id];const rk=r?r.rk[m.my][id]:null;const sc=(o.w+o.t/2)/n;
-    const good=rk!=null&&rk<=3,bad=rk!=null&&rk>=nt-2;
-    const strong=n>=3&&o.w>=Math.ceil(n*.8),punt=n>=3&&o.l>=Math.max(3,Math.ceil(n*.7));
-    let tag='';
-    if(n>=3&&sc>=.6&&bad)tag='<span class="tg warn" title="Você vem ganhando essa categoria, mas seu elenco está entre os piores da liga nela: pode não durar">vence com elenco fraco</span>';
-    else if(n>=3&&sc<=.4&&good)tag='<span class="tg warn" title="Você vem perdendo essa categoria, mas seu elenco está entre os melhores da liga nela: deve melhorar">perde com elenco bom</span>';
-    else if(strong)tag='<span class="tg strong">ponto forte</span>';
-    else if(punt)tag='<span class="tg punt" title="Abrir mão (punt) = desistir de uma categoria que você quase sempre perde e montar o time pra ganhar as outras">abrir mão?</span>';
-    return {id,o,rk,sc,tag,cls:rk==null?'':good?'rtop':bad?'rbot':'rmid'}});
-  rows.sort((a,b)=>b.sc-a.sc||(a.rk||99)-(b.rk||99));
-  return `<div class="acat hd" title="Semanas vencidas: em quantas das ${n} semanas encerradas você ganhou a categoria. Elenco: posição do seu elenco na liga pela média da temporada (1º é o melhor; em TO, menos é melhor)."><span>Cat.</span><span class="hs2">semanas vencidas</span><span>elenco</span><span></span></div>`+
-    `<div class="arows">`+rows.map(x=>`<div class="acat" title="${CAT[x.id]}: ${x.o.w} vitória${x.o.w===1?'':'s'}, ${x.o.l} derrota${x.o.l===1?'':'s'}${x.o.t?`, ${x.o.t} empate${x.o.t===1?'':'s'}`:''}${x.rk?` · elenco ${x.rk}º de ${nt} na liga`:''}"><b>${CAT[x.id]}</b><span class="abar"><i style="width:${Math.round(x.sc*100)}%"></i></span><span class="acn"><b>${x.o.w}</b>/${n}</span><span class="rkc ${x.cls}">${x.rk?x.rk+'º':'–'}</span><span class="atg">${x.tag}</span></div>`).join('')+`</div>`+
-    `<small class="swnote">Semanas vencidas: em quantas das ${n} semanas encerradas você ganhou a categoria. Elenco: posição do seu elenco na liga pela média da temporada (1º é o melhor; em TO, menos é melhor).</small>`;
+// essa semana: todos os times × todas as categorias, com os números da semana (cor = posição na liga na categoria)
+function anaWeekTitle(m){
+  const live=m.mp===m.curMp&&m.spToday<=Math.max(...m.days);
+  return `${m.mp===m.curMp?'Essa semana':'Semana '+m.mp} <small class="pghn">semana ${m.mp}${live?' · parcial':''}</small>`;
+}
+function anaWeekHTML(m){
+  const wk=(m.wk||[]).filter(t=>m.teams[t.id]);const cats=m.catIds;
+  if(wk.length<2)return '<div class="empty-feed">Sem números desta semana ainda.</div>';
+  const val=(t,id)=>{const sb=t.sb;if(id===19)return sb[19]??(sb[14]?sb[13]/sb[14]:null);if(id===20)return sb[20]??(sb[16]?sb[15]/sb[16]:null);return sb[id]??0};
+  if(wk.every(t=>cats.every(id=>!val(t,id))))return '<div class="empty-feed">A semana ainda não começou: a tabela aparece depois dos primeiros jogos.</div>';
+  const lowBest=id=>id===11;const n=wk.length;
+  const better=(id,a,b)=>a==null?false:b==null?true:lowBest(id)?a<b:a>b;
+  const V={};for(const t of wk){V[t.id]={};for(const id of cats)V[t.id][id]=val(t,id)}
+  // posição de cada time em cada categoria (empate divide a posição)
+  const RK={};for(const t of wk){RK[t.id]={};for(const id of cats)RK[t.id][id]=1+wk.filter(o=>better(id,V[o.id][id],V[t.id][id])).length}
+  // placar contra cada um dos outros times, se tivessem se enfrentado com os números desta semana
+  const VS={};for(const t of wk){let w=0,l=0,e=0,cw=0;for(const o of wk){if(o.id===t.id)continue;let a=0,b=0;
+    for(const id of cats){if(better(id,V[t.id][id],V[o.id][id]))a++;else if(better(id,V[o.id][id],V[t.id][id]))b++}
+    cw+=a;if(a>b)w++;else if(b>a)l++;else e++}VS[t.id]={w,l,e,cw}}
+  const RANKSUM={};for(const t of wk)RANKSUM[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0);
+  // ordem: clique no título da coluna (padrão: média). Na ordem natural o melhor vem primeiro; clicar de novo inverte
+  const so=sortOf('wk'),sk=String(so.k);
+  const byAvg=(a,b)=>RANKSUM[a.id]-RANKSUM[b.id]||VS[b.id].w-VS[a.id].w||VS[a.id].l-VS[b.id].l;
+  const cmp=sk==='name'?(a,b)=>String(m.teams[a.id].name).localeCompare(String(m.teams[b.id].name),'pt')
+    :sk==='vs'?(a,b)=>VS[b.id].w-VS[a.id].w||VS[a.id].l-VS[b.id].l||byAvg(a,b)
+    :sk==='avg'?byAvg:(a,b)=>RK[a.id][+sk]-RK[b.id][+sk]||byAvg(a,b);
+  const rows=wk.slice().sort((a,b)=>so.d*cmp(a,b));
+  const fv=(id,v)=>v==null?'–':id===19||id===20?(+v).toFixed(3).replace(/^0/,''):Math.round(+v);
+  // posição média do time nas categorias da semana
+  const AVG={};for(const t of wk)AVG[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0)/cats.length;
+  const f1=x=>x.toFixed(1).replace('.',',');
+  const me=wk.find(t=>t.id===m.my);
+  const th=(k,label,cls,tip)=>{const on=sk===k;return `<th data-st="wk" data-sk="${k}" class="srt ${cls}${on?' on':''}" title="${esc(tip)} · clique pra ordenar">${label}<i>${on?(so.d>0?'▾':'▴'):''}</i></th>`};
+  // sigla do time na tabela (o nome completo fica no balão do mouse) pra sobrar espaço pros números
+  const ab=tm=>esc((tm.abbrev||tm.name||'?').slice(0,4).toUpperCase());
+  const head=`<tr>${th('name','Time','awn','Ordenar pelo nome')}${cats.map(id=>th(String(id),CAT[id],'',`${CAT[id]}${lowBest(id)?' (menos é melhor)':''}`)).join('')}${th('avg','média','awa',`Posição média do time nas ${cats.length} categorias desta semana (1º é o melhor)`)}${th('vs','vs todos','awv','Seu placar se você enfrentasse cada time da liga com os números desta semana (vitórias-derrotas-empates)')}</tr>`;
+  const mine=me?`<tr class="awme"><td class="awn" title="Sua posição na liga em cada categoria nesta semana (1º é o melhor; em TO, menos é melhor)">você</td>${cats.map(id=>{const r=RK[me.id][id];return `<td title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" title="Sua posição média nas categorias desta semana">${f1(AVG[me.id])}º</td><td class="awv"></td></tr>`:'';
+  const body=rows.map(t=>{const tm=m.teams[t.id];const vs=VS[t.id];
+    return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn" title="${esc(tm.name)}"><span class="dtn">${lgHTML(tm,18)}<span>${ab(tm)}</span></span></td>`+
+      cats.map(id=>{const r=RK[t.id][id];return `<td title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[t.id][id])} (${r}º de ${n})" class="${r===1?'aw1':''}">${fv(id,V[t.id][id])}</td>`}).join('')+
+      `<td class="awa" title="${esc(tm.name)}: posição média de ${f1(AVG[t.id])} nas categorias desta semana">${f1(AVG[t.id])}º</td>`+
+      `<td class="awv">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td></tr>`}).join('');
+  // larguras fixas (não mudam com a ordenação): a coluna do time tem largura certa e as de números dividem o resto por igual
+  const cols=`<colgroup><col class="cwn">${'<col>'.repeat(cats.length+2)}</colgroup>`;
+  // "sua posição" vai no corpo da tabela (sempre em cima, fora da ordenação) pra ter a mesma altura das outras linhas
+  return `<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>`;
 }
 // contra cada time: o que já aconteceu e a chance no que falta
 function anaVsHTML(m,po){
@@ -2068,7 +2157,7 @@ function anaOppHTML(m,po){
 }
 // ordenação das tabelas do Planejamento (fica só nesta aba aberta): k = coluna, d = 1 na ordem natural (melhor primeiro), -1 invertida
 S.sortT={};
-const SORT_DEF={rk:'avg',cat:'cat'};
+const SORT_DEF={rk:'avg',cat:'cat',wk:'avg'};
 const sortOf=t=>S.sortT[t]||{k:SORT_DEF[t],d:1};
 function sortTh(t,k,label,attrs){const s=sortOf(t),on=s.k===k;
   return `<th data-st="${t}" data-sk="${k}" class="srt ${on?'on':''}"${attrs||''} title="Ordenar por ${esc(label)}">${label}<i>${on?(s.d>0?'▾':'▴'):''}</i></th>`}
@@ -2794,7 +2883,7 @@ function homeHTML(m){
   const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>semana ${m.mp}</span></h4>${bomDiaHTML(m)}${urg.map(haRow).join('')}
     ${top?card(top,true):'<small class="dimt">carregando as notícias…</small>'}<div class="hnw-grid">${rest.map(n=>card(n)).join('')}</div></div>`;
   // --- seus jogadores hoje
-  const mine=H.players.filter(p=>p.slotId!==13).slice().sort((a,b)=>stRank(a)-stRank(b)||a.slotId-b.slotId);
+  const mine=H.players.filter(p=>p.slotId!==13).slice().sort((a,b)=>figOrd(a,b)||a.slotId-b.slotId);
   const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':'no dia '+m.sp}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${mine.map(p=>{const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
     return `<div class="hp ${dim?'dim':''} ${p.state==='in'?'live':''}" data-pid="${p.id}"><div class="hph">${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}</div>
       <div class="hpi"><b>${esc(p.name)}</b><small>${proLogo(p.pro,'fa-tl')}${esc(p.pro)} · ${esc(p.slot)} ${chip(p)} ${trendChip(p.id)}${S.news[p.id]?.items.some(it=>it.r&&Date.now()-it.t<24*3600*1000&&!isStatLine(it.h))?` <span class="chip nwc" title="Notícia nova nas últimas 24h">${ic('news')}</span>`:''}</small></div><div class="hps">${line(p)}</div></div>`}).join('')}</div>`;
@@ -3941,6 +4030,11 @@ function figHTML(p,tid){
   // ao vivo: minutos jogados; as faltas só aparecem (em vermelho) a partir de 5, quando a próxima tira ele do jogo
   const pf=+p.stats.pf||0;
   const foul=pf>=5?`<span class="chip foul" title="${pf>=6?'Chegou a 6 faltas: está fora do jogo':'5 faltas: a próxima tira ele do jogo'}">⚠ ${pf} faltas</span>`:'';
+  // ao vivo: placar do jogo no canto de cima, no lugar do logo do time (vem da mesma busca da faixa de jogos, nenhuma a mais).
+  // embaixo não cabe: nas telas baixas a foto tem uns 60px e duas linhas de chips cobrem o jogador
+  const g=p.game||{};
+  // logos no lugar das siglas pra caber nas figurinhas estreitas; as siglas ficam no título
+  const sc=p.state==='in'&&g.home?`<span class="chip sc" title="${esc(g.away)} ${g.as} @ ${esc(g.home)} ${g.hs}">${proLogo(g.away,'scl')}<b class="${g.as<g.hs?'lo':''}">${g.as}</b><i>@</i>${proLogo(g.home,'scl')}<b class="${g.hs<g.as?'lo':''}">${g.hs}</b></span>`:'';
   const live=p.state==='in'?`<span class="chip pre" title="Minutos jogados">${p.stats.min}'</span>${foul}`:'';
   const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live;
   const today=S.model&&S.model.sp===S.model.spToday;
@@ -3949,7 +4043,7 @@ function figHTML(p,tid){
   const nog=today&&!p.played&&p.state!=='in'&&(p.state==='off'||isOutP(p));
   const on=p.played||p.state==='in',avg=!on&&avgShown(p)&&avgOf(p);
   const avgT=p.state==='pre'?'o jogo dele ainda não começou':'ele não joga hoje';
-  return `<div class="fig ${p.state==='in'?'live':''} ${dim?'dim':''} ${nog?'nog':''} ${S.flash.has(key)?'flash':''}" data-pid="${p.id||''}"><div class="pic">${p.id?`<img class="p" src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}${proLogo(p.pro,'t')}<span class="slotb">${esc(p.slot)}</span><div class="mt">${st}</div></div>
+  return `<div class="fig ${p.state==='in'?'live':''} ${dim?'dim':''} ${nog?'nog':''} ${S.flash.has(key)?'flash':''}" data-pid="${p.id||''}"><div class="pic">${p.id?`<img class="p" src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}${sc||proLogo(p.pro,'t')}<span class="slotb">${esc(p.slot)}</span><div class="mt">${st}</div></div>
     <div class="bd"><div class="nm" title="${esc(p.name)}">${esc(p.name)}</div>${nog?`<div class="mt2">${st}</div>`:''}<div class="st3 ${avg?'avg':''} ${!on&&!avg?'off':''}" ${avg?`title="Média da temporada por jogo: ${avgT}"`:''}>${nineHTML(p)}</div></div></div>`;
 }
 // nome que não cabe na figurinha: abrevia o primeiro nome ("Karl-Anthony Towns" → "K. Towns")
@@ -3967,6 +4061,10 @@ new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>fitNames($('#
 const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
 const ST_ORD={in:0,pre:1,post:2,off:3};
 const stRank=p=>isOutP(p)?4:(ST_ORD[p.state]??3);
+// ordem dos cards: por status e, entre quem está em quadra, o jogo mais perto de acabar fica mais à esquerda;
+// quem ainda tem mais jogo pela frente vai pra direita
+const liveLeft=p=>p.state==='in'&&!isOutP(p)?(p.game?.left??1):0;
+const figOrd=(a,b)=>stRank(a)-stRank(b)||liveLeft(a)-liveLeft(b);
 function gamesStripHTML(m){
   if(!m.games.length)return '<div class="gstrip"><span class="gnone2">Sem jogos da NBA hoje</span></div>';
   const mine=new Set([...m.home.players,...m.away.players].map(p=>p.pro));
@@ -3979,7 +4077,7 @@ function gamesStripHTML(m){
 function teamRowHTML(s){
   const today=S.model&&S.model.sp===S.model.spToday;
   const base=S.open.bench?s.bench:s.starters;
-  const list=today?base.slice().sort((a,b)=>stRank(a)-stRank(b)):base;
+  const list=today?base.slice().sort(figOrd):base;
   const live=s.starters.filter(p=>p.state==='in').length,later=s.starters.filter(p=>p.state==='pre').length;
   const iss=S.model?lineupIssue(s,S.model):null;
   const nm=p=>`<b>${esc(p.name)}</b>`;
@@ -4184,6 +4282,68 @@ $('#fSave').onclick=async()=>{
   }catch(e){alert('Não consegui salvar: '+e.message)}
 };
 
+/* ===================== NOVIDADES =====================
+   A cada PR staging → main, acrescente uma entrada NO TOPO da lista, com um id maior que o anterior
+   (data do merge, AAAA-MM-DD; se sair mais de uma no mesmo dia, AAAA-MM-DD.2). O texto é confirmado antes de subir.
+   - quem abre ou recarrega o site vê, uma vez, a janela com o que mudou desde a última versão que viu;
+   - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
+     (a página confere de tempos em tempos o id da primeira entrada no index.html publicado).
+   Itens com full:true falam de abas que o site divulgado ainda não tem: só aparecem no PC e na versão de teste. */
+const RELEASES=[
+  {id:'2026-11-29',data:'29 de novembro de 2026',itens:[
+    {ic:'placar',t:'Placar do jogo na figurinha',d:'Quem está em quadra agora mostra o placar do jogo da NBA no canto da figurinha.'},
+    {ic:'ordem',t:'Quem está acabando aparece primeiro',d:'No Ao vivo, entre os jogadores em quadra, o jogo mais perto do fim fica à esquerda.'},
+    {ic:'aviso',t:'Aviso de versão nova',d:'Se sair uma atualização com o site aberto, aparece um aviso com o botão Atualizar. Depois, esta janela conta o que mudou.'},
+    {ic:'tabela',t:'"Essa semana" na Análise',d:'Uma tabela com todos os times em todas as categorias da semana, com a sua posição em cada uma. Clique no nome de uma coluna pra ordenar.',full:true},
+  ]},
+];
+// ícones dos itens (ic:'...'); sem ícone, usa a estrela
+const NOV_IC={
+  estrela:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
+  placar:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 5v14M7 10v4M15.5 10h2v2h-2v2h2"/>',
+  ordem:'<path d="M4 7h16M4 12h10M4 17h6"/><path d="M17 14l3 3-3 3"/>',
+  aviso:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+  tabela:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+};
+const novIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${NOV_IC[k]||NOV_IC.estrela}</svg>`;
+const NOV_KEY='fc-novidades';
+function novSeen(){try{return localStorage.getItem(NOV_KEY)}catch(e){return null}}
+function novMark(){try{localStorage.setItem(NOV_KEY,RELEASES[0].id)}catch(e){}}
+// abre a janela com o que mudou desde a última versão vista (quem nunca viu nenhuma vê só a última)
+function novShow(){
+  const seen=novSeen();
+  const rels=RELEASES.filter((r,i)=>seen?r.id>seen:i===0)
+    .map(r=>({...r,itens:r.itens.filter(x=>FULL||!x.full)})).filter(r=>r.itens.length);
+  if(!rels.length){novMark();return}
+  let n=0;
+  const lista=r=>`<ul class="novl">${r.itens.map(x=>`<li style="animation-delay:${.15+.07*n++}s"><div class="novic">${novIco(x.ic)}</div><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></li>`).join('')}</ul>`;
+  $('#novBody').innerHTML=`<div class="novhd"><span class="novtag"><i></i>Nova versão</span><h2>O que mudou no Courtside</h2>`+
+    `<div class="novdt">${esc(rels.length>1?'Tudo desde a sua última visita':rels[0].data)}</div></div>`+
+    `<div class="novbd">${rels.length>1?rels.map(r=>`<h5>${esc(r.data)}</h5>${lista(r)}`).join(''):lista(rels[0])}`+
+    `</div><div class="novft"><button class="novok" id="novOk">Entendi</button></div>`;
+  $('#novOv').classList.add('on');
+  $('#novOk').onclick=novClose;
+}
+function novClose(){if(!$('#novOv').classList.contains('on'))return;$('#novOv').classList.remove('on');novMark()}
+$('#novOv').addEventListener('click',e=>{if(e.target.id==='novOv')novClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')novClose()});
+// primeira vez no app (escolhendo liga/time): não mostra novidades, só guarda que já está na versão atual
+function novStart(novo){if(novo)return novMark();if(novSeen()!==RELEASES[0].id)setTimeout(novShow,600)}
+// versão nova publicada com a página aberta: confere a cada 5 min e quando a aba volta a ficar visível
+let novLast=0,novOn=false;
+async function novCheck(){
+  if(novOn||!/^https?:$/.test(location.protocol)||Date.now()-novLast<60000)return;novLast=Date.now();
+  try{
+    const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/const RELEASES=\[\s*\{id:'([^']+)'/);
+    if(m&&m[1]>RELEASES[0].id){novOn=true;$('#novBar').classList.add('on')}
+  }catch(e){}
+}
+$('#novGo').onclick=()=>location.reload();
+$('#novX').onclick=()=>$('#novBar').classList.remove('on');
+setInterval(novCheck,5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')novCheck()});
+
 (async function init(){
   // site: registra o service worker (deixa instalar na tela inicial e abrir mesmo com internet ruim)
   if(WEB&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -4193,12 +4353,13 @@ $('#fSave').onclick=async()=>{
     if(lig&&/^\d+$/.test(lig)&&lig!==c.leagueId){c={leagueId:lig,season:+(qp.get('temporada')||curSeason())};webSaveCfg(c)}
     // liga padrão do site (todo mundo que usa é da mesma liga): quem abre pela primeira vez só escolhe o time
     if(!c.leagueId&&DEFAULT_LEAGUE)c={leagueId:DEFAULT_LEAGUE,season:curSeason()};
-    S.cfg=c;
+    S.cfg=c;novStart(!c.leagueId||!c.teamId);
     if(!c.leagueId)return onbStart();
     if(!c.teamId)return onbLoad({leagueId:c.leagueId,season:c.season||curSeason()});
     return refresh();
   }
   try{S.cfg=await api('/api/config')}catch{S.cfg={}}
+  novStart(!S.cfg.leagueId);
   if(S.cfg.leagueId)refresh();
   else{setAlert('<b>Falta conectar sua liga.</b>Abra "⚙ Liga" e informe o ID.','info');openCfg()}
 })();

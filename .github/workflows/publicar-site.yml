@@ -1,0 +1,54 @@
+# Publica o index.html no site do Courtside (repositório público arielbpaiva-sketch/courtside, GitHub Pages).
+#   merge na staging -> courtside/staging/index.html  (versão de teste: …/courtside/staging/)
+#   merge na main    -> courtside/index.html          (versão divulgada: …/courtside/)
+# Assim o site nunca fica diferente do que está aqui. Escudos, ícones, sw.js e manifest ficam só no courtside.
+# A permissão de escrita vem da chave de deploy do courtside, guardada no segredo COURTSIDE_DEPLOY_KEY.
+name: Publicar no site
+
+on:
+  push:
+    branches: [staging, main]
+    paths: [index.html, .github/workflows/publicar-site.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-site
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Código do app
+        uses: actions/checkout@v4
+        with:
+          path: app
+
+      - name: Site (courtside)
+        uses: actions/checkout@v4
+        with:
+          repository: arielbpaiva-sketch/courtside
+          ssh-key: ${{ secrets.COURTSIDE_DEPLOY_KEY }}
+          path: site
+
+      - name: Copiar e publicar
+        env:
+          BRANCH: ${{ github.ref_name }}
+          MSG: ${{ github.event.head_commit.message }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$BRANCH" = "main" ]; then dest=index.html; prefix="Site"
+          elif [ "$BRANCH" = "staging" ]; then dest=staging/index.html; prefix="Versao de teste"
+          else echo "Branch $BRANCH não publica nada"; exit 0; fi
+          cp app/index.html "site/$dest"
+          cd site
+          if git diff --quiet -- "$dest"; then echo "$dest já está igual, nada a publicar"; exit 0; fi
+          # título do commit: o PR que entrou (ou o primeiro commit da mensagem)
+          title=$(printf '%s\n' "$MSG" | awk 'NF{print; exit}')
+          body=$(printf '%s\n' "$MSG" | awk 'f&&NF{print; exit} NF{f=1}')
+          case "$title" in "Merge pull request"*) [ -n "$body" ] && title="$body";; esac
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$dest"
+          git commit -m "$prefix: $title" -m "Publicado automaticamente de fantasycast-plus@${SHA:0:7} ($BRANCH)."
+          git push
