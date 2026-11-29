@@ -19,7 +19,7 @@ Quando sai uma versão nova, quem está com o Courtside aberto vê um aviso com 
 
 ## Versão de teste
 
-No endereço principal, a **Home** e o **Ao vivo** estão prontos. As outras abas (Liga, Mercado, Planejamento e Análise) já aparecem, mas com o selo *work in progress* até ficarem prontas. Elas, e as novidades ainda em desenvolvimento, funcionam na versão de teste, em `…/courtside/staging/`.
+No endereço principal, a **Home**, o **Ao vivo**, o **Mercado** e a **Análise** estão prontos. As outras abas (Liga e Planejamento) já aparecem, mas com o selo *work in progress* até ficarem prontas. Elas, e as novidades ainda em desenvolvimento, funcionam na versão de teste, em `…/courtside/staging/`.
 
 O código do app é desenvolvido no repositório [`fantasycast-plus`](https://github.com/arielbpaiva-sketch/fantasycast-plus). Aqui ficam só as cópias publicadas: `index.html` na raiz (versão divulgada), `staging/index.html` (versão de teste) e `escudos/` (escudos personalizados dos times).
 
