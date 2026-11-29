@@ -3843,7 +3843,7 @@ function figHTML(p,tid){
   const pf=+p.stats.pf||0;
   const foul=pf>=5?`<span class="chip foul" title="${pf>=6?'Chegou a 6 faltas: está fora do jogo':'5 faltas: a próxima tira ele do jogo'}">⚠ ${pf} faltas</span>`:'';
   const live=p.state==='in'?`<span class="chip pre" title="Minutos jogados">${p.stats.min}'</span>${foul}`:'';
-  const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live+trendChip(p.id);
+  const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live;
   const today=S.model&&S.model.sp===S.model.spToday;
   const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
   // não joga hoje (sem jogo ou fora por lesão): no celular vira um cartão baixinho
