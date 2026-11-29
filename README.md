@@ -1,62 +1,108 @@
-# FantasyCast+
+# FantasyCast+ / Courtside
 
-Um FantasyCast melhor para ligas de **ESPN Fantasy Basketball** (categorias H2H): placar ao vivo do seu confronto, figurinhas dos jogadores, projeção e chance de vencer a semana, chance de playoff, planejador de escalação e streaming, caçador de trocas, mural de movimentações da liga, notícias e muito mais — tudo numa tela só, rodando no seu próprio PC.
+Um FantasyCast melhor para ligas de **ESPN Fantasy Basketball** por categorias (H2H Each Category ou Most Categories). Mostra o placar ao vivo do seu confronto categoria por categoria, figurinhas dos jogadores, projeção e chance de vencer a semana, chance de playoff, escalação ideal, mercado de livres e trocas, mural de movimentações e notícias da liga, tudo numa tela só.
 
-Não precisa instalar Node, Python nem nada: o servidor é um script do PowerShell que já vem no Windows, e os dados da sua liga chegam por uma extensão do Chrome que usa o seu login da ESPN.
+O app se chama **Courtside**. Ele é um arquivo só (`index.html`, sem build) que roda de dois jeitos:
 
-## Como funciona
+| | No seu PC | No site (Courtside) |
+|---|---|---|
+| Onde | `http://localhost:8787` | GitHub Pages, repositório [`courtside`](https://github.com/arielbpaiva-sketch/courtside) |
+| De onde vêm os dados | Extensão do Chrome, com o seu login da ESPN | Direto da API pública da ESPN, sem login |
+| Liga | Qualquer liga sua, inclusive privada | Só liga **visível ao público** |
+| Abas | Todas | Home e Ao vivo funcionando; as outras com selo *work in progress* |
+
+Este repositório (`fantasycast-plus`) é onde o app é desenvolvido. O repositório `courtside` só guarda as cópias publicadas.
+
+## Como funciona no PC
 
 ```
 Chrome (logado na ESPN)                 Seu PC
-┌──────────────────────────┐   dados   ┌───────────────────────────┐    ┌──────────────────────┐
+┌──────────────────────────┐   dados   ┌────────────────────────────┐    ┌───────────────────────┐
 │ Extensão FantasyCast+    │ ────────► │ server.ps1 (localhost:8787)│ ◄──│ index.html no navegador│
-│ Bridge (pasta extensao/) │           │ guarda e serve os dados    │    │ (o app)               │
-└──────────────────────────┘           └───────────────────────────┘    └──────────────────────┘
+│ Bridge (pasta extensao/) │           │ guarda e serve os dados    │    │ (o app)                │
+└──────────────────────────┘           └────────────────────────────┘    └───────────────────────┘
 ```
 
-- **Extensão (`extensao/`)**: busca a liga na ESPN usando a sua sessão do Chrome (nenhum cookie é lido ou copiado) e manda pro servidor local a cada 15–30 s. Também traz médias, jogadores livres e movimentações da liga.
-- **Servidor (`server.ps1`)**: PowerShell puro, escuta em `http://localhost:8787`, guarda os dados recebidos e serve o app. Guarda em `historico/` a chance de vencer ao longo da semana.
-- **App (`index.html`)**: um arquivo só, sem build.
+- **Extensão (`extensao/`)**: busca a liga na ESPN usando a sessão do Chrome (nenhum cookie é lido ou copiado) e manda pro servidor local a cada 15 a 30 s. Também traz médias, jogadores livres, movimentações da liga e os escudos personalizados dos times, que a ESPN só mostra pra quem está logado. Se a ESPN começar a bloquear os pedidos, ela pausa sozinha e o app avisa.
+- **Servidor (`server.ps1`)**: PowerShell puro, sem Node nem Python. Escuta em `http://localhost:8787`, guarda os dados recebidos e serve o app. Guarda os escudos em `logos/` e, em `historico/`, a chance de vencer ao longo da semana (o gráfico da Home).
+- **App (`index.html`)**: HTML, CSS e JavaScript num arquivo só.
 
-## Instalação
+### Instalação
 
 1. **Baixe** este repositório (botão *Code → Download ZIP*) e extraia, por exemplo, em `Documentos\FantasyCast`.
-2. **Configure a liga**: copie `config.example.json` para `config.json` e coloque o ID da sua liga (está na URL do fantasy: `...fantasy.espn.com/basketball/league?leagueId=`**`123456789`**), a temporada e o número do seu time.
+2. **Configure a liga**: copie `config.example.json` para `config.json` e coloque o ID da sua liga (está na URL do fantasy: `...fantasy.espn.com/basketball/league?leagueId=`**`123456789`**), a temporada e o número do seu time. Isso também pode ser feito depois, no ⚙ do app.
 3. **Instale a extensão no Chrome**:
    - abra `chrome://extensions`
    - ligue o **Modo do desenvolvedor** (canto superior direito)
    - clique em **Carregar sem compactação** e escolha a pasta `extensao`
    - na primeira vez o Chrome pode pedir permissão de "rede local": permita.
-4. **Abra o app**: dê dois cliques em `iniciar.bat`. Ele liga o servidor, abre uma aba da sua liga na ESPN (pra atualizar mais rápido) e abre o FantasyCast+ em `http://localhost:8787`.
+4. **Abra o app**: dê dois cliques em `iniciar.bat`. Ele liga o servidor, abre uma aba da sua liga na ESPN (pra atualizar mais rápido) e abre o app em `http://localhost:8787`.
    - Deixe a janela do `iniciar.bat` aberta (pode minimizar) e o Chrome logado na ESPN.
 
 > Dica: crie um atalho do `iniciar.bat` na área de trabalho com o ícone `fantasycast.ico`.
 
+## Como funciona no site
+
+Quando o `index.html` é aberto fora de `localhost` (ou com `?web=1`), ele entra no **modo web**:
+
+- não usa servidor nem extensão: lê a liga direto da API pública da ESPN (`lm-api-reads.fantasy.espn.com`) e os jogos da NBA do `site.api.espn.com`;
+- na primeira visita pede o link da liga e o time, e guarda a escolha só no aparelho. O link `…/courtside/?liga=123456789` já chega com a liga preenchida; sem nada, abre a liga padrão (`DEFAULT_LEAGUE` no código);
+- se a liga for privada, explica como o comissário deixa ela visível ao público (*LM Tools → Basic Settings → Make League Viewable to Public*);
+- os escudos personalizados vêm da pasta `escudos/` do repositório `courtside`, uma cópia do `logos/` do PC. Sem o escudo, aparece a sigla do time;
+- funciona no celular e pode ser instalado na tela de início (tem manifest e service worker).
+
+### Versão divulgada e versão de teste
+
+O site tem duas cópias do mesmo `index.html`:
+
+- **Raiz** (`…/courtside/`): a versão divulgada. Home e Ao vivo funcionam; Liga, Mercado, Planejamento e Análise aparecem nas abas, mas abrem um cartão *work in progress* por cima de um esqueleto desfocado (sem dados reais).
+- **`staging/`** (`…/courtside/staging/`): a versão de teste, com todas as abas funcionando e um selo laranja "teste". Usa `<base href="../">` para pegar ícones, escudos e service worker da raiz.
+
+Quem decide isso é o próprio código: `WEB` (está no site?), `STAGING` (está na pasta `staging/`?) e `FULL` (`!WEB || STAGING`, ou seja, todas as abas). `isSoon()` diz quais abas ganham o selo. Para liberar uma aba no site, mexa em `isSoon()`.
+
 ## Telas
 
-- **Home** — seu confronto, o que fazer agora (escalação, contratações, jogadores bons soltos), resumo da noite anterior e recomendações.
-- **FantasyCast** — placar ao vivo categoria por categoria, figurinhas de todos os jogadores, jogos da NBA do dia e os outros confrontos.
-- **Liga** — classificação com chance de playoff, ranking por categoria, prêmios da semana e mural de movimentações.
-- **Mercado** (tecla M) — quem melhoraria seu time: livres e jogadores dos outros times, com filtro por categoria e período, e um montador de troca com as cartas de quem sai e quem chega.
-- **Planejamento** — escalação ideal (respeitando posições), planejador dia a dia, streaming e prévia da próxima semana.
-- **Análise** — histórico por categoria, relatório do adversário, confronto direto e sua temporada em gráfico.
+- **Home**: seu confronto em destaque (placar, categorias com a chance de cada uma, chance de vencer a semana com gráfico, projeção até domingo e jogos restantes), avisos urgentes de escalação e titular fora, e as notícias da liga, escritas a partir dos números do confronto.
+- **Ao vivo**: placar ao vivo categoria por categoria, eventos do confronto na coluna da esquerda, figurinhas de todos os jogadores, jogos da NBA do dia e os outros confrontos com números por categoria.
+- **Liga**: classificação inteira na ordem da ESPN, com chance de playoff, os confrontos lado a lado, prêmios da semana e o mural de movimentações.
+- **Mercado** (tecla M): livres e jogadores dos outros times que melhoram o seu, mostrando as 2 categorias que mais melhoram e as 2 que mais pioram, e um montador de troca com as cartas de quem sai e quem chega.
+- **Planejamento**: um cartão por dia com a escalação (foto em cada vaga), seu time por categoria e o ranking da liga por categoria, com colunas que ordenam ao clicar.
+- **Análise**: três colunas: sua temporada, suas categorias e o resultado contra cada time, e o relatório do adversário.
 
-Clique em qualquer jogador para abrir a ficha (médias, últimos jogos, notícias) e em qualquer time para o raio-x. Atalhos de teclado: aperte `?` no app.
+Clique em qualquer jogador para abrir a ficha (médias, últimos jogos, notícias) e em qualquer time para o raio-x. Atalhos de teclado: aperte `?` no app. Modo claro e escuro no botão de sol/lua (ou tecla `D`). As cores de cada time podem ser trocadas.
 
-Modo claro e escuro no botão de sol/lua (ou tecla `D`).
+## Como as mudanças chegam ao site
+
+1. Tudo é feito na branch **`staging`** deste repositório (ou em branches que entram nela por PR).
+2. Para testar no site, o `index.html` é copiado para `staging/index.html` do repositório `courtside` e publicado. A raiz do site não muda.
+3. Quando a versão de teste está aprovada, abre-se um **PR `staging` → `main`** aqui (nunca push direto no `main`), e o mesmo `index.html` é copiado para a raiz do `courtside`.
+
+Resumo: `main` aqui é o que está no ar na raiz do site; `staging` aqui é o que está em `…/courtside/staging/`.
+
+## Arquivos
+
+| Arquivo | O que é |
+|---|---|
+| `index.html` | O app inteiro (PC e site) |
+| `server.ps1` | Servidor local do PC |
+| `iniciar.bat` | Liga o servidor e abre o app |
+| `extensao/` | Extensão do Chrome que traz os dados da ESPN |
+| `config.example.json` | Modelo do `config.json` |
+| `fantasycast.ico` | Ícone para o atalho |
+
+Ficam fora do Git (veja `.gitignore`): `config.json`, `historico/`, `logos/`, logs e os rascunhos de design (`mockups.html`, `estilos.html`, `fontes.html`, `figurinhas.html`).
 
 ## Privacidade
 
-- O app roda só no seu PC (`localhost`). Nada é enviado para servidores de terceiros.
+- No PC, o app roda só em `localhost`. No site, roda inteiro no navegador e conversa direto com a ESPN. Não existe servidor de terceiros guardando nada.
 - A extensão usa a sessão do Chrome para falar com a ESPN; ela **não lê nem guarda** os cookies `espn_s2`/`SWID`.
-- `config.json`, `historico/` e `logos/` ficam fora do Git (veja `.gitignore`).
 - Nada é alterado na ESPN: os botões "na ESPN" só abrem a página certa para você agir.
 
 ## Requisitos
 
-- Windows 10/11 (PowerShell 5.1, já incluso)
-- Google Chrome com login na ESPN
-- Uma liga de ESPN Fantasy Basketball
+- **PC**: Windows 10/11 (PowerShell 5.1, já incluso), Google Chrome com login na ESPN.
+- **Site**: qualquer navegador, e a liga visível ao público.
+- Uma liga de ESPN Fantasy Basketball por categorias (ligas por pontos não são suportadas).
 
 ---
 
