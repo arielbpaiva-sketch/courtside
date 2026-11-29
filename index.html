@@ -3885,9 +3885,7 @@ function teamRowHTML(s){
   const iss=S.model?lineupIssue(s,S.model):null;
   const nm=p=>`<b>${esc(p.name)}</b>`;
   const alert=iss?`<div class="lalert" title="Já respeita as posições de cada jogador">${ic('alert')} Escalação: coloque ${iss.good.map(p=>nm(p)+` (→ ${iss.slotOf[p.id]}, joga ${esc(p.game?.detail||'hoje')})`).join(', ')}${iss.bad.length?' · tire: '+iss.bad.map(p=>nm(p)+` (${whyOut(p)})`).join(', '):''}</div>`:'';
-  const q=S.model&&s.teamId===S.model.my?acqInfo(S.model):null;
-  const qtxt=q&&q.lim>0?`<em class="acqs ${(q.perDay?q.today:q.week)>=q.lim?'full':''}" title="Contratações: ${q.perDay?'limite por dia':'limite por semana'} de ${q.lim}; ${q.week} nesta semana, ${q.season} na temporada">contratações ${q.perDay?q.today:q.week}/${q.lim} ${q.perDay?'hoje':'na semana'}</em>`:'';
-  return `<div class="trow"><h3>${lgHTML(s.team,30)}<b>${esc(s.team.name)}</b>${qtxt}<span>${S.open.bench?'banco e lesionados':`${live} em quadra · ${later} mais tarde`}</span>${s.bench.length?`<button class="benchB">${S.open.bench?'ver titulares':'ver banco ('+s.bench.length+')'}</button>`:''}</h3>${alert}
+  return `<div class="trow"><h3>${lgHTML(s.team,30)}<b>${esc(s.team.name)}</b><span>${S.open.bench?'banco e lesionados':`${live} em quadra · ${later} mais tarde`}</span>${s.bench.length?`<button class="benchB">${S.open.bench?'ver titulares':'ver banco ('+s.bench.length+')'}</button>`:''}</h3>${alert}
     <div class="figs" style="grid-template-columns:repeat(${Math.max(list.length,7)},minmax(0,1fr))">${list.map(p=>figHTML(p,s.teamId)).join('')}</div></div>`;
 }
 
