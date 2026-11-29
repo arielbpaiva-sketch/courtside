@@ -1037,6 +1037,9 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .bomdia{border-left:3px solid var(--ta)}
 .fig .pic{background:linear-gradient(180deg,rgba(241,245,249,.9),rgba(226,232,240,.6))}
 .fig .pic .mt .chip,.fig .pic .mt .chip.in,.fig .pic .mt .chip.pre{background:rgba(255,255,255,.88);color:var(--tx);backdrop-filter:blur(6px)}
+/* 5+ faltas: aviso vermelho na foto do jogador (a 6ª falta tira ele do jogo) */
+.fig .pic .mt .chip.foul,html[data-theme="dark"] .fig .pic .mt .chip.foul{background:#dc2626;color:#fff;font-weight:800;animation:foulp 1.6s ease-in-out infinite}
+@keyframes foulp{50%{box-shadow:0 0 0 4px rgb(220 38 38 / .35)}}
 .fig .slotb{background:rgba(255,255,255,.88);color:var(--tx)}
 .fig.dim{opacity:.5}
 /* figurinhas: borda de cima na cor do time (linha de cima = esquerda/laranja, de baixo = direita/azul) */
@@ -3836,8 +3839,10 @@ function nineHTML(p){
 const avgShown=p=>p.state==='pre'||(p.state==='off'&&S.model&&S.model.sp===S.model.spToday);
 function figHTML(p,tid){
   const key=tid+':'+p.id+':'+p.name;
-  // ao vivo: minutos e faltas (5 faltas = risco de ser excluído do jogo)
-  const live=p.state==='in'?`<span class="chip ${p.stats.pf>=5?'inj':'pre'}" title="Minutos jogados · faltas pessoais${p.stats.pf>=5?' — a 6ª falta tira ele do jogo':''}">${p.stats.min}' · ${p.stats.pf}F${p.stats.pf>=5?' ⚠':''}</span>`:'';
+  // ao vivo: minutos jogados; as faltas só aparecem (em vermelho) a partir de 5, quando a próxima tira ele do jogo
+  const pf=+p.stats.pf||0;
+  const foul=pf>=5?`<span class="chip foul" title="${pf>=6?'Chegou a 6 faltas: está fora do jogo':'5 faltas: a próxima tira ele do jogo'}">⚠ ${pf} faltas</span>`:'';
+  const live=p.state==='in'?`<span class="chip pre" title="Minutos jogados">${p.stats.min}'</span>${foul}`:'';
   const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live+trendChip(p.id);
   const today=S.model&&S.model.sp===S.model.spToday;
   const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
