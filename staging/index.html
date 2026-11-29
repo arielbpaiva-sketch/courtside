@@ -260,6 +260,12 @@ html,body{height:100%;overflow:hidden}
 .chip.post{background:#64748b14;color:var(--dim)}
 .chip.inj{background:#dc262622;color:var(--bad)}
 .chip.dtd{background:#d9770622;color:var(--warn)}
+/* placar do jogo na figurinha (ao vivo): mesmo jeito da faixa de jogos do topo, quem perde fica apagado */
+.chip.sc{display:inline-flex;align-items:center;gap:3px}.chip.sc b{font-family:var(--num);font-variant-numeric:tabular-nums;font-weight:800}
+.chip.sc b.lo{opacity:.5}.chip.sc i{font-style:normal;opacity:.5;font-weight:500;font-size:.8em;margin:0 1px}
+.chip.sc img.scl{width:14px;height:14px;object-fit:contain}
+.fig .pic>.chip.sc{position:absolute;left:6px;top:6px;z-index:1;font-size:13px;padding:2px 6px;background:#000d;color:var(--tx);backdrop-filter:blur(2px)}
+.trow .fig .pic>.chip.sc{font-size:12px;padding:1px 5px;gap:2px}.trow .fig .pic>.chip.sc img.scl{width:12px;height:12px}
 /* lateral */
 .feed{max-height:520px;overflow:auto;scrollbar-width:thin}
 .ev{display:grid;grid-template-columns:8px 1fr auto;gap:10px;padding:10px 14px;border-bottom:1px solid var(--hair);font-size:14px}
@@ -1060,7 +1066,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .ha.bad{border-left-color:var(--bad)}.ha.good,.ha.ok{border-left-color:var(--good)}
 .bomdia{border-left:3px solid var(--ta)}
 .fig .pic{background:linear-gradient(180deg,rgba(241,245,249,.9),rgba(226,232,240,.6))}
-.fig .pic .mt .chip,.fig .pic .mt .chip.in,.fig .pic .mt .chip.pre{background:rgba(255,255,255,.88);color:var(--tx);backdrop-filter:blur(6px)}
+.fig .pic .mt .chip,.fig .pic>.chip.sc,.fig .pic .mt .chip.in,.fig .pic .mt .chip.pre{background:rgba(255,255,255,.88);color:var(--tx);backdrop-filter:blur(6px)}
 /* 5+ faltas: aviso vermelho na foto do jogador (a 6ª falta tira ele do jogo) */
 .fig .pic .mt .chip.foul,html[data-theme="dark"] .fig .pic .mt .chip.foul{background:#dc2626;color:#fff;font-weight:800;animation:foulp 1.6s ease-in-out infinite}
 @keyframes foulp{50%{box-shadow:0 0 0 4px rgb(220 38 38 / .35)}}
@@ -1342,7 +1348,7 @@ html[data-theme="dark"] .ha,html[data-theme="dark"] .bomdia{border-top-color:rgb
 html[data-theme="dark"] .d-mid .trow:nth-child(1) .fig{border-top-color:var(--ta)}
 html[data-theme="dark"] .d-mid .trow:nth-child(2) .fig{border-top-color:var(--tb)}
 html[data-theme="dark"] .fig .pic{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
-html[data-theme="dark"] .fig .pic .mt .chip,html[data-theme="dark"] .fig .slotb{background:rgba(10,15,28,.82);color:var(--tx)}
+html[data-theme="dark"] .fig .pic .mt .chip,html[data-theme="dark"] .fig .pic>.chip.sc,html[data-theme="dark"] .fig .slotb{background:rgba(10,15,28,.82);color:var(--tx)}
 html[data-theme="dark"] .cc.tight{background:rgba(255,255,255,.03);border-color:#64748b}
 html[data-theme="dark"] .ideal span,html[data-theme="dark"] .pill.btn.espn{background:var(--panel2)}
 html[data-theme="dark"] .pc{background:var(--inset)}
@@ -2830,7 +2836,7 @@ function homeHTML(m){
   const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>semana ${m.mp}</span></h4>${bomDiaHTML(m)}${urg.map(haRow).join('')}
     ${top?card(top,true):'<small class="dimt">carregando as notícias…</small>'}<div class="hnw-grid">${rest.map(n=>card(n)).join('')}</div></div>`;
   // --- seus jogadores hoje
-  const mine=H.players.filter(p=>p.slotId!==13).slice().sort((a,b)=>stRank(a)-stRank(b)||a.slotId-b.slotId);
+  const mine=H.players.filter(p=>p.slotId!==13).slice().sort((a,b)=>figOrd(a,b)||a.slotId-b.slotId);
   const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':'no dia '+m.sp}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${mine.map(p=>{const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
     return `<div class="hp ${dim?'dim':''} ${p.state==='in'?'live':''}" data-pid="${p.id}"><div class="hph">${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}</div>
       <div class="hpi"><b>${esc(p.name)}</b><small>${proLogo(p.pro,'fa-tl')}${esc(p.pro)} · ${esc(p.slot)} ${chip(p)} ${trendChip(p.id)}${S.news[p.id]?.items.some(it=>it.r&&Date.now()-it.t<24*3600*1000&&!isStatLine(it.h))?` <span class="chip nwc" title="Notícia nova nas últimas 24h">${ic('news')}</span>`:''}</small></div><div class="hps">${line(p)}</div></div>`}).join('')}</div>`;
@@ -3977,6 +3983,11 @@ function figHTML(p,tid){
   // ao vivo: minutos jogados; as faltas só aparecem (em vermelho) a partir de 5, quando a próxima tira ele do jogo
   const pf=+p.stats.pf||0;
   const foul=pf>=5?`<span class="chip foul" title="${pf>=6?'Chegou a 6 faltas: está fora do jogo':'5 faltas: a próxima tira ele do jogo'}">⚠ ${pf} faltas</span>`:'';
+  // ao vivo: placar do jogo no canto de cima, no lugar do logo do time (vem da mesma busca da faixa de jogos, nenhuma a mais).
+  // embaixo não cabe: nas telas baixas a foto tem uns 60px e duas linhas de chips cobrem o jogador
+  const g=p.game||{};
+  // logos no lugar das siglas pra caber nas figurinhas estreitas; as siglas ficam no título
+  const sc=p.state==='in'&&g.home?`<span class="chip sc" title="${esc(g.away)} ${g.as} @ ${esc(g.home)} ${g.hs}">${proLogo(g.away,'scl')}<b class="${g.as<g.hs?'lo':''}">${g.as}</b><i>@</i>${proLogo(g.home,'scl')}<b class="${g.hs<g.as?'lo':''}">${g.hs}</b></span>`:'';
   const live=p.state==='in'?`<span class="chip pre" title="Minutos jogados">${p.stats.min}'</span>${foul}`:'';
   const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live;
   const today=S.model&&S.model.sp===S.model.spToday;
@@ -3985,7 +3996,7 @@ function figHTML(p,tid){
   const nog=today&&!p.played&&p.state!=='in'&&(p.state==='off'||isOutP(p));
   const on=p.played||p.state==='in',avg=!on&&avgShown(p)&&avgOf(p);
   const avgT=p.state==='pre'?'o jogo dele ainda não começou':'ele não joga hoje';
-  return `<div class="fig ${p.state==='in'?'live':''} ${dim?'dim':''} ${nog?'nog':''} ${S.flash.has(key)?'flash':''}" data-pid="${p.id||''}"><div class="pic">${p.id?`<img class="p" src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}${proLogo(p.pro,'t')}<span class="slotb">${esc(p.slot)}</span><div class="mt">${st}</div></div>
+  return `<div class="fig ${p.state==='in'?'live':''} ${dim?'dim':''} ${nog?'nog':''} ${S.flash.has(key)?'flash':''}" data-pid="${p.id||''}"><div class="pic">${p.id?`<img class="p" src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}${sc||proLogo(p.pro,'t')}<span class="slotb">${esc(p.slot)}</span><div class="mt">${st}</div></div>
     <div class="bd"><div class="nm" title="${esc(p.name)}">${esc(p.name)}</div>${nog?`<div class="mt2">${st}</div>`:''}<div class="st3 ${avg?'avg':''} ${!on&&!avg?'off':''}" ${avg?`title="Média da temporada por jogo: ${avgT}"`:''}>${nineHTML(p)}</div></div></div>`;
 }
 // nome que não cabe na figurinha: abrevia o primeiro nome ("Karl-Anthony Towns" → "K. Towns")
@@ -4003,6 +4014,10 @@ new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>fitNames($('#
 const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
 const ST_ORD={in:0,pre:1,post:2,off:3};
 const stRank=p=>isOutP(p)?4:(ST_ORD[p.state]??3);
+// ordem dos cards: por status e, entre quem está em quadra, o jogo mais perto de acabar fica mais à esquerda;
+// quem ainda tem mais jogo pela frente vai pra direita
+const liveLeft=p=>p.state==='in'&&!isOutP(p)?(p.game?.left??1):0;
+const figOrd=(a,b)=>stRank(a)-stRank(b)||liveLeft(a)-liveLeft(b);
 function gamesStripHTML(m){
   if(!m.games.length)return '<div class="gstrip"><span class="gnone2">Sem jogos da NBA hoje</span></div>';
   const mine=new Set([...m.home.players,...m.away.players].map(p=>p.pro));
@@ -4015,7 +4030,7 @@ function gamesStripHTML(m){
 function teamRowHTML(s){
   const today=S.model&&S.model.sp===S.model.spToday;
   const base=S.open.bench?s.bench:s.starters;
-  const list=today?base.slice().sort((a,b)=>stRank(a)-stRank(b)):base;
+  const list=today?base.slice().sort(figOrd):base;
   const live=s.starters.filter(p=>p.state==='in').length,later=s.starters.filter(p=>p.state==='pre').length;
   const iss=S.model?lineupIssue(s,S.model):null;
   const nm=p=>`<b>${esc(p.name)}</b>`;
