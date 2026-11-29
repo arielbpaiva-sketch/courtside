@@ -632,7 +632,7 @@ html[data-theme="dark"] .hnw{border-color:rgba(255,255,255,.08);box-shadow:0 2px
 /* ===== páginas das abas ===== */
 .page{display:grid;gap:10px;height:100%;min-height:0}
 .p-jog{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-.p-ana{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p-ana{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.8fr)}
 .pcol{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
 .pg{display:flex;flex-direction:column;min-height:0}
 .pgh{margin:0;padding:12px 16px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);flex:none}
@@ -809,6 +809,7 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .awt .dtn{display:flex;align-items:center;gap:6px;min-width:0;color:var(--tx);font-weight:600;font-family:var(--ui)}.awt .dtn>span{overflow:hidden;text-overflow:ellipsis}
 .awt tbody tr{cursor:pointer}.awt tbody tr:hover td{box-shadow:inset 0 0 0 999px var(--hov)}
 .awt td.aw1{color:var(--tx);font-weight:700}
+.awt .awa{color:var(--tx);font-weight:700;border-left:1px solid var(--line);padding-left:8px;padding-right:6px}
 .awt tr.awmy td{color:var(--tx);border-top:1.5px solid var(--ta);border-bottom:1.5px solid var(--ta)}.awt tr.awmy .awn{box-shadow:inset 3px 0 0 var(--ta)}
 .awt tr.awme td{font-size:12px;font-weight:700;color:var(--tx);padding-top:4px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .awt tr.awme .awn{font-family:inherit;text-transform:uppercase;letter-spacing:.06em;color:var(--ta-ink)}
@@ -2033,20 +2034,25 @@ function anaWeekHTML(m){
   const VS={};for(const t of wk){let w=0,l=0,e=0,cw=0;for(const o of wk){if(o.id===t.id)continue;let a=0,b=0;
     for(const id of cats){if(better(id,V[t.id][id],V[o.id][id]))a++;else if(better(id,V[o.id][id],V[t.id][id]))b++}
     cw+=a;if(a>b)w++;else if(b>a)l++;else e++}VS[t.id]={w,l,e,cw}}
-  const rows=wk.slice().sort((a,b)=>VS[b.id].w-VS[a.id].w||VS[a.id].l-VS[b.id].l||VS[b.id].cw-VS[a.id].cw);
+  const RANKSUM={};for(const t of wk)RANKSUM[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0);
+  const rows=wk.slice().sort((a,b)=>RANKSUM[a.id]-RANKSUM[b.id]||VS[b.id].w-VS[a.id].w||VS[a.id].l-VS[b.id].l);
   const fv=(id,v)=>v==null?'–':id===19||id===20?(+v).toFixed(3).replace(/^0/,''):Math.round(+v);
   // calor: 1º = verde mais forte, último = vermelho mais forte, meio da tabela sem cor
   const heat=r=>{const x=n>1?(n-r)/(n-1):1;const k=Math.abs(x-.5)*2;if(k<.2)return '';
     return `background:color-mix(in srgb,var(${x>.5?'--good':'--bad'}) ${Math.round(k*(x>.5?30:24))}%,transparent)`};
+  // posição média do time nas categorias da semana
+  const AVG={};for(const t of wk)AVG[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0)/cats.length;
+  const f1=x=>x.toFixed(1).replace('.',',');
   const me=wk.find(t=>t.id===m.my);
-  const head=`<tr><th class="awn">Time</th>${cats.map(id=>`<th title="${CAT[id]}${lowBest(id)?' (menos é melhor)':''}">${CAT[id]}</th>`).join('')}<th class="awv" title="Seu placar se você enfrentasse cada time da liga com os números desta semana (vitórias-derrotas-empates)">vs todos</th></tr>`;
-  const mine=me?`<tr class="awme"><td class="awn">sua posição</td>${cats.map(id=>{const r=RK[me.id][id];return `<td style="${heat(r)}" title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awv"></td></tr>`:'';
+  const head=`<tr><th class="awn">Time</th>${cats.map(id=>`<th title="${CAT[id]}${lowBest(id)?' (menos é melhor)':''}">${CAT[id]}</th>`).join('')}<th class="awa" title="Posição média do time nas ${cats.length} categorias desta semana (1º é o melhor)">média</th><th class="awv" title="Seu placar se você enfrentasse cada time da liga com os números desta semana (vitórias-derrotas-empates)">vs todos</th></tr>`;
+  const mine=me?`<tr class="awme"><td class="awn">sua posição</td>${cats.map(id=>{const r=RK[me.id][id];return `<td style="${heat(r)}" title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" style="${heat(AVG[me.id])}" title="Sua posição média nas categorias desta semana">${f1(AVG[me.id])}º</td><td class="awv"></td></tr>`:'';
   const body=rows.map(t=>{const tm=m.teams[t.id];const vs=VS[t.id];
     return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn"><span class="dtn">${lgHTML(tm,18)}<span>${esc(tm.name)}</span></span></td>`+
       cats.map(id=>{const r=RK[t.id][id];return `<td style="${heat(r)}" title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[t.id][id])} (${r}º de ${n})" class="${r===1?'aw1':''}">${fv(id,V[t.id][id])}</td>`}).join('')+
+      `<td class="awa" style="${heat(AVG[t.id])}" title="${esc(tm.name)}: posição média de ${f1(AVG[t.id])} nas categorias desta semana">${f1(AVG[t.id])}º</td>`+
       `<td class="awv">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td></tr>`}).join('');
   return `<div class="awk"><table class="awt"><thead>${head}${mine}</thead><tbody>${body}</tbody></table></div>`+
-    `<small class="swnote">Os números de cada time na semana${m.mp===m.curMp?' até agora':''}. Verde: entre os melhores da liga na categoria; vermelho: entre os piores (em TO, menos é melhor). Vs todos: seu placar se enfrentasse cada time com esses números.</small>`;
+    `<small class="swnote">Os números de cada time na semana${m.mp===m.curMp?' até agora':''}. Verde: entre os melhores da liga na categoria; vermelho: entre os piores (em TO, menos é melhor). Média: a posição média do time nas categorias. Vs todos: seu placar se enfrentasse cada time com esses números.</small>`;
 }
 // contra cada time: o que já aconteceu e a chance no que falta
 function anaVsHTML(m,po){
