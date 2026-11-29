@@ -118,11 +118,24 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .toast.good{border-left-color:var(--good)}.toast.bad{border-left-color:var(--bad)}
 .toast.out{opacity:0;transform:translateX(20px)}
 @keyframes tin{from{opacity:0;transform:translateY(10px)}}
-/* painel de eventos */
-.drawer{position:fixed;top:0;right:0;bottom:0;width:min(400px,94vw);background:var(--panel);border-left:1px solid var(--line);z-index:50;transform:translateX(102%);transition:transform .22s ease-out;display:flex;flex-direction:column;box-shadow:-20px 0 40px #0008}
-.drawer.on{transform:none}
-.drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);font-size:16px}
-.drawer .feed{flex:1;overflow:auto;max-height:none}
+/* eventos do confronto (Ao vivo): coluna da esquerda, embaixo dos confrontos; no celular, logo depois dos jogos do dia */
+.d-left{grid-area:strip;min-height:0;display:flex;flex-direction:column;gap:10px}
+.d-ev{flex:1 1 0;min-height:150px;display:flex;flex-direction:column;overflow:hidden}
+.d-ev .evh{display:flex;align-items:baseline;gap:8px;padding:10px 14px 8px;border-bottom:1px solid var(--hair);flex:none}
+.d-ev .evh b{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700}
+.d-ev .evh span{margin-left:auto;font-size:12px;color:var(--dim);font-family:var(--num)}
+.d-ev .feed{flex:1;min-height:0;max-height:none}
+.d-ev .ev{grid-template-columns:8px minmax(0,1fr);gap:8px;padding:8px 12px;font-size:14px}
+.d-ev .ev>div:empty{display:none}
+.d-ev .ev .d{font-size:13px}
+.d-ev .ev.flip b{font-size:15px}
+.d-ev .ev:last-child{border-bottom:0}
+.d-ev .empty-feed{margin:10px 12px;padding:12px 14px;font-size:13.5px}
+.d-ev.ping{animation:evping 1.2s ease-out}
+@keyframes evping{0%{box-shadow:0 0 0 3px var(--tx)}100%{box-shadow:0 0 0 0 transparent}}
+.evmore{display:none}
+/* no PC os confrontos da esquerda ficam compactos (times e placar) pra sobrar altura pros eventos */
+@media (min-width:1200px){.d-strip .lm .mlist{display:none}}
 .ev.flip i{background:var(--tx);border-radius:2px}
 .ev.flip.good i{background:var(--good)}.ev.flip.bad i{background:var(--bad)}
 .ev.flip b{font-size:16px}
@@ -131,7 +144,7 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .helpbox.on{display:flex}
 .helpbox b{color:var(--tx);margin-bottom:4px}
 kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font:600 14px var(--ui);color:var(--tx)}
-.d-strip{grid-area:strip;min-height:0;overflow:auto;scrollbar-width:thin}
+.d-strip{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
 .d-band{grid-area:band}
 .d-mid{grid-area:mid}
 .sth{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:2px 2px 8px}
@@ -246,7 +259,8 @@ html,body{height:100%;overflow:hidden}
 .chip.dtd{background:#d9770622;color:var(--warn)}
 /* lateral */
 .feed{max-height:520px;overflow:auto;scrollbar-width:thin}
-.ev{display:grid;grid-template-columns:8px 1fr auto;gap:10px;padding:10px 14px;border-bottom:1px solid var(--hair);font-size:14px;animation:in .4s ease-out}
+.ev{display:grid;grid-template-columns:8px 1fr auto;gap:10px;padding:10px 14px;border-bottom:1px solid var(--hair);font-size:14px}
+.ev.new{animation:in .4s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(-6px)}}
 .ev i{width:8px;height:8px;border-radius:50%;margin-top:5px;background:var(--c)}
 .ev b{font-weight:600}.ev .d{color:var(--mut);font-size:14px;margin-top:1px}
@@ -445,7 +459,6 @@ html,body{height:100%;overflow:hidden}
 .stt tr.me td{background:rgb(var(--ink) / 0.031)}
 .stt b.w{color:var(--tx)}
 .stt .nx{display:inline-flex;align-items:center;gap:6px;max-width:130px;overflow:hidden;text-overflow:ellipsis}
-.drawer{width:min(540px,94vw)}
 .stt{table-layout:fixed}
 .stt th:nth-child(1),.stt td:nth-child(1){width:26px;text-align:center}
 .stt th:nth-child(2),.stt td:nth-child(2){width:38px}
@@ -1001,13 +1014,12 @@ body{background:transparent!important;color:var(--tx)}
 body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:none;filter:blur(60px);
   background:radial-gradient(circle at 4% 35%,rgb(var(--ta-rgb) / .42) 0,transparent 32%),radial-gradient(circle at 96% 35%,rgb(var(--tb-rgb) / .42) 0,transparent 32%),radial-gradient(circle at 50% 110%,#dfe5ee 0,transparent 45%),radial-gradient(circle at 50% -10%,#ffffff 0,transparent 40%)}
 /* vidro só nos painéis de primeiro nível (blur em tudo pesaria) */
-.frame37,.d-strip .lm,.modal,.drawer,.helpbox,.toast,.tools,.top .pill,.day,.tabs2{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
-.frame37,.d-strip .lm,.modal,.drawer{background:var(--panel);border:var(--gborder);box-shadow:var(--gshadow)}
+.frame37,.d-strip .lm,.modal,.helpbox,.toast,.tools,.top .pill,.day,.tabs2{-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+.frame37,.d-strip .lm,.modal{background:var(--panel);border:var(--gborder);box-shadow:var(--gshadow)}
 .frame37{border-radius:18px}
 .d-strip .lm{border-radius:16px}
 .d-strip .lm.on{background:var(--panel2);border-color:#fff;box-shadow:0 10px 30px rgba(30,41,80,.12),inset 0 0 0 1.5px var(--tx)}
 .modal{border-radius:20px}.modal.pcard{border-radius:20px}
-.drawer{border-radius:20px 0 0 20px;box-shadow:-20px 0 50px rgba(30,41,80,.15)}
 .toast,.helpbox{background:var(--panel2);border:var(--gborder);box-shadow:0 12px 34px rgba(30,41,80,.16)}
 .ov{background:rgba(15,23,42,.25)}
 /* topo */
@@ -1025,6 +1037,9 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .bomdia{border-left:3px solid var(--ta)}
 .fig .pic{background:linear-gradient(180deg,rgba(241,245,249,.9),rgba(226,232,240,.6))}
 .fig .pic .mt .chip,.fig .pic .mt .chip.in,.fig .pic .mt .chip.pre{background:rgba(255,255,255,.88);color:var(--tx);backdrop-filter:blur(6px)}
+/* 5+ faltas: aviso vermelho na foto do jogador (a 6ª falta tira ele do jogo) */
+.fig .pic .mt .chip.foul,html[data-theme="dark"] .fig .pic .mt .chip.foul{background:#dc2626;color:#fff;font-weight:800;animation:foulp 1.6s ease-in-out infinite}
+@keyframes foulp{50%{box-shadow:0 0 0 4px rgb(220 38 38 / .35)}}
 .fig .slotb{background:rgba(255,255,255,.88);color:var(--tx)}
 .fig.dim{opacity:.5}
 /* figurinhas: borda de cima na cor do time (linha de cima = esquerda/laranja, de baixo = direita/azul) */
@@ -1155,7 +1170,13 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   #days{order:6;width:100%;overflow-x:auto;flex-wrap:nowrap}
   /* Ao vivo */
   .dash{display:flex;flex-direction:column;height:auto;gap:10px}
-  .d-band{order:1}.d-games{order:2}.d-mid{order:3}.d-strip{order:4}
+  .d-left{display:contents}
+  .d-band{order:1}.d-games{order:2}.d-ev{order:3}.d-mid{order:4}.d-strip{order:5}
+  /* eventos: os 5 últimos; "ver todos" abre o resto */
+  .d-ev{flex:none;min-height:0}
+  .d-ev:not(.all) .ev:nth-child(n+6){display:none}
+  .d-ev.all .feed{max-height:70vh;overflow:auto}
+  .evmore{display:block;width:100%;padding:9px;font-size:14px;font-weight:600;color:var(--mut);border-top:1px solid var(--hair);flex:none}
   .band{grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);grid-template-areas:"ta sa sb tb" "mid mid mid mid";gap:8px 10px;padding:12px}
   .btl{grid-area:ta}.bsl{grid-area:sa}.bmid{grid-area:mid}.bsr{grid-area:sb}.btr{grid-area:tb}
   .bt>div:last-child{display:block!important}.bt small{display:none}.bt b{font-size:15px}
@@ -1194,7 +1215,6 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .modal.pcard{max-height:94vh}
   .cmph{grid-template-columns:1fr}.cmph>div+div{border-left:0;border-top:1px solid var(--line)}
   .pch{flex-wrap:wrap}.pch .ph{width:120px}
-  .drawer{width:100vw!important;border-radius:0}
   .ha{flex-wrap:wrap}
   .ha .hab{flex-basis:100%;padding-left:32px;align-self:flex-start}
   .hh-t{grid-column:1/-1}
@@ -1288,7 +1308,6 @@ html[data-theme="dark"]{
 html[data-theme="dark"] body::before{background:radial-gradient(circle at 4% 35%,rgb(var(--ta-rgb) / .42) 0,transparent 32%),radial-gradient(circle at 96% 35%,rgb(var(--tb-rgb) / .48) 0,transparent 32%),radial-gradient(circle at 50% 112%,rgba(124,58,237,.22) 0,transparent 45%)}
 html[data-theme="dark"] .ov{background:rgba(0,0,0,.5)}
 html[data-theme="dark"] .d-strip .lm.on{border-color:rgba(255,255,255,.25);box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 1.5px var(--tx)}
-html[data-theme="dark"] .drawer{box-shadow:-20px 0 50px rgba(0,0,0,.5)}
 html[data-theme="dark"] .toast,html[data-theme="dark"] .helpbox{background:rgba(17,24,39,.92);box-shadow:0 12px 34px rgba(0,0,0,.5)}
 html[data-theme="dark"] .modal{background:rgba(17,24,39,.9)}
 /* cartões internos: borda clara bem fina (no claro era branca forte) */
@@ -1330,7 +1349,7 @@ body.lite .full{display:none}
     <div class="days" id="days"></div>
     <span class="pill" id="upd" title="Quando a extensão mandou dados pela última vez">—</span>
     <div class="tools">
-      <button class="pill btn ic" id="btnEv" title="Eventos do confronto (E)"><i data-ic="zap"></i><b id="evN"></b></button>
+      <button class="pill btn ic" id="btnEv" title="Eventos do confronto, no Ao vivo (E)"><i data-ic="zap"></i><b id="evN"></b></button>
       <button class="pill btn ic" id="btnNotif" title="Avisos do Windows (N)"><i data-ic="bellOff"></i></button>
       <span class="tsep"></span>
       <button class="pill btn ic" id="btnTheme" title="Modo claro / escuro (D)"><i data-ic="moon"></i></button>
@@ -1346,11 +1365,6 @@ body.lite .full{display:none}
 
 <!-- avisos rápidos (viradas de categoria, jogos que começam/acabam) -->
 <div id="toasts"></div>
-<!-- painel de eventos -->
-<div class="drawer" id="drawer">
-  <div class="dh"><b id="dTitle">Eventos do confronto</b><button class="pill btn" id="dClose" title="Fechar (Esc)">✕</button></div>
-  <div class="feed" id="feed"></div>
-</div>
 <!-- atalhos -->
 <div class="helpbox" id="help">
   <b>Atalhos de teclado</b>
@@ -1359,7 +1373,7 @@ body.lite .full{display:none}
   <div><kbd>1</kbd>–<kbd>4</kbd> trocar de confronto (Ao vivo)</div>
   <div><kbd>B</kbd> ver banco / titulares</div>
   <div><kbd>[</kbd> <kbd>]</kbd> semana anterior / seguinte</div>
-  <div><kbd>E</kbd> eventos do confronto</div>
+  <div><kbd>E</kbd> eventos do confronto (no Ao vivo)</div>
   <div><kbd>N</kbd> avisos do Windows (desligado → ligado → com som)</div>
   <div><kbd>D</kbd> modo claro / escuro</div>
   <div><kbd>R</kbd> atualizar agora (inclui médias e livres)</div>
@@ -1485,7 +1499,17 @@ function toast(txt,cls,sub){
   setTimeout(()=>el.classList.add('out'),6500);setTimeout(()=>el.remove(),7000);
 }
 function setUnseen(){const n=document.getElementById('evN');if(n)n.textContent=S.unseen?String(S.unseen):''}
-function toggleDrawer(force){openPanel('ev',force)}
+// os eventos ficam na coluna da esquerda do Ao vivo: com ele aberto, ninguém fica "sem ver"
+const evSeen=()=>S.view==='cast';
+function evAdd(n){if(!evSeen()){S.unseen+=n;setUnseen()}}
+// raio da barra de cima e tecla E: vai pro Ao vivo e mostra a lista
+function goEvents(){
+  if(S.view!=='cast')setView('cast');
+  const box=document.querySelector('.d-ev');if(!box)return;
+  // celular/tela média: a página rola até a lista (descontando a barra de cima, que fica fixa)
+  if(innerWidth<1200)window.scrollTo(0,box.getBoundingClientRect().top+scrollY-(document.querySelector('.top')?.offsetHeight||0)-8);
+  box.classList.remove('ping');void box.offsetWidth;box.classList.add('ping');
+}
 function toggleHelp(force){const h=$('#help');h.classList.toggle('on',force??!h.classList.contains('on'))}
 const extBlocked=()=>!!(S.extSt&&S.extSt.blocked&&S.extSt.until>Date.now());
 function freshTick(){
@@ -1689,17 +1713,12 @@ function lineupIssue(s,m){
   return {good,bad,slotOf,gain};
 }
 
-/* ---- painéis laterais: eventos, livres, classificação ---- */
-function openPanel(mode,force){
-  const d=$('#drawer');const same=S.panel===mode&&d.classList.contains('on');const on=force??!same;
-  S.panel=on?mode:null;d.classList.toggle('on',on);if(!on)return;
-  if(mode==='ev'){S.unseen=0;setUnseen()}
-  panelBody();
-}
+/* ---- lista de eventos do Ao vivo: redesenha só ela (quando chega evento fora do render) ---- */
 function panelBody(){
-  const f=$('#feed');if(!S.panel||!f)return;
-  const t=f.scrollTop;
-  f.innerHTML=feedHTML();f.scrollTop=t;
+  const box=document.querySelector('.d-ev');if(!box||!S.model)return;
+  const t=$('#feed')?.scrollTop||0;
+  box.outerHTML=evBoxHTML(S.model);bindEvBox();
+  const f=$('#feed');if(f)f.scrollTop=t;
 }
 // ranking dos livres: ajuda nas categorias apertadas × jogos que faltam na semana
 function faScored(m){
@@ -1773,7 +1792,7 @@ function checkInjuries(m){
       const txt=`${b.name}: ${injLab(a.inj)} → ${injLab(b.inj)}`;const sub=`${b.team}${b.mine?' (seu time)':''}`;
       S.feed.unshift({t:Date.now(),kind:'inj',txt,sub,cls:b.mine?(worse?'bad':'good'):''});
       toast(txt,b.mine?(worse?'bad':'good'):'',sub);notify(txt,sub);
-      if(S.panel!=='ev'){S.unseen++;setUnseen()}}
+      evAdd(1)}
   }
   S.injPrev=seen;
 }
@@ -2532,7 +2551,7 @@ function clutchCheck(m){
     const nm=l=>l.map(p=>p.name.split(' ').slice(-1)[0]).join(', ');
     const t=`Momento decisivo: ${CAT[id]} ${fmt(id,H.cats[id]?.v)} × ${fmt(id,O.cats[id]?.v)}`;
     const b=`${nm(mineL)} em quadra no fim do jogo (${esc(mineL[0].game.detail)})${opL.length?' · do outro lado: '+nm(opL):' · o adversário não tem ninguém em quadra'}`;
-    toast(t,'',b);notify(t,b);S.feed.unshift({t:Date.now(),kind:'clutch',txt:t,sub:b,cls:''});if(S.panel!=='ev'){S.unseen++;setUnseen()}
+    toast(t,'',b);notify(t,b);S.feed.unshift({t:Date.now(),kind:'clutch',txt:t,sub:b,cls:''});evAdd(1);panelBody()
   }
 }
 
@@ -2678,7 +2697,7 @@ function setView(v){
   if(m)render(m);
 }
 function renderTabs(){const t=$('#tabs');if(!t)return;t.innerHTML=tabsHTML();t.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setView(b.dataset.v))}
-// redesenha o que estiver aberto (gaveta e/ou página)
+// redesenha o que estiver aberto (lista de eventos do Ao vivo e/ou página)
 function repaint(){panelBody();if(S.model&&S.view!=='cast'&&S.view!=='home')render(S.model)}
 function homeHTML(m){
   const H=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;
@@ -3688,7 +3707,7 @@ function diffFeed(prev,cur,m){
   const add=evs.filter(e=>e.txt!==''||e.kind==='play');
   add.reverse().forEach(e=>S.feed.unshift(e));
   S.feed=S.feed.slice(0,120);
-  if(add.length&&S.panel!=='ev'){S.unseen+=add.length;setUnseen()}
+  if(add.length)evAdd(add.length);
 }
 
 /* ============ render ============ */
@@ -3705,15 +3724,30 @@ function chip(p){
   return c+inj;
 }
 function feedHTML(){
-  if(!S.feed.length)return '<div class="empty-feed">Nada ainda.<br>Viradas de categoria, jogos começando ou acabando e cada estatística nova do confronto aparecem aqui.</div>';
+  if(!S.feed.length){
+    const m=S.model,past=m&&m.sp!==m.spToday;
+    return past?'<div class="empty-feed">Os eventos aparecem no dia de hoje, enquanto os jogos rolam.</div>'
+      :'<div class="empty-feed">Nada ainda.<br>Viradas de categoria, jogos começando ou acabando e cada estatística nova do confronto aparecem aqui.</div>';
+  }
+  // só os eventos que chegaram desde o último desenho entram com animação
+  const last=S.evDrawn||0;S.evDrawn=Math.max(last,...S.feed.map(e=>e.t));
   return S.feed.map(e=>{
     const t=new Date(e.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    if(e.kind==='sys')return `<div class="ev sys"><i></i><div>${esc(e.txt)}<div class="d">${t}</div></div><div></div></div>`;
-    if(e.kind==='flip')return `<div class="ev flip ${e.cls||''}"><i></i><div><b>${esc(e.txt)}</b><div class="d">virada de categoria${e.by?' · puxado por '+esc(e.by):''} · ${t}</div></div><div></div></div>`;
-    if(e.kind==='inj')return `<div class="ev flip ${e.cls||''}"><i></i><div><b>${esc(e.txt)}</b><div class="d">status de lesão · ${esc(e.sub||'')} · ${t}</div></div><div></div></div>`;
-    return `<div class="ev" style="--c:${tcolor(e.side)}"><i></i><div><b>${esc(e.name)}</b><div class="d">${esc(e.txt||'ajuste de estatística')} · ${t}</div></div><div></div></div>`;
+    const nw=e.t>last?' new':'';
+    if(e.kind==='sys')return `<div class="ev sys${nw}"><i></i><div>${esc(e.txt)}<div class="d">${t}</div></div><div></div></div>`;
+    if(e.kind==='flip')return `<div class="ev flip ${e.cls||''}${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d">virada de categoria${e.by?' · puxado por '+esc(e.by):''} · ${t}</div></div><div></div></div>`;
+    if(e.kind==='inj')return `<div class="ev flip ${e.cls||''}${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d">status de lesão · ${esc(e.sub||'')} · ${t}</div></div><div></div></div>`;
+    if(e.kind==='clutch')return `<div class="ev flip${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d">${esc(e.sub||'')} · ${t}</div></div><div></div></div>`;
+    return `<div class="ev${nw}" style="--c:${tcolor(e.side)}"><i></i><div><b>${esc(e.name)}</b><div class="d">${esc(e.txt||'ajuste de estatística')} · ${t}</div></div><div></div></div>`;
   }).join('');
 }
+// caixa dos eventos no Ao vivo (coluna da esquerda no PC; no celular, depois dos jogos do dia)
+function evBoxHTML(m){
+  const n=S.feed.length;
+  return `<div class="d-ev frame37 ${S.open.feed?'all':''}"><div class="evh"><b>Eventos do confronto</b><span>${n?n:''}</span></div>
+    <div class="feed" id="feed">${feedHTML()}</div>${n>5?`<button class="evmore">${S.open.feed?'mostrar só os últimos':'ver todos ('+n+')'}</button>`:''}</div>`;
+}
+function bindEvBox(){const b=document.querySelector('.d-ev .evmore');if(b)b.onclick=()=>{S.open.feed=!S.open.feed;panelBody()}}
 function daysHTML(m){
   const el=$('#days');
   const wk=m.weeks?weekNavHTML(m):'';
@@ -3805,9 +3839,11 @@ function nineHTML(p){
 const avgShown=p=>p.state==='pre'||(p.state==='off'&&S.model&&S.model.sp===S.model.spToday);
 function figHTML(p,tid){
   const key=tid+':'+p.id+':'+p.name;
-  // ao vivo: minutos e faltas (5 faltas = risco de ser excluído do jogo)
-  const live=p.state==='in'?`<span class="chip ${p.stats.pf>=5?'inj':'pre'}" title="Minutos jogados · faltas pessoais${p.stats.pf>=5?' — a 6ª falta tira ele do jogo':''}">${p.stats.min}' · ${p.stats.pf}F${p.stats.pf>=5?' ⚠':''}</span>`:'';
-  const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live+trendChip(p.id);
+  // ao vivo: minutos jogados; as faltas só aparecem (em vermelho) a partir de 5, quando a próxima tira ele do jogo
+  const pf=+p.stats.pf||0;
+  const foul=pf>=5?`<span class="chip foul" title="${pf>=6?'Chegou a 6 faltas: está fora do jogo':'5 faltas: a próxima tira ele do jogo'}">⚠ ${pf} faltas</span>`:'';
+  const live=p.state==='in'?`<span class="chip pre" title="Minutos jogados">${p.stats.min}'</span>${foul}`:'';
+  const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live;
   const today=S.model&&S.model.sp===S.model.spToday;
   const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
   // não joga hoje (sem jogo ou fora por lesão): no celular vira um cartão baixinho
@@ -3849,9 +3885,7 @@ function teamRowHTML(s){
   const iss=S.model?lineupIssue(s,S.model):null;
   const nm=p=>`<b>${esc(p.name)}</b>`;
   const alert=iss?`<div class="lalert" title="Já respeita as posições de cada jogador">${ic('alert')} Escalação: coloque ${iss.good.map(p=>nm(p)+` (→ ${iss.slotOf[p.id]}, joga ${esc(p.game?.detail||'hoje')})`).join(', ')}${iss.bad.length?' · tire: '+iss.bad.map(p=>nm(p)+` (${whyOut(p)})`).join(', '):''}</div>`:'';
-  const q=S.model&&s.teamId===S.model.my?acqInfo(S.model):null;
-  const qtxt=q&&q.lim>0?`<em class="acqs ${(q.perDay?q.today:q.week)>=q.lim?'full':''}" title="Contratações: ${q.perDay?'limite por dia':'limite por semana'} de ${q.lim}; ${q.week} nesta semana, ${q.season} na temporada">contratações ${q.perDay?q.today:q.week}/${q.lim} ${q.perDay?'hoje':'na semana'}</em>`:'';
-  return `<div class="trow"><h3>${lgHTML(s.team,30)}<b>${esc(s.team.name)}</b>${qtxt}<span>${S.open.bench?'banco e lesionados':`${live} em quadra · ${later} mais tarde`}</span>${s.bench.length?`<button class="benchB">${S.open.bench?'ver titulares':'ver banco ('+s.bench.length+')'}</button>`:''}</h3>${alert}
+  return `<div class="trow"><h3>${lgHTML(s.team,30)}<b>${esc(s.team.name)}</b><span>${S.open.bench?'banco e lesionados':`${live} em quadra · ${later} mais tarde`}</span>${s.bench.length?`<button class="benchB">${S.open.bench?'ver titulares':'ver banco ('+s.bench.length+')'}</button>`:''}</h3>${alert}
     <div class="figs" style="grid-template-columns:repeat(${Math.max(list.length,7)},minmax(0,1fr))">${list.map(p=>figHTML(p,s.teamId)).join('')}</div></div>`;
 }
 
@@ -3874,15 +3908,17 @@ function render(m){
     daysHTML(m);panelBody();freshTick();return}
   const head=matchHeadHTML(m);
   const gs=document.querySelector('.gstrip');const gsLeft=gs?gs.scrollLeft:0;
+  const fdTop=$('#feed')?.scrollTop||0;
   $('#app').innerHTML=`<div class="dash">
-    <div class="d-strip">${leagueStripHTML(m)}</div>
+    <div class="d-left"><div class="d-strip">${leagueStripHTML(m)}</div>${evBoxHTML(m)}</div>
     <div class="d-band frame37">${head}</div>
     <div class="d-games">${gamesStripHTML(m)}</div>
     <div class="d-mid frame37">${teamRowHTML(m.home)}${teamRowHTML(m.away)}</div>
   </div>`;
   const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
+  const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
+  bindEvBox();if(S.unseen){S.unseen=0;setUnseen()}
   fitNames($('#app'));
-  panelBody();
   $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
   daysHTML(m);
   $('#app').querySelectorAll('.lm').forEach(b=>b.onclick=()=>{S.mid={home:+b.dataset.h,away:+b.dataset.a};S.feed=[];S.prev=null;S.flash.clear();refresh()});
@@ -4004,10 +4040,9 @@ function openColors(){
 $('#btnColors').onclick=openColors;
 $('#colorsOv').addEventListener('click',e=>{if(e.target.id==='colorsOv')$('#colorsOv').classList.remove('on')});
 $('#btnRefresh').onclick=forceRefresh;
-$('#btnEv').onclick=()=>toggleDrawer();
+$('#btnEv').onclick=goEvents;
 $('#btnNotif').onclick=()=>cycleNotif();
 setNotifBtn();
-$('#dClose').onclick=()=>openPanel(S.panel||'ev',false);
 // atalhos de teclado
 document.addEventListener('keydown',e=>{
   const tg=e.target;
@@ -4016,14 +4051,14 @@ document.addEventListener('keydown',e=>{
     if($('#pov').classList.contains('on'))closePlayer();
     $('#colorsOv').classList.remove('on');$('#ov').classList.remove('on');
     if(!WEB||S.cfg?.teamId)onbClose();
-    if(S.panel)openPanel(S.panel,false);toggleHelp(false);return}
+    toggleHelp(false);return}
   // ficha do jogador aberta: as outras teclas ficam pra ela
   if($('#pov').classList.contains('on'))return;
   if((tg&&tg.closest&&tg.closest('input,textarea,select'))||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(/^[1-9]$/.test(k)){const b=[...document.querySelectorAll('.lm')][+k-1];if(b){b.click();e.preventDefault()}}
   else if(k==='b'){S.open.bench=!S.open.bench;if(S.model)render(S.model)}
-  else if(k==='e')toggleDrawer();
+  else if(k==='e')goEvents();
   // abas
   else if(k==='h')setView('home');
   else if(k==='k')setView('cast');
