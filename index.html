@@ -2098,10 +2098,10 @@ function planViewHTML(m){
     :'Escalação sugerida da semana que vem com o elenco de hoje (sem lesionados OUT/IR). Jogos e prévia: média da temporada × jogos de cada time contra o próximo adversário. Bom pra decidir quem pegar na waiver de domingo.';
   const title=`Escalação de cada dia ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
   const body=r.msg?`<div class="empty-feed ${r.load?'load':''}">${r.msg}</div>`:`<div class="dcards" style="--nd:${Math.min(7,r.cards.length)}">${r.cards.map(dayCardHTML).join('')}</div>`;
-  // seu time por categoria: posição na liga + chance na semana mostrada
-  let cats='',catSum='';
-  if(!Object.keys(S.avg).length)cats='<div class="empty-feed">Aparece quando as médias da temporada chegarem (aperte ↻).</div>';
-  else{const {rk,n}=leagueRanks(m);const k=rk[m.my]||{};const prob=r.pj?.prob;
+  // seu time por categoria: posição na liga (mesma conta do ranking: média dos totais semanais) + chance na semana mostrada
+  let cats='',catSum='';const lw=leagueWeekly(m);
+  if(!lw.weeks||!lw.rk[m.my]||!m.catIds.every(id=>lw.rk[m.my][id]))cats='<div class="empty-feed">Aparece depois que a primeira semana terminar.</div>';
+  else{const {rk,n}=lw;const k=rk[m.my]||{};const prob=r.pj?.prob;
     const strong=m.catIds.filter(id=>k[id]<=2),weak=m.catIds.filter(id=>k[id]>=n-1);
     catSum=`<span class="plsm">${strong.length?`forte em <b>${strong.map(id=>CAT[id]).join(', ')}</b>`:''}${strong.length&&weak.length?' · ':''}${weak.length?`fraco em <b>${weak.map(id=>CAT[id]).join(', ')}</b>`:''}</span>`;
     const cs=sortOf('cat'),ci=id=>m.catIds.indexOf(id);
@@ -2112,7 +2112,7 @@ function planViewHTML(m){
         <td>${p==null?'–':`<span class="plp ${p>=.6?'hi':p<=.4?'lo':''}">${pc(p)}</span>`}</td><td>${x<=2?'<span class="tg strong">forte</span>':x>=n-1?'<span class="tg punt">fraco</span>':''}</td></tr>`}).join('')}</table>`+
       // celular: grade 3×3, um quadrado por categoria (posição grande, chance embaixo)
       `<div class="plg">${m.catIds.map(id=>{const x=k[id];const p=prob?.[id];return `<div class="plgc r${x<=2?'top':x>=n-1?'bot':'mid'}"><small>${CAT[id]}</small><b>${x}º</b><span class="plp ${p==null?'':p>=.6?'hi':p<=.4?'lo':''}">${p==null?'–':pc(p)}</span></div>`}).join('')}</div>`}
-  const catTitle=`Seu time por categoria ${tipI('Posição na liga: soma das médias da temporada do elenco (sem IR) comparada com a dos outros times. 1º é o melhor; em TO, menos é melhor. Chance: projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
+  const catTitle=`Seu time por categoria ${tipI('Posição na liga: a mesma do ranking ao lado, pela média do total da semana nas semanas já encerradas (o time inteiro, IR incluído). 1º é o melhor; em TO, menos é melhor. Chance: projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
   const rankTitle=`Ranking da liga por categoria ${tipI('O que cada time já fez na temporada: o número é a média do total da semana em cada categoria, nas semanas já encerradas (conta o time inteiro, inclusive quem foi pro IR depois). Em FG% e FT%, é a porcentagem de todas as semanas somadas. A posição segue esse número (em TO, menos é melhor), e a média é a posição média do time nas categorias. Clique no título de uma coluna pra ordenar por ela (clique de novo pra inverter). Laranja = você, azul = seu adversário desta semana.')}`;
   return {title,body,catTitle,cats,rankTitle};
 }
