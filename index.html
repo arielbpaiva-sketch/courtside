@@ -552,6 +552,7 @@ body.vhome #days{display:none}
 .hh-t small{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700}
 .hh-t b{display:block;font-size:24px}.hh-t span{color:var(--mut);font-size:14px}
 .hh-s{display:flex;align-items:center;gap:14px}
+.hh-me{display:none}
 .hh-s b{font-size:72px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;font-family:var(--num)}.hh-s b.lo{color:var(--dim)}.hh-s i{font-style:normal;color:var(--dim);font-size:20px}
 .hh-c{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
 .hc{border:1px solid var(--line);border-radius:5px;padding:6px 4px;text-align:center;background:var(--inset)}
@@ -1317,6 +1318,27 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hnw-grid .hnw .hnw-k{margin-bottom:5px}
   .hnw-grid:not(.all) .hnw:nth-child(n+5){display:none}
   .nwmore{display:block;width:calc(100% - 24px);margin:2px 12px 12px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);background:none}
+  /* Home, placar: tudo centralizado, as duas logos dos lados do placar */
+  .hh-t{justify-content:center;text-align:center}.hh-t>.lg{display:none}
+  .hh-s{justify-content:center;gap:12px}.hh-me{display:flex}
+  .hh-s b{font-size:52px}
+  /* categorias: as 3 mais disputadas grandes em cima; as outras 6 pequenas, enfileiradas embaixo */
+  .hh-c{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  .hh-c .hc{order:1;padding:5px 2px}
+  .hh-c .hc.hot{order:0;grid-column:span 2;padding:8px 4px}
+  .hh-c .hc.hot span{font-size:19px}
+  .hh-c .hc.hot em{white-space:normal;font-size:11.5px;line-height:1.3}
+  .hh-c .hc:not(.hot) b{font-size:10.5px;letter-spacing:.02em}
+  .hh-c .hc:not(.hot) span{font-size:12.5px!important;line-height:1.2}
+  .hh-c .hc:not(.hot) span i{display:block;height:0;overflow:hidden;margin:0}
+  .hh-c .hc:not(.hot) em{display:none}
+  /* chance, projeção e jogos restantes: três blocos iguais lado a lado.
+     display:contents solta o texto e o número de cada linha pra virarem células da grade (rótulo em cima, número embaixo) */
+  .hh-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;grid-auto-flow:column;align-items:end;column-gap:10px;row-gap:4px;text-align:center;justify-items:center;font-size:11px;line-height:1.3}
+  .hh-p>svg{display:none}
+  .hh-p>span:not(.dimt){display:contents;font-size:11px;line-height:1.3;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .hh-p small{font-size:11px;line-height:1.3}
+  .hh-p>b,.hh-p>span>b{font-size:26px;line-height:1.1;letter-spacing:0;text-transform:none;font-weight:700;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ta)}
   .h-pl .hh{flex-wrap:wrap;row-gap:2px}.h-pl .hh span{margin-left:0;flex-basis:100%;font-size:13px}
 }
 /* ===================== TELA MÉDIA (821 a 1199px: tablet, janela pela metade): mesma página que rola do celular, com mais por linha ===================== */
@@ -2902,13 +2924,17 @@ function homeHTML(m){
   const pj=today?projectionFor(H,O,m):null;
   const fmt=(id,v)=>[19,20].includes(id)?(+v).toFixed(3).replace(/^0/,''):Math.round(+v);
   // --- topo: seu confronto
-  const cats=m.catIds.filter(id=>H.cats[id]&&O.cats[id]).map(id=>{const r=H.cats[id].res;const p=pj?.prob?.[id];const g=today&&(m.tight||new Set()).has(id)?gapInfo(id,H,O):null;
-    return `<div class="hc ${r==='WIN'?'w':r==='LOSS'?'l':'t'}"><b>${CAT[id]}</b><span>${fmt(id,H.cats[id].v)}<i>×</i>${fmt(id,O.cats[id].v)}</span><em>${p!=null?Math.round(p*100)+'%':''}${g?' · '+g.t:''}</em></div>`}).join('');
+  // as 3 categorias mais disputadas: chance de vitória mais perto de 50% (sem projeção, a menor diferença relativa). No celular elas ficam grandes
+  const catIdsOk=m.catIds.filter(id=>H.cats[id]&&O.cats[id]);
+  const closeness=id=>{const p=pj?.prob?.[id];if(p!=null)return Math.abs(p-.5);const a=+H.cats[id].v,b=+O.cats[id].v,mx=Math.max(Math.abs(a),Math.abs(b));return mx?Math.abs(a-b)/mx:0};
+  const hot=new Set(catIdsOk.slice().sort((x,y)=>closeness(x)-closeness(y)).slice(0,3));
+  const cats=catIdsOk.map(id=>{const r=H.cats[id].res;const p=pj?.prob?.[id];const g=today&&(m.tight||new Set()).has(id)?gapInfo(id,H,O):null;
+    return `<div class="hc ${r==='WIN'?'w':r==='LOSS'?'l':'t'} ${hot.has(id)?'hot':''}"><b>${CAT[id]}</b><span>${fmt(id,H.cats[id].v)}<i>×</i>${fmt(id,O.cats[id].v)}</span><em>${p!=null?Math.round(p*100)+'%':''}${g?' · '+g.t:''}</em></div>`}).join('');
   const wp=wphLoad();
   const rd=today?remainingDays(H,m):null,rdo=today?remainingDays(O,m):null;
   const hero=`<div class="h-hero frame37">
     <div class="hh-t">${lgHTML(H.team,72)}<div><small>seu confronto · semana ${m.mp}</small><b>${esc(H.team.name)}</b><span>contra ${esc(O.team.name)}</span></div></div>
-    <div class="hh-s"><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}</div>
+    <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}</div>
     <div class="hh-c">${cats}</div>
     <div class="hh-p">${pj?`<small>chance de vencer a semana</small><b>${Math.round(pj.pWeek*100)}%</b>${wp.length>1?lineSVG(wp,140,30,true):''}<span>projeção até domingo <b>${pj.wa} × ${pj.wb}</b></span>${rd&&rdo?`<span>jogos restantes <b>${rd.reduce((a,d)=>a+d.list.length,0)} × ${rdo.reduce((a,d)=>a+d.list.length,0)}</b></span>`:''}`:'<small>projeção</small><span class="dimt">aguardando médias e calendário…</span>'}</div>
   </div>`;
