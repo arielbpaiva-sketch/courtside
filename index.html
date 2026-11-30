@@ -615,6 +615,8 @@ html[data-theme="dark"] .hnw{border-color:rgba(255,255,255,.08);box-shadow:0 2px
 .hnw:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(30,41,80,.10)}.hnw:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .hnw-grid .hnw p{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .nwmore{display:none}
+/* versões de celular dos cartões de tabela (só aparecem até 820px) */
+.plg,.rkm,.awm{display:none}
 .hnw-more{margin-top:auto;padding-top:8px;font-size:13px;font-weight:600;color:var(--ta)}
 /* matéria completa (na janela da ficha) */
 .nart{padding:24px 30px 26px;max-width:760px;margin:0 auto}
@@ -1349,6 +1351,40 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hlm div{justify-content:space-between;gap:6px}
   .hlm span{display:none}
   .hlm b{font-size:18px}
+  /* Planejamento, seu time por categoria: grade 3×3 no lugar da tabela */
+  table.plc{display:none}
+  .plg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:4px 12px 12px}
+  .plgc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 4px;border-radius:8px;border:1px solid var(--line);background:var(--inset)}
+  .plgc small{font-size:11px;letter-spacing:.04em;color:var(--mut);font-weight:700}
+  .plgc b{font-size:22px;line-height:1.1;font-family:var(--num);color:var(--tx)}
+  .plgc .plp{font-size:13px}
+  .plgc.rtop{background:rgba(22,163,74,.12);border-color:rgba(22,163,74,.3)}.plgc.rtop b{color:#15803d}
+  .plgc.rbot{background:rgba(220,38,38,.09);border-color:rgba(220,38,38,.25)}.plgc.rbot b{color:#b91c1c}
+  html[data-theme="dark"] .plgc.rtop b{color:#4ade80}html[data-theme="dark"] .plgc.rbot b{color:#f87171}
+  /* Planejamento, ranking da liga: escolhe a categoria e a lista reordena */
+  table.ana.rk{display:none}
+  .rkm{display:block;padding:2px 12px 12px}
+  .rkm-c{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .rkm-c button{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mut);background:none}
+  .rkm-c button.on{background:var(--tx);color:var(--bg);border-color:transparent}
+  .rkm-r{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--hair);cursor:pointer}
+  .rkm-r:last-child{border-bottom:0}
+  .rkm-r .rkc{font-style:normal;text-align:center;font-size:13px;min-width:30px;flex:none}
+  .rkm-r span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:14px}
+  .rkm-r b{font-family:var(--num);font-size:14px;color:var(--tx)}
+  .rkm-r.me span{color:var(--ta-ink)}.rkm-r.op span{color:var(--tb-ink)}
+  /* Análise, essa semana: tabela deitada (categorias nas linhas, times nas colunas) */
+  .awk{display:none!important}
+  .awm{display:block;padding:0 8px 10px}
+  .awtt{width:100%;table-layout:fixed;border-collapse:collapse}
+  .awtt th{font-size:10.5px;font-weight:700;color:var(--dim);padding:6px 0 5px;border-bottom:1px solid var(--line);text-align:center;overflow:hidden;white-space:nowrap}
+  .awtt th:first-child,.awtt td.awtc{width:46px}
+  .awtt td{font-family:var(--num);font-size:11.5px;text-align:center;padding:5px 0;border-bottom:1px solid var(--hair);color:var(--mut);white-space:nowrap;overflow:hidden}
+  .awtt td.awtc{text-align:left;padding-left:4px;font-family:var(--ui);font-weight:700;font-size:11px;color:var(--tx);letter-spacing:.02em;white-space:normal;line-height:1.15}
+  .awtt td.aw1{color:var(--tx);font-weight:700}
+  .awtt th.awmy{color:var(--ta-ink)}.awtt td.awmy{background:rgb(var(--ta-rgb) / .1);color:var(--tx)}
+  .awtt tr.awtf td{font-weight:700;color:var(--tx);border-bottom:0}.awtt tr.awtf1 td{border-top:1px solid var(--line)}
+  .awtt tr.awtv td:not(.awtc){font-size:10px;letter-spacing:-.02em}
   .h-pl .hh{flex-wrap:wrap;row-gap:2px}.h-pl .hh span{margin-left:0;flex-basis:100%;font-size:13px}
 }
 /* ===================== TELA MÉDIA (821 a 1199px: tablet, janela pela metade): mesma página que rola do celular, com mais por linha ===================== */
@@ -2070,7 +2106,9 @@ function planViewHTML(m){
     if(cs.k==='cat'&&cs.d<0)cids.reverse();
     cats=`<table class="plc"><tr>${sortTh('cat','cat','Cat.')}${sortTh('cat','rk','Posição na liga',' colspan="2"')}${sortTh('cat','p',`Chance ${wk==='next'?'na próxima':'nesta semana'}`)}<th></th></tr>${cids.map(id=>{const x=k[id];const cl=x<=2?'top':x>=n-1?'bot':'';const p=prob?.[id];
       return `<tr><td class="c">${CAT[id]}</td><td><div class="rkb ${cl}">${Array.from({length:n},(_,i)=>`<i class="${i<=n-x?'on':''}"></i>`).join('')}</div></td><td class="rn">${x}º</td>
-        <td>${p==null?'–':`<span class="plp ${p>=.6?'hi':p<=.4?'lo':''}">${pc(p)}</span>`}</td><td>${x<=2?'<span class="tg strong">forte</span>':x>=n-1?'<span class="tg punt">fraco</span>':''}</td></tr>`}).join('')}</table>`}
+        <td>${p==null?'–':`<span class="plp ${p>=.6?'hi':p<=.4?'lo':''}">${pc(p)}</span>`}</td><td>${x<=2?'<span class="tg strong">forte</span>':x>=n-1?'<span class="tg punt">fraco</span>':''}</td></tr>`}).join('')}</table>`+
+      // celular: grade 3×3, um quadrado por categoria (posição grande, chance embaixo)
+      `<div class="plg">${m.catIds.map(id=>{const x=k[id];const p=prob?.[id];return `<div class="plgc r${x<=2?'top':x>=n-1?'bot':'mid'}"><small>${CAT[id]}</small><b>${x}º</b><span class="plp ${p==null?'':p>=.6?'hi':p<=.4?'lo':''}">${p==null?'–':pc(p)}</span></div>`}).join('')}</div>`}
   const catTitle=`Seu time por categoria ${tipI('Posição na liga: soma das médias da temporada do elenco (sem IR) comparada com a dos outros times. 1º é o melhor; em TO, menos é melhor. Chance: projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
   const rankTitle=`Ranking da liga por categoria ${tipI('Posição de cada time em cada categoria, pela soma das médias da temporada do elenco (sem IR). Começa ordenado pela média das posições; clique no título de uma coluna pra ordenar por ela (clique de novo pra inverter). Em TO, menos é melhor. Laranja = você, azul = seu adversário desta semana.')}`;
   return {title,body,catTitle,cats,rankTitle};
@@ -2082,6 +2120,7 @@ function bindPanel(root){
     const sp=+b.dataset.sp,id=+b.dataset.id;S.plan=S.plan||{};S.plan[sp]=S.plan[sp]||{};
     S.plan[sp][id]=b.dataset.on!=='1';savePlan();render(S.model)});
   f.querySelectorAll('.plw button').forEach(b=>b.onclick=()=>{S.planWk=b.dataset.w;repaint()});
+  f.querySelectorAll('.rkm-c button').forEach(b=>b.onclick=()=>{S.rkCat=b.dataset.rk;repaint()});
   // tabelas do planejamento: clique no título da coluna ordena; na mesma coluna, inverte
   f.querySelectorAll('th[data-st]').forEach(th=>th.onclick=()=>{const t=th.dataset.st,k=th.dataset.sk,s=sortOf(t);S.sortT[t]={k,d:s.k===k?-s.d:1};repaint()});
   const r=f.querySelector('#planReset');if(r)r.onclick=()=>{S.plan={};savePlan();render(S.model)};
@@ -2194,7 +2233,13 @@ function anaWeekHTML(m){
   // larguras fixas (não mudam com a ordenação): a coluna do time tem largura certa e as de números dividem o resto por igual
   const cols=`<colgroup><col class="cwn">${'<col>'.repeat(cats.length+2)}</colgroup>`;
   // "sua posição" vai no corpo da tabela (sempre em cima, fora da ordenação) pra ter a mesma altura das outras linhas
-  return `<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>`;
+  // celular: tabela deitada (categorias nas linhas, times nas colunas, na mesma ordem da tabela)
+  const tcols=rows.map(t=>m.teams[t.id]);
+  const phone=`<div class="awm"><table class="awtt"><tr><th></th>${tcols.map(tm=>`<th class="${tm.id===m.my?'awmy':''}" title="${esc(tm.name)}">${ab(tm)}</th>`).join('')}</tr>`+
+    cats.map(id=>`<tr><td class="awtc">${CAT[id]}</td>${tcols.map(tm=>{const r=RK[tm.id][id];return `<td class="${r===1?'aw1':''} ${tm.id===m.my?'awmy':''}" title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[tm.id][id])} (${r}º de ${n})">${fv(id,V[tm.id][id])}</td>`}).join('')}</tr>`).join('')+
+    `<tr class="awtf awtf1"><td class="awtc">média</td>${tcols.map(tm=>`<td class="${tm.id===m.my?'awmy':''}">${f1(AVG[tm.id])}º</td>`).join('')}</tr>`+
+    `<tr class="awtf awtv"><td class="awtc">vs todos</td>${tcols.map(tm=>{const vs=VS[tm.id];return `<td class="${tm.id===m.my?'awmy':''}">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td>`}).join('')}</tr></table></div>`;
+  return `<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>${phone}`;
 }
 // contra cada time: o que já aconteceu e a chance no que falta
 function anaVsHTML(m,po){
@@ -2240,14 +2285,24 @@ function sortTh(t,k,label,attrs){const s=sortOf(t),on=s.k===k;
   return `<th data-st="${t}" data-sk="${k}" class="srt ${on?'on':''}"${attrs||''} title="Ordenar por ${esc(label)}">${label}<i>${on?(s.d>0?'▾':'▴'):''}</i></th>`}
 function rankHTML(m){
   if(!Object.keys(S.avg).length)return '<div class="empty-feed">O ranking aparece quando as médias da temporada chegarem (aperte ↻).</div>';
-  const {rk,n:nt}=leagueRanks(m);
+  const {rk,sums,n:nt}=leagueRanks(m);
   const tot=t=>Object.values(rk[t.id]).reduce((x,y)=>x+y,0);
   const s=sortOf('rk');
   const ts=Object.values(m.teams).sort((a,b)=>s.d*(s.k==='name'?String(a.name).localeCompare(String(b.name),'pt'):s.k==='avg'?tot(a)-tot(b):(rk[a.id][s.k]-rk[b.id][s.k])||tot(a)-tot(b)));
   const opp=m.matchups.find(x=>x.home===m.my||x.away===m.my);const oppId=opp?(opp.home===m.my?opp.away:opp.home):null;
   // a explicação fica na dica (i) do título da seção, no Planejamento
   return `<table class="ana rk"><tr>${sortTh('rk','name','Time')}${m.catIds.map(id=>sortTh('rk',id,CAT[id])).join('')}${sortTh('rk','avg','média')}</tr>${ts.map(t=>{const r=rk[t.id];const avg=(Object.values(r).reduce((x,y)=>x+y,0)/m.catIds.length).toFixed(1);
-      return `<tr class="${t.id===m.my?'me':t.id===oppId?'op':''}"><td class="tn2" data-tid="${t.id}">${lgHTML(t,32)} ${esc(t.name)}</td>${m.catIds.map(id=>`<td><span class="rkc r${r[id]<=2?'top':r[id]>=nt-1?'bot':'mid'}">${r[id]}º</span></td>`).join('')}<td>${avg}</td></tr>`}).join('')}</table>`;
+      return `<tr class="${t.id===m.my?'me':t.id===oppId?'op':''}"><td class="tn2" data-tid="${t.id}">${lgHTML(t,32)} ${esc(t.name)}</td>${m.catIds.map(id=>`<td><span class="rkc r${r[id]<=2?'top':r[id]>=nt-1?'bot':'mid'}">${r[id]}º</span></td>`).join('')}<td>${avg}</td></tr>`}).join('')}</table>`+rankPhoneHTML(m,rk,sums,nt,oppId);
+}
+// celular: botões de categoria em cima e a lista dos times ordenada pela categoria escolhida (média = posição média nas categorias)
+function rankPhoneHTML(m,rk,sums,nt,oppId){
+  const k=S.rkCat&&(S.rkCat==='avg'||m.catIds.includes(+S.rkCat))?S.rkCat:'avg';
+  const avgR=t=>m.catIds.reduce((s,id)=>s+rk[t.id][id],0)/m.catIds.length;
+  const ts=Object.values(m.teams).sort((a,b)=>k==='avg'?avgR(a)-avgR(b):rk[a.id][k]-rk[b.id][k]||avgR(a)-avgR(b));
+  const fv=(id,v)=>id===19||id===20?(+v).toFixed(3).replace(/^0/,''):(+v).toFixed(1).replace('.',',');
+  const chips=[['avg','média'],...m.catIds.map(id=>[String(id),CAT[id]])].map(([v,l])=>`<button data-rk="${v}" class="${String(k)===v?'on':''}">${l}</button>`).join('');
+  return `<div class="rkm"><div class="rkm-c">${chips}</div>${ts.map((t,i)=>{const pos=k==='avg'?i+1:rk[t.id][k];
+    return `<div class="rkm-r ${t.id===m.my?'me':t.id===oppId?'op':''}" data-tid="${t.id}"><i class="rkc r${pos<=2?'top':pos>=nt-1?'bot':'mid'}">${pos}º</i>${lgHTML(t,24)}<span>${esc(t.name)}</span><b>${k==='avg'?avgR(t).toFixed(1).replace('.',',')+'º':fv(+k,sums[t.id][k])}</b></div>`}).join('')}</div>`;
 }
 /* ===== foto do jogador (rosto da ESPN) ===== */
 const headshot=(id,cls)=>id?`<div class="${cls||'mph'}"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" onerror="this.remove()"></div>`:`<div class="${cls||'mph'}"></div>`;
