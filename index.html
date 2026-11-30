@@ -1369,6 +1369,16 @@ html[data-theme="dark"] .novft{background:linear-gradient(transparent,rgba(17,24
 .novbar .novx{background:none;border:0;color:var(--mut);font-size:16px;padding:6px 8px;cursor:pointer}
 html[data-theme="dark"] .novbar{background:rgba(17,24,39,.94);box-shadow:0 12px 34px rgba(0,0,0,.5)}
 @media (max-width:520px){.novbar{left:16px;right:16px;width:auto;transform:translateY(30px)}.novbar.on{transform:none}.novbar span{flex:1}}
+/* puxar pra atualizar (só no app instalado na tela inicial, que não tem o do navegador) */
+.ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:70;width:42px;height:42px;margin-left:-21px;border-radius:50%;
+  display:grid;place-items:center;background:var(--panel);color:var(--mut);border:1px solid var(--line);box-shadow:0 6px 18px rgb(15 23 42 / .18);
+  opacity:0;transform:translateY(-70px);pointer-events:none}
+html[data-theme="dark"] .ptr{background:#111827}
+.ptr svg{width:21px;height:21px;transition:transform .2s}
+.ptr.pronto,.ptr.vai{color:var(--ta);border-color:var(--ta)}
+.ptr.solto{transition:transform .25s,opacity .25s}
+.ptr.vai svg{animation:spin .8s linear infinite}
+html.ptr-on,html.ptr-on body{overscroll-behavior-y:contain}
 /* ===================== MODO ESCURO do mesmo tema (vidro + cor dos times) ===================== */
 html[data-theme="dark"]{
   --bg:#0a0f1c;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.085);--line:rgba(255,255,255,.1);
@@ -1481,7 +1491,7 @@ body.lite .full{display:none}
 </div>
 
 <!-- novidades: o que mudou na última versão, e o aviso de versão nova pra quem está com o site aberto -->
-<div class="ov" id="novOv"><div class="modal novm"><div id="novBody"></div></div></div>
+<div class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div><div class="ov" id="novOv"><div class="modal novm"><div id="novBody"></div></div></div>
 <div class="novbar" id="novBar" role="status"><div class="novic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg></div><span><b>Saiu uma versão nova</b>Atualize pra ver as novidades.</span><button class="novok" id="novGo">Atualizar</button><button class="novx" id="novX" title="Agora não">✕</button></div>
 
 <!-- cores dos times -->
@@ -4294,6 +4304,9 @@ $('#fSave').onclick=async()=>{
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado).
    Itens com full:true falam de abas que o site divulgado ainda não tem: só aparecem no PC e na versão de teste. */
 const RELEASES=[
+  {id:'2026-11-29.4',data:'29 de novembro de 2026',itens:[
+    {ic:'aviso',t:'Puxe pra atualizar no app',d:'Se você colocou o Courtside na tela inicial do celular, agora é só puxar a página pra baixo pra atualizar, igual no navegador. O botão Atualizar do aviso de versão nova também passa a abrir sempre a versão mais recente.'},
+  ]},
   {id:'2026-11-29.3',data:'29 de novembro de 2026',itens:[
     {ic:'estrela',t:'Logo nova',d:'O Courtside ganhou cara própria: um "c" com um ponto laranja, que aparece na aba do navegador, na tela inicial do celular e no topo do app. O ponto pulsa quando tem jogo rolando.'},
   ]},
@@ -4351,12 +4364,55 @@ async function novCheck(){
     if(m&&m[1]>RELEASES[0].id){novOn=true;$('#novBar').classList.add('on')}
   }catch(e){}
 }
-$('#novGo').onclick=()=>location.reload();
+// recarrega pegando o index.html novo de verdade: o site manda a página com cache de 10 min, e um reload comum
+// (principalmente no app instalado) podia abrir a cópia velha. Busca da rede antes e guarda a aba aberta.
+let freshGoing=false;
+async function freshReload(){
+  if(freshGoing)return;freshGoing=true;
+  try{sessionStorage.setItem('cs-view',S.view)}catch(e){}
+  try{await Promise.race([fetch(location.href.split('#')[0],{cache:'reload'}),new Promise(r=>setTimeout(r,4000))])}catch(e){}
+  location.reload();
+}
+$('#novGo').onclick=freshReload;
 $('#novX').onclick=()=>$('#novBar').classList.remove('on');
 setInterval(novCheck,5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')novCheck()});
 
+// puxar pra atualizar: o app instalado na tela inicial (celular) não tem o "arrastar pra baixo" do navegador,
+// então fazemos o nosso. Puxando do topo da página e soltando depois da marca, recarrega com a versão mais nova.
+// (?ptr=1 liga também fora do app instalado, pra testar)
+(function(){
+  const inst=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(!inst&&!/[?&]ptr=1\b/.test(location.search))return;
+  document.documentElement.classList.add('ptr-on');
+  const el=$('#ptr'),ic=el.querySelector('svg'),MARCA=72,MAX=120;let y0=null,x0=0,dist=0,puxando=false;
+  const topo=()=>(window.scrollY||document.documentElement.scrollTop)<=0;
+  // não puxa com janela aberta nem com o dedo numa lista que já rolou pra baixo
+  const bloqueado=t=>{if(document.querySelector('.ov.on'))return true;
+    for(let n=t;n&&n!==document.body;n=n.parentElement)if(n.scrollTop>0)return true;return false};
+  const pos=d=>{el.classList.remove('solto');el.style.transform=`translateY(${Math.min(d,MAX)-70}px)`;el.style.opacity=Math.min(1,d/MARCA);
+    ic.style.transform=`rotate(${Math.min(1,d/MARCA)*180}deg)`;el.classList.toggle('pronto',d>=MARCA)};
+  const volta=()=>{el.classList.add('solto');el.classList.remove('pronto');el.style.transform=el.style.opacity=ic.style.transform='';
+    setTimeout(()=>el.classList.remove('solto'),260)};
+  document.addEventListener('touchstart',e=>{
+    y0=null;if(freshGoing||e.touches.length!==1||!topo()||bloqueado(e.target))return;
+    y0=e.touches[0].clientY;x0=e.touches[0].clientX;dist=0;puxando=false},{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(y0===null)return;const dy=e.touches[0].clientY-y0,dx=e.touches[0].clientX-x0;
+    // só conta como puxar se o dedo desce mais do que vai pro lado (abas e figurinhas deslizam de lado)
+    if(!puxando){if(Math.abs(dx)>8&&Math.abs(dx)>=dy||dy<-8){y0=null;return}if(dy<10)return;puxando=true}
+    if(!topo()){y0=null;volta();return}
+    dist=Math.max(0,dy*.55);pos(dist)},{passive:true});
+  const solta=()=>{if(y0===null)return;y0=null;if(!puxando)return;
+    if(dist<MARCA)return volta();
+    el.classList.add('solto','vai');el.classList.remove('pronto');el.style.transform='translateY(14px)';el.style.opacity=1;ic.style.transform='';
+    freshReload()};
+  document.addEventListener('touchend',solta);document.addEventListener('touchcancel',solta);
+})();
+
 (async function init(){
+  // voltando de um "atualizar": reabre na aba em que estava
+  try{const v=sessionStorage.getItem('cs-view');if(v){sessionStorage.removeItem('cs-view');if(VIEWS.some(([k])=>k===v))S.view=v}}catch(e){}
   // site: registra o service worker (deixa instalar na tela inicial e abrir mesmo com internet ruim)
   if(WEB&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(WEB){
