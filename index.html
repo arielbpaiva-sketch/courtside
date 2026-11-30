@@ -608,6 +608,7 @@ html[data-theme="dark"] .hnw{border-color:rgba(255,255,255,.08);box-shadow:0 2px
 .hnw{cursor:pointer;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .hnw:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(30,41,80,.10)}.hnw:hover h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .hnw-grid .hnw p{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.nwmore{display:none}
 .hnw-more{margin-top:auto;padding-top:8px;font-size:13px;font-weight:600;color:var(--ta)}
 /* matéria completa (na janela da ficha) */
 .nart{padding:24px 30px 26px;max-width:760px;margin:0 auto}
@@ -1309,6 +1310,13 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hp{grid-template-columns:52px minmax(0,1fr);grid-template-areas:"ph in" "ph st";gap:3px 12px;padding:9px 14px}
   .hph{grid-area:ph}.hpi{grid-area:in}
   .hps{grid-area:st;text-align:left;white-space:normal;line-height:1.45;font-size:13px}.hps b{font-size:15px}
+  /* Home, notícias: a principal com texto curto; as outras só com o título, 4 à vista e o resto no botão */
+  .hnw-top p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .hnw-grid .hnw{padding:11px 14px}
+  .hnw-grid .hnw p,.hnw-grid .hnw .hnw-more{display:none}
+  .hnw-grid .hnw .hnw-k{margin-bottom:5px}
+  .hnw-grid:not(.all) .hnw:nth-child(n+5){display:none}
+  .nwmore{display:block;width:calc(100% - 24px);margin:2px 12px 12px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);background:none}
   .h-pl .hh{flex-wrap:wrap;row-gap:2px}.h-pl .hh span{margin-left:0;flex-basis:100%;font-size:13px}
 }
 /* ===================== TELA MÉDIA (821 a 1199px: tablet, janela pela metade): mesma página que rola do celular, com mais por linha ===================== */
@@ -2920,7 +2928,7 @@ function homeHTML(m){
   const card=(n,top)=>`<article class="hnw ${top?'hnw-top':''}" data-nw="${news.indexOf(n)}" title="Abrir a notícia completa"><div class="hnw-k">${logos(n,top?30:22)}<span class="hnw-tag t-${n.k}">${NW_TAG[n.k]}</span>${n.when?`<small>${n.when}</small>`:''}</div><h3>${n.h}</h3>${n.lede?`<p>${[n.lede,...(n.body||[]).slice(0,top?2:1)].join(' ')}</p>`:''}<span class="hnw-more">Ler mais</span></article>`;
   const [top,...rest]=news;
   const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>semana ${m.mp}</span></h4>${bomDiaHTML(m)}${urg.map(haRow).join('')}
-    ${top?card(top,true):'<small class="dimt">carregando as notícias…</small>'}<div class="hnw-grid">${rest.map(n=>card(n)).join('')}</div></div>`;
+    ${top?card(top,true):'<small class="dimt">carregando as notícias…</small>'}<div class="hnw-grid ${S.open.news?'all':''}">${rest.map(n=>card(n)).join('')}</div>${rest.length>NW_PHONE?`<button class="nwmore">${nwMoreLab(rest.length)}</button>`:''}</div>`;
   // --- seus jogadores hoje
   const mine=H.players.filter(p=>p.slotId!==13).slice().sort((a,b)=>figOrd(a,b)||a.slotId-b.slotId);
   const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':'no dia '+m.sp}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${mine.map(p=>{const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
@@ -3585,8 +3593,12 @@ function newsArticleHTML(n){
     ${n.verdict?`<div class="nart-v"><b>${n.k==='op'?'Veredito':'A opinião do Courtside'}</b><p>${n.verdict}</p></div>`:''}
     ${more.length?`<div class="nart-more"><h5>Leia também</h5>${more.map(x=>`<button class="nart-l" data-nw="${S.nwFeed.indexOf(x)}"><span class="hnw-tag t-${x.k}">${NW_TAG[x.k]}</span>${x.h}</button>`).join('')}</div>`:''}</article>`;
 }
+// celular: a Home mostra só as primeiras notícias (só o título); o botão abre o resto
+const NW_PHONE=4;
+const nwMoreLab=n=>S.open.news?'mostrar menos':`ver mais ${n-NW_PHONE} notícias`;
 function openNews(i){const n=S.nwFeed?.[i];if(!n)return;S.pc={news:n};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const nm=t.closest('.nwmore');if(nm){S.open.news=!S.open.news;const g=nm.previousElementSibling;g?.classList.toggle('all',S.open.news);nm.textContent=nwMoreLab(g?g.children.length:0);if(!S.open.news)g?.scrollIntoView({block:'nearest'});return}
   // dentro da matéria: jogador abre a ficha, time abre o raio-x
   if(t.closest('.nart')){const p=t.closest('[data-pid]');if(p){openPlayer(+p.dataset.pid);return}const tm=t.closest('[data-tid]');if(tm){openTeam(+tm.dataset.tid);return}}
   const el=t.closest('[data-nw]');if(!el||t.closest('[data-pid],[data-tid],a'))return;openNews(+el.dataset.nw)});
