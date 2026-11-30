@@ -9,7 +9,7 @@ Sua liga de **ESPN Fantasy Basketball** (categorias H2H) ao vivo, num visual mui
 1. Abra o Courtside.
 2. Cole o link da sua liga da ESPN (o endereço da página da liga, com `leagueId=`).
 3. Escolha o seu time.
-4. No celular: toque em **Compartilhar → Adicionar à Tela de Início** (iPhone) ou **⋮ → Instalar app** (Android) pra ter o ícone igual a um app.
+4. No celular: toque em **Compartilhar → Adicionar à Tela de Início** (iPhone) ou **⋮ → Instalar app** (Android) pra ter o ícone igual a um app. No app, puxe a página pra baixo pra atualizar.
 
 Pra chamar a galera: mande o link com a liga já preenchida, por exemplo `…/courtside/?liga=123456789`. Cada um só escolhe o próprio time.
 
