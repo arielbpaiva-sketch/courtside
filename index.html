@@ -2267,15 +2267,17 @@ function anaOppHTML(m,po){
   const h=h2h(m,m.my,oid);
   const head=`<div class="aoh">${lgHTML(op,44)}<div class="aon"><b>${esc(op.name)}</b><small>campanha ${rec.wins||0}-${rec.losses||0}${rec.ties?'-'+rec.ties:''} · ${pos}º na liga${q?` · playoff ${pct0(q.p)}`:''}</small></div>${pW!=null?`<div class="aop"><small>sua chance</small><b class="apc ${anaPc(pW)}">${pct0(pW)}</b></div>`:''}</div>
     <p class="aol">${h.games.length?`Confronto direto: <b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b> (${h.games.map(g=>`semana ${g.mp}: ${g.w}-${g.l}`).join(' · ')})`:'Vocês ainda não se enfrentaram nesta temporada.'} · <a href="#" class="tlk" data-team="${oid}">ver raio-x do time</a></p>`;
-  let cmp='<div class="empty-feed">O comparativo aparece quando as médias da temporada chegarem (aperte ↻).</div>';
-  if(hasAvg){const r=leagueRanks(m);const nt=r.n;
+  // comparativo: posição de cada time na liga pela média dos totais semanais (mesma conta do ranking do Planejamento)
+  let cmp='<div class="empty-feed">O comparativo aparece depois que a primeira semana terminar.</div>';
+  const lw=leagueWeekly(m);
+  if(lw.weeks&&lw.rk[m.my]&&lw.rk[oid]&&m.catIds.every(id=>lw.rk[m.my][id]&&lw.rk[oid][id])){const r=lw;const nt=r.n;
     const rows=m.catIds.map(id=>{const a=r.rk[m.my][id],b=r.rk[oid][id];const e=b-a>=2?'me':a-b>=2?'op':'eq';return {id,a,b,e}});
     const list=k=>rows.filter(x=>x.e===k).map(x=>CAT[x.id]).join(', ')||'nenhuma';
     const w=k=>Math.round((nt+1-k)/nt*100);
     cmp=`<p class="aol"><b class="ka">Vantagem sua:</b> ${list('me')} · <b class="kb">dele:</b> ${list('op')}${rows.some(x=>x.e==='eq')?` · <b>parelho:</b> ${list('eq')}`:''}</p>
-      <div class="avs hd" title="Posição de cada elenco na liga em cada categoria, pela média da temporada. Barra maior = elenco mais forte na categoria."><span>Cat.</span><span>você</span><span></span><span>ele</span><span></span></div>`+
-      `<div class="arows">`+rows.map(x=>`<div class="avs" title="${CAT[x.id]}: seu elenco é ${x.a}º e o dele ${x.b}º na liga"><b>${CAT[x.id]}</b><span class="avr">${x.a}º</span><span class="abf"><span><i class="ka" style="width:${w(x.a)}%"></i></span><span><i class="kb" style="width:${w(x.b)}%"></i></span></span><span class="avr">${x.b}º</span><span class="ave ${x.e}">${x.e==='me'?'você':x.e==='op'?'ele':'parelho'}</span></div>`).join('')+`</div>`+
-      `<small class="swnote">Posição de cada elenco na liga em cada categoria, pela média da temporada. Barra maior = elenco mais forte na categoria.</small>`}
+      <div class="avs hd" title="Posição de cada time na liga em cada categoria, pela média do total da semana nas semanas já encerradas. Barra maior = time mais forte na categoria."><span>Cat.</span><span>você</span><span></span><span>ele</span><span></span></div>`+
+      `<div class="arows">`+rows.map(x=>`<div class="avs" title="${CAT[x.id]}: você é ${x.a}º e ele é ${x.b}º na liga"><b>${CAT[x.id]}</b><span class="avr">${x.a}º</span><span class="abf"><span><i class="ka" style="width:${w(x.a)}%"></i></span><span><i class="kb" style="width:${w(x.b)}%"></i></span></span><span class="avr">${x.b}º</span><span class="ave ${x.e}">${x.e==='me'?'você':x.e==='op'?'ele':'parelho'}</span></div>`).join('')+`</div>`+
+      `<small class="swnote">Posição de cada time na liga em cada categoria, pela média do total da semana nas semanas já encerradas. Barra maior = time mais forte na categoria.</small>`}
   const tops=(op.roster||[]).filter(p=>p.slotId!==13).map(p=>({p,v:formIdx(avgOf(p))})).sort((a,b)=>b.v-a.v).slice(0,4);
   const pl=hasAvg?`<h5 class="aoh5">Principais jogadores</h5><div class="arows apl">${tops.map(({p})=>{const a=avgOf(p)||{};return `<div class="trp" data-pid="${p.id}"><span>${esc(p.name)}<small>${esc(p.pro)} · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST${isOutP(p)?' · OUT':''}</small></span>${trendChip(p.id)}</div>`}).join('')}</div>`:'';
   return seg+head+cmp+pl;
