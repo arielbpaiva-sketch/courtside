@@ -1195,7 +1195,12 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .top{flex-wrap:wrap!important;gap:8px;padding:8px 0 6px;position:sticky;top:0;z-index:30;background:var(--bg)}
   html[data-theme="dark"] .top{background:#0a0f1c}
   .brand{font-size:18px;gap:6px}.lgname{display:inline!important;font-size:12px;padding-left:8px}
-  .tools{margin-left:auto}
+  /* botões colados na marca, na mesma linha: o nome da liga encolhe com reticências se faltar espaço */
+  .brand{min-width:0;max-width:calc(100% - 200px)}.lgname{min-width:0}
+  .tools{flex:none}
+  .tools .pill.ic{padding:6px}
+  #btnEv{position:relative}
+  #evN:not(:empty){position:absolute;top:0;right:-2px;margin:0;min-width:15px;padding:0 4px;font-size:10px;line-height:15px;text-align:center}
   .tsep,#upd,.sp{display:none!important}
   .tabs2{order:5;width:100%;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
   .tabs2::-webkit-scrollbar{display:none}
@@ -1255,7 +1260,6 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hh-t{grid-column:1/-1}
   .hh-s{grid-column:1/-1}
   .brand{font-size:16px}
-  .tools .pill.ic{padding:6px 7px}
   .lgname{max-width:110px;overflow:hidden;text-overflow:ellipsis}
   .bt .lg,.trow h3 .lg,.cc.key .lg{font-size:11px!important}
   .cc.key{display:none}
