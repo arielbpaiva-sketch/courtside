@@ -2172,12 +2172,6 @@ function bestSwaps(m,scored,n){
   return {base,top};
 }
 /* ---- análise: histórico por categoria, ranking da liga e relatório do adversário ---- */
-function teamSums(t){const v={};for(const k of PROJ_KEYS)v[k]=0;for(const p of (t.roster||[]).filter(p=>p.slotId!==13)){const a=avgOf(p);if(!a)continue;for(const k of PROJ_KEYS)v[k]+=+(a[k]||0)}v[19]=v[14]?v[13]/v[14]:0;v[20]=v[16]?v[15]/v[16]:0;return v}
-function leagueRanks(m){
-  const ts=Object.values(m.teams);const sums=Object.fromEntries(ts.map(t=>[t.id,teamSums(t)]));const rk={};
-  for(const id of m.catIds){const order=ts.slice().sort((a,b)=>id===11?sums[a.id][id]-sums[b.id][id]:sums[b.id][id]-sums[a.id][id]);order.forEach((t,i)=>{(rk[t.id]=rk[t.id]||{})[id]=i+1})}
-  return {rk,sums,n:ts.length};
-}
 /* ===== aba Análise: sua temporada · suas categorias e contra cada time · adversário ===== */
 // chance de vencer a semana agora: a projeção (se for o dia de hoje); senão, o último ponto guardado
 function anaWeekP(m){
@@ -2661,7 +2655,7 @@ const mktShort=n=>{const w=String(n||'').split(' ');return w.length>1?w[0][0]+'.
 function mktListHTML(m){
   if(!Object.keys(S.avg).length)return '<div class="empty-feed">Precisa das médias da temporada (chegam pela extensão).</div>';
   const r=marketScan(m);if(!r)return '';
-  const rk=leagueRanks(m).rk[m.my]||{};
+  const rk=leagueWeekly(m).rk[m.my]||{};
   const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}">${l}</button>`).join('')}</span>`;
   const nf=r.list.filter(x=>x.kind==='fa').length,nt=r.list.length-nf;
   const head=`<div class="mk-top"><div class="mk-bar">${seg('f',[['all',`Todos <small>${r.list.length}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]])}${seg('per',[['season','Temporada'],['l15','Últimos 15 dias']])}</div>
@@ -2909,7 +2903,7 @@ function teamCardHTML(tid){
   const m=S.model;const t=m?.teams[tid];if(!t)return '<div class="empty-feed">Time não encontrado.</div>';
   const r=t.record||{};const ts=standingsOrder(m);
   const pos=ts.findIndex(x=>x.id===tid)+1;const po=playoffSim(m);const q=po?.teams[tid];
-  const hasAvg=Object.keys(S.avg).length>0;const rk=hasAvg?leagueRanks(m):null;const nt=ts.length;
+  const hasAvg=Object.keys(S.avg).length>0;const lw=leagueWeekly(m);const rk=lw.weeks&&lw.rk[tid]&&m.catIds.every(id=>lw.rk[tid][id])?lw:null;const nt=ts.length;
   const strong=rk?m.catIds.filter(id=>rk.rk[tid][id]<=2):[],weak=rk?m.catIds.filter(id=>rk.rk[tid][id]>=nt-1):[];
   const roster=(t.roster||[]).slice().sort((a,b)=>(a.slotId>=12)-(b.slotId>=12)||(a.slotId===13)-(b.slotId===13)||formIdx(avgOf(b))-formIdx(avgOf(a)));
   const r1=v=>(+v||0).toFixed(1);
@@ -3685,7 +3679,7 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
   // 9) semana que vem
   const nx=T(m.next?.[m.my]);
   if(live&&nx){const hh=h2h(m,m.my,nx.id);let stS=null,wkS=null;
-    if(Object.keys(S.avg).length){const rk=leagueRanks(m),n=rk.n;const st=m.catIds.filter(id=>rk.rk[nx.id][id]<=2).map(id=>CAT[id]),wk=m.catIds.filter(id=>rk.rk[nx.id][id]>=n-1).map(id=>CAT[id]);stS=st.length?nwList(st):null;wkS=wk.length?nwList(wk):null}
+    {const rk=leagueWeekly(m),n=rk.n;if(rk.weeks&&rk.rk[nx.id]){const st=m.catIds.filter(id=>rk.rk[nx.id][id]<=2).map(id=>CAT[id]),wk=m.catIds.filter(id=>rk.rk[nx.id][id]>=n-1).map(id=>CAT[id]);stS=st.length?nwList(st):null;wkS=wk.length?nwList(wk):null}}
     const v={me:N(T(m.my)),nx:N(nx),nxB:B(nx),pos:pos(nx.id),rec:rec(nx),mp1:m.mp+1,hw:hh.games.length?hh.w:null,h2:hh.games.length?`${hh.w}-${hh.l}${hh.t?'-'+hh.t:''} pro ${B(T(m.my))}`:'',st:stS,wk:wkS};const s='x'+nx.id;
     push({k:'next',w:35,teams:[nx.id],h:say('next',v,s),lede:say('nextLede',v,s),body:[stS?`Pontos fortes do ${v.nxB}: ${stS}.`:'',wkS?`Pontos fracos: ${wkS}.`:'',hh.games.length?`Histórico: ${h2s(m.my,nx.id)}.`:'',
       `Neste momento, o ${v.nxB} está ${scoreS(nx.id)||'em jogo'} na semana ${m.mp}${ppOf(nx.id)!=null?`, com ${ppOf(nx.id)}% de chance de playoff`:''}.`].filter(Boolean),verdict:say('nextVerdict',v,s)})}
