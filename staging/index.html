@@ -617,6 +617,9 @@ html[data-theme="dark"] .hnw{border-color:rgba(255,255,255,.08);box-shadow:0 2px
 .nwmore{display:none}
 /* versões de celular dos cartões de tabela (só aparecem até 820px) */
 .plg,.rkm,.awm{display:none}
+/* ranking da liga: número da semana embaixo da posição, e a legenda em cima */
+.rkn{padding:0 14px 6px;font-size:12px;color:var(--dim)}
+table.ana.rk td .rkv{display:block;font-size:11px;line-height:1.2;color:var(--mut);font-family:var(--num);margin-top:1px}
 .hnw-more{margin-top:auto;padding-top:8px;font-size:13px;font-weight:600;color:var(--ta)}
 /* matéria completa (na janela da ficha) */
 .nart{padding:24px 30px 26px;max-width:760px;margin:0 auto}
@@ -2095,10 +2098,10 @@ function planViewHTML(m){
     :'Escalação sugerida da semana que vem com o elenco de hoje (sem lesionados OUT/IR). Jogos e prévia: média da temporada × jogos de cada time contra o próximo adversário. Bom pra decidir quem pegar na waiver de domingo.';
   const title=`Escalação de cada dia ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
   const body=r.msg?`<div class="empty-feed ${r.load?'load':''}">${r.msg}</div>`:`<div class="dcards" style="--nd:${Math.min(7,r.cards.length)}">${r.cards.map(dayCardHTML).join('')}</div>`;
-  // seu time por categoria: posição na liga + chance na semana mostrada
-  let cats='',catSum='';
-  if(!Object.keys(S.avg).length)cats='<div class="empty-feed">Aparece quando as médias da temporada chegarem (aperte ↻).</div>';
-  else{const {rk,n}=leagueRanks(m);const k=rk[m.my]||{};const prob=r.pj?.prob;
+  // seu time por categoria: posição na liga (mesma conta do ranking: média dos totais semanais) + chance na semana mostrada
+  let cats='',catSum='';const lw=leagueWeekly(m);
+  if(!lw.weeks||!lw.rk[m.my]||!m.catIds.every(id=>lw.rk[m.my][id]))cats='<div class="empty-feed">Aparece depois que a primeira semana terminar.</div>';
+  else{const {rk,n}=lw;const k=rk[m.my]||{};const prob=r.pj?.prob;
     const strong=m.catIds.filter(id=>k[id]<=2),weak=m.catIds.filter(id=>k[id]>=n-1);
     catSum=`<span class="plsm">${strong.length?`forte em <b>${strong.map(id=>CAT[id]).join(', ')}</b>`:''}${strong.length&&weak.length?' · ':''}${weak.length?`fraco em <b>${weak.map(id=>CAT[id]).join(', ')}</b>`:''}</span>`;
     const cs=sortOf('cat'),ci=id=>m.catIds.indexOf(id);
@@ -2109,8 +2112,8 @@ function planViewHTML(m){
         <td>${p==null?'–':`<span class="plp ${p>=.6?'hi':p<=.4?'lo':''}">${pc(p)}</span>`}</td><td>${x<=2?'<span class="tg strong">forte</span>':x>=n-1?'<span class="tg punt">fraco</span>':''}</td></tr>`}).join('')}</table>`+
       // celular: grade 3×3, um quadrado por categoria (posição grande, chance embaixo)
       `<div class="plg">${m.catIds.map(id=>{const x=k[id];const p=prob?.[id];return `<div class="plgc r${x<=2?'top':x>=n-1?'bot':'mid'}"><small>${CAT[id]}</small><b>${x}º</b><span class="plp ${p==null?'':p>=.6?'hi':p<=.4?'lo':''}">${p==null?'–':pc(p)}</span></div>`}).join('')}</div>`}
-  const catTitle=`Seu time por categoria ${tipI('Posição na liga: soma das médias da temporada do elenco (sem IR) comparada com a dos outros times. 1º é o melhor; em TO, menos é melhor. Chance: projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
-  const rankTitle=`Ranking da liga por categoria ${tipI('Posição de cada time em cada categoria, pela soma das médias da temporada do elenco (sem IR). Começa ordenado pela média das posições; clique no título de uma coluna pra ordenar por ela (clique de novo pra inverter). Em TO, menos é melhor. Laranja = você, azul = seu adversário desta semana.')}`;
+  const catTitle=`Seu time por categoria ${tipI('Posição na liga: a mesma do ranking ao lado, pela média do total da semana nas semanas já encerradas (o time inteiro, IR incluído). 1º é o melhor; em TO, menos é melhor. Chance: projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
+  const rankTitle=`Ranking da liga por categoria ${tipI('O que cada time já fez na temporada: o número é a média do total da semana em cada categoria, nas semanas já encerradas (conta o time inteiro, inclusive quem foi pro IR depois). Em FG% e FT%, é a porcentagem de todas as semanas somadas. A posição segue esse número (em TO, menos é melhor), e a média é a posição média do time nas categorias. Clique no título de uma coluna pra ordenar por ela (clique de novo pra inverter). Laranja = você, azul = seu adversário desta semana.')}`;
   return {title,body,catTitle,cats,rankTitle};
 }
 function bindPanel(root){
@@ -2169,12 +2172,6 @@ function bestSwaps(m,scored,n){
   return {base,top};
 }
 /* ---- análise: histórico por categoria, ranking da liga e relatório do adversário ---- */
-function teamSums(t){const v={};for(const k of PROJ_KEYS)v[k]=0;for(const p of (t.roster||[]).filter(p=>p.slotId!==13)){const a=avgOf(p);if(!a)continue;for(const k of PROJ_KEYS)v[k]+=+(a[k]||0)}v[19]=v[14]?v[13]/v[14]:0;v[20]=v[16]?v[15]/v[16]:0;return v}
-function leagueRanks(m){
-  const ts=Object.values(m.teams);const sums=Object.fromEntries(ts.map(t=>[t.id,teamSums(t)]));const rk={};
-  for(const id of m.catIds){const order=ts.slice().sort((a,b)=>id===11?sums[a.id][id]-sums[b.id][id]:sums[b.id][id]-sums[a.id][id]);order.forEach((t,i)=>{(rk[t.id]=rk[t.id]||{})[id]=i+1})}
-  return {rk,sums,n:ts.length};
-}
 /* ===== aba Análise: sua temporada · suas categorias e contra cada time · adversário ===== */
 // chance de vencer a semana agora: a projeção (se for o dia de hoje); senão, o último ponto guardado
 function anaWeekP(m){
@@ -2264,15 +2261,17 @@ function anaOppHTML(m,po){
   const h=h2h(m,m.my,oid);
   const head=`<div class="aoh">${lgHTML(op,44)}<div class="aon"><b>${esc(op.name)}</b><small>campanha ${rec.wins||0}-${rec.losses||0}${rec.ties?'-'+rec.ties:''} · ${pos}º na liga${q?` · playoff ${pct0(q.p)}`:''}</small></div>${pW!=null?`<div class="aop"><small>sua chance</small><b class="apc ${anaPc(pW)}">${pct0(pW)}</b></div>`:''}</div>
     <p class="aol">${h.games.length?`Confronto direto: <b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b> (${h.games.map(g=>`semana ${g.mp}: ${g.w}-${g.l}`).join(' · ')})`:'Vocês ainda não se enfrentaram nesta temporada.'} · <a href="#" class="tlk" data-team="${oid}">ver raio-x do time</a></p>`;
-  let cmp='<div class="empty-feed">O comparativo aparece quando as médias da temporada chegarem (aperte ↻).</div>';
-  if(hasAvg){const r=leagueRanks(m);const nt=r.n;
+  // comparativo: posição de cada time na liga pela média dos totais semanais (mesma conta do ranking do Planejamento)
+  let cmp='<div class="empty-feed">O comparativo aparece depois que a primeira semana terminar.</div>';
+  const lw=leagueWeekly(m);
+  if(lw.weeks&&lw.rk[m.my]&&lw.rk[oid]&&m.catIds.every(id=>lw.rk[m.my][id]&&lw.rk[oid][id])){const r=lw;const nt=r.n;
     const rows=m.catIds.map(id=>{const a=r.rk[m.my][id],b=r.rk[oid][id];const e=b-a>=2?'me':a-b>=2?'op':'eq';return {id,a,b,e}});
     const list=k=>rows.filter(x=>x.e===k).map(x=>CAT[x.id]).join(', ')||'nenhuma';
     const w=k=>Math.round((nt+1-k)/nt*100);
     cmp=`<p class="aol"><b class="ka">Vantagem sua:</b> ${list('me')} · <b class="kb">dele:</b> ${list('op')}${rows.some(x=>x.e==='eq')?` · <b>parelho:</b> ${list('eq')}`:''}</p>
-      <div class="avs hd" title="Posição de cada elenco na liga em cada categoria, pela média da temporada. Barra maior = elenco mais forte na categoria."><span>Cat.</span><span>você</span><span></span><span>ele</span><span></span></div>`+
-      `<div class="arows">`+rows.map(x=>`<div class="avs" title="${CAT[x.id]}: seu elenco é ${x.a}º e o dele ${x.b}º na liga"><b>${CAT[x.id]}</b><span class="avr">${x.a}º</span><span class="abf"><span><i class="ka" style="width:${w(x.a)}%"></i></span><span><i class="kb" style="width:${w(x.b)}%"></i></span></span><span class="avr">${x.b}º</span><span class="ave ${x.e}">${x.e==='me'?'você':x.e==='op'?'ele':'parelho'}</span></div>`).join('')+`</div>`+
-      `<small class="swnote">Posição de cada elenco na liga em cada categoria, pela média da temporada. Barra maior = elenco mais forte na categoria.</small>`}
+      <div class="avs hd" title="Posição de cada time na liga em cada categoria, pela média do total da semana nas semanas já encerradas. Barra maior = time mais forte na categoria."><span>Cat.</span><span>você</span><span></span><span>ele</span><span></span></div>`+
+      `<div class="arows">`+rows.map(x=>`<div class="avs" title="${CAT[x.id]}: você é ${x.a}º e ele é ${x.b}º na liga"><b>${CAT[x.id]}</b><span class="avr">${x.a}º</span><span class="abf"><span><i class="ka" style="width:${w(x.a)}%"></i></span><span><i class="kb" style="width:${w(x.b)}%"></i></span></span><span class="avr">${x.b}º</span><span class="ave ${x.e}">${x.e==='me'?'você':x.e==='op'?'ele':'parelho'}</span></div>`).join('')+`</div>`+
+      `<small class="swnote">Posição de cada time na liga em cada categoria, pela média do total da semana nas semanas já encerradas. Barra maior = time mais forte na categoria.</small>`}
   const tops=(op.roster||[]).filter(p=>p.slotId!==13).map(p=>({p,v:formIdx(avgOf(p))})).sort((a,b)=>b.v-a.v).slice(0,4);
   const pl=hasAvg?`<h5 class="aoh5">Principais jogadores</h5><div class="arows apl">${tops.map(({p})=>{const a=avgOf(p)||{};return `<div class="trp" data-pid="${p.id}"><span>${esc(p.name)}<small>${esc(p.pro)} · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST${isOutP(p)?' · OUT':''}</small></span>${trendChip(p.id)}</div>`}).join('')}</div>`:'';
   return seg+head+cmp+pl;
@@ -2283,26 +2282,40 @@ const SORT_DEF={rk:'avg',cat:'cat',wk:'avg'};
 const sortOf=t=>S.sortT[t]||{k:SORT_DEF[t],d:1};
 function sortTh(t,k,label,attrs){const s=sortOf(t),on=s.k===k;
   return `<th data-st="${t}" data-sk="${k}" class="srt ${on?'on':''}"${attrs||''} title="Ordenar por ${esc(label)}">${label}<i>${on?(s.d>0?'▾':'▴'):''}</i></th>`}
+// ranking da liga pelo que cada time já fez: média dos totais semanais nas semanas encerradas (o time inteiro, IR incluído).
+// FG% e FT% = arremessos certos ÷ tentados somando todas as semanas. Posição = ordem dessa média (em TO, menos é melhor)
+function leagueWeekly(m){
+  const ts=Object.values(m.teams);const val={};let weeks=0;
+  for(const t of ts){const h=(m.hist?.[t.id]||[]).filter(x=>x.sc&&Object.keys(x.sc).length);weeks=Math.max(weeks,h.length);if(!h.length)continue;
+    const sum=k=>h.reduce((s,x)=>s+(+x.sc[k]||0),0);const v={};
+    for(const id of m.catIds)v[id]=id===19?(sum(14)?sum(13)/sum(14):null):id===20?(sum(16)?sum(15)/sum(16):null):sum(id)/h.length;
+    val[t.id]=v}
+  const rk={};
+  for(const id of m.catIds){const order=ts.filter(t=>val[t.id]&&val[t.id][id]!=null).sort((a,b)=>id===11?val[a.id][id]-val[b.id][id]:val[b.id][id]-val[a.id][id]);order.forEach((t,i)=>{(rk[t.id]=rk[t.id]||{})[id]=i+1})}
+  return {rk,val,n:ts.length,weeks};
+}
+const rkFmt=(id,v)=>v==null?'–':id===19||id===20?(+v).toFixed(3).replace(/^0/,''):(+v).toFixed(1).replace('.',',');
 function rankHTML(m){
-  if(!Object.keys(S.avg).length)return '<div class="empty-feed">O ranking aparece quando as médias da temporada chegarem (aperte ↻).</div>';
-  const {rk,sums,n:nt}=leagueRanks(m);
-  const tot=t=>Object.values(rk[t.id]).reduce((x,y)=>x+y,0);
+  const {rk,val,n:nt,weeks}=leagueWeekly(m);
+  if(!weeks||Object.keys(rk).length<2)return '<div class="empty-feed">O ranking aparece depois que a primeira semana terminar.</div>';
+  const ok=Object.values(m.teams).filter(t=>rk[t.id]&&m.catIds.every(id=>rk[t.id][id]));
+  const tot=t=>m.catIds.reduce((x,id)=>x+rk[t.id][id],0);
   const s=sortOf('rk');
-  const ts=Object.values(m.teams).sort((a,b)=>s.d*(s.k==='name'?String(a.name).localeCompare(String(b.name),'pt'):s.k==='avg'?tot(a)-tot(b):(rk[a.id][s.k]-rk[b.id][s.k])||tot(a)-tot(b)));
+  const ts=ok.sort((a,b)=>s.d*(s.k==='name'?String(a.name).localeCompare(String(b.name),'pt'):s.k==='avg'?tot(a)-tot(b):(rk[a.id][s.k]-rk[b.id][s.k])||tot(a)-tot(b)));
   const opp=m.matchups.find(x=>x.home===m.my||x.away===m.my);const oppId=opp?(opp.home===m.my?opp.away:opp.home):null;
-  // a explicação fica na dica (i) do título da seção, no Planejamento
-  return `<table class="ana rk"><tr>${sortTh('rk','name','Time')}${m.catIds.map(id=>sortTh('rk',id,CAT[id])).join('')}${sortTh('rk','avg','média')}</tr>${ts.map(t=>{const r=rk[t.id];const avg=(Object.values(r).reduce((x,y)=>x+y,0)/m.catIds.length).toFixed(1);
-      return `<tr class="${t.id===m.my?'me':t.id===oppId?'op':''}"><td class="tn2" data-tid="${t.id}">${lgHTML(t,32)} ${esc(t.name)}</td>${m.catIds.map(id=>`<td><span class="rkc r${r[id]<=2?'top':r[id]>=nt-1?'bot':'mid'}">${r[id]}º</span></td>`).join('')}<td>${avg}</td></tr>`}).join('')}</table>`+rankPhoneHTML(m,rk,sums,nt,oppId);
+  const note=`<div class="rkn">média por semana · ${weeks} semana${weeks>1?'s':''} encerrada${weeks>1?'s':''}</div>`;
+  // a explicação completa fica na dica (i) do título da seção, no Planejamento
+  return note+`<table class="ana rk"><tr>${sortTh('rk','name','Time')}${m.catIds.map(id=>sortTh('rk',id,CAT[id])).join('')}${sortTh('rk','avg','média')}</tr>${ts.map(t=>{const r=rk[t.id];const avg=(tot(t)/m.catIds.length).toFixed(1).replace('.',',');
+      return `<tr class="${t.id===m.my?'me':t.id===oppId?'op':''}"><td class="tn2" data-tid="${t.id}">${lgHTML(t,32)} ${esc(t.name)}</td>${m.catIds.map(id=>`<td title="${esc(t.name)} · ${CAT[id]}: ${rkFmt(id,val[t.id][id])} por semana (${r[id]}º de ${nt})"><span class="rkc r${r[id]<=2?'top':r[id]>=nt-1?'bot':'mid'}">${r[id]}º</span><small class="rkv">${rkFmt(id,val[t.id][id])}</small></td>`).join('')}<td>${avg}º</td></tr>`}).join('')}</table>`+rankPhoneHTML(m,rk,val,nt,oppId,ts);
 }
 // celular: botões de categoria em cima e a lista dos times ordenada pela categoria escolhida (média = posição média nas categorias)
-function rankPhoneHTML(m,rk,sums,nt,oppId){
+function rankPhoneHTML(m,rk,val,nt,oppId,teams){
   const k=S.rkCat&&(S.rkCat==='avg'||m.catIds.includes(+S.rkCat))?S.rkCat:'avg';
   const avgR=t=>m.catIds.reduce((s,id)=>s+rk[t.id][id],0)/m.catIds.length;
-  const ts=Object.values(m.teams).sort((a,b)=>k==='avg'?avgR(a)-avgR(b):rk[a.id][k]-rk[b.id][k]||avgR(a)-avgR(b));
-  const fv=(id,v)=>id===19||id===20?(+v).toFixed(3).replace(/^0/,''):(+v).toFixed(1).replace('.',',');
+  const ts=teams.slice().sort((a,b)=>k==='avg'?avgR(a)-avgR(b):rk[a.id][k]-rk[b.id][k]||avgR(a)-avgR(b));
   const chips=[['avg','média'],...m.catIds.map(id=>[String(id),CAT[id]])].map(([v,l])=>`<button data-rk="${v}" class="${String(k)===v?'on':''}">${l}</button>`).join('');
   return `<div class="rkm"><div class="rkm-c">${chips}</div>${ts.map((t,i)=>{const pos=k==='avg'?i+1:rk[t.id][k];
-    return `<div class="rkm-r ${t.id===m.my?'me':t.id===oppId?'op':''}" data-tid="${t.id}"><i class="rkc r${pos<=2?'top':pos>=nt-1?'bot':'mid'}">${pos}º</i>${lgHTML(t,24)}<span>${esc(t.name)}</span><b>${k==='avg'?avgR(t).toFixed(1).replace('.',',')+'º':fv(+k,sums[t.id][k])}</b></div>`}).join('')}</div>`;
+    return `<div class="rkm-r ${t.id===m.my?'me':t.id===oppId?'op':''}" data-tid="${t.id}"><i class="rkc r${pos<=2?'top':pos>=nt-1?'bot':'mid'}">${pos}º</i>${lgHTML(t,24)}<span>${esc(t.name)}</span><b>${k==='avg'?avgR(t).toFixed(1).replace('.',',')+'º':rkFmt(+k,val[t.id][k])}</b></div>`}).join('')}</div>`;
 }
 /* ===== foto do jogador (rosto da ESPN) ===== */
 const headshot=(id,cls)=>id?`<div class="${cls||'mph'}"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" onerror="this.remove()"></div>`:`<div class="${cls||'mph'}"></div>`;
@@ -2642,7 +2655,7 @@ const mktShort=n=>{const w=String(n||'').split(' ');return w.length>1?w[0][0]+'.
 function mktListHTML(m){
   if(!Object.keys(S.avg).length)return '<div class="empty-feed">Precisa das médias da temporada (chegam pela extensão).</div>';
   const r=marketScan(m);if(!r)return '';
-  const rk=leagueRanks(m).rk[m.my]||{};
+  const rk=leagueWeekly(m).rk[m.my]||{};
   const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}">${l}</button>`).join('')}</span>`;
   const nf=r.list.filter(x=>x.kind==='fa').length,nt=r.list.length-nf;
   const head=`<div class="mk-top"><div class="mk-bar">${seg('f',[['all',`Todos <small>${r.list.length}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]])}${seg('per',[['season','Temporada'],['l15','Últimos 15 dias']])}</div>
@@ -2890,7 +2903,7 @@ function teamCardHTML(tid){
   const m=S.model;const t=m?.teams[tid];if(!t)return '<div class="empty-feed">Time não encontrado.</div>';
   const r=t.record||{};const ts=standingsOrder(m);
   const pos=ts.findIndex(x=>x.id===tid)+1;const po=playoffSim(m);const q=po?.teams[tid];
-  const hasAvg=Object.keys(S.avg).length>0;const rk=hasAvg?leagueRanks(m):null;const nt=ts.length;
+  const hasAvg=Object.keys(S.avg).length>0;const lw=leagueWeekly(m);const rk=lw.weeks&&lw.rk[tid]&&m.catIds.every(id=>lw.rk[tid][id])?lw:null;const nt=ts.length;
   const strong=rk?m.catIds.filter(id=>rk.rk[tid][id]<=2):[],weak=rk?m.catIds.filter(id=>rk.rk[tid][id]>=nt-1):[];
   const roster=(t.roster||[]).slice().sort((a,b)=>(a.slotId>=12)-(b.slotId>=12)||(a.slotId===13)-(b.slotId===13)||formIdx(avgOf(b))-formIdx(avgOf(a)));
   const r1=v=>(+v||0).toFixed(1);
@@ -3666,7 +3679,7 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
   // 9) semana que vem
   const nx=T(m.next?.[m.my]);
   if(live&&nx){const hh=h2h(m,m.my,nx.id);let stS=null,wkS=null;
-    if(Object.keys(S.avg).length){const rk=leagueRanks(m),n=rk.n;const st=m.catIds.filter(id=>rk.rk[nx.id][id]<=2).map(id=>CAT[id]),wk=m.catIds.filter(id=>rk.rk[nx.id][id]>=n-1).map(id=>CAT[id]);stS=st.length?nwList(st):null;wkS=wk.length?nwList(wk):null}
+    {const rk=leagueWeekly(m),n=rk.n;if(rk.weeks&&rk.rk[nx.id]){const st=m.catIds.filter(id=>rk.rk[nx.id][id]<=2).map(id=>CAT[id]),wk=m.catIds.filter(id=>rk.rk[nx.id][id]>=n-1).map(id=>CAT[id]);stS=st.length?nwList(st):null;wkS=wk.length?nwList(wk):null}}
     const v={me:N(T(m.my)),nx:N(nx),nxB:B(nx),pos:pos(nx.id),rec:rec(nx),mp1:m.mp+1,hw:hh.games.length?hh.w:null,h2:hh.games.length?`${hh.w}-${hh.l}${hh.t?'-'+hh.t:''} pro ${B(T(m.my))}`:'',st:stS,wk:wkS};const s='x'+nx.id;
     push({k:'next',w:35,teams:[nx.id],h:say('next',v,s),lede:say('nextLede',v,s),body:[stS?`Pontos fortes do ${v.nxB}: ${stS}.`:'',wkS?`Pontos fracos: ${wkS}.`:'',hh.games.length?`Histórico: ${h2s(m.my,nx.id)}.`:'',
       `Neste momento, o ${v.nxB} está ${scoreS(nx.id)||'em jogo'} na semana ${m.mp}${ppOf(nx.id)!=null?`, com ${ppOf(nx.id)}% de chance de playoff`:''}.`].filter(Boolean),verdict:say('nextVerdict',v,s)})}
@@ -3925,7 +3938,9 @@ function normalize(L,SB,sp,cfg){
   const hist={};
   for(const x of (L.schedule||[])){if(!(x.matchupPeriodId<curMp)||!x.home||!x.away)continue;
     for(const [me,op] of [[x.home,x.away],[x.away,x.home]]){const sb=(me.cumulativeScore||{}).scoreByStat||{};const res={};for(const id of catIds)if(sb[id])res[id]=sb[id].result;
-      (hist[me.teamId]=hist[me.teamId]||[]).push({mp:x.matchupPeriodId,opp:op.teamId,res,w:me.cumulativeScore?.wins||0,l:me.cumulativeScore?.losses||0,t:me.cumulativeScore?.ties||0})}}
+      // totais da semana em cada categoria (e arremessos certos/tentados, pra porcentagem da temporada)
+      const sc={};for(const id of [...catIds,13,14,15,16])if(sb[id]&&sb[id].score!=null)sc[id]=+sb[id].score;
+      (hist[me.teamId]=hist[me.teamId]||[]).push({mp:x.matchupPeriodId,opp:op.teamId,res,sc,w:me.cumulativeScore?.wins||0,l:me.cumulativeScore?.losses||0,t:me.cumulativeScore?.ties||0})}}
   const acq=L.settings?.acquisitionSettings||{};
   // resto da temporada regular (semana atual incluída) pra simular a chance de playoff
   const regEnd=ss.matchupPeriodCount||curMp;
