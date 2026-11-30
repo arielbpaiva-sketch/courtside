@@ -49,7 +49,7 @@ Quando o `index.html` é aberto fora de `localhost` (ou com `?web=1`), ele entra
 - na primeira visita pede o link da liga e o time, e guarda a escolha só no aparelho. O link `…/courtside/?liga=123456789` já chega com a liga preenchida; sem nada, abre a liga padrão (`DEFAULT_LEAGUE` no código);
 - se a liga for privada, explica como o comissário deixa ela visível ao público (*LM Tools → Basic Settings → Make League Viewable to Public*);
 - os escudos personalizados vêm da pasta `escudos/` do repositório `courtside`, uma cópia do `logos/` do PC. Sem o escudo, aparece a sigla do time;
-- funciona no celular e pode ser instalado na tela de início (tem manifest e service worker).
+- funciona no celular e pode ser instalado na tela de início (tem manifest e service worker). No app instalado, que não tem o gesto do navegador, puxar a página pra baixo recarrega com a versão mais nova (o app busca o `index.html` direto da rede antes, porque o site manda a página com cache de 10 min).
 
 ### Versão divulgada e versão de teste
 
