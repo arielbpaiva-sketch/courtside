@@ -1343,6 +1343,12 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hpk small,.hpk:not(.hpw) small{font-size:10px;line-height:1.3;letter-spacing:.02em;text-transform:uppercase;color:var(--dim);font-weight:700;white-space:nowrap}
   .hpk b,.hpw>b,.hpk:not(.hpw) b{font-size:26px;line-height:1.1;font-weight:700;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ta)}
   .hh-c .hc.hot em{display:none}
+  /* Home, outros confrontos: todos numa linha só; cada lado vira logo + placar (o nome fica na classificação logo abaixo) */
+  .hl-ms{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+  .hlm{padding:6px 8px}
+  .hlm div{justify-content:space-between;gap:6px}
+  .hlm span{display:none}
+  .hlm b{font-size:18px}
   .h-pl .hh{flex-wrap:wrap;row-gap:2px}.h-pl .hh span{margin-left:0;flex-basis:100%;font-size:13px}
 }
 /* ===================== TELA MÉDIA (821 a 1199px: tablet, janela pela metade): mesma página que rola do celular, com mais por linha ===================== */
