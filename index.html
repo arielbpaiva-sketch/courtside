@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Courtside"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Cg transform='translate(32 32) scale(.9) translate(-32 -32)'%3E%3Cg transform='translate(-0.5 -2)'%3E%3Cpath d='M38.7 22.1A16 16 0 1 0 38.7 45.9' fill='none' stroke='%23f4f4f5' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='52' cy='44.5' r='7.5' fill='%23fb923c'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* aplica o modo salvo antes de desenhar a página (evita piscar claro→escuro) */try{if(localStorage.getItem('fc-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
@@ -33,9 +33,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 .wrap{max-width:1560px;margin:0 auto;padding:0 18px 40px}
 /* topo */
 .top{display:flex;align-items:center;gap:14px;padding:14px 0;flex-wrap:wrap}
-.brand{font-family:var(--num);font-weight:700;font-size:24px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
-.brand i{width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 0 #dc262688;animation:pulse 1.6s infinite}
-.brand i.off{background:var(--dim);animation:none}
+/* marca "courtside." : o ponto é o laranja da logo e pulsa quando tem jogo ao vivo */
+.brand{--brand:#ea580c;--brand-rgb:234 88 12;font-family:var(--ui);font-weight:800;font-size:26px;letter-spacing:-.03em;line-height:1;display:flex;align-items:baseline;gap:6px}
+html[data-theme="dark"] .brand{--brand:#fb923c;--brand-rgb:251 146 60}
+.brand i{flex:none;width:.3em;height:.3em;margin-left:-5px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 0 rgb(var(--brand-rgb) / .55);animation:bpulse 1.6s infinite}
+.brand i.off{animation:none}
+@keyframes bpulse{70%{box-shadow:0 0 0 8px rgb(var(--brand-rgb) / 0)}100%{box-shadow:0 0 0 0 rgb(var(--brand-rgb) / 0)}}
 @keyframes pulse{70%{box-shadow:0 0 0 9px #dc262600}100%{box-shadow:0 0 0 0 #dc262600}}
 .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mut)}
 .pill b{color:var(--tx);font-weight:600}
@@ -985,7 +988,7 @@ th.srt i{font-style:normal;margin-left:2px;font-size:11px}th.srt i:empty{display
 .gp.in em{color:var(--tx)}
 .sw em{color:var(--mut)}
 .ideal span.mv{border-color:var(--tx);font-weight:700}
-.brand i{background:var(--tx)}
+
 /* telas vazias e de carregamento: um padrão só */
 .empty-feed{margin:12px 14px;padding:14px 16px;border:1px dashed var(--line);border-radius:6px;color:var(--mut);font-size:14px;text-align:left;line-height:1.5}
 .empty-feed.load{border-style:solid}
@@ -1114,7 +1117,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .hrn b{color:#15803d}
 .wpc .ax,.sea .ax,svg .ax{fill:#94a3b8}
 .awc{border:1px solid rgba(15,23,42,.08);box-shadow:0 8px 24px rgba(30,41,80,.08)}
-.brand i{background:var(--ta)}
+
 #days .day{flex:none}
 @media (max-width:1560px){.tabs2{padding:2px}.tabs2 .tab{padding-top:5px;padding-bottom:5px;font-size:14px}}
 /* ===================== figurinha "três grandes" ===================== */
@@ -1439,7 +1442,7 @@ body.lite .full{display:none}
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand"><i id="dot" class="off"></i>COURTSIDE<span class="lgname" id="leagueName">—</span></div>
+    <div class="brand">courtside<i id="dot" class="off" title="Ponto pulsando: tem jogo ao vivo agora"></i><span class="lgname" id="leagueName">—</span></div>
     <nav class="tabs2" id="tabs"></nav>
     <div class="sp"></div>
     <div class="days" id="days"></div>
@@ -4291,6 +4294,9 @@ $('#fSave').onclick=async()=>{
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado).
    Itens com full:true falam de abas que o site divulgado ainda não tem: só aparecem no PC e na versão de teste. */
 const RELEASES=[
+  {id:'2026-11-29.3',data:'29 de novembro de 2026',itens:[
+    {ic:'estrela',t:'Logo nova',d:'O Courtside ganhou cara própria: um "c" com um ponto laranja, que aparece na aba do navegador, na tela inicial do celular e no topo do app. O ponto pulsa quando tem jogo rolando.'},
+  ]},
   {id:'2026-11-29.2',data:'29 de novembro de 2026',itens:[
     {ic:'troca',t:'Aba Mercado liberada',d:'Veja os livres e os jogadores dos outros times que mais ajudariam o seu, com as categorias que melhoram e as que pioram. Dá pra montar uma troca e comparar quem sai e quem chega.'},
     {ic:'tabela',t:'Aba Análise liberada',d:'Sua temporada, todos os times em todas as categorias da semana com a sua posição em cada uma, e o relatório do seu adversário.'},
