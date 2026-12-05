@@ -2615,7 +2615,7 @@ function parseKonaAvg(j){
     // últimos jogos (a extensão 1.6 traz os 5 mais recentes; a 1.5 trazia 2)
     const games=st.filter(s=>s.statSourceId===0&&s.statSplitTypeId===5&&s.scoringPeriodId&&s.stats).sort((a,b)=>b.scoringPeriodId-a.scoringPeriodId).map(s=>({sp:s.scoringPeriodId,st:s.stats}));
     out[pl.id||x.id]={avg:use.averageStats,gp:+(use.stats?.['42']||0),src:act?'temporada':'projeção',l7:rec('01'),l15:rec('02'),games,
-      name:pl.fullName,pro:PRO[pl.proTeamId]||'',pos:POS[pl.defaultPositionId]||'',elig:pl.eligibleSlots||[],inj:pl.injuryStatus,own:pl.ownership?.percentOwned||0,status:x.status,team:x.onTeamId||0};}
+      name:pl.fullName,pro:PRO[pl.proTeamId]||'',pos:POS[pl.defaultPositionId]||'',elig:pl.eligibleSlots||[],inj:pl.injuryStatus,own:pl.ownership?.percentOwned||0,status:x.status,team:x.onTeamId||0,wpd:x.waiverProcessDate||0};}
   return out;
 }
 async function loadExtra(force){
@@ -3217,30 +3217,39 @@ function acqInfo(m){
    - esta semana (faWeek): quanto sobe a chance de vencer o confronto atual, pela simulação da projeção com os jogos que faltam;
    - temporada (marketScan, mais abaixo): quanto sobe a sua chance média de vencer um confronto contra os outros times.
    Quem sai: na semana, os 5 de menor valor nas 9 categorias (lesionados primeiro), pra não sugerir soltar alguém bom só
-   porque ele não joga mais nesta semana. Quem está em WAIVERS só chega no dia seguinte: as waivers da liga processam todo
-   dia de madrugada (entre 05h e 06h de Brasília, conferido nas transações em 5/12/2026) e o jogador entra no dia do fantasy
-   em que a waiver processou. */
+   porque ele não joga mais nesta semana. Quem está em WAIVERS só chega quando a waiver dele processa: as waivers da liga
+   processam de madrugada (entre 05h e 06h de Brasília, conferido nas transações em 5/12/2026), o jogador entra no dia do
+   fantasy em que processou, e quem foi solto há menos de 24 h espera uma madrugada a mais (waiverProcessDate de cada um). */
 const FA_WK_N=800;  // sorteios por troca testada (a mesma semente nos dois lados: a diferença sai com pouco ruído)
+// primeiro dia do fantasy em que um livre pode jogar: hoje (livre comum) ou o dia em que a waiver dele processa
+// (waiverProcessDate da ESPN, por volta das 05h de Brasília: jogador solto há menos de 24 h espera uma madrugada a mais)
+function faArrive(p,m){
+  if(p.status!=='WAIVERS')return m.spToday;
+  const a=S.spAnchor;if(!p.wpd||!a)return m.spToday+1;
+  const ds=new Date(p.wpd).toLocaleDateString('en-CA',{timeZone:'America/New_York'});
+  return Math.max(m.spToday+1,a.sp+Math.round((Date.parse(ds+'T12:00:00Z')-Date.parse(a.date+'T12:00:00Z'))/864e5));
+}
+const faArrLab=(sp,m)=>sp<=m.spToday?'hoje':sp===m.spToday+1?'amanhã':m.days.includes(sp)?dayLabel(sp):'na semana que vem';
 function faWeek(m){
   const H=mySide(m);if(!H||m.sp!==m.spToday||!S.fa||!S.fa.length||!Object.keys(S.avg).length)return null;
   const O=H===m.home?m.away:m.home;
   const pk=JSON.stringify(S.plan||{});
   if(S.faWk&&S.faWk.m===m&&S.faWk.fa===S.fa&&S.faWk.at===S.extraAt&&S.faWk.pk===pk)return S.faWk.res;
   const base=projectionFor(H,O,m,{n:FA_WK_N});if(!base){S.faWk=null;return null}
-  const futureSets=m.days.filter(d=>d>m.spToday).map(d=>S.sched[dateForSp(d)]).filter(Boolean);
+  const future=m.days.filter(d=>d>m.spToday).map(d=>({d,s:S.sched[dateForSp(d)]})).filter(x=>x.s);
   const todayPre=new Set(m.games.filter(g=>g.state==='pre').flatMap(g=>[g.home,g.away]));
-  // limite diário de movimentações já usado hoje: ninguém entra hoje, só amanhã (igual à waiver)
+  // limite diário de movimentações já usado hoje: ninguém entra hoje, só amanhã; quem está em waiver, no dia em que ela processa
   const q=acqInfo(m),blocked=!!(q&&q.lim>0&&q.perDay&&q.today>=q.lim);
-  const late=p=>blocked||p.status==='WAIVERS';
-  const gl=p=>(todayPre.has(p.pro)&&!late(p)?1:0)+futureSets.filter(s=>s.has(p.pro)).length;
+  const arr=p=>Math.max(faArrive(p,m),blocked?m.spToday+1:m.spToday);
+  const gl=p=>{const a=arr(p);return (a<=m.spToday&&todayPre.has(p.pro)?1:0)+future.filter(x=>x.d>=a&&x.s.has(p.pro)).length};
   const gState=pro=>{const g=m.games.find(x=>x.home===pro||x.away===pro);return g?g.state:'off'};
   // candidatos: os 12 com mais valor esperado na semana (valor nas 9 categorias × jogos que faltam)
   const cand=S.fa.filter(p=>!isOutP(p)&&p.avg).map(p=>({p,g:gl(p)})).filter(x=>x.g>0)
     .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,12);
   const drops=H.players.filter(p=>p.slotId!==13).map(p=>({p,v:isOutP(p)?-1e4:pval(p)})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
   const rows=[];
-  for(const {p:f,g} of cand){const ad={...f,games:g};
-    const fa={id:f.id,name:f.name,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:late(f)?m.spToday+1:null};
+  for(const {p:f,g} of cand){const a=arr(f),ad={...f,games:g,arr:a};
+    const fa={id:f.id,name:f.name,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:a>m.spToday?a:null};
     for(const dr of drops){const sim={...H,players:H.players.filter(p=>p.id!==dr.id).concat(fa)};const pj=projectionFor(sim,O,m,{n:FA_WK_N});if(pj)rows.push({ad,dr,pj,d:pj.pWeek-base.pWeek})}}
   rows.sort((a,b)=>b.d-a.d||pval(a.dr)-pval(b.dr));
   // uma troca por livre: a de maior ganho; se outras dispensas dão quase o mesmo na semana (quem sai não joga mais), solta quem vale menos na temporada
@@ -3905,14 +3914,14 @@ function mktListHTML(m){
   // temporada: linha de livre (dentro do grupo de quem sai) e de troca
   const ssRow=(x,grp)=>{const w=x.kind==='fa'?wkOf[x.p.id+'|'+x.give[0].id]:null;
     return row(x,{grp,g:x.wg,lab:'chance de vencer',tip:mktGainTxt(w0+x.wg,w0,nOpp,1),tfc:mktTop4(r.X.catD(x.nMe,x.T,x.nT)),
-      sub:x.kind==='tr'?`dê <b>${esc(mktShort(x.give[0].name))}</b>`:w?`nesta semana <b>${pc(w.d)}</b>`:x.p.status==='WAIVERS'?'chega amanhã (waiver)':'',
+      sub:x.kind==='tr'?`dê <b>${esc(mktShort(x.give[0].name))}</b>`:w?`nesta semana <b>${pc(w.d)}</b>`:x.p.status==='WAIVERS'?`chega ${faArrLab(faArrive(x.p,m),m)} (waiver)`:'',
       em:x.kind==='tr'?(x.dT>=0&&x.fair>=0?'boa pros dois':''):worth(x.p,w?.d,x.wg,x.give[0])})};
   // semana: as categorias que mais mudam contra o adversário
   const wkTfc=x=>{const b=wk.base.prob,d=m.catIds.filter(id=>x.pj.prob[id]!=null&&b[id]!=null).map(id=>[x.pj.prob[id]-b[id],id]);
     return mktTop4({ups:d.filter(z=>z[0]>.02).sort((a,b2)=>b2[0]-a[0]).slice(0,2).map(z=>z[1]),dns:d.filter(z=>z[0]<-.02).sort((a,b2)=>a[0]-b2[0]).slice(0,2).map(z=>z[1]).reverse()})};
   const wkRow=x=>{const ss=ssOf[x.ad.id+'|'+x.dr.id],p1=wk.base.pWeek+x.d;
     return row({kind:'fa',T:null,p:x.ad,give:[x.dr]},{grp:1,g:x.d,lab:'nesta semana',tfc:wkTfc(x),em:worth(x.ad,x.d,ss?.wg,x.dr),
-      tip:`Sua chance de vencer esta semana: ${pct0(wk.base.pWeek)} → ${pct0(p1)} · ${x.ad.games} jogo${x.ad.games===1?'':'s'} até domingo${x.ad.status==='WAIVERS'?' (waiver: chega amanhã)':wk.blocked?' (a movimentação de hoje já foi: chega amanhã)':''}`,
+      tip:`Sua chance de vencer esta semana: ${pct0(wk.base.pWeek)} → ${pct0(p1)} · ${x.ad.games} jogo${x.ad.games===1?'':'s'} até domingo${x.ad.status==='WAIVERS'?` (waiver: chega ${faArrLab(x.ad.arr,m)})`:wk.blocked?' (a movimentação de hoje já foi: chega amanhã)':''}`,
       sub:`${x.ad.games} jogo${x.ad.games===1?'':'s'}${ss?` · temporada <b>${pc(ss.wg)}</b>`:''}`})};
   // livres agrupados por quem sai (antes quase toda linha dizia "solte o mesmo jogador"): cada livre aparece uma vez,
   // no grupo da dispensa que mais ajuda; até 5 grupos, até 8 livres em cada
@@ -3924,7 +3933,7 @@ function mktListHTML(m){
   else{if(S.mkt.f!=='tr')rows+=groups(r.list.filter(x=>x.kind==='fa'),x=>x.give[0],x=>x.wg,x=>ssRow(x,1));
     if(S.mkt.f!=='fa'){const tr=r.list.filter(x=>x.kind==='tr').slice(0,S.mkt.f==='tr'?40:15);if(tr.length)rows+=(S.mkt.f==='all'&&rows?'<div class="mk-grp">de outros times <small>troca 1 por 1</small></div>':'')+tr.map(x=>ssRow(x,0)).join('')}}
   const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca 1 por 1 melhora você sem piorar muito o outro time.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
-  const note=view==='week'?`O número é quanto sobe a sua chance de vencer o confronto desta semana (a mesma simulação da chance da Home, com os jogos que faltam) com o livre no lugar de quem sai. Quem está em waiver só chega amanhã: as waivers processam todo dia de madrugada. Testa os ${wk.drops.length} jogadores de menor valor do seu elenco como dispensa.`
+  const note=view==='week'?`O número é quanto sobe a sua chance de vencer o confronto desta semana (a mesma simulação da chance da Home, com os jogos que faltam) com o livre no lugar de quem sai. Quem está em waiver só joga a partir do dia em que a waiver dele processa (de madrugada; quem foi solto há menos de 24 h espera uma madrugada a mais). Testa os ${wk.drops.length} jogadores de menor valor do seu elenco como dispensa.`
     :`O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; os livres ficam agrupados por quem sai e cada grupo vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. "Nesta semana" é o mesmo livre contra o seu adversário atual. Trocas só aparecem se o outro time não sai perdendo (no valor dos jogadores e nas categorias). Clique no nome pra ver a ficha.`;
   return head+(acqNote&&S.mkt.f!=='tr'?`<small class="swnote mk-acq">${acqNote}</small>`:'')+(rows?`<div class="mk-list">${rows}</div><small class="swnote">${note}</small>`:`<div class="empty-feed">${empty}</div>`);
 }
