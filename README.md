@@ -1,6 +1,6 @@
 # Courtside
 
-Sua liga de **ESPN Fantasy Basketball** (categorias H2H) ao vivo, num visual muito melhor: placar categoria por categoria, figurinhas dos jogadores, chance de vencer a semana, chance de playoff, escalação ideal, streaming, caçador de trocas, mural de movimentações, notícias e muito mais.
+Sua liga de **ESPN Fantasy Basketball** (categorias H2H) ao vivo, num visual muito melhor: placar categoria por categoria, figurinhas dos jogadores, chance de vencer a semana, chance de playoff, corrida de MVP e de GM do ano, prêmios da semana, escalação ideal, streaming, caçador de trocas, mural de movimentações, notícias e muito mais.
 
 **Abra no navegador do PC ou do celular, cole o link da sua liga e escolha o seu time. Só isso.** Nada pra instalar, nada pra pagar.
 
@@ -19,7 +19,7 @@ Quando sai uma versão nova, quem está com o Courtside aberto vê um aviso com 
 
 ## Versão de teste
 
-No endereço principal, a **Home**, o **Ao vivo**, o **Mercado** e a **Análise** estão prontos. As outras abas (Liga e Planejamento) já aparecem, mas com o selo *work in progress* até ficarem prontas. Elas, e as novidades ainda em desenvolvimento, funcionam na versão de teste, em `…/courtside/staging/`.
+No endereço principal, todas as abas estão prontas: **Home**, **Ao vivo**, **Liga**, **Mercado**, **Planejamento** e **Análise**. As novidades ainda em desenvolvimento aparecem antes na versão de teste, em `…/courtside/staging/`, com o selo "teste" no topo.
 
 O código do app é desenvolvido no repositório [`fantasycast-plus`](https://github.com/arielbpaiva-sketch/fantasycast-plus). Aqui ficam só as cópias publicadas: `index.html` na raiz (versão divulgada), `staging/index.html` (versão de teste) e `escudos/` (escudos personalizados dos times).
 
@@ -33,6 +33,7 @@ O Courtside lê os dados direto da ESPN, sem login. Por isso a liga precisa esta
 
 - Não tem servidor: o app roda inteiro no seu navegador e conversa direto com a ESPN.
 - A liga e o time escolhidos ficam salvos só no seu aparelho.
+- As notícias da ficha do jogador são traduzidas pelo tradutor do Google (vai só o texto da notícia, nada da sua liga).
 - Nada é alterado na ESPN: os botões "na ESPN" só abrem a página certa pra você agir.
 
 ---
