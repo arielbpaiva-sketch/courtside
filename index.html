@@ -965,26 +965,26 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .dc.past{opacity:.55}.dc.past h4{flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px}.dc.past .dcg{padding:10px}.dcg{padding:12px;color:var(--dim);font-size:14px}
 .dcs{display:flex;align-items:center;gap:9px;padding:5px 10px 5px 12px;border-bottom:1px solid var(--hair);font-size:16px;min-height:52px}
 .dcs>i{font-style:normal;font-family:var(--num);font-size:12px;color:var(--dim);width:34px;flex:none}
-/* nome grande em cima; as 3 categorias em que ele mais se destaca na liga embaixo */
-.dcw{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+/* nome grande; no canto direito, as médias da temporada nas 3 categorias em que ele mais se destaca na liga (uma por linha, sem fundo) */
+.dcw{flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer}
 .dcw>b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;color:var(--tx)}
 .dcs.e .dcw{color:var(--dim);font-weight:400;font-style:italic;font-size:14px;cursor:default}
 .dcs.e{min-height:36px}.dcs.e .dcp{width:28px;height:28px;margin:0 7px;opacity:.6}
 .dcs.mv{box-shadow:inset 3px 0 0 var(--good)}.dcs.mv .dcw>b{color:var(--good)}
 .dcs .ico{color:var(--dim)}
-.dct{display:flex;flex-wrap:wrap;gap:3px;height:18px;overflow:hidden}
-.dct em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:0;line-height:18px;padding:0 4px;border-radius:4px;background:rgb(var(--ink) / 0.07);color:var(--mut);white-space:nowrap}
-.dct em small{font-family:var(--num);font-size:10px;font-weight:600;margin-left:2px;opacity:.85}
-.dct em.md{background:rgba(22,163,74,.1);color:#15803d}.dct em.hi{background:rgba(22,163,74,.2);color:#166534}
-html[data-theme="dark"] .dct em.md{background:rgba(74,222,128,.1);color:#86efac}html[data-theme="dark"] .dct em.hi{background:rgba(74,222,128,.2);color:#4ade80}
-/* cartão estreito (7 dias lado a lado no computador): a vaga vira um selo em cima da foto e os destaques, mais justos, podem quebrar em 2 linhas */
+.dct{flex:none;display:grid;grid-template-columns:auto auto;column-gap:5px;align-items:baseline;cursor:pointer;line-height:14px;white-space:nowrap}
+.dct em{display:contents;font-style:normal}
+.dct i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--dim)}
+.dct b{font-family:var(--num);font-size:12px;font-weight:600;color:var(--tx);text-align:right}
+.dct em.hi b{color:var(--good)}
+/* cartão estreito (7 dias lado a lado no computador): a vaga vira um selo em cima da foto e as médias ficam mais justas */
 @container (max-width:250px){
   .dcs{position:relative;padding-left:8px;gap:7px}
   .dcs>i{position:absolute;left:27px;bottom:2px;transform:translateX(-50%);width:auto;z-index:1;font-size:9px;line-height:12px;padding:0 3px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
   .dcs:not(.e) .dcp{width:38px;height:38px}.dcs.e .dcp{margin:0 5px}
   .dcs.e>i{bottom:auto;top:50%;transform:translate(-50%,-50%)}
-  .dct{height:auto;max-height:37px;row-gap:2px}
-  .dct em{font-size:10px;line-height:16px;padding:0 3px}.dct em small{font-size:9.5px}
+  .dcs>.dcw>b{font-size:14px}
+  .dct{column-gap:3px;line-height:12.5px}.dct i{font-size:9px}.dct b{font-size:10.5px}
 }
 .dcb{padding:7px 12px;font-size:14px;color:var(--bad);line-height:1.8}
 .dcp{flex:none;width:44px;height:44px;border-radius:50%;background:var(--inset);overflow:hidden;display:inline-block;border:1px solid var(--line)}.dcp img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}.dcn .dcp{width:30px;height:30px}
@@ -2073,7 +2073,8 @@ function plStars(m){
 // o chip mostra a média dele na temporada (FG%/FT% = acertos ÷ tentativas); a cor diz o quanto ele se destaca na liga
 const plAvgTxt=(a,id)=>{if(id===19||id===20){const [mk,at]=id===19?[13,14]:[15,16];return +a[at]?rkFmt(id,(+a[mk]||0)/(+a[at])):'–'}return rkFmt(id,+a[id]||0)};
 const plStarHTML=(p,st)=>{const t=st&&st[p.id],a=avgOf(p);if(!t||!t.length||!a)return '';
-  return `<span class="dct">${t.map(x=>{const v=plAvgTxt(a,x.id);return `<em class="${x.p>=90?'hi':x.p>=75?'md':''}" title="${esc(p.name)}: ${v} ${CAT[x.id]} por jogo na temporada (melhor que ${x.p}% dos jogadores dos times da liga)">${CAT[x.id]}<small>${v}</small></em>`}).join('')}</span>`};
+  const s=t.map(x=>({x,v:plAvgTxt(a,x.id)}));const tip=s.map(({x,v})=>`${v} ${CAT[x.id]} (melhor que ${x.p}% da liga)`).join(' · ');
+  return `<span class="dct" data-pid="${p.id}" title="${esc(p.name)}, média por jogo na temporada: ${esc(tip)}">${s.map(({x,v})=>`<em class="${x.p>=90?'hi':x.p>=75?'md':''}"><i>${CAT[x.id]}</i><b>${v}</b></em>`).join('')}</span>`};
 // um cartão: vagas na ordem da ESPN, quem joga em cada uma, vagas vazias e quem tem jogo mas fica no banco
 function dayCardHTML(o,st){
   if(o.past)return `<div class="dc past"><h4>${o.label}<small>${o.date}</small></h4><div class="dcg">já foi</div></div>`;
@@ -2082,7 +2083,7 @@ function dayCardHTML(o,st){
   const bt=(p,on)=>o.edit?`<button class="dcx" data-sp="${o.sp}" data-id="${p.id}" data-on="${on?1:0}" title="${on?'Tirar deste dia (só simula, não muda a ESPN)':'Escalar neste dia (só simula, não muda a ESPN)'}">${on?'−':'+'}</button>`:'';
   const nm=(p,t)=>`<span class="dcn">${ph(p)}<b data-pid="${p.id}"${t?` title="${esc(t)}"`:''}>${esc(shortName(p.name))}</b>${bt(p,0)}</span>`;
   return `<div class="dc ${o.today?'today':''}"><h4>${o.label}<small>${o.date} · <b>${n}</b>/${o.rows.length} jogos</small></h4>
-    ${o.rows.map(r=>`<div class="dcs ${r.p?'':'e'} ${r.mv?'mv':''}" ${r.mv?`title="Mude na ESPN: hoje ele está em ${esc(r.p.slot)}"`:''}><i>${SLOT[r.slot]}</i>${ph(r.p)}${r.p?`<span class="dcw" data-pid="${r.p.id}"><b title="${esc(r.p.name)}">${esc(shortName(r.p.name))}</b>${plStarHTML(r.p,st)}</span>${r.lock?ic('lock','sm'):bt(r.p,1)}`:'<span class="dcw">vazia</span>'}</div>`).join('')}
+    ${o.rows.map(r=>`<div class="dcs ${r.p?'':'e'} ${r.mv?'mv':''}" ${r.mv?`title="Mude na ESPN: hoje ele está em ${esc(r.p.slot)}"`:''}><i>${SLOT[r.slot]}</i>${ph(r.p)}${r.p?`<span class="dcw" data-pid="${r.p.id}"><b title="${esc(r.p.name)}">${esc(shortName(r.p.name))}</b></span>${plStarHTML(r.p,st)}${r.lock?ic('lock','sm'):bt(r.p,1)}`:'<span class="dcw">vazia</span>'}</div>`).join('')}
     ${o.over.length?`<div class="dcb">sem vaga: ${o.over.map(p=>`<span class="dcn">${ph(p)}<b data-pid="${p.id}">${esc(shortName(p.name))}</b>${bt(p,1)}</span>`).join(' ')}</div>`:''}
     ${o.bench.length?`<div class="dcb">banco com jogo: ${o.bench.map(p=>nm(p,o.today&&p.slotId<12?'Hoje ele está escalado na ESPN: tire ele de lá':'')).join(' ')}</div>`:''}
     ${o.foot||''}</div>`;
@@ -2146,8 +2147,8 @@ function planViewHTML(m){
   let sum='';
   if(!r.msg&&wk==='cur')sum=`${r.pj?`projeção <b>${r.pj.wa} × ${r.pj.wb}</b> · chance <b>${pc(r.pj.pWeek)}</b> · `:''}<b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente${r.manual?' <button class="pill btn" id="planReset" title="Desfaz as trocas que você simulou">Voltar pro automático</button>':''}`;
   if(!r.msg&&wk==='next')sum=`contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b> · jogos <b>${r.a.games}</b> × ${r.b.games}${r.pj?` · prévia <b>${r.pj.wa} × ${r.pj.wb}</b>`:''}`;
-  const tip=wk==='cur'?'O app escolhe quem joga em cada dia pelas posições e pela média da temporada. Vazia = vaga sem ninguém com jogo. Banco com jogo = tem jogo mas não cabe, então não pontua. Verde no dia de hoje = mude na ESPN. Ao lado do nome: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga (comparado com todos os jogadores dos times da liga; FG% e FT% pelo impacto, acertos acima da média × volume; TO fica de fora). Quanto mais verde, mais ele se destaca. Os botões − e + (passe o mouse no cartão) simulam trocas na mão: a projeção e a chance se recalculam e o plano fica salvo neste navegador até o fim da semana. Nada muda na ESPN.'
-    :'Escalação sugerida da semana que vem com o elenco de hoje (sem lesionados OUT/IR). Jogos e prévia: média da temporada × jogos de cada time contra o próximo adversário. Bom pra decidir quem pegar na waiver de domingo. Ao lado do nome: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga.';
+  const tip=wk==='cur'?'O app escolhe quem joga em cada dia pelas posições e pela média da temporada. Vazia = vaga sem ninguém com jogo. Banco com jogo = tem jogo mas não cabe, então não pontua. Verde no dia de hoje = mude na ESPN. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga (comparado com todos os jogadores dos times da liga; FG% e FT% pelo impacto, acertos acima da média × volume; TO fica de fora). Número verde = entre os 10% melhores da liga. Os botões − e + (passe o mouse no cartão) simulam trocas na mão: a projeção e a chance se recalculam e o plano fica salvo neste navegador até o fim da semana. Nada muda na ESPN.'
+    :'Escalação sugerida da semana que vem com o elenco de hoje (sem lesionados OUT/IR). Jogos e prévia: média da temporada × jogos de cada time contra o próximo adversário. Bom pra decidir quem pegar na waiver de domingo. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga.';
   const title=`Escalação de cada dia ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
   // celular: os cartões rolam de lado e o app redesenha a cada atualização; guarda a rolagem (na mesma semana) pra devolver no bindPanel
   const old=document.querySelector('#app .dcards');S.dcX=old&&old.dataset.wk===wk?old.scrollLeft:0;
