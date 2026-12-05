@@ -729,7 +729,7 @@ table.ana.rk td .rkv{display:block;font-size:11px;line-height:1.2;color:var(--mu
 .h-league{grid-column:1/-1;display:grid;grid-template-columns:var(--lc,1fr 1fr);gap:10px}
 .hlx{min-width:0}
 .hlx-g{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding:0 12px 12px}
-.hlt{border:1px solid var(--line);border-radius:12px;padding:4px 6px;background:var(--panel2);min-width:0}
+.hlt{border:1px solid var(--line);border-radius:12px;padding:4px 6px;background:none;min-width:0}
 .hlr{display:flex;align-items:center;gap:8px;padding:3px 4px;border-radius:7px;font-size:14px;cursor:pointer;min-width:0}
 .hlr i{font-style:normal;width:14px;flex:none;text-align:right;font-size:12px;font-weight:700;color:var(--dim);font-family:var(--num)}
 .hlr span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1165,9 +1165,9 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .tools .pill.ic{box-shadow:none;background:none;border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
 .tools .pill.ic:hover{background:rgba(15,23,42,.06)}
 /* cartões internos: branco translúcido sem blur */
-.fig,.ha,.hr,.txr,.awc,.hlt,.hc,.gp,.cc,.stm,.tfr,.bomdia{background:var(--panel2)}
+.fig,.ha,.hr,.txr,.awc,.hc,.gp,.cc,.stm,.tfr,.bomdia{background:var(--panel2)}
 .fig{border:1px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 2px 10px rgba(30,41,80,.06)}
-.ha,.hr,.txr,.hlt,.bomdia{border:1px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 1px 4px rgba(30,41,80,.05)}
+.ha,.hr,.txr,.bomdia{border:1px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 1px 4px rgba(30,41,80,.05)}
 .ha{border-left:3px solid var(--dim)}
 .ha.bad{border-left-color:var(--bad)}.ha.good,.ha.ok{border-left-color:var(--good)}
 .bomdia{border-left:3px solid var(--ta)}
@@ -1577,7 +1577,7 @@ html[data-theme="dark"] .d-strip .lm.on{border-color:rgba(255,255,255,.25);box-s
 html[data-theme="dark"] .toast,html[data-theme="dark"] .helpbox{background:rgba(17,24,39,.92);box-shadow:0 12px 34px rgba(0,0,0,.5)}
 html[data-theme="dark"] .modal{background:rgba(17,24,39,.9)}
 /* cartões internos: borda clara bem fina (no claro era branca forte) */
-html[data-theme="dark"] .fig,html[data-theme="dark"] .hr,html[data-theme="dark"] .txr,html[data-theme="dark"] .hlt,html[data-theme="dark"] .hc{border-color:rgba(255,255,255,.08);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+html[data-theme="dark"] .fig,html[data-theme="dark"] .hr,html[data-theme="dark"] .txr,html[data-theme="dark"] .hc{border-color:rgba(255,255,255,.08);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 html[data-theme="dark"] .ha,html[data-theme="dark"] .bomdia{border-top-color:rgba(255,255,255,.08);border-right-color:rgba(255,255,255,.08);border-bottom-color:rgba(255,255,255,.08);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 html[data-theme="dark"] .d-mid .trow:nth-child(1) .fig{border-top-color:var(--ta)}
 html[data-theme="dark"] .d-mid .trow:nth-child(2) .fig{border-top-color:var(--tb)}
