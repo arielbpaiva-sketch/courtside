@@ -709,14 +709,13 @@ html[data-theme="dark"] .hlt{border-color:rgba(255,255,255,.08)}
 /* ===== páginas das abas ===== */
 .page{display:grid;gap:10px;height:100%;min-height:0}
 .p-jog{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
-.p-ana{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,.8fr)}
+.p-ana{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.05fr)}
 .pcol{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
 .pg{display:flex;flex-direction:column;min-height:0}
 .pgh{margin:0;padding:12px 16px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);border-bottom:1px solid var(--line);flex:none}
 .pgb{flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
 table.ana.rk td,table.ana.rk th{font-size:14px}
 .p-ana table.ana{font-size:14px}
-.p-ana .ana-c2{grid-template-rows:auto minmax(0,1fr)}
 .pgh .cmpB{float:right;text-transform:none;letter-spacing:0;margin:-5px -6px -5px 0;font-size:14px;padding:4px 10px}
 /* ===== streaming ===== */
 /* ===== chance de playoff ===== */
@@ -883,7 +882,11 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
   .p-ana .pgb>.sea{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}.p-ana .sea>*{flex:none}
   .p-ana .sea>.abars{height:auto;flex:4 1 0;min-height:120px}.p-ana .sea>.apos{height:auto;flex:2.5 1 0;min-height:90px}
   .p-ana .sea>.afut{flex:1 0 auto;max-height:220px;grid-auto-rows:1fr}.p-ana .aft{justify-content:center}
-  .p-ana .ana-c2{grid-template-rows:minmax(0,1.25fr) minmax(0,1fr)}
+  .p-ana{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
+  .p-ana>.ana-l{grid-column:1;grid-row:1/3}.p-ana>.ana-m{grid-column:2/4;grid-row:1}.p-ana>.ana-v{grid-column:2;grid-row:2}.p-ana>.ana-rk{grid-column:3;grid-row:2}
+  /* seu time por categoria: a tabela estica pra ocupar o cartão inteiro (linhas dividem a altura) */
+  .ana-cat .pgb{overflow:hidden}.ana-cat .pgb>table.plc{flex:1 1 auto}.ana-cat table.plc td{font-size:16px}.ana-cat table.plc td.c{font-size:17px}.ana-cat .plt{height:26px}
+  .ana-cat .pln{margin-top:auto}
   .p-ana .pol{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between}
   .p-ana .pgb>.awk{flex:1 1 auto;min-height:0;display:flex}.p-ana .awt{height:100%}
 }
@@ -1190,7 +1193,10 @@ th.srt i{font-style:normal;margin-left:2px;font-size:11px}th.srt i:empty{display
 @media (min-width:1200px) and (max-height:680px){.p-ana,.p-plano{zoom:.85}}
 @media (min-width:1200px) and (max-height:620px){.p-ana,.p-plano{zoom:.78}}
 @media (min-width:1200px) and (max-height:820px){.p-plano .dcs{min-height:36px}.p-plano .dcs .dcp{width:32px;height:32px}.dcbz,.dcpr{padding-top:4px;padding-bottom:5px}}
-@container (max-width:640px){.ana-rk table.ana.rk{display:none}.ana-rk .rkm{display:block;padding:2px 12px 12px}}
+@container (max-width:760px){.ana-rk table.ana.rk{display:none}.ana-rk .rkm{display:block;padding:2px 12px 12px}}
+/* PC: o ranking fica embaixo, ao lado de "contra cada time"; os times em duas colunas (1º ao 4º na primeira) pra caber sem rolar */
+@media (min-width:1200px){@container (max-width:760px){.ana-rk .rkm{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto repeat(var(--rr,4),minmax(min-content,1fr));column-gap:16px;align-content:stretch}.ana-rk .pgb>.rkm{flex:1 1 auto}.ana-rk .rkm-r{align-self:stretch}
+  .ana-rk .rkm-c{grid-column:1/-1;grid-row:1}}}
 @media (min-width:1200px){.p-plano table.ana.rk td.tn2{font-size:17px}}
 @media (min-width:1200px) and (max-height:900px){.p-plano table.ana.rk td.tn2{font-size:15px}.p-plano table.ana.rk td{padding-top:3px;padding-bottom:3px}}
 /* tela grande: cartões e tabelas esticam pra ocupar a altura toda, sem sobrar espaço embaixo */@media (min-width:1200px){.p-plano .pgb{display:flex;flex-direction:column}.dcards{flex:1;align-items:stretch}.dc.past{align-self:start}.dcs{flex:1}  .p-plano .pgb>table{flex:1 0 auto}table.plc td.c,table.plc td.plv,table.plc td .plp{font-size:16px}}
@@ -3306,10 +3312,11 @@ function anaPageHTML(m,sec){
   const pl=planViewHTML(m);
   const aT=S.anaT||(S.anaT=memGet('fc-anaT')==='opp'?'opp':'sea'),aW=S.anaW||(S.anaW=memGet('fc-anaW')==='cat'?'cat':'wk');
   const tg=(k,o)=>`<span class="plw atg">${o.map(([v,l])=>`<button type="button" data-av="${k}:${v}" class="${S[k]===v?'on':''}" aria-pressed="${S[k]===v}">${l}</button>`).join('')}</span>`;
-  const left=sec(tg('anaT',[['sea','Sua temporada'],['opp','Adversário']]),aT==='opp'?anaOppHTML(m,po):seasonHTML(m,po));
+  const left=sec(tg('anaT',[['sea','Sua temporada'],['opp','Adversário']]),aT==='opp'?anaOppHTML(m,po):seasonHTML(m,po),'ana-l');
   const wT=tg('anaW',[['wk',m.mp===m.curMp?'Esta semana':'Semana '+m.mp],['cat','Seu time por categoria']]);
-  const mid=aW==='cat'?sec(`${wT} ${pl.catTip}`,pl.cats,'ana-cat'):sec(`${wT} ${anaWeekNote(m)}`,anaWeekHTML(m));
-  return `<div class="page p-ana">${left}<div class="pcol ana-c2">${mid}${sec('Contra cada time',anaVsHTML(m,po))}</div>${sec(pl.rankTitle,rankHTML(m),'ana-rk')}</div>`;
+  const mid=aW==='cat'?sec(`${wT} ${pl.catTip}`,pl.cats,'ana-m ana-cat'):sec(`${wT} ${anaWeekNote(m)}`,anaWeekHTML(m),'ana-m');
+  // PC: o cartão da semana ocupa a largura das colunas 2 e 3; embaixo dele, contra cada time e o ranking da liga
+  return `<div class="page p-ana">${left}${mid}${sec('Contra cada time',anaVsHTML(m,po),'ana-v')}${sec(pl.rankTitle,rankHTML(m),'ana-rk')}</div>`;
 }
 // esta semana: todos os times × todas as categorias, com os números da semana (cor = posição na liga na categoria)
 function anaWeekNote(m){
@@ -3438,7 +3445,7 @@ function rankPhoneHTML(m,rk,val,nt,oppId,teams){
   const avgR=t=>m.catIds.reduce((s,id)=>s+rk[t.id][id],0)/m.catIds.length;
   const ts=teams.slice().sort((a,b)=>k==='avg'?avgR(a)-avgR(b):rk[a.id][k]-rk[b.id][k]||avgR(a)-avgR(b));
   const chips=[['avg','média'],...m.catIds.map(id=>[String(id),CAT[id]])].map(([v,l])=>`<button data-rk="${v}" class="${String(k)===v?'on':''}">${l}</button>`).join('');
-  return `<div class="rkm"><div class="rkm-c">${chips}</div>${ts.map((t,i)=>{const pos=k==='avg'?i+1:rk[t.id][k];
+  return `<div class="rkm" style="--rr:${Math.ceil(ts.length/2)}"><div class="rkm-c">${chips}</div>${ts.map((t,i)=>{const pos=k==='avg'?i+1:rk[t.id][k];
     return `<div class="rkm-r ${t.id===m.my?'me':t.id===oppId?'op':''}" data-tid="${t.id}"><i class="rkc r${pos<=2?'top':pos>=nt-1?'bot':'mid'}">${pos}º</i>${lgHTML(t,24)}<span>${esc(t.name)}</span><b>${k==='avg'?avgR(t).toFixed(1).replace('.',',')+'º':rkFmt(+k,val[t.id][k])}</b></div>`}).join('')}</div>`;
 }
 /* ===== foto do jogador (rosto da ESPN) ===== */
