@@ -2573,8 +2573,7 @@ function standingsHTML(){
   return `<table class="stt"><tr><th>#</th><th></th><th class="tn2">Time</th><th title="Vitórias, derrotas e empates">V-D-E</th><th class="c-sq" title="Sequência atual">Seq.</th><th title="Placar da semana ${m.mp}, em categorias">Semana</th><th class="c-nx" title="Adversário da próxima semana">Próx.</th></tr>`+
     ts.map((t,i)=>{const c=cur[t.id],nx=m.teams[m.next?.[t.id]];const stk=t.r.streakLength?`${t.r.streakType==='WIN'?'V':t.r.streakType==='LOSS'?'D':'E'}${t.r.streakLength}`:'–';
       return `<tr class="${t.id===m.my?'me':''} ${i===cut-1?'cut':''}"><td>${i+1}</td><td>${lgHTML(t,22)}</td><td class="tn2" data-tid="${t.id}" title="${esc(t.name)}">${esc(t.name)}${t.id===m.my?' <em>você</em>':''}</td><td>${t.r.wins||0}-${t.r.losses||0}-${t.r.ties||0}</td><td class="c-sq">${stk}</td>
-        <td>${c?`<b class="${c.me>c.op?'w':''}">${c.me}</b> × ${c.op}`:'–'}</td><td class="c-nx">${nx?`<span class="nx" data-tid="${nx.id}" title="Próxima semana: ${esc(nx.name)}">${lgHTML(nx,20)}</span>`:'–'}</td></tr>`}).join('')+'</table>'+
-    `<small class="swnote">Linha tracejada = corte dos playoffs (${cut} times).</small>`;
+        <td>${c?`<b class="${c.me>c.op?'w':''}">${c.me}</b> × ${c.op}`:'–'}</td><td class="c-nx">${nx?`<span class="nx" data-tid="${nx.id}" title="Próxima semana: ${esc(nx.name)}">${lgHTML(nx,20)}</span>`:'–'}</td></tr>`}).join('')+'</table>';
 }
 // chance de playoff: um time por linha, do mais pro menos provável (simulação do resto da temporada regular)
 function playoffHTML(){
@@ -2585,8 +2584,7 @@ function playoffHTML(){
   return `<table class="stt"><tr><th></th><th class="tn2">Time</th><th title="Chance de terminar entre os ${po.n} primeiros">Playoffs</th><th class="num" title="Vitórias projetadas no fim da temporada regular">Proj.</th><th class="num c-1o" title="Chance de terminar em 1º">1º</th></tr>`+
     ts.map(t=>{const q=po.teams[t.id];
       return `<tr class="${t.id===m.my?'me':''}"><td>${lgHTML(t,22)}</td><td class="tn2" data-tid="${t.id}" title="${esc(t.name)} · posição média no fim ${q.seed.toFixed(1).replace('.',',')}º">${esc(t.name)}</td>
-        <td><span class="pob"><i style="width:${Math.round(q.p*100)}%"></i><b>${pc(q.p)}</b></span></td><td class="num">${q.wins.toFixed(1).replace('.',',')}</td><td class="num c-1o">${pc(q.top)}</td></tr>`}).join('')+'</table>'+
-    `<small class="swnote">${po.N.toLocaleString('pt-BR')} simulações das ${po.left} semanas que faltam, pela força dos elencos. Passam ${po.n}.</small>`;
+        <td><span class="pob"><i style="width:${Math.round(q.p*100)}%"></i><b>${pc(q.p)}</b></span></td><td class="num">${q.wins.toFixed(1).replace('.',',')}</td><td class="num c-1o">${pc(q.top)}</td></tr>`}).join('')+'</table>';
 }
 
 /* ===== corridas de MVP e de GM do ano (aba Liga) =====
