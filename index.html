@@ -5170,10 +5170,14 @@ addEventListener('scroll',()=>document.body.classList.toggle('scrolled',scrollY>
 // com toque longo no celular e no foco do teclado. O texto continua vindo do title de cada elemento.
 var TIP=document.createElement('div');TIP.id='tip';TIP.setAttribute('role','tooltip');document.body.appendChild(TIP);
 var tipEl=null,tipT=0,tipLong=0;
+// sem balão: nome e detalhes de time/jogador (células e linhas de tabela, figurinhas, avatares, prêmios, siglas dos times).
+// Ficam só os que explicam botões, siglas, colunas e selos.
+const NOTIP='td,.bt,.mk-tm,.mk-av,.awi,.aft,.avs:not(.hd),.hmv-pf,.awtt th';
+const noTip=t=>t.matches('tr')||!!t.closest(NOTIP)||(!!t.closest('[data-pid],[data-tid]')&&!t.closest('.chip,.st3,em'));
 function tipTake(n){const t=n?.closest?.('[title],[data-tip]');if(!t||t.closest('#tip'))return null;
   if(t.hasAttribute('title')){const v=t.getAttribute('title');t.removeAttribute('title');if(!v)return null;t.dataset.tip=v;
     if(!t.hasAttribute('aria-label')&&!t.textContent.trim())t.setAttribute('aria-label',v)}
-  return t.dataset.tip?t:null}
+  return t.dataset.tip&&!noTip(t)?t:null}
 function tipShow(el){const v=el.dataset.tip;if(!v)return;
   TIP.textContent=v.length>70?v.split(' · ').join('\n'):v;tipEl=el;TIP.classList.add('on');
   const r=el.getBoundingClientRect(),w=TIP.offsetWidth,h=TIP.offsetHeight;
