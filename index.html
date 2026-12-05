@@ -2190,10 +2190,12 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{co
   .dcnav::-webkit-scrollbar{display:none}
   .dcnav .day{flex:1 0 auto;min-width:44px;padding:6px 8px;cursor:pointer;font-family:inherit}
   .dcnav .day small{font-family:var(--num);text-transform:none}
-  /* Planejamento, cartões do dia: só a foto, sem a vaga em cima dela; nas vagas vazias a sigla fica dentro do círculo */
+  /* Planejamento, cartões do dia: só a foto, sem a vaga em cima dela; vaga vazia = etiqueta tracejada com a sigla, no lugar da foto */
   .dcs:not(.e)>i{display:none}
   .dcs{position:relative}
-  .dcs.e>i{position:absolute;left:24px;top:50%;transform:translate(-50%,-50%);width:auto;z-index:1;font-size:10px;text-align:center}
+  .dcs.e>i{position:static;transform:none;flex:none;width:42px;height:26px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;border:1.5px dashed var(--line);border-radius:999px;background:none;font:700 11px/1 var(--ui);letter-spacing:.03em;color:var(--dim);z-index:auto}
+  .dcs.e .dcp{display:none}
+  .dcs.e{gap:8px}
   /* Planejamento, seu time por categoria: lista própria do celular no lugar da tabela */
   table.plc{display:none}
   .plcm{display:block;padding:6px 12px 2px}
