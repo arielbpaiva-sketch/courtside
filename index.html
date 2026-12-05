@@ -3076,6 +3076,10 @@ function catProbs(a,b,m){
 /* ---- calendário dos playoffs: quantos jogos cada jogador tem em cada rodada (os confrontos dos playoffs valem 2 semanas) ----
    Rodadas: m.po.rounds (normalize). Jogos: tabela da ESPN Fantasy da temporada toda (S.proG, guardada no loadSpAnchor) */
 const PO_TIP='Quantos jogos cada jogador tem em cada rodada dos playoffs (cada confronto vale 2 semanas), pela tabela de jogos da ESPN Fantasy. Verde = acima da média dos times da NBA na rodada; vermelho = abaixo. Outros times: os 30 melhores jogadores dos outros elencos pela média da temporada nas categorias da liga, bons alvos de troca. #n = posição do jogador entre todos os elencos da liga, pela mesma conta. Clique no título de uma coluna pra ordenar.';
+// botões Esta semana / Próxima / Playoffs no título do Planejamento
+const planTogHTML=(m,wk)=>`<span class="plw"><button data-w="cur" class="${wk==='cur'?'on':''}">Esta semana</button>${m.next?.[m.my]?`<button data-w="next" class="${wk==='next'?'on':''}">Próxima</button>`:''}${m.po?.rounds?.length?`<button data-w="po" class="${wk==='po'?'on':''}">Playoffs</button>`:''}</span>`;
+// título no modo Playoffs (o resumo das rodadas vem do último poCalHTML, que roda logo antes dentro do planViewHTML)
+const poHeadHTML=m=>`Calendário dos playoffs ${tipI(PO_TIP)} ${planTogHTML(m,'po')}${S.proG&&S.poSum?`<span class="plsm">${S.poSum}</span>`:''}`;
 const poGames=(pro,r)=>{const s=S.proG?.[pro];if(!s)return 0;let n=0;for(let d=r.a;d<=r.b;d++)if(s.has(d))n++;return n};
 // nível de cada jogador dos elencos da liga: soma dos desvios (z) da média da temporada em cada categoria da liga
 // (FG% e FT% pelo impacto, acertos acima da média da liga × volume, como nos destaques; em TO, menos é melhor). Serve pra ordenar alvos de troca
@@ -3124,11 +3128,12 @@ function poCalHTML(m){
     return `<tr><td>${proLogo(p)}</td><td class="tn2">${esc(p)}</td>${g.map((v,i)=>`<td class="num"><span class="plp ${cls(v,avg[i],1)}">${v}</span></td>`).join('')}<td class="num"><span class="plp ${cls(n,avgT,1.5)}">${n}</span></td></tr>`}).join('')}</table>`;
   const seg=`<span class="plw"><button data-pos="me" class="${side==='me'?'on':''}">Seu time</button><button data-pos="opp" class="${side==='opp'?'on':''}">Outros times</button></span>`;
   const sum=`${seg}${R.map((r,i)=>`<span class="plnw">${nm[i]} <b>${rng(r)}</b></span>`).join(' · ')}`;
+  S.poSum=sum;
   return {sum,body:`<div class="pcw"><div>${table}${foot}</div>${byT.length>=10?nba:''}</div>`};
 }
 function planViewHTML(m){
   const wk=planWeek(m);const r=wk==='next'?planNext(m):wk==='po'?poCalHTML(m):planCur(m);const pc=x=>Math.round(x*100)+'%';
-  const tog=`<span class="plw"><button data-w="cur" class="${wk==='cur'?'on':''}">Esta semana</button>${m.next?.[m.my]?`<button data-w="next" class="${wk==='next'?'on':''}">Próxima</button>`:''}${m.po?.rounds?.length?`<button data-w="po" class="${wk==='po'?'on':''}">Playoffs</button>`:''}</span>`;
+  const tog=planTogHTML(m,wk);
   let sum='';
   if(!r.msg&&wk==='cur')sum=`${r.pj?`<span class="plnw">projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span> · <span class="plnw">chance <b>${pc(r.pj.pWeek)}</b></span> · `:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span>${r.manual?' <button class="pill btn" id="planReset" title="Desfaz as trocas que você simulou">Voltar pro automático</button>':''}`;
   if(!r.msg&&wk==='next')sum=`contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b> · <span class="plnw">jogos <b>${r.a.games}</b> × ${r.b.games}</span>${r.pj?` · <span class="plnw">prévia <b>${r.pj.wa} × ${r.pj.wb}</b></span>`:''}`;
@@ -3176,9 +3181,7 @@ function planViewHTML(m){
       <div class="pln"><span>◂ abaixo da média</span><span><span class="pln-d">escudos = outros times</span><span class="pln-m">pontos = outros times · escudo = adversário</span></span><span>acima ▸</span></div>`}
   const catTitle=`Seu time por categoria ${tipI('Força na liga: a barra sai do meio (a média dos times) e vai pra direita quando você está acima da média na categoria e pra esquerda quando está abaixo; os pontos são os outros times. Verde = entre os 2 melhores, vermelho = entre os 2 piores. Posição e número por semana: os mesmos do ranking, pela média do total da semana nas semanas já encerradas (o time inteiro, IR incluído). 1º é o melhor; em TO, menos é melhor. Última coluna (logo do adversário): chance de vencer a categoria contra ele, pela projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
   const rankTitle=`Ranking da liga por categoria ${tipI('O que cada time já fez na temporada: o número é a média do total da semana em cada categoria, nas semanas já encerradas (conta o time inteiro, inclusive quem foi pro IR depois). Em FG% e FT%, é a porcentagem de todas as semanas somadas. A posição segue esse número (em TO, menos é melhor), e a média é a posição média do time nas categorias. Clique no título de uma coluna pra ordenar por ela (clique de novo pra inverter). Laranja = você, azul = seu adversário desta semana.')}`;
-  // botão Playoffs: título próprio (a escalação de cada dia não aparece)
-  const poTitle=wk==='po'?`Calendário dos playoffs ${tipI(PO_TIP)} ${tog}${r.msg?'':`<span class="plsm">${r.sum}</span>`}`:'';
-  return {title:poTitle||title,body,catTitle,cats,rankTitle};
+  return {title,body,catTitle,cats,rankTitle};
 }
 function bindPanel(root){
   const f=root||$('#feed');if(!f)return;
@@ -4151,7 +4154,7 @@ function pageHTML(v,m){
   const sec=(t,body,cls)=>`<section class="pg frame37 ${cls||''}"><h3 class="pgh">${t}</h3><div class="pgb">${body}</div></section>`;
   if(v==='liga')return `<div class="page p-liga">${sec(`Classificação <button class="pill btn cmpB" id="awOpen" type="button">${ic('trophy')} Prêmios<span class="awl">da semana ${m.mp}</span><span class="aws">· S${m.mp}</span></button>`,standingsHTML(),'lg-st')}${sec('Chance de playoff',playoffHTML(),'lg-po')}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
   if(v==='jog')return `<div class="page p-jog">${sec('Mercado · quem melhoraria seu time',mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
-  if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(pl.title,pl.body,'pl-days')}<div class="pl-bot">${sec(pl.catTitle,pl.cats)}${sec(pl.rankTitle,rankHTML(m))}</div></div>`}
+  if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(planWeek(m)==='po'?poHeadHTML(m):pl.title,pl.body,'pl-days')}<div class="pl-bot">${sec(pl.catTitle,pl.cats)}${sec(pl.rankTitle,rankHTML(m))}</div></div>`}
   if(v==='ana')return anaPageHTML(m,sec);
   return '';
 }
