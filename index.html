@@ -1770,29 +1770,7 @@ html[data-theme="dark"] .rkc.rbot,html[data-theme="dark"] .chip.tr.cold{color:#f
 html[data-theme="dark"] .rkc.rbot{background:rgba(248,113,113,.12)}
 html[data-theme="dark"] .lalert{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35)}
 html[data-theme="dark"] .hc.w{border-color:rgb(var(--ta-rgb) / .3)}html[data-theme="dark"] .hc.l{border-color:rgb(var(--tb-rgb) / .3)}
-/* site divulgado: só Home, Ao vivo, Mercado e Análise (os atalhos das outras abas somem da ajuda) · selo da versão de teste */
-body.lite .full{display:none}
-/* abas que ainda não estão prontas no site divulgado: aparecem borradas com o selo "work in progress" */
-.tab.soon{position:relative}
-.tab.soon::after{content:'';position:absolute;top:4px;right:3px;width:5px;height:5px;border-radius:50%;background:var(--warn)}
-.wip{position:relative;height:100%;min-height:440px;max-height:max(440px,calc(100vh - 130px));overflow:hidden;border-radius:8px}
-.wip-c{height:100%;filter:blur(10px) saturate(.5);opacity:.5;pointer-events:none;user-select:none}
-.wsk{display:grid;gap:10px;height:100%}
-.wsk-p{border:1px solid var(--line);border-radius:8px;padding:14px;overflow:hidden}
-.wsk-p i{display:block;background:var(--mut);opacity:.35;border-radius:4px}
-.wsk-h{height:14px;margin-bottom:16px}
-.wsk-r{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
-.wsk-r span{flex:1;display:flex;flex-direction:column;gap:6px}
-.wsk-r span i{height:9px}
-.wsk-p .wsk-o{width:30px;height:30px;border-radius:50%;flex:none}
-.wsk-p .wsk-n{width:34px;height:14px;flex:none}
-@media (max-width:760px){.wsk{grid-template-columns:1fr!important}.wsk-p:nth-child(n+2){display:none}}
-.wip-o{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
-.wip-card{position:relative;overflow:hidden;max-width:380px;width:100%;padding:34px 24px 22px;text-align:center;background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 40px rgb(0 0 0 / .18)}
-.wip-tape{position:absolute;top:0;left:0;right:0;height:10px;background:repeating-linear-gradient(-45deg,var(--warn) 0 12px,#111 12px 24px)}
-.wip-card b{display:block;font-size:22px;letter-spacing:-.01em;margin-bottom:8px}
-.wip-card p{margin:0 0 10px;font-size:15px;line-height:1.5}
-.wip-card small{color:var(--mut);font-size:13px}
+/* selo da versão de teste */
 .stg{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--ta);border-radius:5px;padding:2px 6px;margin-left:2px}
 /* abaixo de 1200px vale o layout de celular / tela média (sem rolar de lado) */
 @media (min-width:1200px){body{min-width:1200px}}
@@ -2206,8 +2184,8 @@ html.rm #btnRefresh.busy svg,html.rm .hshr.busy .ico,html.rm .ptr.vai svg,html.r
 <!-- atalhos -->
 <div class="helpbox" id="help">
   <b>Atalhos de teclado</b>
-  <div><kbd>H</kbd> Home · <kbd>K</kbd> Ao vivo<span class="full"> · <kbd>C</kbd> Liga</span></div>
-  <div><kbd>M</kbd> Mercado<span class="full"> · <kbd>P</kbd> Planejamento</span> · <kbd>A</kbd> Análise</div>
+  <div><kbd>H</kbd> Home · <kbd>K</kbd> Ao vivo · <kbd>C</kbd> Liga</div>
+  <div><kbd>M</kbd> Mercado · <kbd>P</kbd> Planejamento · <kbd>A</kbd> Análise</div>
   <div><kbd>1</kbd>–<kbd>4</kbd> trocar de confronto (Ao vivo)</div>
   <div><kbd>B</kbd> ver banco / titulares</div>
   <div><kbd>←</kbd> <kbd>→</kbd> dia anterior / seguinte · <kbd>[</kbd> <kbd>]</kbd> semana</div>
@@ -4020,22 +3998,10 @@ function lineSVG(pts,w,h,mini){
 /* ===== HOME (mockup): o que você precisa saber e fazer hoje ===== */
 // [chave, nome, tecla, ícone] — o ícone só aparece no celular, no lugar do nome
 const VIEWS=[['home','Home','H','ball'],['cast','Ao vivo','K','tv'],['liga','Liga','C','listNum'],['jog','Mercado','M','userPlus'],['plano','Planejamento','P','clipboard'],['ana','Análise','A','trend']];
-// todas as abas aparecem; no site divulgado só Home, Ao vivo, Mercado e Análise funcionam, as outras abrem borradas com o selo "work in progress"
-// (a versão de teste, staging, e a do PC funcionam inteiras)
+// todas as abas funcionam em todo lugar (site divulgado, versão de teste e PC)
 const viewsOn=()=>VIEWS;
 const viewOk=v=>viewsOn().some(([k])=>k===v);
-const PUB=['home','cast','jog','ana'];   // abas liberadas no site divulgado
-const isSoon=v=>!FULL&&!PUB.includes(v);
-function tabsHTML(){return viewsOn().map(([k,l,key,icn])=>`<button class="tab ${S.view===k?'on':''} ${isSoon(k)?'soon':''}" data-v="${k}" aria-label="${l}" title="${isSoon(k)?l+': em breve':l+' (tecla '+key+')'}">${ic(icn,'tabi')}<span class="tabl">${l}</span><span class="tabsh">${k==='plano'?'Plano':l}</span></button>`).join('')}
-// prévia borrada de uma aba que ainda não está pronta no site divulgado.
-// Por baixo do selo vai só um esqueleto falso (blocos cinza), nunca os dados de verdade: nada pra ler nem no inspecionar
-function wipSkel(v){
-  const cols={liga:[9,7],jog:[8,8,6],plano:[7,9,5],ana:[6,8]}[v]||[8,8];let n=0;
-  const w=()=>[62,48,74,55,68,40,58,70][n++%8];
-  const row=()=>`<div class="wsk-r"><i class="wsk-o"></i><span><i style="width:${w()}%"></i><i style="width:${w()-25}%"></i></span><i class="wsk-n"></i></div>`;
-  return `<div class="wsk" style="grid-template-columns:repeat(${cols.length},minmax(0,1fr))">${cols.map(k=>`<div class="wsk-p"><i class="wsk-h" style="width:${w()-20}%"></i>${Array.from({length:k},row).join('')}</div>`).join('')}</div>`}
-function wipHTML(v){const l=(VIEWS.find(([k])=>k===v)||[])[1]||'';
-  return `<div class="wip"><div class="wip-c" aria-hidden="true" inert>${wipSkel(v)}</div><div class="wip-o"><div class="wip-card" role="status"><div class="wip-tape"></div><b>Work in progress</b><p>A aba <strong>${l}</strong> está sendo construída e chega em breve no Courtside.</p><small>Enquanto isso, acompanhe tudo na Home, no Ao vivo, no Mercado e na Análise.</small></div></div></div>`}
+function tabsHTML(){return viewsOn().map(([k,l,key,icn])=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}" aria-label="${l}" title="${l} (tecla ${key})">${ic(icn,'tabi')}<span class="tabl">${l}</span><span class="tabsh">${k==='plano'?'Plano':l}</span></button>`).join('')}
 function setView(v,fromPop){
   if(!viewOk(v))return;
   // aba no endereço (o "voltar" do celular volta pra aba anterior) e lembrada pra próxima vez
@@ -4169,7 +4135,7 @@ function homeTxHTML(m){
   if(!S.tx)return WEB?sklRows(4):`<div class="empty-feed">${WEB?'':'As movimentações chegam pela extensão e atualizam a cada 2 minutos.'}</div>`;
   if(!S.tx.length)return '<div class="empty-feed">Nenhuma movimentação nos últimos 7 dias.</div>';
   // celular: a mesma lista compacta da aba Liga (os cartões com foto e tabela de 9 colunas ficavam apertados)
-  if(matchMedia('(max-width:820px)').matches)return `<div class="h-txc">${txHTML(S.tx.slice(0,6),true)}</div>`+(isSoon('liga')?'':`<button class="hmv-all" type="button">ver todas as ${S.tx.length} na aba Liga</button>`);
+  if(matchMedia('(max-width:820px)').matches)return `<div class="h-txc">${txHTML(S.tx.slice(0,6),true)}</div>`+`<button class="hmv-all" type="button">ver todas as ${S.tx.length} na aba Liga</button>`;
   const gd=new Set(goodDrops().map(d=>d.pid));
   // cada jogador: foto grande (anel verde = entrou, vermelho = saiu, azul = troca), com o nome e o time da NBA embaixo
   const card=(pid,c,note)=>{const k=S.txP[pid];const nm=txName(pid);const ini=nm.split(/\s+/).map(w=>w[0]).slice(0,2).join('');
@@ -4214,13 +4180,12 @@ function homeTxHTML(m){
       logos=tm?`<span data-tid="${tm.id}">${lgHTML(tm,40)}</span>`:'';
       tb=statT([{l:'entrou',s:'+',c:'in',v:adds.length?sumA(adds.map(i=>i.pid)):null},{l:'saiu',s:'−',c:'out',v:drops.length?sumA(drops.map(i=>i.pid)):null}],true)}
     return `<div class="hmv ${mine?'me':''} ${S.since&&t.date>S.since.t?'nv':''}"><div class="hmv-h"><span class="hmv-k k-${k}">${lab}${t.bid?' · $'+t.bid:''}</span>${who}<small>${ago(t.date)}</small></div><div class="hmv-ps">${pics.join('')}</div><span class="hmv-lg ${trade?'two':''}">${logos}</span>${tb}</div>`}).join('');
-  // no site divulgado a aba Liga ainda é "em breve": lá o botão não aparece
   const n=Math.min(12,S.tx.length);
-  return `<div class="hmv-list ${S.open.mv?'all':''}">${rows}</div>${n>MV_PHONE?`<button class="mvmore" type="button">${S.open.mv?'mostrar menos':'ver mais '+(n-MV_PHONE)+' movimentações'}</button>`:''}`+(isSoon('liga')?'':`<button class="hmv-all" type="button">ver o mural completo na aba Liga</button>`);
+  return `<div class="hmv-list ${S.open.mv?'all':''}">${rows}</div>${n>MV_PHONE?`<button class="mvmore" type="button">${S.open.mv?'mostrar menos':'ver mais '+(n-MV_PHONE)+' movimentações'}</button>`:''}`+`<button class="hmv-all" type="button">ver o mural completo na aba Liga</button>`;
 }
 // celular: 5 movimentações à vista e o resto no botão (no computador aparecem todas, com rolagem)
 const MV_PHONE=5;
-document.addEventListener('click',e=>{if(!e.target.closest)return;const b=e.target.closest('.hmv-all');if(b&&!isSoon('liga')){setView('liga');return}
+document.addEventListener('click',e=>{if(!e.target.closest)return;const b=e.target.closest('.hmv-all');if(b){setView('liga');return}
   const mm=e.target.closest('.mvmore');if(mm){S.open.mv=!S.open.mv;const l=mm.previousElementSibling;l?.classList.toggle('all',S.open.mv);mm.textContent=S.open.mv?'mostrar menos':`ver mais ${(l?l.children.length:0)-MV_PHONE} movimentações`;if(!S.open.mv)l?.scrollIntoView({block:'nearest'})}});
 
 /* ===== notícias da liga: matérias montadas a partir do que aconteceu, no tom das colunas de fantasy da ESPN =====
@@ -4899,12 +4864,10 @@ function goWeek(dir){
 const WEB=!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||/[?&]web=1/.test(location.search);
 const ESPN_API='https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/';
 const curSeason=()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1:d.getFullYear()};   // temporada 2026-27 = 2027
-// versão de teste: pasta staging/ do site. Ela e a versão do PC têm todas as abas; o site divulgado, só Home, Ao vivo, Mercado e Análise
+// versão de teste: pasta staging/ do site (ganha o selo "teste" no topo; as abas são as mesmas do site divulgado)
 // (?staging=1 só vale no PC, pra testar com ?web=1; no site público ele não liga nada)
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const STAGING=WEB&&(/\/staging\//.test(location.pathname)||(LOCAL&&/[?&]staging=1/.test(location.search)));
-const FULL=!WEB||STAGING;
-document.body.classList.toggle('lite',!FULL);
 if(STAGING){document.title='Courtside (teste)';document.querySelector('.brand #leagueName')?.insertAdjacentHTML('beforebegin','<span class="stg" title="Versão de teste: aqui entram as novidades antes de irem pro site">teste</span>')}
 const DEFAULT_LEAGUE='523629367';   // liga que o site abre de cara (dá pra trocar no ⚙)
 function webCfg(){try{return JSON.parse(localStorage.getItem('cs-cfg')||'null')||{}}catch(e){return {}}}
@@ -5436,7 +5399,6 @@ function renderCore(m){
   if(['liga','jog','plano','ana'].includes(S.view)){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop);
-    if(isSoon(S.view)){$('#app').innerHTML=wipHTML(S.view);daysHTML(m);panelBody();freshTick();return}
     $('#app').innerHTML=pageHTML(S.view,m);bindPanel($('#app'));
     [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i])x.scrollTop=sc[i]});
     daysHTML(m);panelBody();freshTick();return}
@@ -5778,14 +5740,22 @@ $('#fSave').onclick=async()=>{
    (data do merge, AAAA-MM-DD; se sair mais de uma no mesmo dia, AAAA-MM-DD.2). O texto é confirmado antes de subir.
    - quem abre ou recarrega o site vê, uma vez, a janela com o que mudou desde a última versão que viu;
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
-     (a página confere de tempos em tempos o id da primeira entrada no index.html publicado).
-   Itens com full:true falam de abas que o site divulgado ainda não tem: só aparecem no PC e na versão de teste. */
+     (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-05',data:'5 de dezembro de 2026',itens:[
+    {ic:'tabela',t:'Aba Liga liberada',d:'Classificação, chance de playoff, corrida de MVP e de GM do ano e todas as movimentações da liga. O botão Prêmios da semana abre uma janela com o MVP da semana e os outros prêmios.'},
+    {ic:'ordem',t:'Aba Planejamento liberada',d:'A escalação de cada dia com os destaques de cada jogador, seu time por categoria contra o resto da liga e o ranking da liga por categoria.'},
+    {ic:'estrela',t:'Home nova',d:'Notícias da liga com manchete e ilustração, as últimas movimentações com foto de quem entrou e saiu (e as categorias que mais mudaram) e a classificação junto.'},
+    {ic:'placar',t:'Celular mais confortável',d:'Abas no rodapé, topo mais limpo, placar da Home igual ao do Ao vivo, letras maiores e cada aba abrindo no topo. Deslize pro lado pra trocar o dia, e o botão voltar fecha janelas em vez de sair do site.'},
+    {ic:'aviso',t:'Ajustes, busca e De olho',d:'A engrenagem no topo junta tema, cores, tamanho da letra, aba inicial e avisos. A lupa acha jogadores, times e abas. Toque na ★ da ficha pra acompanhar um jogador na Home.'},
+    {ic:'estrela',t:'Fichas novas',d:'A ficha do jogador ficou mais curta, na cor do time de quem tem ele (verde se está livre), com as notícias em português. A ficha do time mostra a campanha em quadradinhos e o elenco com foto.'},
+    {ic:'troca',t:'Compartilhe o placar',d:'O botão ao lado do placar gera uma imagem do seu confronto pra mandar no grupo.'},
+  ]},
   {id:'2026-11-30',data:'30 de novembro de 2026',itens:[
     {ic:'estrela',t:'Courtside mais fácil no celular',d:'O topo ficou mais limpo, as abas viraram ícones que cabem todas na tela e a Home ficou mais curta: placar no centro, as 3 categorias mais disputadas em destaque e as notícias resumidas, com um botão pra ver mais.'},
     {ic:'tabela',t:'Tabelas que cabem na tela',d:'No celular, a tabela "Essa semana" da Análise agora cabe inteira na tela, sem precisar arrastar pro lado.'},
     {ic:'ordem',t:'Posição na liga pelo que já aconteceu',d:'A posição de cada time em cada categoria agora vem da média do que ele fez por semana na temporada, e não mais da força do elenco atual. Vale pro relatório do adversário, pro Mercado e pro raio-x dos times.'},
-    {ic:'tabela',t:'Ranking da liga com números',d:'O ranking por categoria do Planejamento mostra quanto cada time faz por semana, e no celular dá pra escolher a categoria.',full:true},
+    {ic:'tabela',t:'Ranking da liga com números',d:'O ranking por categoria do Planejamento mostra quanto cada time faz por semana, e no celular dá pra escolher a categoria.'},
   ]},
   {id:'2026-11-29.4',data:'29 de novembro de 2026',itens:[
     {ic:'aviso',t:'Puxe pra atualizar no app',d:'Se você colocou o Courtside na tela inicial do celular, agora é só puxar a página pra baixo pra atualizar, igual no navegador. O botão Atualizar do aviso de versão nova também passa a abrir sempre a versão mais recente.'},
@@ -5801,7 +5771,7 @@ const RELEASES=[
     {ic:'placar',t:'Placar do jogo na figurinha',d:'Quem está em quadra agora mostra o placar do jogo da NBA no canto da figurinha.'},
     {ic:'ordem',t:'Quem está acabando aparece primeiro',d:'No Ao vivo, entre os jogadores em quadra, o jogo mais perto do fim fica à esquerda.'},
     {ic:'aviso',t:'Aviso de versão nova',d:'Se sair uma atualização com o site aberto, aparece um aviso com o botão Atualizar. Depois, esta janela conta o que mudou.'},
-    {ic:'tabela',t:'"Essa semana" na Análise',d:'Uma tabela com todos os times em todas as categorias da semana, com a sua posição em cada uma. Clique no nome de uma coluna pra ordenar.',full:true},
+    {ic:'tabela',t:'"Essa semana" na Análise',d:'Uma tabela com todos os times em todas as categorias da semana, com a sua posição em cada uma. Clique no nome de uma coluna pra ordenar.'},
   ]},
 ];
 // ícones dos itens (ic:'...'); sem ícone, usa a estrela
@@ -5821,7 +5791,7 @@ function novMark(){try{localStorage.setItem(NOV_KEY,RELEASES[0].id)}catch(e){}}
 function novShow(){
   const seen=novSeen();
   const rels=RELEASES.filter((r,i)=>seen?r.id>seen:i===0)
-    .map(r=>({...r,itens:r.itens.filter(x=>FULL||!x.full)})).filter(r=>r.itens.length);
+    .filter(r=>r.itens.length);
   if(!rels.length){novMark();return}
   let n=0;
   const lista=r=>`<ul class="novl">${r.itens.map(x=>`<li style="animation-delay:${.15+.07*n++}s"><div class="novic">${novIco(x.ic)}</div><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></li>`).join('')}</ul>`;
@@ -5970,7 +5940,7 @@ function findPool(){const m=S.model,out=new Map();
   return [...out.values()]}
 function findCmds(){const m=S.model,c=[];if(!m)return c;
   const add=(kind,label,sub,icn,run,kw,tid)=>c.push({cmd:1,kind,label,sub,icn,run,tid,f:fold(label+' '+(kw||''))});
-  for(const [k,l,,icn] of VIEWS)if(!isSoon(k))add('aba','Ir pra '+l,'aba',icn,()=>setView(k),{cast:'placar jogo agora',jog:'troca livres waiver contratar',liga:'classificacao tabela',ana:'analise estatistica',plano:'escalacao'}[k]||'');
+  for(const [k,l,,icn] of VIEWS)add('aba','Ir pra '+l,'aba',icn,()=>setView(k),{cast:'placar jogo agora',jog:'troca livres waiver contratar',liga:'classificacao tabela',ana:'analise estatistica',plano:'escalacao'}[k]||'');
   const dk=document.documentElement.dataset.theme==='dark';
   add('ação',dk?'Modo claro':'Modo escuro','tema',dk?'sun':'moon',toggleTheme,'tema escuro claro noite dark');
   add('ação','Atualizar agora','médias, livres e movimentações','refresh',forceRefresh,'recarregar');
