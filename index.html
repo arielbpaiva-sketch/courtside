@@ -825,7 +825,7 @@ table.ana.rk td,table.ana.rk th{font-size:14px}
 .mvt .mv3 .mvs b{font-size:22px;line-height:1.05}
 /* computador: as médias vão pro lado do nome, pra linha ficar mais baixa e caber mais gente no quadro */
 @media (min-width:1200px){.mvt .mvc{display:flex;align-items:center;gap:12px}.mvt .mvn{flex:1}.mvt .mvs,.mvt .mv3 .mvs{margin:0;flex:none}
-  .p-liga .mvt td{padding-top:3px;padding-bottom:3px}.mvt .mvph{width:32px;height:24px}.mvt .mv3 .mvph{width:54px;height:40px}}
+  .p-liga .mvt th{padding-top:4px;padding-bottom:4px}.p-liga .mvt td{padding-top:2px;padding-bottom:2px}.mvt .mvph{width:32px;height:24px}.mvt .mv3 .mvph{width:46px;height:34px}}
 /* computador estreito (até 1599px): médias e variação mais justas, pra sobrar lugar pro nome */
 @media (min-width:1200px) and (max-width:1599px){.mvt .mvc{gap:8px}.mvt .mvs{gap:7px}.mvt .mvs span{gap:2px}.mvt .mvs b{font-size:13px}.mvt .mv3 .mvs{gap:10px}
   .p-liga .stt .crk{gap:4px}.p-liga .stt .crk .chip.tr{min-width:30px;padding:1px 3px}}
@@ -861,8 +861,8 @@ table.ana.rk td,table.ana.rk th{font-size:14px}
   .p-liga .stt .crk .chip.tr{font-size:12px;min-width:42px}
   .p-liga .pob{width:130px}.p-liga .pob b{font-size:15px;line-height:22px}
   .p-liga .mvt .mvn .lg{width:20px!important;height:20px!important}
-  .p-liga .mvt .mvph{width:44px;height:33px}
-  .p-liga .mvt .mv3 .mvph{width:76px;height:57px}
+  .p-liga .mvt .mvph{width:40px;height:30px}
+  .p-liga .mvt .mv3 .mvph{width:66px;height:50px}
   .p-liga .mvt .mvn{font-size:16px}.p-liga .mvt .mv3 .mvn{font-size:19px}
   .p-liga .mvt .mvs b{font-size:16px}.p-liga .mvt .mv3 .mvs b{font-size:30px}
   .stt.mvt td.tn2 .mvs small{font-size:12px}
@@ -878,13 +878,18 @@ table.ana.rk td,table.ana.rk th{font-size:14px}
   .p-liga .stt th{padding-top:5px;padding-bottom:5px}
   .p-liga .stt td{padding-top:2px;padding-bottom:2px}
   .p-liga .stt .lg{width:20px!important;height:20px!important}
-  .p-liga .mvt .mvn .lg{width:16px!important;height:16px!important}
-  .p-liga .mvt .mvph{width:28px;height:20px}
-  .p-liga .mvt .mv3 .mvph{width:40px;height:30px}
-  .stt.mvt .mv3 td.tn2 .mvs small{font-size:10px;line-height:1.1}
-  .p-liga .mvt .mv3 .mvs b{font-size:17px;line-height:1}
-  .p-liga .mvt .mv3 .mvn{font-size:14px}
   .p-liga .awl{padding:4px 14px 6px}
+}
+/* top 10 no MVP: até 1079 de altura as linhas ficam mais baixas pra caber sem rolagem */
+@media (min-width:1200px) and (max-height:1079px){
+  .p-liga .mvt .mvn .lg{width:16px!important;height:16px!important}
+  .stt.mvt .mv3 td.tn2 .mvs small{font-size:10px;line-height:1.1}
+  .p-liga .mvt .mv3 .mvs b{font-size:16px;line-height:1}
+  .p-liga .mvt .mv3 .mvn{font-size:14px}
+  .p-liga .mvt th{padding-top:2px;padding-bottom:2px}
+  .p-liga .mvt td{padding-top:1px;padding-bottom:1px;line-height:1.2}
+  .p-liga .mvt .mvph{width:24px;height:18px}
+  .p-liga .mvt .mv3 .mvph{width:36px;height:27px}
 }
 /* tela bem baixa (ex.: 1366×768): prêmios só com o prêmio e quem ganhou; o detalhe aparece ao passar o mouse */
 @media (min-width:1200px) and (max-height:820px){
@@ -2754,7 +2759,7 @@ function corridaMVPHTML(m){
   if(!now.length)return '<div class="empty-feed">Ninguém elegível ainda (precisa ter jogado 60% dos jogos do time).</div>';
   // foto em todos; os 3 primeiros com foto e números maiores. Embaixo do nome, as 3 melhores médias; o time fantasy ao lado do nome
   return `<table class="stt mvt"><tr><th class="crh" title="Posição hoje e a variação contra ontem">#</th><th></th><th class="tn2">Jogador</th></tr>`+
-    now.slice(0,8).map((r,i)=>{const t=m.teams[r.team]||{};return `<tr class="${r.team===m.my?'me ':''}${i<3?'mv3':''}" data-pid="${r.pid}" title="${esc(r.name)}${r.pro?' ('+esc(r.pro)+')':''} · ${esc(t.name||'')} · ${r.gp} de ${r.tg} jogos"><td class="crc"><span class="crk"><b>${i+1}</b>${corrMove(prev,r.pid,i)}</span></td><td><span class="mvph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${r.pid}.png" alt="" loading="lazy" onerror="this.remove()"></span></td><td class="tn2"><div class="mvc"><div class="mvn">${lgHTML(t,16)}<span>${esc(r.name)}</span></div><div class="mvs">${r.cats.map(c=>`<span><b>${c.v}</b><small>${c.l}</small></span>`).join('')}</div></div></td></tr>`}).join('')+'</table>';
+    now.slice(0,10).map((r,i)=>{const t=m.teams[r.team]||{};return `<tr class="${r.team===m.my?'me ':''}${i<3?'mv3':''}" data-pid="${r.pid}" title="${esc(r.name)}${r.pro?' ('+esc(r.pro)+')':''} · ${esc(t.name||'')} · ${r.gp} de ${r.tg} jogos"><td class="crc"><span class="crk"><b>${i+1}</b>${corrMove(prev,r.pid,i)}</span></td><td><span class="mvph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${r.pid}.png" alt="" loading="lazy" onerror="this.remove()"></span></td><td class="tn2"><div class="mvc"><div class="mvn">${lgHTML(t,16)}<span>${esc(r.name)}</span></div><div class="mvs">${r.cats.map(c=>`<span><b>${c.v}</b><small>${c.l}</small></span>`).join('')}</div></div></td></tr>`}).join('')+'</table>';
 }
 const GM_LBL={camp:'Campanha',tr:'Trocas',pk:'Pickups',esc:'Escalação',dr:'Draft'};
 // GM do ano: só posição e variação contra ontem; o ponto forte do time fica embaixo do nome e as partes no título da linha
