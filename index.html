@@ -5283,13 +5283,13 @@ function normalize(L,SB,sp,cfg){
   const fut=(L.schedule||[]).filter(x=>x.matchupPeriodId>=curMp&&x.matchupPeriodId<=regEnd&&x.home&&x.away&&(x.playoffTierType||'NONE')==='NONE')
     .map(x=>({mp:x.matchupPeriodId,h:x.home.teamId,a:x.away.teamId,hs:cumOf(x.home).wins||0,as:cumOf(x.away).wins||0}));
   const po={n:ss.playoffTeamCount||4,regEnd,rule:ss.playoffSeedingRule||''};
+  // vagas de titular da liga (PG, SG, SF, PF, C, UTIL…)
+  const slots=L.settings?.rosterSettings?.lineupSlotCounts||null;
   // rodadas dos playoffs: cada uma junta semanas da ESPN (scheduleSettings.matchupPeriods, ex.: 20:[20,21]). As semanas vão de segunda a domingo
   // e a última acaba no último dia do fantasy (status.finalScoringPeriod); contando de lá pra trás, a semana longa do All-Star não atrapalha
   {const mpw=ss.matchupPeriods||{},fin=L.status?.finalScoringPeriod,lastW=Math.max(0,...Object.values(mpw).flat().map(Number).filter(Boolean));
     po.rounds=fin&&lastW?Object.keys(mpw).map(Number).filter(k=>k>regEnd).sort((a,b)=>a-b).map(k=>{const w=(mpw[k]||[]).map(Number);
       return {mp:k,a:fin-7*(lastW-Math.min(...w))-6,b:fin-7*(lastW-Math.max(...w))}}).filter(r=>r.a>0&&r.b>=r.a):[]}
-  // vagas de titular da liga (PG, SG, SF, PF, C, UTIL…)
-  const slots=L.settings?.rosterSettings?.lineupSlotCounts||null;
   // totais da semana de cada time e jogador (pros prêmios da semana)
   const wk=[];for(const x of matchups){const mm=x._m;for(const [me,op] of [[mm.home,mm.away],[mm.away,mm.home]]){const cs=cumOf(me);const sb={};for(const [k,v] of Object.entries(cs.scoreByStat||{}))sb[k]=+v.score||0;
     const pl=[];for(const e of (me.rosterForMatchupPeriod?.entries||[])){const p=e.playerPoolEntry?.player||{};const s5=(p.stats||[]).find(z=>z.statSourceId===0&&z.statSplitTypeId===5);if(s5)pl.push({id:p.id,name:p.fullName,pro:PRO[p.proTeamId]||'',st:s5.stats||{}})}
