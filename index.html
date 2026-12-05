@@ -32,10 +32,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;paddin
 /* marca "courtside." : o ponto é o laranja da logo e pulsa quando tem jogo ao vivo */
 .brand{--brand:#ea580c;--brand-rgb:234 88 12;font-family:var(--ui);font-weight:800;font-size:26px;letter-spacing:-.03em;line-height:1;display:flex;align-items:baseline;gap:6px}
 html[data-theme="dark"] .brand{--brand:#fb923c;--brand-rgb:251 146 60}
-.brand i{flex:none;width:.3em;height:.3em;margin-left:-5px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 0 rgb(var(--brand-rgb) / .55);animation:bpulse 1.6s infinite}
-.brand i.off{animation:none}
-@keyframes bpulse{70%{box-shadow:0 0 0 8px rgb(var(--brand-rgb) / 0)}100%{box-shadow:0 0 0 0 rgb(var(--brand-rgb) / 0)}}
-@keyframes pulse{70%{box-shadow:0 0 0 9px #dc262600}100%{box-shadow:0 0 0 0 #dc262600}}
+.brand i{flex:none;width:.3em;height:.3em;margin-left:-5px;border-radius:50%;background:var(--brand);position:relative}
+/* pulsos dos pontinhos: um círculo por trás que cresce e some (transform + opacity, sem repintar box-shadow a cada quadro) */
+.brand i::after,.fd::after{content:'';position:absolute;inset:0;border-radius:50%;background:inherit;opacity:0;pointer-events:none}
+.brand i::after{animation:bpulse 1.6s infinite}
+.brand i.off::after{animation:none}
+@keyframes bpulse{0%{transform:scale(1);opacity:.55}70%,100%{transform:scale(3.6);opacity:0}}
 .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--mut)}
 .pill b{color:var(--tx);font-weight:600}
 .pill.btn:hover{border-color:var(--mut);color:var(--tx)}
@@ -107,9 +109,10 @@ body[data-mode=cat] .info{flex:0 0 112px}
 @keyframes flipk{0%{background:rgb(var(--ink) / 0.271)}100%{background:transparent}}
 .band .bs small{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.02em;margin-top:3px;white-space:nowrap}
 /* indicador de dados chegando */
-.fd{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block;margin-right:7px;box-shadow:0 0 0 0 #16a34a66;animation:fdp 2s infinite}
-.fd.off{background:var(--dim);animation:none}
-@keyframes fdp{70%{box-shadow:0 0 0 6px #16a34a00}100%{box-shadow:0 0 0 0 #16a34a00}}
+.fd{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block;margin-right:7px;position:relative}
+.fd::after{animation:fdp 2s infinite}
+.fd.off::after{animation:none}
+@keyframes fdp{0%{transform:scale(1);opacity:.4}70%,100%{transform:scale(2.5);opacity:0}}
 #evN:not(:empty){margin-left:6px;background:var(--tx);color:var(--bg);border-radius:9px;padding:0 6px;font-size:12px}
 /* avisos rápidos */
 #toasts{position:fixed;right:16px;bottom:16px;z-index:60;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none}
@@ -1221,7 +1224,7 @@ table.tct tr[data-pid]:hover td{background:rgb(var(--ink) / 0.031)}
    verde = bom pra você · vermelho = ruim pra você · cinza-escuro = neutro / ação */
 :root{
   --bg:#eef1f6;--panel:rgba(255,255,255,.6);--panel2:rgba(255,255,255,.8);--line:rgba(15,23,42,.09);
-  --tx:#0f172a;--mut:#475569;--dim:#94a3b8;
+  --tx:#0f172a;--mut:#475569;--dim:#64748b;
   --a:#ea580c;--b:#2563eb;--ta:#ea580c;--tb:#2563eb;--tt:#0f172a;
   --ta-soft:rgb(var(--ta-rgb) / .13);--tb-soft:rgb(var(--tb-rgb) / .13);
   --good:#16a34a;--bad:#dc2626;--warn:#b45309;
@@ -1612,7 +1615,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .novhd::after{width:140px;height:140px;right:40px;bottom:-95px;border-color:rgba(255,255,255,.12)}
 .novtag{display:inline-flex;align-items:center;gap:6px;font:800 11px var(--num);letter-spacing:.12em;text-transform:uppercase;
   padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
-.novtag i{width:6px;height:6px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+.novtag i{width:6px;height:6px;border-radius:50%;background:#fff}
 .novhd h2{margin:12px 0 2px;font-size:27px;letter-spacing:-.02em;line-height:1.1;color:#fff}
 .novhd .novdt{font-size:14px;opacity:.88}
 .novbd{padding:8px 24px 0}
@@ -1656,7 +1659,7 @@ html.ptr-on,html.ptr-on body{overscroll-behavior-y:contain}
 /* ===================== MODO ESCURO do mesmo tema (vidro + cor dos times) ===================== */
 html[data-theme="dark"]{
   --bg:#0a0f1c;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.085);--line:rgba(255,255,255,.1);
-  --tx:#e9eef6;--mut:#a3aec0;--dim:#6b778a;
+  --tx:#e9eef6;--mut:#a3aec0;--dim:#8a96a8;
   --a:#fb923c;--b:#60a5fa;--ta:#fb923c;--tb:#60a5fa;--tt:#e9eef6;
   --ta-soft:rgb(var(--ta-rgb) / .18);--tb-soft:rgb(var(--tb-rgb) / .18);
   --good:#4ade80;--bad:#f87171;--warn:#fbbf24;
@@ -2072,6 +2075,10 @@ html.cb{--good:#7c3aed;--bad:#a16207}
 html.cb[data-theme="dark"]{--good:#a78bfa;--bad:#facc15}
 html.cb[data-theme="dark"] .rkc.rtop,html.cb[data-theme="dark"] .chip.tr.hot{color:#a78bfa}
 html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{color:#facc15}
+html.cb .rkc.rtop,html.cb .chip.tr.hot{background:rgb(124 58 237 / .12);color:#6d28d9}
+html.cb .rkc.rbot,html.cb .chip.tr.cold{background:rgb(161 98 7 / .12);color:#854d0e}
+html.cb[data-theme="dark"] .rkc.rtop,html.cb[data-theme="dark"] .chip.tr.hot{background:rgb(167 139 250 / .14)}
+html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{background:rgb(250 204 21 / .12)}
 /* letra maior (celular e tablet) */
 @media (max-width:1199px){html.big body{zoom:1.12}}
 /* ===================== revisão do celular (5/12) ===================== */
@@ -2145,6 +2152,10 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{co
   .d-mid .fig.nog .nm{white-space:normal;line-height:1.2;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 }
 /* reduzir animações: tira os movimentos, mas os indicadores de carregando continuam */
+/* "menos movimento" do sistema: param os pulsos e brilhos que repetem sem fim (os giradores de carregando continuam) */
+@media (prefers-reduced-motion:reduce){
+  .brand i::after,.fd::after,.fig .pic .mt .chip.foul,html[data-theme="dark"] .fig .pic .mt .chip.foul,.ld::after,.skl::after{animation:none!important}
+}
 html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.rm body.loading::after{animation:ldbar 1.1s ease-in-out infinite!important}
 html.rm #btnRefresh.busy svg,html.rm .hshr.busy .ico,html.rm .ptr.vai svg,html.rm .empty-feed.load::before{animation:spin .8s linear infinite!important}
@@ -2154,7 +2165,7 @@ html.rm #btnRefresh.busy svg,html.rm .hshr.busy .ico,html.rm .ptr.vai svg,html.r
 <div class="wrap">
   <div class="top">
     <div class="brand">courtside<i id="dot" class="off" title="Ponto pulsando: tem jogo ao vivo agora"></i><span class="lgname" id="leagueName">—</span></div>
-    <nav class="tabs2" id="tabs"></nav>
+    <nav class="tabs2" id="tabs" aria-label="Abas"></nav>
     <button class="minisc" id="miniSc" type="button" title="Voltar pro placar"></button>
     <div class="sp"></div>
     <div class="days" id="days"></div>
@@ -4052,7 +4063,7 @@ const VIEWS=[['home','Home','H','ball'],['cast','Ao vivo','K','tv'],['liga','Lig
 // todas as abas funcionam em todo lugar (site divulgado, versão de teste e PC)
 const viewsOn=()=>VIEWS;
 const viewOk=v=>viewsOn().some(([k])=>k===v);
-function tabsHTML(){return viewsOn().map(([k,l,key,icn])=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}" aria-label="${l}" title="${l} (tecla ${key})">${ic(icn,'tabi')}<span class="tabl">${l}</span><span class="tabsh">${k==='plano'?'Plano':l}</span></button>`).join('')}
+function tabsHTML(){return viewsOn().map(([k,l,key,icn])=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}" aria-label="${l}"${S.view===k?' aria-current="page"':''} title="${l} (tecla ${key})">${ic(icn,'tabi')}<span class="tabl">${l}</span><span class="tabsh">${k==='plano'?'Plano':l}</span></button>`).join('')}
 function setView(v,fromPop){
   if(!viewOk(v))return;
   // aba no endereço (o "voltar" do celular volta pra aba anterior) e lembrada pra próxima vez
@@ -5396,13 +5407,12 @@ function figHTML(p,tid){
     <div class="bd"><div class="nm" title="${esc(p.name)}">${esc(p.name)}</div>${nog?`<div class="mt2">${st}</div>`:''}<div class="st3 ${avg?'avg':''} ${!on&&!avg?'off':''}" ${avg?`title="Média da temporada por jogo: ${avgT}"`:''}>${nineHTML(p)}</div></div></div>`;
 }
 // nome que não cabe na figurinha: abrevia o primeiro nome ("Karl-Anthony Towns" → "K. Towns")
+// escreve todos, mede todos e só então abrevia: um reflow só, em vez de um por figurinha
 function fitNames(root){
-  root.querySelectorAll('.fig .nm').forEach(el=>{
-    const full=el.title||el.textContent;el.textContent=full;
-    if(el.scrollWidth<=el.clientWidth+1)return;
-    const w=full.split(' ');if(w.length<2)return;
-    el.textContent=w[0][0]+'. '+w.slice(1).join(' ');
-  });
+  const els=[...root.querySelectorAll('.fig .nm')];
+  for(const el of els)el.textContent=el.title||el.textContent;
+  const over=els.filter(el=>el.scrollWidth>el.clientWidth+1);
+  for(const el of over){const w=el.textContent.split(' ');if(w.length>1)el.textContent=w[0][0]+'. '+w.slice(1).join(' ')}
 }
 // a janela mudou de largura: refaz (o nome pode voltar a caber inteiro)
 new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>fitNames($('#app')),150)}).observe(document.getElementById('app'));
@@ -5435,6 +5445,9 @@ function teamRowHTML(s){
     <div class="figs" style="grid-template-columns:repeat(${Math.max(list.length,7)},minmax(0,1fr))">${list.map(p=>figHTML(p,s.teamId)).join('')}</div></div>`;
 }
 
+// só troca o HTML do #app quando ele mudou: sem nada novo, a atualização a cada 15–30 s não redesenha a página
+// nem religa os eventos (e o que estiver rolado, aberto ou com foco fica como está)
+function setApp(html){const ap=$('#app');if(ap._h===html)return false;ap.innerHTML=html;ap._h=html;return true}
 function renderCore(m){
   S.model=m;
   if(!viewOk(S.view))S.view='home';
@@ -5446,30 +5459,31 @@ function renderCore(m){
   if(S.rv!==S.view){const ap=$('#app');if(S.rv!==undefined){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}S.rv=S.view}
   document.body.classList.toggle('vhome',S.view!=='cast');
   // liga por pontos: o Courtside só entende liga por categorias
-  if(m.mode!=='cat'){$('#app').innerHTML='<div class="empty-feed">O Courtside funciona só com ligas por categorias (H2H Each Category ou Most Categories). Esta liga é por pontos.</div>';freshTick();return}
-  if(S.view==='home'){$('#app').innerHTML=homeHTML(m);daysHTML(m);panelBody();freshTick();return}
+  if(m.mode!=='cat'){setApp('<div class="empty-feed">O Courtside funciona só com ligas por categorias (H2H Each Category ou Most Categories). Esta liga é por pontos.</div>');freshTick();return}
+  if(S.view==='home'){setApp(homeHTML(m));daysHTML(m);panelBody();freshTick();return}
   if(['liga','jog','plano','ana'].includes(S.view)){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop);
-    $('#app').innerHTML=pageHTML(S.view,m);bindPanel($('#app'));
-    [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i])x.scrollTop=sc[i]});
+    if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));
+      [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i])x.scrollTop=sc[i]})}
     daysHTML(m);panelBody();freshTick();return}
   const head=matchHeadHTML(m);
   const gs=document.querySelector('.gstrip');const gsLeft=gs?gs.scrollLeft:0;
   const fdTop=$('#feed')?.scrollTop||0;
-  $('#app').innerHTML=`<div class="dash">
+  const fresh=setApp(`<div class="dash">
     <div class="d-left"><div class="d-strip">${leagueStripHTML(m)}</div>${evBoxHTML(m)}</div>
     <div class="d-band frame37">${head}</div>
     <div class="d-games">${gamesStripHTML(m)}</div>
     <div class="d-mid frame37">${teamRowHTML(m.home)}${teamRowHTML(m.away)}</div>
-  </div>`;
-  const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
-  const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
-  bindEvBox();if(S.unseen){S.unseen=0;setUnseen()}
-  fitNames($('#app'));
-  $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
+  </div>`);
+  if(fresh){
+    const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
+    const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
+    bindEvBox();fitNames($('#app'));
+    $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
+    $('#app').querySelectorAll('.lm').forEach(b=>b.onclick=()=>{loadStart(b);S.mid={home:+b.dataset.h,away:+b.dataset.a};S.feed=[];S.prev=null;S.flash.clear();refresh()})}
+  if(S.unseen){S.unseen=0;setUnseen()}
   daysHTML(m);
-  $('#app').querySelectorAll('.lm').forEach(b=>b.onclick=()=>{loadStart(b);S.mid={home:+b.dataset.h,away:+b.dataset.a};S.feed=[];S.prev=null;S.flash.clear();refresh()});
   const anyLive=m.games.some(g=>g.state==='in');
   $('#dot').classList.toggle('off',!anyLive);
   freshTick();
@@ -5934,6 +5948,40 @@ function ovCloseAll(){
   const mo=new MutationObserver(()=>{if(!q){q=true;queueMicrotask(chk)}});
   document.querySelectorAll('.ov').forEach(o=>mo.observe(o,{attributes:true,attributeFilter:['class']}));
 })();
+// ---- acessibilidade das janelas: viram role="dialog", o foco entra ao abrir, fica preso nelas (Tab) e volta pra onde estava ao fechar
+(function(){
+  const LBL={novOv:'Novidades',colorsOv:'Cores dos times',onb:'Escolher a liga e o time',pov:'Ficha',setOv:'Ajustes',fov:'Buscar',ov:'Configurar liga'};
+  const FOC='button:not([disabled]),[href],input:not([disabled]):not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])';
+  const back=new Map();
+  document.querySelectorAll('.ov').forEach(o=>{const md=o.querySelector('.modal');if(!md)return;
+    md.setAttribute('role','dialog');md.setAttribute('aria-modal','true');if(!md.hasAttribute('aria-label'))md.setAttribute('aria-label',LBL[o.id]||'Janela');md.tabIndex=-1;
+    let was=false;
+    new MutationObserver(()=>{const on=o.classList.contains('on');if(on===was)return;was=on;
+      if(on){const a=document.activeElement;if(a&&a!==document.body&&!a.closest('.ov'))back.set(o,a);
+        // espera o conteúdo ser desenhado; se a janela já pôs o foco num campo (a busca), deixa
+        setTimeout(()=>{if(!o.classList.contains('on')||md.contains(document.activeElement))return;
+          (md.querySelector('.pcx')||md.querySelector('button:not([disabled]),[href]')||md).focus({preventScroll:true})},60)}
+      else{const a=back.get(o);back.delete(o);if(a&&a.isConnected&&!document.querySelector('.ov.on'))a.focus({preventScroll:true})}
+    }).observe(o,{attributes:true,attributeFilter:['class']})});
+  document.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const o=[...document.querySelectorAll('.ov.on')].pop();if(!o)return;
+    const md=o.querySelector('.modal');if(!md)return;const f=[...md.querySelectorAll(FOC)].filter(x=>x.getClientRects().length);
+    if(!f.length){e.preventDefault();md.focus();return}
+    const i=f.indexOf(document.activeElement);
+    if(e.shiftKey?i<=0:(i<0||i===f.length-1)){e.preventDefault();(e.shiftKey?f[f.length-1]:f[0]).focus()}});
+})();
+// ---- teclado: jogador e time (data-pid/data-tid) e os títulos de ordenar viram botões de verdade pro Tab e pro Enter/Espaço
+const KB_SEL='[data-pid],[data-tid],th.srt';
+let kbQ=false;
+function kbMark(){kbQ=false;
+  for(const el of document.querySelectorAll('[data-pid]:not([tabindex]),[data-tid]:not([tabindex]),th.srt:not([tabindex])')){
+    if(el.matches('button,a,input,select,textarea,img')||el.closest('button,a,label'))continue;
+    // dentro de outro igual (foto dentro do cartão do jogador): só o de fora recebe o foco
+    if(el.parentElement?.closest(el.dataset.pid?'[data-pid]':el.dataset.tid?'[data-tid]':'th.srt'))continue;
+    // linha e título de tabela continuam linha e título (role=button quebraria a tabela pro leitor de tela)
+    el.tabIndex=0;if(!el.hasAttribute('role')&&!/^(TR|TH|TD)$/.test(el.tagName))el.setAttribute('role','button')}}
+new MutationObserver(()=>{if(!kbQ){kbQ=true;requestAnimationFrame(kbMark)}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;
+  if(!t?.matches?.(KB_SEL)||t.matches('button,a,input,select,textarea'))return;e.preventDefault();t.click()});
 addEventListener('popstate',()=>{
   if(ovAny()&&!history.state?.ov){ovCloseAll();return}
   const v=urlViewOf(location.search)||'home';if(v!==S.view)setView(v,true);
@@ -6311,7 +6359,7 @@ function hScroll(t,stop){for(let n=t;n&&n!==stop&&n!==document.body;n=n.parentEl
   try{const v=sessionStorage.getItem('cs-view');if(v){sessionStorage.removeItem('cs-view');if(VIEWS.some(([k])=>k===v))S.view=v}}catch(e){}
   // a aba aberta vai pro endereço; enquanto os dados não chegam, a página mostra o esqueleto
   urlView(S.view,false);
-  if(!S.model)$('#app').innerHTML=sklPage();
+  if(!S.model)setApp(sklPage());
   // site: registra o service worker (deixa instalar na tela inicial e abrir mesmo com internet ruim)
   if(WEB&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(WEB){
