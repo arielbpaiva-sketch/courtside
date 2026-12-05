@@ -1878,6 +1878,8 @@ html[data-theme="dark"] .pcseg button.on{background:rgba(255,255,255,.14)}
 .pcg li b{font:600 15px var(--num)}.pcg li b small{font:700 11px var(--ui);color:var(--dim);margin:0 9px 0 3px;letter-spacing:.04em}
 .pcg li em{font-style:normal;font-size:12px;color:var(--mut)}
 #pcNews{padding-bottom:10px}
+#pcNews .nw p{margin:0 0 4px;color:var(--mut);font-size:14px;line-height:1.5}
+#pcNews .nw p b{display:inline;font-size:14px;font-weight:600;color:var(--tx)}
 .pcard.one .pcmp{padding:12px 20px}
 </style>
 </head>
@@ -3114,7 +3116,7 @@ function playerCardHTML(id){
     return `<li><span>${dt}<small>${n(s,40)} min</small></span><b>${n(s,0)}<small>PTS</small>${n(s,6)}<small>REB</small>${n(s,3)}<small>AST</small></b><em>${n(s,13)}/${n(s,14)} FG · ${n(s,15)}/${n(s,16)} FT${ex.length?' · '+ex.join(' · '):''}</em></li>`}).join('');
   const last=gms?`<details class="pcd"><summary>Últimos jogos <small>${k.games.length}</small></summary><ul class="pcg">${gms}</ul></details>`:'';
   return pHeadC(P,m)+pcStatsHTML(id)+last+
-    `<details class="pcd"><summary>Notícias <small>em inglês</small></summary><div id="pcNews">${newsBlockHTML(S.news[id]?.items)}</div></details>`;
+    `<details class="pcd"><summary>Notícias <small>traduzidas e resumidas</small></summary><div id="pcNews">${newsBlockHTML(S.news[id]?.items)}</div></details>`;
 }
 function playerCmpHTML(a,b){
   const A=pInfo(a),B=pInfo(b),m=S.model;if(!A||!B)return playerCardHTML(a||b);
@@ -3160,7 +3162,8 @@ function pcRender(){
   const ia=$('#cmpA'),ib=$('#cmpB');if(ia&&ib){ia.oninput=()=>{const id=idx.get(ia.value.trim());if(id){pc.a=id;pcRender();$('#cmpB')?.focus()}}}
   const x=$('#cmpX');if(x)x.onclick=()=>{pc.b=null;pcRender()};
   // notícias chegam depois (busca na ESPN)
-  if(pc.a&&!pc.b){const id=pc.a;loadNews(id).then(items=>{if(S.pc&&S.pc.a===id&&!S.pc.b){const el=$('#pcNews');if(el)el.innerHTML=newsBlockHTML(items)}})}
+  if(pc.a&&!pc.b){const id=pc.a;const put=(items,done)=>{if(S.pc&&S.pc.a===id&&!S.pc.b){const el=$('#pcNews');if(el)el.innerHTML=newsBlockHTML(items,done)}};
+    loadNews(id).then(async items=>{put(items,false);await trNewsAll(items);put(items,true)})}
 }
 function openPlayer(id,cmp){S.pc={a:id||null,b:cmp||null};pcRender();$('#pov').classList.add('on');if(!id)setTimeout(()=>$('#cmpA')?.focus(),30)}
 function closePlayer(){$('#pov').classList.remove('on');S.pc=null}
@@ -3229,10 +3232,64 @@ async function refreshMyNews(m){
   try{for(const p of (m.teams[m.my]?.roster||[]))await loadNews(p.id)}finally{newsBusy=false}
   if(S.model&&S.view==='home')render(S.model);
 }
-function newsBlockHTML(items){
+/* notícias da ficha: traduzidas pro português (tradutor do Google) e resumidas em até 280 caracteres.
+   A Rotowire escreve o fato na manchete e o contexto no texto: fica a manchete + as frases do texto que couberem.
+   Cada notícia é traduzida uma vez e guardada no aparelho; se o tradutor falhar, aparece o resumo em inglês. */
+const NEWS_MAX=280,TRK='fc-news-pt';
+var TR=(()=>{try{return JSON.parse(localStorage.getItem(TRK)||'{}')}catch(e){return {}}})();
+// antes de traduzir: tira os arremessos entre parênteses (já estão em "Últimos jogos") e troca a gíria do basquete
+const enPrep=t=>(t||'').replace(/\s*\([^()]*\b\d+-\d+\s*(?:FG|3Pt|FT)\b[^()]*\)/g,'')
+  .replace(/\bturnovers\b/gi,'errors').replace(/\bturnover\b/gi,'error').replace(/\bboards\b/gi,'rebounds').replace(/\bdimes\b/gi,'assists')
+  .replace(/\bswats\b/gi,'blocks').replace(/\bthrees\b/gi,'three-pointers').replace(/\btriples\b/gi,'three-pointers')
+  .replace(/\bsidelined\b/gi,'out').replace(/\bout of the (?:lineup|line-up|rotation)\b/gi,'out').replace(/\bday-to-day\b/gi,'evaluated day by day').replace(/\bquestionable\b/gi,'a doubt').replace(/\bGTD\b/g,'a game-time decision');
+// depois: termos que o tradutor erra
+const PT_DAY={Monday:'segunda-feira',Tuesday:'terça-feira',Wednesday:'quarta-feira',Thursday:'quinta-feira',Friday:'sexta-feira',Saturday:'sábado',Sunday:'domingo'};
+const ptFix=t=>t.replace(/\bbloqueios\b/g,'tocos').replace(/\bbloqueio\b/g,'toco').replace(/\breviravoltas?\b/g,'erros').replace(/\bperdas de bola\b/g,'erros')
+  .replace(/\b([Oo]) guarda\b/g,'$1 armador').replace(/\b([Oo]) atacante\b/g,'$1 ala')
+  .replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/g,d=>PT_DAY[d]);
+// nomes próprios (jogadores, times, jornalistas, veículos) viram um marcador que o tradutor não mexe ("Coward" virava "Covarde")
+const TR_KEEP=new Set(('Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December '+
+  'He His Him The It Its They Their Them This That These Those After Before During Despite Since While When With Without In On At Over Under Through Following According '+
+  'However Although But And Or As If So Also Even Still Coach Head Expect Look Given There Here What Where Who Why How Both Either Neither Only Just Then Now Meanwhile '+
+  'Instead Overall Prior Per Across Against Into Off Out Up Down All Each Every Some Any No Not One Two Three Four Five Six Seven Eight Nine Ten Fantasy Look Considering').split(' '));
+function trMask(t,keep){
+  // crédito no fim ("..., Tony East of Forbes.com reports") sai embaralhado: vira "according to Tony East (Forbes.com)"
+  t=t.replace(/,?\s+([A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*)*) of ([\w.-]+) reports\.?\s*$/,', according to $1 ($2).');
+  // nome = palavras com inicial maiúscula em sequência; ponto só no meio ("Forbes.com"), nunca no fim
+  // (senão "Grizzlies. The guard" virava um nome só, atravessando o fim da frase)
+  const W="[A-Z][A-Za-z\\-]*(?:\\.[A-Za-z]+)*(?:'[A-Z][A-Za-z]*)?";
+  return t.replace(new RegExp(`\\b${W}(?:[ \\t]+${W})*`,'g'),run=>{
+  const w=run.split(/\s+/);let i=0;while(i<w.length&&TR_KEEP.has(w[i]))i++;
+  if(i===w.length)return run;const name=w.slice(i).join(' ');keep.push(name);
+  return (i?w.slice(0,i).join(' ')+' ':'')+'ZQ'+(keep.length-1)+'X'})}
+var trWait=0;
+// traduz as notícias de um jogador num pedido só (pra não esbarrar no limite do tradutor)
+async function trNewsAll(items){
+  const todo=(items||[]).filter(n=>!TR[n.id]);if(!todo.length||Date.now()<trWait)return;
+  const keep=[];const q=todo.map(n=>trMask(enPrep(n.h),keep)+'\n\n'+trMask(enPrep(n.s),keep)).join('\n\n###\n\n');
+  try{
+    const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q='+encodeURIComponent(q.slice(0,5000)));
+    if(!r.ok)throw new Error('tradutor '+r.status);
+    const out=ptFix(((await r.json())[0]||[]).map(x=>x[0]).join('')).replace(/ZQ\s?(\d+)\s?X/g,(_,i)=>keep[+i]??'');
+    const parts=out.split(/\n\s*#{3}\s*\n/);if(parts.length!==todo.length)throw new Error('tradutor: resposta embaralhada');
+    todo.forEach((n,i)=>{const [h,...rest]=parts[i].trim().split(/\n\s*\n/);TR[n.id]={h:(h||'').trim(),s:rest.join(' ').trim()}});
+    const ks=Object.keys(TR);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete TR[k]);
+    try{localStorage.setItem(TRK,JSON.stringify(TR))}catch(e){}
+  }catch(e){trWait=Date.now()+5*60*1000}  // recusou: mostra em inglês e só tenta de novo daqui a 5 min
+}
+// até 280 caracteres: a manchete e, depois, frases inteiras do texto enquanto couberem
+function newsShort(h,s){
+  let head=(h||'').trim();if(head&&!/[.!?]$/.test(head))head+='.';
+  if(head.length>NEWS_MAX)return {h:head.slice(0,NEWS_MAX-1).replace(/\s+\S*$/,'')+'…',b:''};
+  let body='';
+  for(const x of (s||'').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÀÃÕÇ"“])/)){if(!x)continue;if((head+' '+body+' '+x).trim().length>NEWS_MAX)break;body=(body+' '+x).trim()}
+  return {h:head,b:body}}
+function newsBlockHTML(items,done){
   if(!items)return '<div class="dimt" style="padding:4px 0">carregando…</div>';
   if(!items.length)return '<div class="dimt" style="padding:4px 0">sem notícias recentes</div>';
-  return items.map(n=>`<div class="nw ${isStatLine(n.h)?'':'hot'}"><b>${esc(n.h)}</b>${n.s?`<p>${esc(n.s)}</p>`:''}<small>${ago(n.t)} atrás · Rotowire via ESPN</small></div>`).join('');
+  if(!done&&items.some(n=>!TR[n.id]))return '<div class="dimt" style="padding:4px 0">traduzindo…</div>';
+  return items.map(n=>{const t=TR[n.id],v=t?newsShort(t.h,t.s):newsShort(enPrep(n.h),enPrep(n.s));
+    return `<div class="nw ${isStatLine(n.h)?'':'hot'}"><p><b>${esc(v.h)}</b>${v.b?' '+esc(v.b):''}</p><small>${ago(n.t)} atrás · Rotowire via ESPN${t?'':' · em inglês (o tradutor não respondeu)'}</small></div>`}).join('');
 }
 
 /* ===== MERCADO: livres e jogadores dos outros times que melhorariam o seu time =====
