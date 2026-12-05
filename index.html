@@ -593,6 +593,9 @@ body.vhome #days{display:none}
 .ha b{display:block;font-size:16px}.ha small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 .ha.bad{border-left-color:var(--bad)}.ha.bad i{color:var(--bad)}
 .ha.good{border-left-color:var(--good)}
+/* selo do limite de movimentações (título do Mercado) */
+.acqb{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid var(--good);color:var(--good);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
+.acqb.zero{border-color:var(--line);color:var(--dim)}
 .hp{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair)}
 .hp.dim{opacity:.45}.hp.live .hph{box-shadow:0 0 0 1.5px var(--bad)}
 .hph{width:52px;height:38px;border-radius:4px;background:var(--inset);overflow:hidden;position:relative}
@@ -1216,9 +1219,6 @@ html[data-theme="dark"] .awmv-i small{color:#fbbf24}
 @media(max-width:820px){.awtro{width:72px;height:72px}.awtro .ico{width:34px;height:34px}.awg{grid-template-columns:minmax(0,1fr)}}
 .plsm b.plsg{color:var(--good)}.plsm b.plsb{color:var(--bad)}
 .plp{font-family:var(--num);font-weight:700;color:var(--tx)}.plp.hi{color:var(--good)}.plp.lo{color:var(--bad)}
-/* selo do limite de movimentações (título do Mercado) */
-.acqb{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid var(--good);color:var(--good);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
-.acqb.zero{border-color:var(--line);color:var(--dim)}
 /* títulos de coluna que ordenam a tabela (Planejamento) */
 th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover,th.srt.on{color:var(--tx)}
 th.srt i{font-style:normal;margin-left:2px;font-size:11px}th.srt i:empty{display:none}
