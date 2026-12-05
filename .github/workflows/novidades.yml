@@ -24,7 +24,9 @@ jobs:
           antigo=$(rel "$BASE"); novo=$(rel "$HEAD")
           echo "main: ${antigo:-(sem novidades)}  ·  este PR: ${novo:-(sem novidades)}"
           if [ -z "$novo" ]; then echo "::error::Não achei a lista RELEASES no index.html."; exit 1; fi
-          if [ -n "$antigo" ] && ! [[ "$novo" > "$antigo" ]]; then
+          # sort -V compara pelos números: 2026-12-05.10 vem depois de 2026-12-05.9 (a comparação de texto errava)
+          maior=$(printf '%s\n%s\n' "$antigo" "$novo" | sort -V | tail -1)
+          if [ -n "$antigo" ] && { [ "$novo" = "$antigo" ] || [ "$maior" != "$novo" ]; }; then
             echo "::error::Faltam as novidades desta versão: acrescente uma entrada no topo de RELEASES (index.html) com id maior que $antigo."
             exit 1
           fi
