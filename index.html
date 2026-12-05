@@ -678,6 +678,11 @@ body.vhome #days{display:none}
 .h-pl .hh,.h-mv .hh{flex-wrap:wrap;row-gap:2px}.h-pl .hh span,.h-mv .hh span{margin-left:0;flex-basis:100%;font-size:13px}
 .h-pl .hp{grid-template-columns:52px minmax(0,1fr);grid-template-areas:"ph in" "ph st";gap:3px 12px;padding:9px 14px}
 .h-pl .hph{grid-area:ph}.h-pl .hpi{grid-area:in}
+/* "N sem jogo hoje": uma linha com os sobrenomes; tocando abre a lista */
+.hp-more summary{display:flex;flex-direction:column;gap:2px;padding:10px 14px;cursor:pointer;list-style:none;border-bottom:1px solid var(--hair)}
+.hp-more summary::-webkit-details-marker{display:none}
+.hp-more summary b{font-size:14px;font-weight:700;color:var(--mut)}.hp-more summary b::after{content:' ▾';color:var(--dim)}.hp-more[open] summary b::after{content:' ▴'}
+.hp-more summary small{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hp-more[open] summary small{display:none}
 .h-pl .hps{grid-area:st;text-align:left;white-space:normal;line-height:1.45;font-size:13px}.h-pl .hps b{font-size:15px}
 /* Home · últimas movimentações da liga: em cima tipo, time e quando; embaixo as fotos com o nome de cada jogador;
    escudo do time no canto direito. Anel verde = entrou, vermelho = saiu, azul = troca */
@@ -930,10 +935,10 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .tfc i.up{color:var(--tx);background:rgb(var(--ink) / 0.078)}.tfc i.dn{color:var(--dim)}
 /* prêmios */
 .awc{margin:12px 14px;border:1px solid var(--line);border-radius:6px;background:#ffffff;padding:12px 14px}
-.awh{display:flex;justify-content:space-between;font-size:12px;font-family:var(--num);text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:6px}
+.awh{display:flex;justify-content:space-between;font-size:12px;font-family:var(--ui);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin-bottom:6px}
 .aw{display:flex;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--hair)}
 .aw i{font-style:normal;font-size:22px;width:28px;text-align:center}
-.aw small{display:block;font-size:12px;font-family:var(--num);text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.aw small{display:block;font-size:12px;font-family:var(--ui);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
 .aw b{display:block;font-size:16px}.aw span{display:block;font-size:14px;color:var(--mut)}
 .awc .sft{margin-top:8px;text-align:right;font-family:var(--num);font-size:12px;color:var(--dim)}
 .awshot{position:fixed;left:calc(50% - 220px);top:90px;width:440px;z-index:999}
@@ -941,7 +946,7 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .awl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px 22px;padding:10px 14px 12px}
 .awi{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;align-items:start;align-content:start;min-width:0}
 .awi i{font-style:normal;color:var(--dim);display:flex;grid-row:span 2;padding-top:1px}
-.awi small{font-size:12px;font-family:var(--num);text-transform:uppercase;letter-spacing:.05em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.awi small{font-size:12px;font-family:var(--ui);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .awi div{font-size:14px;line-height:1.35;color:var(--mut);overflow-wrap:anywhere}
 .awi div b{color:var(--tx);font-weight:600;margin-right:6px}
 .awi[data-pid]{cursor:pointer}
@@ -1222,7 +1227,7 @@ th.srt i{font-style:normal;margin-left:2px;font-size:11px}th.srt i:empty{display
 .stm-n .espn{margin-top:4px;padding:2px 8px;font-size:12px}
 /* bom dia */
 .bomdia{position:relative;margin:12px 12px 4px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--tx);border-radius:6px;background:var(--panel2);font-size:14px;color:var(--mut)}
-.bomdia .bdh{display:flex;align-items:center;gap:8px;font-size:12px;font-family:var(--num);text-transform:uppercase;letter-spacing:.06em;color:var(--tx);margin-bottom:6px}
+.bomdia .bdh{display:flex;align-items:center;gap:8px;font-size:12px;font-family:var(--ui);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--tx);margin-bottom:6px}
 .bomdia p{margin:4px 0;line-height:1.45}.bomdia b{color:var(--tx)}
 .bomdia .bdx{position:absolute;top:8px;right:8px;color:var(--dim);padding:2px}.bomdia .bdx:hover{color:var(--tx)}
 /* times clicáveis e raio-x */
@@ -1310,6 +1315,10 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .hc.w{background:var(--ta-soft);border-color:rgb(var(--ta-rgb) / .25)}.hc.w span{color:var(--ta-ink)}
 .hc.l{background:var(--tb-soft);border-color:rgb(var(--tb-rgb) / .25)}.hc.l span{color:var(--tb-ink)}
 .hh-p b{color:var(--ta)}
+/* placar da Home: o número de cima é sempre o seu (laranja), o de baixo o do adversário (azul); quem vence a categoria fica forte, quem perde apaga */
+.hc data{color:var(--dim);font-weight:500}
+.hc.w data.va{color:var(--ta-ink);font-weight:700}.hc.l data.vb{color:var(--tb-ink);font-weight:700}.hc.t data{color:var(--tx);font-weight:700}
+.hh-p b data.va{color:var(--ta)}.hh-p b data.vb{color:var(--tb)}
 /* confrontos: placar e números na cor de cada time */
 .lm .r:nth-child(2) .s{color:var(--ta)}.lm .r:nth-child(3) .s{color:var(--tb)}
 .lm .r.lo .s{opacity:.45}
@@ -1515,6 +1524,12 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 /* celular: só a marca no topo, sem o nome da liga; abas viram ícones, todas à vista */
 @media (max-width:820px){
   .lgname{display:none!important}
+  /* cabeçalho: 4 botões em vez de 7, maiores pro dedo. Tema e avisos estão em Ajustes; atualizar = puxar a tela pra baixo */
+  #btnNotif,#btnTheme,#btnRefresh{display:none!important}
+  /* Ao vivo: cartão grande sozinho na linha deixava meia tela vazia; os "sem jogo" sobem pro lado dele */
+  .d-mid .figs{grid-auto-flow:row dense}.d-mid .fig:not(.nog){grid-row:span 4}
+  .d-mid .fig:not(.nog)+.fig.nog{grid-column-start:auto}
+  .tools{gap:2px}.tools .pill.ic{padding:10px}
   /* botões do topo encostados na direita, soltos, sem a caixa em volta */
   .tools{margin-left:auto;background:none;border:0;box-shadow:none;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
   .tabs2{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}
@@ -1548,7 +1563,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hh-c .hc.hot em{display:none}
   /* Planejamento: um cartão de dia por vez, rolando de lado (o próximo aparece na beirada); os dias que já foram somem */
   .p-plano .pl-days .pgb{overflow:visible}
-  .dcards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 14px;overscroll-behavior-x:contain;scrollbar-width:none}
+  .dcards{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;transition:height .2s ease;scroll-snap-type:x mandatory;scroll-padding:0 14px;overscroll-behavior-x:contain;scrollbar-width:none}
   .dcards::-webkit-scrollbar{display:none}
   .dc{flex:0 0 88%;scroll-snap-align:start}.dc.past{display:none}
   .dcs{gap:8px;padding:5px 8px 5px 10px;font-size:16px}.dcs>i{width:28px}.dcs:not(.e) .dcp{width:42px;height:42px}
@@ -1561,6 +1576,9 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   /* Home: jogadores e movimentações um embaixo do outro; confrontos e classificação em 2 colunas (1 no celular estreito) */
   .home{display:flex;flex-direction:column}
   .hlx-g{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  /* classificação: uma lista só (os blocos de 2 times pareciam confrontos); tracejado = corte dos playoffs, como na Liga */
+  .hl-st .hlx-g{gap:0}.hl-st .hlt{border:0;border-radius:0;padding:0 6px}
+  .hl-st .hlr{padding:6px 4px}.hl-st .hlr.cut{border-bottom:1px dashed var(--mut);border-radius:7px 7px 0 0}
   /* Planejamento, ranking da liga: escolhe a categoria e a lista reordena */
   table.ana.rk{display:none}
   .rkm{display:block;padding:2px 12px 12px}
@@ -2976,6 +2994,12 @@ function bindPanel(root){
   f.querySelectorAll('.plw button').forEach(b=>b.onclick=()=>{S.planWk=b.dataset.w;repaint()});
   // celular: os cartões dos dias rolam de lado; o app redesenha a cada atualização, então guarda onde a rolagem estava
   const dk=f.querySelector('.dcards');if(dk&&S.dcX)dk.scrollLeft=S.dcX;
+  // celular: a faixa fica da altura do cartão à vista (antes ficava da altura do maior e sobrava um buraco embaixo)
+  if(dk&&matchMedia('(max-width:820px)').matches){
+    const fit=()=>{const L=dk.getBoundingClientRect().left;let c0=null,bd=1e9;
+      for(const c of dk.children){const d=Math.abs(c.getBoundingClientRect().left-L-14);if(d<bd){bd=d;c0=c}}
+      if(c0)dk.style.height=(c0.offsetHeight+24)+'px'};
+    let tm;dk.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(fit,90)},{passive:true});fit()}
   f.querySelectorAll('.rkm-c button').forEach(b=>b.onclick=()=>{S.rkCat=b.dataset.rk;repaint()});
   // tabelas do planejamento: clique no título da coluna ordena; na mesma coluna, inverte
   f.querySelectorAll('th[data-st]').forEach(th=>th.onclick=()=>{const t=th.dataset.st,k=th.dataset.sk,s=sortOf(t);S.sortT[t]={k,d:s.k===k?-s.d:1};memSet("fc-sort",JSON.stringify(S.sortT));repaint()});
@@ -3967,14 +3991,14 @@ function homeHTML(m){
   const closeness=id=>{const p=pj?.prob?.[id];if(p!=null)return Math.abs(p-.5);const a=+H.cats[id].v,b=+O.cats[id].v,mx=Math.max(Math.abs(a),Math.abs(b));return mx?Math.abs(a-b)/mx:0};
   const hot=new Set(catIdsOk.slice().sort((x,y)=>closeness(x)-closeness(y)).slice(0,3));
   const cats=catIdsOk.map(id=>{const r=H.cats[id].res;const p=pj?.prob?.[id];const g=today&&(m.tight||new Set()).has(id)?gapInfo(id,H,O):null;
-    return `<div class="hc ${r==='WIN'?'w':r==='LOSS'?'l':'t'} ${hot.has(id)?'hot':''} ${S.flips[id]&&Date.now()-S.flips[id]<9000?'flip':''}"><b>${CAT[id]}</b><span>${fmt(id,H.cats[id].v)}<i>×</i>${fmt(id,O.cats[id].v)}</span><em>${p!=null?Math.round(p*100)+'%':''}${g?' · '+g.t:''}</em></div>`}).join('');
+    return `<div class="hc ${r==='WIN'?'w':r==='LOSS'?'l':'t'} ${hot.has(id)?'hot':''} ${S.flips[id]&&Date.now()-S.flips[id]<9000?'flip':''}"><b>${CAT[id]}</b><span><data class="va">${fmt(id,H.cats[id].v)}</data><i>×</i><data class="vb">${fmt(id,O.cats[id].v)}</data></span><em>${p!=null?Math.round(p*100)+'%':''}${g?' · '+g.t:''}</em></div>`}).join('');
   const wp=wphLoad();
   const rd=today?remainingDays(H,m):null,rdo=today?remainingDays(O,m):null;
   const hero=`<div class="h-hero frame37">
     <div class="hh-t">${lgHTML(H.team,72)}<div><small>seu confronto · semana ${m.mp}</small><b>${esc(H.team.name)}</b><span>contra ${esc(O.team.name)}</span></div></div>
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}<button class="hshr" type="button" title="Compartilhar o placar como imagem" aria-label="Compartilhar o placar como imagem">${ic('share')}</button></div>
     <div class="hh-c">${cats}</div>
-    <div class="hh-p">${pj?`<div class="hpk hpw"><small>chance<span class="lx"> de vencer a semana</span></small><b>${Math.round(pj.pWeek*100)}%</b>${wp.length>1?lineSVG(wp,140,30,true):''}</div><div class="hpk"><small>projeção<span class="lx"> até domingo</span></small> <b>${pj.wa} × ${pj.wb}</b></div>${rd&&rdo?`<div class="hpk"><small>jogos restantes</small> <b>${rd.reduce((a,d)=>a+d.list.length,0)} × ${rdo.reduce((a,d)=>a+d.list.length,0)}</b></div>`:''}`:'<small>projeção</small><span class="dimt">aguardando médias e calendário…</span>'}</div>
+    <div class="hh-p">${pj?`<div class="hpk hpw"><small>chance<span class="lx"> de vencer a semana</span></small><b>${Math.round(pj.pWeek*100)}%</b>${wp.length>1?lineSVG(wp,140,30,true):''}</div><div class="hpk"><small>projeção<span class="lx"> até domingo</span></small> <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></div>${rd&&rdo?`<div class="hpk"><small>jogos restantes</small> <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></div>`:''}`:'<small>projeção</small><span class="dimt">aguardando médias e calendário…</span>'}</div>
   </div>`;
   // --- pendências urgentes (escalação, titular fora): faixa no topo das notícias
   const iss=today?lineupIssue(H,m):null;
@@ -3996,18 +4020,23 @@ function homeHTML(m){
     ${rest.length?`<h5 class="hnw-sec">Mais da liga</h5><div class="hnw-list ${S.open.news?'all':''}">${rest.map(n=>nwCardHTML(n,'sm',news)).join('')}</div>${rest.length>NW_PHONE?`<button class="nwmore">${nwMoreLab(rest.length)}</button>`:''}`:''}</div>`;
   // --- seus jogadores hoje
   const mine=H.players.filter(p=>p.slotId!==13).slice().sort((a,b)=>figOrd(a,b)||a.slotId-b.slotId);
-  const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':'no dia '+m.sp}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${mine.map(p=>{const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
+  // quem não joga hoje fica agrupado numa linha só, que abre ao tocar (a lista era quase toda "sem jogo hoje")
+  const noG=p=>today&&!(p.state==='in'||p.state==='pre'||p.state==='post'||p.played);
+  const off=mine.filter(noG),fold=off.length>1;
+  const hpRow=p=>{const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
     return `<div class="hp ${dim?'dim':''} ${p.state==='in'?'live':''}" data-pid="${p.id}"><div class="hph">${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}</div>
-      <div class="hpi"><b>${esc(p.name)}</b><small>${proLogo(p.pro,'fa-tl')}${esc(p.pro)} · ${esc(p.slot)} ${chip(p)} ${trendChip(p.id)}${S.news[p.id]?.items.some(it=>it.r&&Date.now()-it.t<24*3600*1000&&!isStatLine(it.h))?` <span class="chip nwc" title="Notícia nova nas últimas 24h">${ic('news')}</span>`:''}</small></div><div class="hps">${line(p)}</div></div>`}).join('')}</div>`;
+      <div class="hpi"><b>${esc(p.name)}</b><small>${proLogo(p.pro,'fa-tl')}${esc(p.pro)} · ${esc(p.slot)} ${chip(p)} ${trendChip(p.id)}${S.news[p.id]?.items.some(it=>it.r&&Date.now()-it.t<24*3600*1000&&!isStatLine(it.h))?` <span class="chip nwc" title="Notícia nova nas últimas 24h">${ic('news')}</span>`:''}</small></div><div class="hps">${line(p)}</div></div>`};
+  const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':'no dia '+m.sp}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${(fold?mine.filter(p=>!noG(p)):mine).map(hpRow).join('')}${fold?`<details class="hp-more" ${S.open.hpm?'open':''} ontoggle="S.open.hpm=this.open"><summary><b>${off.length} sem jogo hoje</b><small>${off.map(p=>esc(p.name.split(' ').filter(w=>!/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).slice(-1)[0]||p.name)).join(' · ')}</small></summary>${off.map(hpRow).join('')}</details>`:''}</div>`;
   // --- últimas movimentações da liga (do lado dos seus jogadores)
   const moves=`<div class="h-col frame37 h-mv"><h4 class="hh">Últimas movimentações<span>da liga · 7 dias</span></h4>${homeTxHTML(m)}</div>`;
   // --- liga num relance: outros confrontos e classificação no mesmo cartão, mesma linha e mesmo bloco (2 times por bloco)
   const others=m.matchups.filter(x=>x.home!==m.my&&x.away!==m.my);
   const ts=standingsOrder(m);const posOf=id=>ts.findIndex(t=>t.id===id)+1;
-  const hlr=(t,val,lo)=>t?`<div class="hlr ${lo?'lo':''} ${t.id===m.my?'me':''}" data-tid="${t.id}"><i>${posOf(t.id)||''}</i>${lgHTML(t,22)}<span data-ab="${esc(t.abbrev||t.name)}">${esc(t.name)}</span><b>${val}</b></div>`:'';
+  const hlr=(t,val,lo,cx='')=>t?`<div class="hlr ${lo?'lo':''} ${t.id===m.my?'me':''} ${cx}" data-tid="${t.id}"><i>${posOf(t.id)||''}</i>${lgHTML(t,22)}<span data-ab="${esc(t.abbrev||t.name)}">${esc(t.name)}</span><b>${val}</b></div>`:'';
   const rec=t=>`${t.record?.wins||0}-${t.record?.losses||0}`;
   const hlCard=(title,sub,tiles,cls)=>tiles.length?`<section class="hlx frame37 ${cls}" style="--n:${tiles.length}"><h4 class="hh">${title}<span>${sub}</span></h4><div class="hlx-g">${tiles.map(r=>`<div class="hlt">${r}</div>`).join('')}</div></section>`:'';
-  const pairs=[];for(let i=0;i<ts.length;i+=2)pairs.push(hlr(ts[i],rec(ts[i]))+hlr(ts[i+1],rec(ts[i+1])));
+  const cut=m.po?.n||4,cx=i=>i===cut-1?'cut':'';
+  const pairs=[];for(let i=0;i<ts.length;i+=2)pairs.push(hlr(ts[i],rec(ts[i]),false,cx(i))+hlr(ts[i+1],rec(ts[i+1]),false,cx(i+1)));
   const mTiles=others.map(x=>hlr(m.teams[x.home],x.hs,x.hs<x.as)+hlr(m.teams[x.away],x.as,x.as<x.hs));
   const league=`<div class="h-league" style="--lc:${Math.max(1,mTiles.length)}fr ${Math.max(1,pairs.length)}fr">${hlCard('Outros confrontos',`semana ${m.mp} · categorias`,mTiles,'hl-cf')}${hlCard('Classificação','posição · vitórias-derrotas',pairs,'hl-st')}</div>`;
   miniPaint(m,H,O,pj);
