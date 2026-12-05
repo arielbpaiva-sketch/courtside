@@ -142,6 +142,7 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .evmore{display:none}
 /* no PC os confrontos da esquerda ficam compactos (times e placar) pra sobrar altura pros eventos */
 @media (min-width:1200px){.d-strip .lm .mlist{display:none}}
+@media (max-width:1199px){.lstrip .lm.on{display:none}} /* no celular o confronto aberto já está no topo: não repete na lista */
 .ev.flip i{background:var(--tx);border-radius:2px}
 .ev.flip.good i{background:var(--good)}.ev.flip.bad i{background:var(--bad)}
 .ev.flip b{font-size:16px}
@@ -449,7 +450,7 @@ html,body{height:100%;overflow:hidden}
 @media (max-width:820px){
   .mk-r{grid-template-columns:44px minmax(0,1fr) 72px;grid-template-areas:"ph i g" "ph d d";gap:4px 10px;padding:8px 10px}
   .mk-ph{grid-area:ph;width:44px;height:33px;align-self:start}
-  .mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}.mk-g small{display:none}
+  .mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}.mk-g small{font-size:11px;line-height:1.2;white-space:normal;text-align:right}
   .mk-tm{max-width:130px}
   .mk-top{padding:8px 10px}.mk-seg button{padding:4px 9px}
   .pgh .mk-tms{float:none;margin:8px 0 0;flex-wrap:wrap}
@@ -703,7 +704,7 @@ body.vhome #days{display:none}
 .hmv-pf figcaption span{font-size:12.5px;line-height:1.2;font-weight:700;color:var(--tx);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .hmv-pf.out figcaption span{color:var(--mut)}
 .hmv-pf figcaption small{display:block;font-size:11px;font-weight:500;color:var(--dim);margin-top:1px}
-.hmv-pf em{margin-top:3px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--good);border:1px solid currentColor;border-radius:4px;padding:0 4px}
+.hmv-pf em{margin-top:3px;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--good);border:1px solid currentColor;border-radius:4px;padding:0 4px}
 .hmv-pf:hover figcaption span{text-decoration:underline;text-underline-offset:2px}
 .hmv-lg{grid-area:lg;display:flex;align-items:center}
 .hmv-lg>span{display:flex;cursor:pointer}
@@ -714,8 +715,8 @@ body.vhome #days{display:none}
 .hmv-tb{width:100%;border-collapse:collapse;table-layout:fixed;font:500 11.5px/1.2 var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--mut)}
 .hmv-tb col.cl{width:46px}.hmv-tb col.cp{width:38px}
 .hmv-tb th,.hmv-tb td{padding:3px 0;text-align:center;white-space:nowrap;overflow:hidden}
-.hmv-tb tr:first-of-type th{font-size:9.5px;font-weight:700;letter-spacing:.03em;color:var(--dim);padding-bottom:4px}
-.hmv-tb tr>th:first-child{text-align:left;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.hmv-tb tr:first-of-type th{font-size:11px;font-weight:700;letter-spacing:0;color:var(--dim);padding-bottom:4px}
+.hmv-tb tr>th:first-child{text-align:left;font-size:10.5px;font-weight:800;letter-spacing:0;text-transform:uppercase}
 .hmv-tb .ls{display:none}
 .hmv-tb tr+tr td,.hmv-tb tr+tr th{border-top:1px solid var(--hair)}
 .hmv-tb tr.in th{color:var(--good)}.hmv-tb tr.in td{color:var(--tx);font-weight:700}
@@ -1484,7 +1485,9 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .cc{min-width:0;max-width:none}
   /* placar: nome inteiro do time, embaixo do escudo */
   .bt,.bt.r{flex-direction:column;align-items:center;gap:4px;text-align:center}
-  .bt b{font-size:15.5px;overflow-wrap:anywhere}
+  .bt b{font-size:15.5px;overflow-wrap:anywhere;-webkit-line-clamp:3}
+  /* linha "semana · empate · chance · projeção": quebra só entre os pedaços, nunca no meio de um */
+  .bweek b,.bweek span{white-space:nowrap}
   .band .bs{font-size:40px}
   /* time: nome e botão do banco numa linha; contratações e "em quadra" na outra */
   .trow h3 b{flex:1 1 auto;min-width:0}
@@ -1532,7 +1535,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hh-c .hc{order:1;padding:5px 2px}
   .hh-c .hc.hot{order:0;grid-column:span 2;padding:8px 4px}
   .hh-c .hc.hot span{font-size:19px}
-  .hh-c .hc:not(.hot) b{font-size:10.5px;letter-spacing:.02em}
+  .hh-c .hc:not(.hot) b{font-size:11.5px;letter-spacing:0}
   .hh-c .hc:not(.hot) span{font-size:12.5px!important;line-height:1.2}
   .hh-c .hc:not(.hot) span i{display:block;height:0;overflow:hidden;margin:0}
   .hh-c .hc:not(.hot) em{display:none}
@@ -1540,7 +1543,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hh-p{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:8px;text-align:center}
   .hpk,.hpk.hpw{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
   .hpk svg,.hpk .lx{display:none}
-  .hpk small,.hpk:not(.hpw) small{font-size:10px;line-height:1.3;letter-spacing:.02em;text-transform:uppercase;color:var(--dim);font-weight:700;white-space:nowrap}
+  .hpk small,.hpk:not(.hpw) small{font-size:11px;line-height:1.3;letter-spacing:0;text-transform:uppercase;color:var(--dim);font-weight:700;white-space:nowrap}
   .hpk b,.hpw>b,.hpk:not(.hpw) b{font-size:26px;line-height:1.1;font-weight:700;font-family:var(--num);font-variant-numeric:tabular-nums;color:var(--ta)}
   .hh-c .hc.hot em{display:none}
   /* Planejamento: um cartão de dia por vez, rolando de lado (o próximo aparece na beirada); os dias que já foram somem */
@@ -1574,14 +1577,14 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .awk{display:none!important}
   .awm{display:block;padding:0 8px 10px}
   .awtt{width:100%;table-layout:fixed;border-collapse:collapse}
-  .awtt th{font-size:10.5px;font-weight:700;color:var(--dim);padding:6px 0 5px;border-bottom:1px solid var(--line);text-align:center;overflow:hidden;white-space:nowrap}
+  .awtt th{font-size:11px;font-weight:700;color:var(--dim);padding:6px 0 5px;border-bottom:1px solid var(--line);text-align:center;overflow:hidden;white-space:nowrap}
   .awtt th:first-child,.awtt td.awtc{width:46px}
   .awtt td{font-family:var(--num);font-size:11.5px;text-align:center;padding:5px 0;border-bottom:1px solid var(--hair);color:var(--mut);white-space:nowrap;overflow:hidden}
   .awtt td.awtc{text-align:left;padding-left:4px;font-family:var(--ui);font-weight:700;font-size:11px;color:var(--tx);letter-spacing:.02em;white-space:normal;line-height:1.15}
   .awtt td.aw1{color:var(--tx);font-weight:700}
   .awtt th.awmy{color:var(--ta-ink)}.awtt td.awmy{background:rgb(var(--ta-rgb) / .1);color:var(--tx)}
   .awtt tr.awtf td{font-weight:700;color:var(--tx);border-bottom:0}.awtt tr.awtf1 td{border-top:1px solid var(--line)}
-  .awtt tr.awtv td:not(.awtc){font-size:10px;letter-spacing:-.02em}
+  .awtt tr.awtv td:not(.awtc){font-size:11px;letter-spacing:-.03em}
 }
 /* ===================== TELA MÉDIA (821 a 1199px: tablet, janela pela metade): mesma página que rola do celular, com mais por linha ===================== */
 @media (min-width:821px) and (max-width:1199px){
@@ -3039,7 +3042,7 @@ function anaPageHTML(m,sec){
 // essa semana: todos os times × todas as categorias, com os números da semana (cor = posição na liga na categoria)
 function anaWeekTitle(m){
   const live=m.mp===m.curMp&&m.spToday<=Math.max(...m.days);
-  return `${m.mp===m.curMp?'Essa semana':'Semana '+m.mp} <small class="pghn">semana ${m.mp}${live?' · parcial':''}</small>`;
+  return `${m.mp===m.curMp?'Esta semana':'Semana '+m.mp} <small class="pghn">semana ${m.mp}${live?' · parcial':''}</small>`;
 }
 function anaWeekHTML(m){
   const wk=(m.wk||[]).filter(t=>m.teams[t.id]);const cats=m.catIds;
@@ -3936,6 +3939,8 @@ function setView(v,fromPop){
   // aba no endereço (o "voltar" do celular volta pra aba anterior) e lembrada pra próxima vez
   if(!fromPop&&v!==S.view)urlView(v,true);
   memSet('fc-view',v);
+  // aba nova abre no topo (antes herdava a rolagem da anterior e abria no meio ou no fim)
+  if(v!==S.view)window.scrollTo(0,0);
   S.view=v;
   // Home, Mercado, Planejamento e Análise são sobre o SEU confronto: volta pra ele se outro estava aberto
   const m=S.model;
