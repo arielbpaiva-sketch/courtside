@@ -9,7 +9,7 @@ O app se chama **Courtside**. Ele é um arquivo só (`index.html`, sem build) qu
 | Onde | `http://localhost:8787` | GitHub Pages, repositório [`courtside`](https://github.com/arielbpaiva-sketch/courtside) |
 | De onde vêm os dados | Extensão do Chrome, com o seu login da ESPN | Direto da API pública da ESPN, sem login |
 | Liga | Qualquer liga sua, inclusive privada | Só liga **visível ao público** |
-| Abas | Todas | Home, Ao vivo, Mercado e Análise funcionando; Liga e Planejamento com selo *work in progress* |
+| Abas | Todas | Todas |
 
 Este repositório (`fantasycast-plus`) é onde o app é desenvolvido. O repositório `courtside` só guarda as cópias publicadas.
 
@@ -55,25 +55,27 @@ Quando o `index.html` é aberto fora de `localhost` (ou com `?web=1`), ele entra
 
 O site tem duas cópias do mesmo `index.html`:
 
-- **Raiz** (`…/courtside/`): a versão divulgada. Home, Ao vivo, Mercado e Análise funcionam; Liga e Planejamento aparecem nas abas, mas abrem um cartão *work in progress* por cima de um esqueleto desfocado (sem dados reais).
-- **`staging/`** (`…/courtside/staging/`): a versão de teste, com todas as abas funcionando e um selo laranja "teste". Usa `<base href="../">` para pegar ícones, escudos e service worker da raiz.
+- **Raiz** (`…/courtside/`): a versão divulgada, com todas as abas.
+- **`staging/`** (`…/courtside/staging/`): a versão de teste, onde as novidades entram antes de ir pra raiz, com um selo laranja "teste" no topo. Usa `<base href="../">` para pegar ícones, escudos e service worker da raiz.
 
-Quem decide isso é o próprio código: `WEB` (está no site?), `STAGING` (está na pasta `staging/`?) e `FULL` (`!WEB || STAGING`, ou seja, todas as abas). `isSoon()` diz quais abas ganham o selo: tudo que não está na lista `PUB` (hoje `home`, `cast`, `jog` e `ana`). Para liberar uma aba no site, acrescente ela em `PUB`.
+Quem decide isso é o próprio código: `WEB` (está no site?) e `STAGING` (está na pasta `staging/`?). As duas versões têm as mesmas abas; a diferença é só o código de cada branch e o selo. No PC, `?web=1` simula o site divulgado e `?web=1&staging=1`, a versão de teste.
 
 ## Telas
 
-- **Home**: seu confronto em destaque (placar, categorias com a chance de cada uma, chance de vencer a semana com gráfico, projeção até domingo e jogos restantes), avisos urgentes de escalação e titular fora, e as notícias da liga, escritas a partir dos números do confronto.
+- **Home**: seu confronto em destaque (placar, categorias com a chance de cada uma, chance de vencer a semana com gráfico, projeção até domingo e jogos restantes), avisos urgentes de escalação e titular fora, as notícias da liga com cara de revista (manchete e destaques com ilustração feita no código, escritas a partir dos números do confronto), seus jogadores, as últimas movimentações (foto de quem entrou e saiu e as 2 categorias que mais subiram e as 2 que mais caíram) e a classificação. Os blocos e a ordem podem ser escolhidos em Ajustes, e o placar pode ser compartilhado como imagem.
 - **Ao vivo**: placar ao vivo categoria por categoria, eventos do confronto na coluna da esquerda, figurinhas de todos os jogadores (quem está em quadra mostra o placar do jogo no canto, e o jogo mais perto de acabar fica à esquerda), jogos da NBA do dia e os outros confrontos com números por categoria.
-- **Liga**: classificação inteira na ordem da ESPN, com chance de playoff, os confrontos lado a lado, prêmios da semana e o mural de movimentações.
+- **Liga**: três colunas no computador: classificação inteira na ordem da ESPN (com o botão **Prêmios da semana**, que abre uma janela com o MVP da semana e os outros prêmios em cartões) sobre a chance de playoff; **Corrida MVP** (top 10, com foto e as 3 melhores médias) sobre o **GM do ano**; e o mural de movimentações. As corridas usam o histórico dia a dia da temporada baixado da ESPN e guardado no aparelho (a conta fica em `calcCorridaMVP` e `calcCorridaGM`).
 - **Mercado** (tecla M): livres e jogadores dos outros times que melhoram o seu, mostrando as 2 categorias que mais melhoram e as 2 que mais pioram, e um montador de troca com as cartas de quem sai e quem chega.
-- **Planejamento**: um cartão por dia com a escalação (foto em cada vaga), seu time por categoria e o ranking da liga por categoria (posição e média por semana de cada time), com colunas que ordenam ao clicar.
-- **Análise**: três colunas: sua temporada; **Essa semana** (todos os times em todas as categorias nos números da semana, com a sua posição, a posição média e o "vs todos", colunas que ordenam ao clicar) e o resultado contra cada time; e o relatório do adversário.
+- **Planejamento**: um cartão por dia com a escalação (foto em cada vaga e, ao lado do nome, as 3 categorias em que o jogador mais se destaca, com a média dele), seu time por categoria em barras de força contra os outros times (o adversário da semana com escudo) e o ranking da liga por categoria (posição e média por semana de cada time), com colunas que ordenam ao clicar.
+- **Análise**: três colunas: sua temporada; **Esta semana** (todos os times em todas as categorias nos números da semana, com a sua posição, a posição média e o "vs todos", colunas que ordenam ao clicar) e o resultado contra cada time; e o relatório do adversário.
 
 **Posição na liga em cada categoria**: sai da média do total da semana de cada time nas semanas já encerradas (o time inteiro, inclusive quem foi pro IR depois; a semana em andamento fica de fora). Em FG% e FT% é a porcentagem de todas as semanas somadas, e em TO menos é melhor. É a mesma conta no ranking, no "seu time por categoria", no relatório do adversário, no "Preciso de" do Mercado, no raio-x dos times e nas notícias. Antes da primeira semana terminar, esses cartões mostram um aviso.
 
-**No celular** (tela até 820px) o layout muda: a logo fica sozinha no topo com os botões à direita; as abas viram ícones (bola, TV, tabela, boneco com +, prancheta, gráfico) e cabem todas na tela; na Home o placar fica no centro com as 3 categorias mais disputadas grandes, as notícias mostram só o título (4 à vista e "ver mais") e os outros confrontos ficam numa linha. As tabelas largas ganham uma versão própria, sem rolagem lateral: seu time por categoria vira uma grade 3×3, o ranking da liga tem botões pra escolher a categoria e "Essa semana" vira uma tabela deitada (categorias nas linhas, times nas colunas). Tablet e computador seguem com as tabelas inteiras.
+**No celular** (tela até 820px) o layout muda: o topo fica só com a logo e 4 botões (busca, eventos, ajustes, liga); as abas vão pro rodapé, com ícone e nome; o placar da Home usa a mesma grade de categorias do Ao vivo; a classificação vira uma lista, com tracejado no corte dos playoffs; e as movimentações da Home usam a lista compacta da Liga. Trocar de aba volta pro topo, deslizar pro lado troca o dia (Home e Ao vivo) e o botão voltar fecha a ficha ou a busca antes de sair. As tabelas largas ganham uma versão própria, sem rolagem lateral: o ranking da liga tem botões pra escolher a categoria e "Esta semana" vira uma tabela deitada (categorias nas linhas, times nas colunas). Tablet e computador seguem com as tabelas inteiras.
 
-Clique em qualquer jogador para abrir a ficha (médias, últimos jogos, notícias) e em qualquer time para o raio-x. Atalhos de teclado: aperte `?` no app. Modo claro e escuro no botão de sol/lua (ou tecla `D`). As cores de cada time podem ser trocadas.
+Clique em qualquer jogador para abrir a ficha e em qualquer time para a ficha do time. As duas têm uma faixa na cor de quem tem o jogador (seu time, outro time ou verde pra livre) e foto ou escudo com anel. A do jogador mostra as médias em quadradinhos (temporada, 15 dias, 7 dias ou 5 jogos), últimos jogos e notícias traduzidas pro português e resumidas; a do time, campanha, posição, chance de playoff e chance de 1º em quadradinhos, as categorias fortes e fracas e o elenco com foto. A ★ da ficha põe o jogador em **De olho** (bloco na Home e avisos quando ele volta de lesão, se machuca ou entra em alta).
+
+A lupa no topo (ou `/`) acha jogadores, times, abas, semanas e ações. A engrenagem abre **Ajustes**: tema claro ou escuro, cores dos times, letra maior, cores pra daltônico, reduzir animações, aba inicial, vibração, avisos e blocos da Home; lá também dá pra rever o tour de boas-vindas. Atalhos de teclado: aperte `?` no app.
 
 ## Como as mudanças chegam ao site
 
@@ -88,8 +90,7 @@ Ninguém copia nada à mão: `main` aqui é sempre o que está na raiz do site, 
 Toda versão que vai para a `main` leva uma entrada nova na lista `RELEASES` do `index.html` (no topo, com um `id` maior que o anterior: a data, `AAAA-MM-DD`). O texto é curto, para quem só usa o site, e é aprovado antes de subir. Com isso:
 
 - quem abre ou recarrega o site vê uma vez a janela **Novidades** com o que mudou desde a última versão que viu (quem está entrando pela primeira vez não vê);
-- quem já está com o site aberto recebe o aviso **"Saiu uma versão nova"** com o botão **Atualizar**: a página confere o `index.html` publicado a cada 5 minutos e quando a aba volta a ficar visível;
-- itens com `full:true` falam de abas que o site divulgado ainda não tem e só aparecem no PC e na versão de teste.
+- quem já está com o site aberto recebe o aviso **"Saiu uma versão nova"** com o botão **Atualizar**: a página confere o `index.html` publicado a cada 5 minutos e quando a aba volta a ficar visível.
 
 A automação **Novidades** ([`.github/workflows/novidades.yml`](.github/workflows/novidades.yml)) roda em todo PR para a `main` e falha se o `index.html` mudou sem uma entrada nova em `RELEASES`.
 
@@ -109,6 +110,7 @@ Ficam fora do Git (veja `.gitignore`): `config.json`, `historico/`, `logos/`, lo
 ## Privacidade
 
 - No PC, o app roda só em `localhost`. No site, roda inteiro no navegador e conversa direto com a ESPN. Não existe servidor de terceiros guardando nada.
+- A única exceção é a tradução: as notícias da ficha do jogador são mandadas pro tradutor do Google (só o texto da notícia, nada da sua liga). A tradução fica guardada no aparelho; se o Google recusar, a notícia aparece em inglês.
 - A extensão usa a sessão do Chrome para falar com a ESPN; ela **não lê nem guarda** os cookies `espn_s2`/`SWID`.
 - Nada é alterado na ESPN: os botões "na ESPN" só abrem a página certa para você agir.
 
