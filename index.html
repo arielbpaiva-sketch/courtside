@@ -561,7 +561,10 @@ body.vhome #days{display:none}
 .hh-c{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
 /* Home: a grade de categorias do Ao vivo, encaixada no espaço do cartão (no celular vira 3 por linha) */
 .hh-cats{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;min-width:0}.hh-cats .cc{min-width:0}
-@media (min-width:1200px){.hh-cats{grid-column:1/-1;order:5}} /* PC: as 9 categorias numa faixa embaixo do placar, largura toda */
+/* PC: as 9 categorias na mesma linha do placar (embaixo sobrava um buraco). O escudo do título vai pro lado do placar pra abrir espaço */
+@media (min-width:1200px){.h-hero{gap:18px}.h-hero .hh-t>.lg{display:none}.h-hero .hh-me{display:flex}
+  .hh-cats .cc b{font-size:12px}.hh-cats .cc span{font-size:clamp(15px,1vw,22px);margin:1px 0}}
+@media (min-width:1200px) and (max-width:1599px){.h-hero .hh-t b{font-size:20px}.h-hero .hh-s b{font-size:56px}.h-hero .hh-p{max-width:190px}.h-hero .hpk:not(.hpw),.h-hero .hpk:not(.hpw) small{white-space:nowrap;font-size:13px}.h-hero .hpw small{white-space:normal}}
 .hc{border:1px solid var(--line);border-radius:5px;padding:6px 4px;text-align:center;background:var(--inset)}
 .hc b{display:block;font-size:12px;letter-spacing:.06em;color:var(--mut)}
 .hc span{display:block;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--num);color:var(--mut);white-space:nowrap}
@@ -732,6 +735,8 @@ body.vhome #days{display:none}
 .hmv-tb tr.t1 th,.hmv-tb tr.t2 th{color:var(--tb)}.hmv-tb tr.t1 td,.hmv-tb tr.t2 td{color:var(--tx)}
 .hmv-tb tr.sd th{color:var(--dim)}.hmv-tb tr.sd td{font-weight:700}
 .hmv-tb td.up{color:var(--good)}.hmv-tb td.dn{color:var(--bad)}
+/* só 4 categorias: números maiores */
+.hmv-tb.k4{font-size:16px}.hmv-tb.k4 tr:first-of-type th{font-size:12.5px}.hmv-tb.k4 th,.hmv-tb.k4 td{padding:4px 0}.hmv-tb.k4 tr>th:first-child{font-size:11px}
 /* bloco largo (tela média, celular deitado): a tabela vai pro lado das fotos, entre elas e o escudo */
 .hmv-list{container:mvl/inline-size}
 @container mvl (min-width:560px){.hmv{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"h h lg" "ps tb lg";column-gap:18px}.hmv-ps{flex-wrap:nowrap}.hmv-tbw{align-self:center}}
@@ -4120,8 +4125,18 @@ function homeTxHTML(m){
   const pct=id=>id===19||id===20;
   const fv=(id,v)=>v==null||isNaN(v)?'–':pct(id)?v.toFixed(3).replace(/^0/,''):nwF1(v);
   const fd=(id,d)=>{if(d==null||isNaN(d))return '–';const r=pct(id)?Math.round(d*1000)/1000:Math.round(d*10)/10;if(!r)return '0';const s=pct(id)?Math.abs(r).toFixed(3).replace(/^0/,''):Math.abs(r)>=10?String(Math.round(Math.abs(r))):nwF1(Math.abs(r));return (r>0?'+':'−')+s};
-  const statT=(rowsT,saldo)=>{const ok=rowsT.filter(r=>r.v);if(!ok.length)return '';
-    let h=`<div class="hmv-tbw"><table class="hmv-tb ${saldo?'':'tr'}"><colgroup><col class="cl">${cats.map(id=>`<col class="${pct(id)?'cp':''}">`).join('')}</colgroup><tr><th></th>${cats.map(id=>`<th>${CAT[id]}</th>`).join('')}</tr>`+ok.map(r=>`<tr class="${r.c}"><th><span class="lw">${r.l}</span><span class="ls">${r.s||r.l}</span></th>${cats.map(id=>`<td>${fv(id,r.v[id])}</td>`).join('')}</tr>`).join('');
+  // só as 4 categorias que a movimentação mais mexeu: as 2 que mais melhoraram e as 2 que mais pioraram.
+  // Pra comparar PTS com FG%, cada diferença é medida em desvios da média dos jogadores das movimentações
+  const pv=(a,id)=>{if(pct(id)){const [mk,at]=id===19?[13,14]:[15,16];return +a[at]?+a[mk]/+a[at]:+a[id]}return +a[id]};
+  const sc={};{const pool=Object.values(S.txP||{}).map(p=>p?.avg).filter(Boolean);
+    for(const id of cats){const xs=pool.map(a=>pv(a,id)).filter(v=>isFinite(v));const mu=xs.reduce((s,v)=>s+v,0)/(xs.length||1);
+      sc[id]={mu,sd:Math.sqrt(xs.reduce((s,v)=>s+(v-mu)**2,0)/(xs.length||1))||1}}}
+  const top4=ok=>{const g=id=>{let d=ok.length>1?ok[0].v[id]-ok[1].v[id]:ok[0].v[id]-sc[id].mu;if(ok.length===1&&ok[0].c==='out')d=-d;return (id===11?-d:d)/sc[id].sd};
+    const gs=cats.map(id=>({id,g:g(id)})).filter(x=>isFinite(x.g)&&Math.abs(x.g)>.01);
+    const up=gs.filter(x=>x.g>0).sort((a,b)=>b.g-a.g).slice(0,2),dn=gs.filter(x=>x.g<0).sort((a,b)=>a.g-b.g).slice(0,2);
+    return [...up,...dn].map(x=>x.id)};
+  const statT=(rowsT,saldo)=>{const ok=rowsT.filter(r=>r.v);if(!ok.length)return '';const cats=top4(ok);if(!cats.length)return '';
+    let h=`<div class="hmv-tbw"><table class="hmv-tb k4 ${saldo?'':'tr'}"><colgroup><col class="cl">${cats.map(id=>`<col>`).join('')}</colgroup><tr><th></th>${cats.map(id=>`<th>${CAT[id]}</th>`).join('')}</tr>`+ok.map(r=>`<tr class="${r.c}"><th><span class="lw">${r.l}</span><span class="ls">${r.s||r.l}</span></th>${cats.map(id=>`<td>${fv(id,r.v[id])}</td>`).join('')}</tr>`).join('');
     if(saldo&&ok.length===2){const [a,b]=ok;h+=`<tr class="sd"><th><span class="lw">saldo</span><span class="ls">=</span></th>${cats.map(id=>{const d=a.v[id]-b.v[id];const good=id===11?d<0:d>0;const r=pct(id)?Math.round(d*1000):Math.round(d*10);return `<td class="${!r?'':good?'up':'dn'}">${fd(id,d)}</td>`}).join('')}</tr>`}
     return h+'</table></div>'};
   const rows=S.tx.slice(0,12).map(t=>{
