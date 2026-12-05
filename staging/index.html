@@ -2439,11 +2439,20 @@ function dateForSp(sp){
   const d=new Date(S.baseDate+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+(sp-S.spToday));
   return d.toISOString().slice(0,10).replace(/-/g,'');
 }
+// fetch com prazo: uma rede ruim não pode deixar um pedido pendurado pra sempre (travaria as atualizações)
+async function fetchT(url,opt,ms){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||15000);
+  try{return await fetch(url,{...(opt||{}),signal:ctl.signal})}finally{clearTimeout(to)}
+}
+async function getJ(url,opt,ms){const r=await fetchT(url,opt,ms);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+// jogo da NBA que conta pro fantasy: a final da NBA Cup (tipo "CC") não conta, e jogo sem time definido (TBD) ainda não existe
+const nbaCounts=ev=>{const c=ev?.competitions?.[0];if(!c||c.type?.abbreviation==='CC')return false;
+  const cs=c.competitors||[];return cs.length===2&&cs.every(x=>x?.team?.abbreviation&&x.team.abbreviation!=='TBD')};
 // times da NBA que jogam numa data (AAAAMMDD), pelo placar da ESPN; fica guardado pra não buscar de novo
 async function fetchSched(ds){
   S.schedBusy[ds]=true;
-  try{const j=await (await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?limit=100&dates='+ds)).json();
-    const set=new Set();(j.events||[]).forEach(ev=>(ev.competitions?.[0]?.competitors||[]).forEach(c=>set.add(norm(c.team.abbreviation))));
+  try{const j=await getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?limit=100&dates='+ds);
+    const set=new Set();(j.events||[]).filter(nbaCounts).forEach(ev=>ev.competitions[0].competitors.forEach(c=>set.add(norm(c.team.abbreviation))));
     S.sched[ds]=set}catch(e){}finally{delete S.schedBusy[ds]}
 }
 async function loadSched(m){
@@ -2784,11 +2793,16 @@ async function chDay(h,m,sp){
   for(let i=0;i<20;i++){try{const L=await api('/api/league?sp='+sp);return chTake(h,sp,L)}catch(e){if(e.status!==202)throw e;await chSleep(6000)}}
   throw new Error('a extensão não trouxe o dia '+sp);
 }
+// dias encerrados que ainda faltam no histórico (dia que a ESPN devolveu vazio fica em "skip" e não é pedido de novo)
+const chNeed=(h,m)=>{const need=[];for(let sp=1;sp<m.spToday;sp++)if(!h.days[sp]&&!h.skip?.[sp]&&(m.weeks||[]).some(w=>w.sps.includes(sp)))need.push(sp);return need};
 async function chRun(m){
   const h=CH.h||chLoad()||{v:1,days:{},lines:{},elig:{},names:{},draft:null,kona:0};CH.h=h;
-  const need=[];for(let sp=1;sp<m.spToday;sp++)if(!h.days[sp]&&(m.weeks||[]).some(w=>w.sps.includes(sp)))need.push(sp);
-  CH.need=need.length;CH.done=0;let added=0;
-  for(const sp of need){if(await chDay(h,m,sp))added++;CH.done++;if(CH.done%5===0)chSave(h);chPaint();await chSleep(CH.ext?0:150)}
+  // no máximo 20 dias por rodada e 1,2 s entre pedidos: uma rajada de 45 a 170 pedidos seguidos é o tipo de coisa que faz a ESPN bloquear
+  const all=chNeed(h,m),need=all.slice(0,20);
+  // contagem da temporada toda (dia 31 de 45), pra não voltar pro zero a cada rodada
+  const have=Object.keys(h.days).length;CH.need=have+all.length;CH.done=have;let added=0;
+  for(const sp of need){if(await chDay(h,m,sp))added++;else(h.skip=h.skip||{})[sp]=1;CH.done++;if(CH.done%5===0)chSave(h);chPaint();await chSleep(CH.ext?0:1200)}
+  if(all.length>need.length){chSave(h);CH.ver++;CH.memo=null;CH.memoM=null;return}   // o resto vem na próxima rodada (30 s depois)
   const c=S.cfg,base=`${ESPN_API}${c.season}/segments/0/leagues/${c.leagueId}`;
   if(!CH.ext){
     if(!h.draft){try{const D=await espnGet(base+'?view=mDraftDetail');h.draft=(D.draftDetail?.picks||[]).filter(p=>p.playerId>0).map(p=>[p.overallPickNumber,p.playerId,p.teamId])}catch(e){}}
@@ -2799,14 +2813,15 @@ async function chRun(m){
       for(let i=0;i<ids.length;i+=50){try{const j=await espnGet(base+'?view=kona_player_info',{players:{filterIds:{value:ids.slice(i,i+50)},filterStatsForTopScoringPeriodIds:{value:m.spToday,additionalValue:['00'+c.season]}}});
         for(const x of j.players||[]){const pl=x.player||{};if(pl.eligibleSlots&&!h.elig[pl.id])h.elig[pl.id]=pl.eligibleSlots;if(pl.fullName)h.names[pl.id]=pl.fullName;
           for(const s of pl.stats||[])if(s.statSplitTypeId===5&&s.statSourceId===0&&s.seasonId===+c.season&&s.scoringPeriodId<m.spToday&&s.stats)(h.lines[pl.id]=h.lines[pl.id]||{})[s.scoringPeriodId]=CH_ST.map(k=>+s.stats[k]||0)}}catch(e){}
-        await chSleep(150)}
+        await chSleep(1200)}
       h.kona=m.spToday-1}}
   else h.kona=m.spToday-1;   // pela extensão não tem kona nem draft: segue sem eles
   chSave(h);CH.ver++;CH.memo=null;CH.memoM=null;
 }
 function chEnsure(m){
   if(CH.busy||!S.cfg?.leagueId||!m.slots||(CH.last&&Date.now()-CH.last<(CH.err?120000:30000)))return;
-  if(CH.h&&CH.h.kona>=m.spToday-1&&Object.keys(CH.h.days).length>=m.spToday-1)return;
+  // completo = nenhum dia das semanas faltando (antes contava os dias, e uma liga que começou depois do dia 1 nunca fechava a conta)
+  if(CH.h&&CH.h.kona>=m.spToday-1&&!chNeed(CH.h,m).length)return;
   CH.busy=true;CH.err=null;
   chRun(m).catch(e=>{CH.err=e.message||String(e)}).finally(()=>{CH.busy=false;CH.last=Date.now();if(S.view==='liga'&&S.model)render(S.model)});
 }
@@ -3605,7 +3620,7 @@ function txHTML(list,bare){
 S.news={};
 async function loadNews(id){
   const c=S.news[id];if(c&&Date.now()-c.t<15*60*1000)return c.items;
-  try{const j=await (await fetch('https://site.api.espn.com/apis/fantasy/v2/games/fba/news/players?limit=10&playerId='+id)).json();
+  try{const j=await getJ('https://site.api.espn.com/apis/fantasy/v2/games/fba/news/players?limit=10&playerId='+id);
     const items=(j.feed||[]).filter(f=>f.type==='Rotowire'||f.story).map(f=>({id:f.id,r:f.type==='Rotowire',h:(f.headline||f.description||'').trim(),s:(f.story||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),t:Date.parse(f.published)||0})).slice(0,4);
     S.news[id]={t:Date.now(),items};return items}catch(e){return c?.items||[]}
 }
@@ -3654,7 +3669,7 @@ async function trNewsAll(items){
   const todo=(items||[]).filter(n=>!TR[n.id]);if(!todo.length||Date.now()<trWait)return;
   const keep=[];const q=todo.map(n=>trMask(enPrep(n.h),keep)+'\n\n'+trMask(enPrep(n.s),keep)).join('\n\n###\n\n');
   try{
-    const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q='+encodeURIComponent(q.slice(0,5000)));
+    const r=await fetchT('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q='+encodeURIComponent(q.slice(0,5000)));
     if(!r.ok)throw new Error('tradutor '+r.status);
     const out=ptFix(((await r.json())[0]||[]).map(x=>x[0]).join('')).replace(/ZQ\s?(\d+)\s?X/g,(_,i)=>keep[+i]??'');
     const parts=out.split(/\n\s*#{3}\s*\n/);if(parts.length!==todo.length)throw new Error('tradutor: resposta embaralhada');
@@ -3931,6 +3946,17 @@ function lockReminder(m){
   if(!iss&&!outSt.length)return null;
   return {first,mins:Math.max(0,Math.round((first-Date.now())/60000)),iss,outSt};
 }
+// limpeza do armazenamento do aparelho (uma vez por visita): avisos já dados de dias passados, planos e gráficos de semanas antigas
+let lsPruned=false;
+function lsPrune(m){
+  if(lsPruned||!m||m.spToday==null)return;lsPruned=true;
+  try{const del=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);let x;
+      if((x=k.match(/^fc-(?:lock|clutch|bd)-(\d+)/))&&+x[1]<m.spToday-2)del.push(k);
+      else if((x=k.match(/^fc-plan-w(\d+)$/))&&+x[1]<m.curMp-1)del.push(k);
+      else if((x=k.match(/^fc-wph-(?:\d{4}-)?w(\d+)$/))&&+x[1]<m.curMp-3)del.push(k)}
+    del.forEach(k=>localStorage.removeItem(k))}catch(e){}
+}
 function lockCheck(m){
   const r=lockReminder(m);if(!r||r.mins>30)return;
   const k='fc-lock-'+m.sp+'-'+r.first;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
@@ -4064,16 +4090,20 @@ function pageHTML(v,m){
 }
 
 /* ---- chance de vencer ao longo da semana (guardada no navegador) ---- */
-function wphKey(){return 'fc-wph-w'+(S.model?.curMp||0)}
-function wphLoad(){try{return JSON.parse(localStorage.getItem(wphKey())||'[]')}catch(e){return []}}
+// a chave leva a temporada (a semana 1 do ano que vem não se mistura com esta); a antiga, sem temporada, é desta e migra uma vez
+function wphKey(){return S.cfg?.season?'fc-wph-'+S.cfg.season+'-w'+(S.model?.curMp||0):'fc-wph-w'+(S.model?.curMp||0)}
+function wphLoad(){try{const k=wphKey();let v=localStorage.getItem(k);
+  if(v==null&&S.cfg?.season){const old='fc-wph-w'+(S.model?.curMp||0);v=localStorage.getItem(old);if(v!=null){localStorage.setItem(k,v);localStorage.removeItem(old)}}
+  return JSON.parse(v||'[]')}catch(e){return []}}
 // guarda um ponto só quando a chance muda (ou 1 por hora, pra linha seguir o tempo): assim cabe a semana inteira
 function wphPush(p){const a=wphLoad();const last=a[a.length-1];if(last&&Date.now()-last.t<60*60*1000&&Math.abs(last.p-p)<.005)return;a.push({t:Date.now(),p:+p.toFixed(4)});while(a.length>1500)a.shift();try{localStorage.setItem(wphKey(),JSON.stringify(a))}catch(e){}
   // guarda também no PC (servidor), pra não perder se trocar de navegador ou limpar os dados
-  if(!WEB)fetch('/api/wph?mp='+(S.model?.curMp||0),{method:'POST',body:JSON.stringify(a)}).catch(()=>{})}
+  // o servidor junta com o que já tem (não apaga pontos que este navegador não conhece)
+  if(!WEB)fetchT('/api/wph?mp='+(S.model?.curMp||0)+'&season='+(S.cfg?.season||''),{method:'POST',body:JSON.stringify(a)}).catch(()=>{})}
 // junta o que o servidor guardou com o deste navegador (uma vez por semana aberta)
 let wphMerged=null;
 async function wphSync(m){if(wphMerged===m.curMp)return;wphMerged=m.curMp;
-  try{const srv=await api('/api/wph?mp='+m.curMp);if(!Array.isArray(srv)||!srv.length)return;const loc=wphLoad();const seen=new Set(loc.map(x=>x.t));
+  try{const srv=await api('/api/wph?mp='+m.curMp+'&season='+(S.cfg?.season||''));if(!Array.isArray(srv)||!srv.length)return;const loc=wphLoad();const seen=new Set(loc.map(x=>x.t));
     const all=loc.concat(srv.filter(x=>!seen.has(x.t))).sort((a,b)=>a.t-b.t).slice(-1500);localStorage.setItem(wphKey(),JSON.stringify(all))}catch(e){}}
 function lineSVG(pts,w,h,mini){
   const t0=pts[0].t,t1=pts[pts.length-1].t||t0+1,X=t=>((t-t0)/Math.max(1,t1-t0))*(w-(mini?2:40))+(mini?1:30),Y=p=>(1-p)*(h-(mini?2:24))+(mini?1:6);
@@ -5102,9 +5132,10 @@ function normalize(L,SB,sp,cfg){
   if(!my)my=matchups[0]?.home;
   // jogos
   const games={};const glist=[];
-  (SB?.events||[]).forEach(ev=>{
-    const c=ev.competitions?.[0];if(!c)return;
-    const h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');
+  // só jogos que contam pro fantasy (sem a final da NBA Cup e sem jogo "TBD"); um jogo esquisito não derruba a tela
+  (SB?.events||[]).filter(nbaCounts).forEach(ev=>{try{
+    const c=ev.competitions[0];
+    const h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');if(!h||!a||!c.status?.type)return;
     const g={id:ev.id,state:c.status.type.state,detail:c.status.type.shortDetail||c.status.type.detail,
       clock:c.status.type.state==='in'?(c.status.displayClock&&('Q'+c.status.period+' '+c.status.displayClock)):'',
       home:norm(h.team.abbreviation),away:norm(a.team.abbreviation),hs:+h.score||0,as:+a.score||0,date:c.date};
@@ -5113,7 +5144,7 @@ function normalize(L,SB,sp,cfg){
     if(g.state==='in'){const per=+c.status.period||1,cl=String(c.status.displayClock||'0').split(':'),sec=cl.length>1?+cl[0]*60+parseFloat(cl[1]):parseFloat(cl[0])||0;
       g.left=Math.max(0,Math.min(1,(per<=4?(4-per)*720+sec:sec)/2880))}
     games[g.home]=g;games[g.away]=g;glist.push(g);
-  });
+  }catch(err){console.error('jogo da NBA ignorado',ev?.id,err)}});
   const gameState=pro=>{
     if(sp<spToday)return {state:'post'};
     if(sp>spToday)return {state:'pre'};
@@ -5521,7 +5552,7 @@ function renderCore(m){
 function setAlert(html,cls){$('#alert').innerHTML=html?`<div class="msg ${cls||''}">${html}</div>`:''}
 // data (horário de Nova York) de cada dia do fantasy, pela tabela de jogos da própria ESPN Fantasy
 async function loadSpAnchor(){
-  try{const j=await (await fetch(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/${S.cfg?.season||2027}?view=proTeamSchedules_wl`)).json();
+  try{const j=await getJ(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/${S.cfg?.season||2027}?view=proTeamSchedules_wl`);
     let best=null;
     for(const t of j.settings?.proTeams||[])for(const [sp,gs] of Object.entries(t.proGamesByScoringPeriod||{})){const g=(gs||[])[0];if(!g?.date)continue;
       const n=+sp;if(!best||Math.abs(n-(S.spToday||n))<Math.abs(best.sp-(S.spToday||n)))best={sp:n,date:new Date(g.date).toLocaleDateString('en-CA',{timeZone:'America/New_York'})}}
@@ -5530,7 +5561,9 @@ async function loadSpAnchor(){
 }
 function spDate(sp){const a=S.spAnchor;if(!a||sp==null)return null;const d=new Date(a.date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+(sp-a.sp));return d.toISOString().slice(0,10)}
 async function refresh(){
-  if(S.loading){S.again=true;return}S.loading=true;
+  // trava de segurança: se uma busca ficou pendurada mais de 60 s, a próxima segue em vez de esperar pra sempre
+  if(S.loading&&Date.now()-(S.loadingAt||0)<60000){S.again=true;return}S.loading=true;S.loadingAt=Date.now();
+  const tok=S.loadTok=(S.loadTok||0)+1;
   clearTimeout(S.timer);
   let delay=30000;
   try{
@@ -5545,8 +5578,9 @@ async function refresh(){
       // placar da NBA do MESMO dia do fantasy (o placar "de hoje" da ESPN só vira perto do meio-dia em Nova York)
       if(!S.spAnchor)await loadSpAnchor();
       const ds=spDate(S.spToday);
-      const SB=await (ds?fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?limit=100&dates='+ds.replace(/-/g,'')).then(r=>r.json()):api('/api/scoreboard')).catch(()=>null);
-      m=normalize(L,SB,S.sp,S.cfg);
+      const SB=await (ds?getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?limit=100&dates='+ds.replace(/-/g,'')):api('/api/scoreboard')).catch(()=>null);
+      // erro aqui é dado num formato inesperado (a ESPN mudou algo), não rede fora: marca pra mensagem certa
+      try{m=normalize(L,SB,S.sp,S.cfg)}catch(err){console.error(err);err.data=true;throw err}
       S.baseDate=ds||SB?.day?.date||S.baseDate;
       if(S.plan===undefined||S.planMp!==m.curMp){S.planMp=m.curMp;S.model=S.model||m;loadPlan()}
       if(m.sp===m.spToday)checkInjuries(m);
@@ -5557,13 +5591,15 @@ async function refresh(){
       delay=m.games.some(g=>g.state==='in')&&m.sp===m.spToday?(WEB?30000:15000):60000;
     }
     // chegou um clique no meio da busca: estes dados já são da escolha antiga, a busca nova vem logo em seguida
-    if(S.again)return;
+    // (ou esta busca ficou pendurada e outra já tomou o lugar dela)
+    if(S.again||tok!==S.loadTok)return;
     S.mid=m.sel;
     const cur={sp:m.sp,mid:m.sel.home+'-'+m.sel.away,p:snap(m),
       c:m.mode==='cat'?Object.fromEntries(m.catIds.filter(id=>m.home.cats[id]).map(id=>[id,m.home.cats[id].res])):null};
     diffFeed(S.prev,cur,m);
     S.prev=cur;S.lastGames=Object.fromEntries(m.games.map(g=>[g.id,{state:g.state}]));
-    sinceCalc(m);render(m);S.okAt=Date.now();netTick();visitSave(m);weekWinCheck(m);watchAlerts(m);tourMaybe();
+    try{sinceCalc(m);render(m)}catch(err){console.error(err);err.data=true;throw err}
+    S.okAt=Date.now();netTick();visitSave(m);lsPrune(m);weekWinCheck(m);watchAlerts(m);tourMaybe();
     if(m.mode==='cat'){loadSched(m);loadExtra();loadTx();refreshMyNews(m);
       wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);
       // guarda a chance de vencer do seu confronto pra o gráfico da semana
@@ -5576,7 +5612,10 @@ async function refresh(){
     S.lineupKey=lk;
   }catch(e){
     const keep=S.model?' A tela mostra os últimos dados recebidos e volta sozinha quando resolver.':'';
+    if(e.data){setAlert(`<b>Os dados da ESPN vieram num formato que o app não esperava.</b>${esc(e.message||String(e))}. Tentando de novo sozinho em 1 minuto.${keep}`);delay=60000;return}
     if(WEB){
+      // a liga já abriu nesta visita: 403 aqui é quase sempre a ESPN segurando pedidos demais, não a liga virando privada
+      if(e.priv&&W.L){setAlert(`<b>A ESPN segurou os pedidos por um tempo.</b>Acontece quando chegam pedidos demais. O app tenta de novo sozinho em 2 minutos.${keep}`,'info');delay=120000;return}
       if(e.priv){setAlert('<b>A liga ficou privada.</b>Peça pro comissário ativar de novo <i>Make League Viewable to Public</i> (LM Tools → Basic Settings) ou toque em ⚙ pra trocar de liga.');delay=120000;return}
       setAlert(`<b>${e.offline?'Sem conexão com a ESPN agora.':'A ESPN não respondeu.'}</b>Tentando de novo sozinho em instantes.${keep}`,'info');delay=30000;return}
     try{S.extSt=await api('/api/extra?k=st')}catch(err){}
@@ -5587,7 +5626,7 @@ async function refresh(){
     else if(e.status===202)setAlert('<b>Buscando esse dia na ESPN…</b>A extensão traz em até 30 segundos. A tela atualiza sozinha.','info');
     else setAlert('<b>Não consegui carregar.</b>'+esc(e.message)+keep);
     delay=e.status===400?600000:e.offline||e.status===202?5000:15000;
-  }finally{S.loading=false;
+  }finally{if(tok!==S.loadTok)return;S.loading=false;
     // um clique (confronto, dia) chegou no meio desta busca: busca de novo já, com a escolha nova
     if(S.again){S.again=false;S.timer=setTimeout(refresh,0)}else{S.timer=setTimeout(refresh,delay);loadEnd()}}
 }
@@ -5885,12 +5924,15 @@ const NOV_IC={
 };
 const novIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${NOV_IC[k]||NOV_IC.estrela}</svg>`;
 const NOV_KEY='fc-novidades';
+// compara versões pelos números ('2026-12-05.10' vem depois de '2026-12-05.9', o que a comparação de texto errava)
+const novCmp=(a,b)=>{const x=String(a).split(/[-.]/).map(Number),y=String(b).split(/[-.]/).map(Number);
+  for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
 function novSeen(){try{return localStorage.getItem(NOV_KEY)}catch(e){return null}}
 function novMark(){try{localStorage.setItem(NOV_KEY,RELEASES[0].id)}catch(e){}}
 // abre a janela com o que mudou desde a última versão vista (quem nunca viu nenhuma vê só a última)
 function novShow(){
   const seen=novSeen();
-  const rels=RELEASES.filter((r,i)=>seen?r.id>seen:i===0)
+  const rels=RELEASES.filter((r,i)=>seen?novCmp(r.id,seen)>0:i===0)
     .filter(r=>r.itens.length);
   if(!rels.length){novMark();return}
   let n=0;
@@ -5914,7 +5956,7 @@ async function novCheck(){
   try{
     const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;
     const m=(await r.text()).match(/const RELEASES=\[\s*\{id:'([^']+)'/);
-    if(m&&m[1]>RELEASES[0].id){novOn=true;$('#novBar').classList.add('on')}
+    if(m&&novCmp(m[1],RELEASES[0].id)>0){novOn=true;$('#novBar').classList.add('on')}
   }catch(e){}
 }
 // recarrega pegando o index.html novo de verdade: o site manda a página com cache de 10 min, e um reload comum
