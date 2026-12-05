@@ -976,7 +976,6 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .dct em{display:contents;font-style:normal}
 .dct i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--dim)}
 .dct b{font-family:var(--num);font-size:12px;font-weight:600;color:var(--tx);text-align:right}
-.dct em.hi b{color:var(--good)}
 /* cartão estreito (7 dias lado a lado no computador): a vaga vira um selo em cima da foto e as médias ficam mais justas */
 @container (max-width:250px){
   .dcs{position:relative;padding-left:8px;gap:7px}
@@ -2067,14 +2066,15 @@ function plStars(m){
     const pct={};
     for(const id of ids){const g=fn[id]||(a=>+a[id]||0);const xs=A.map(g);
       ps.forEach((p,i)=>{const v=xs[i];let lo=0,eq=0;for(const x of xs){if(x<v)lo++;else if(x===v)eq++}(pct[p.id]=pct[p.id]||[]).push({id,p:Math.round((lo+(eq-1)/2)/Math.max(1,xs.length-1)*100)})})}
-    for(const id in pct)r[id]=pct[id].sort((a,b)=>b.p-a.p).slice(0,3)}
+    // as 3 em que ele mais se destaca, mostradas na mesma ordem das categorias do Ao vivo
+    for(const id in pct)r[id]=pct[id].sort((a,b)=>b.p-a.p).slice(0,3).sort((a,b)=>m.catIds.indexOf(a.id)-m.catIds.indexOf(b.id))}
   S.plStar={a:S.avg,f:S.faMap,k:ck,r};return r;
 }
 // o chip mostra a média dele na temporada (FG%/FT% = acertos ÷ tentativas); a cor diz o quanto ele se destaca na liga
 const plAvgTxt=(a,id)=>{if(id===19||id===20){const [mk,at]=id===19?[13,14]:[15,16];return +a[at]?rkFmt(id,(+a[mk]||0)/(+a[at])):'–'}return rkFmt(id,+a[id]||0)};
 const plStarHTML=(p,st)=>{const t=st&&st[p.id],a=avgOf(p);if(!t||!t.length||!a)return '';
   const s=t.map(x=>({x,v:plAvgTxt(a,x.id)}));const tip=s.map(({x,v})=>`${v} ${CAT[x.id]} (melhor que ${x.p}% da liga)`).join(' · ');
-  return `<span class="dct" data-pid="${p.id}" title="${esc(p.name)}, média por jogo na temporada: ${esc(tip)}">${s.map(({x,v})=>`<em class="${x.p>=90?'hi':x.p>=75?'md':''}"><i>${CAT[x.id]}</i><b>${v}</b></em>`).join('')}</span>`};
+  return `<span class="dct" data-pid="${p.id}" title="${esc(p.name)}, média por jogo na temporada: ${esc(tip)}">${s.map(({x,v})=>`<em><i>${CAT[x.id]}</i><b>${v}</b></em>`).join('')}</span>`};
 // um cartão: vagas na ordem da ESPN, quem joga em cada uma, vagas vazias e quem tem jogo mas fica no banco
 function dayCardHTML(o,st){
   if(o.past)return `<div class="dc past"><h4>${o.label}<small>${o.date}</small></h4><div class="dcg">já foi</div></div>`;
@@ -2147,7 +2147,7 @@ function planViewHTML(m){
   let sum='';
   if(!r.msg&&wk==='cur')sum=`${r.pj?`projeção <b>${r.pj.wa} × ${r.pj.wb}</b> · chance <b>${pc(r.pj.pWeek)}</b> · `:''}<b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente${r.manual?' <button class="pill btn" id="planReset" title="Desfaz as trocas que você simulou">Voltar pro automático</button>':''}`;
   if(!r.msg&&wk==='next')sum=`contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b> · jogos <b>${r.a.games}</b> × ${r.b.games}${r.pj?` · prévia <b>${r.pj.wa} × ${r.pj.wb}</b>`:''}`;
-  const tip=wk==='cur'?'O app escolhe quem joga em cada dia pelas posições e pela média da temporada. Vazia = vaga sem ninguém com jogo. Banco com jogo = tem jogo mas não cabe, então não pontua. Verde no dia de hoje = mude na ESPN. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga (comparado com todos os jogadores dos times da liga; FG% e FT% pelo impacto, acertos acima da média × volume; TO fica de fora). Número verde = entre os 10% melhores da liga. Os botões − e + (passe o mouse no cartão) simulam trocas na mão: a projeção e a chance se recalculam e o plano fica salvo neste navegador até o fim da semana. Nada muda na ESPN.'
+  const tip=wk==='cur'?'O app escolhe quem joga em cada dia pelas posições e pela média da temporada. Vazia = vaga sem ninguém com jogo. Banco com jogo = tem jogo mas não cabe, então não pontua. Verde no dia de hoje = mude na ESPN. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga (comparado com todos os jogadores dos times da liga; FG% e FT% pelo impacto, acertos acima da média × volume; TO fica de fora).. Os botões − e + (passe o mouse no cartão) simulam trocas na mão: a projeção e a chance se recalculam e o plano fica salvo neste navegador até o fim da semana. Nada muda na ESPN.'
     :'Escalação sugerida da semana que vem com o elenco de hoje (sem lesionados OUT/IR). Jogos e prévia: média da temporada × jogos de cada time contra o próximo adversário. Bom pra decidir quem pegar na waiver de domingo. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga.';
   const title=`Escalação de cada dia ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
   // celular: os cartões rolam de lado e o app redesenha a cada atualização; guarda a rolagem (na mesma semana) pra devolver no bindPanel
