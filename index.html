@@ -3171,6 +3171,17 @@ function loadScript(src){return new Promise((ok,bad)=>{if(document.querySelector
 
 /* ---- limite de contratações ---- */
 const WDF={SUNDAY:'domingo',MONDAY:'segunda',TUESDAY:'terça',WEDNESDAY:'quarta',THURSDAY:'quinta',FRIDAY:'sexta',SATURDAY:'sábado'};
+// limite de movimentações: texto curto (selo do Mercado) e aviso da Home, com a melhor contratação do dia quando ela vale a pena
+function acqTxt(q){if(!q||q.left==null)return '';const per=q.perDay?'hoje':'nesta semana';
+  return q.left>0?`resta${q.left>1?'m':''} ${q.left} movimentaç${q.left>1?'ões':'ão'} ${per}`:`nenhuma movimentação ${per}`}
+function acqUrg(m,today,bs){
+  const q=today?acqInfo(m):null;if(!q||q.left==null||!m.days.some(d=>d>=m.spToday))return null;
+  const t=acqTxt(q),T=t[0].toUpperCase()+t.slice(1);
+  if(!q.left)return {c:'',i:ic('userPlus'),t:T,s:`o limite da liga (${q.lim}${q.perDay?' por dia':' por semana'}) já foi usado · a próxima libera ${q.perDay?'amanhã':'na semana que vem'}`};
+  const r=bs?.top?.[0],g=r?Math.round((r.pj.pWeek-bs.base.pWeek)*100):0;
+  if(g>=2)return {c:'good',i:ic('userPlus'),t:T,s:`melhor uso: ${r.ad.name} no lugar de ${r.dr.name} · chance ${Math.round(bs.base.pWeek*100)}% → ${Math.round(r.pj.pWeek*100)}%`,btn:espnBtn('add',r.ad.name)};
+  return {c:'',i:ic('userPlus'),t:T,s:q.perDay?'não acumula: a de hoje se perde se não for usada · nenhum livre sobe sua chance agora':'nenhum livre sobe sua chance agora'};
+}
 function acqInfo(m){
   const me=m.teams[m.my];if(!me)return null;const a=m.acq||{};
   const etDay=ms=>{if(!ms)return '';const d=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -3182,17 +3193,6 @@ function acqInfo(m){
   const used=perDay?Math.max(today,txToday):wk,left=lim>0?Math.max(0,lim-used):null;
   return {today,used,left,lim:a.matchupAcquisitionLimit,perDay:!!a.matchupLimitPerScoringPeriod,week:me.tx?.matchupAcquisitionTotals?.[m.curMp]||0,season:me.tx?.acquisitions||0,seasonLim:a.acquisitionLimit,
     waiver:(a.waiverProcessDays||[]).map(d=>WDF[d]||d).join(', '),hour:a.waiverProcessHour};
-}
-// limite de movimentações: texto curto (selo do Mercado) e aviso da Home, com a melhor contratação do dia quando ela vale a pena
-function acqTxt(q){if(!q||q.left==null)return '';const per=q.perDay?'hoje':'nesta semana';
-  return q.left>0?`resta${q.left>1?'m':''} ${q.left} movimentaç${q.left>1?'ões':'ão'} ${per}`:`nenhuma movimentação ${per}`}
-function acqUrg(m,today,bs){
-  const q=today?acqInfo(m):null;if(!q||q.left==null||!m.days.some(d=>d>=m.spToday))return null;
-  const t=acqTxt(q),T=t[0].toUpperCase()+t.slice(1);
-  if(!q.left)return {c:'',i:ic('userPlus'),t:T,s:`o limite da liga (${q.lim}${q.perDay?' por dia':' por semana'}) já foi usado · a próxima libera ${q.perDay?'amanhã':'na semana que vem'}`};
-  const r=bs?.top?.[0],g=r?Math.round((r.pj.pWeek-bs.base.pWeek)*100):0;
-  if(g>=2)return {c:'good',i:ic('userPlus'),t:T,s:`melhor uso: ${r.ad.name} no lugar de ${r.dr.name} · chance ${Math.round(bs.base.pWeek*100)}% → ${Math.round(r.pj.pWeek*100)}%`,btn:espnBtn('add',r.ad.name)};
-  return {c:'',i:ic('userPlus'),t:T,s:q.perDay?'não acumula: a de hoje se perde se não for usada · nenhum livre sobe sua chance agora':'nenhum livre sobe sua chance agora'};
 }
 /* ---- sugestão de troca na waiver: testa cada livre no lugar dos seus jogadores mais fracos ---- */
 // lista das melhores trocas na waiver pra esta semana (usada na Home)
@@ -4197,8 +4197,8 @@ function homeHTML(m){
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
   const fsc=today?faScored(m):null;const bs=fsc?bestSwaps(m,fsc.scored,3):null;
-  {const it=acqUrg(m,today,bs);if(it)urg.push(it)}
   const news=leagueNews(m,{H,O,pj,rd,rdo,bs,today});S.nwFeed=news;
+  {const it=acqUrg(m,today,bs);if(it)urg.push(it)}
   // hierarquia de revista: manchete (com ilustração grande), 3 destaques (com ilustração) e a lista com o resto
   const [top,...rest0]=news;const dest=rest0.slice(0,3),rest=rest0.slice(3);
   const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>semana ${m.mp}</span></h4>${bomDiaHTML(m)}${urg.map(haRow).join('')}
