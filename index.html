@@ -717,6 +717,29 @@ table.ana.rk td,table.ana.rk th{font-size:14px}
   .p-liga .pob{width:72px}
   /* GM do ano: o ponto forte do time desce pra baixo do nome */
   .p-liga .lg-gm td.tn2 small{display:block;margin:1px 0 0;overflow:hidden;text-overflow:ellipsis}}
+/* tela grande: classificação, chance de playoff e as corridas esticam pra ocupar o cartão inteiro (as linhas dividem a sobra);
+   a nota de rodapé fica no pé do cartão. Se faltar lugar, o cartão continua rolando por dentro */
+@media (min-width:1200px){
+  .p-liga .lg-st .pgb,.p-liga .lg-po .pgb,.p-liga .lg-mv .pgb,.p-liga .lg-gm .pgb{display:flex;flex-direction:column}
+  .p-liga .lg-st .stt,.p-liga .lg-po .stt,.p-liga .lg-mv .stt,.p-liga .lg-gm .stt{flex:1 0 auto}
+  .p-liga .lg-st .swnote,.p-liga .lg-po .swnote{flex:none}
+}
+/* tela alta (ex.: monitor 1440p ou maior): tudo um pouco maior, pra encher o cartão sem só espaçar as linhas */
+@media (min-width:1200px) and (min-height:1250px){
+  .p-liga .pgh{font-size:15px}
+  .p-liga .stt{font-size:16px}
+  .p-liga .stt th{font-size:13px}
+  .p-liga .stt td.tn2 small{font-size:13px}
+  .p-liga .stt .lg{width:26px!important;height:26px!important}
+  .p-liga .stt .chip.tr{font-size:13px;min-width:46px}
+  .p-liga .pob{width:130px}.p-liga .pob b{font-size:15px;line-height:22px}
+  .p-liga .mvt .mvn .lg{width:20px!important;height:20px!important}
+  .p-liga .mvt .mvph{width:44px;height:33px}
+  .p-liga .mvt .mv3 .mvph{width:76px;height:57px}
+  .p-liga .mvt .mvn{font-size:16px}.p-liga .mvt .mv3 .mvn{font-size:19px}
+  .p-liga .mvt .mvs b{font-size:16px}.p-liga .mvt .mv3 .mvs b{font-size:30px}
+  .stt.mvt td.tn2 .mvs small{font-size:12px}
+}
 /* tela média-baixa (ex.: Chrome num monitor 1080): títulos mais baixos; as notas de rodapé saem (continuam no título das colunas, ao passar o mouse) */
 @media (min-width:1200px) and (max-height:1000px){
   .p-liga .pgh{padding:8px 14px}
