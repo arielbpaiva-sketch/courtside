@@ -3075,6 +3075,7 @@ function catProbs(a,b,m){
 }
 /* ---- calendário dos playoffs: quantos jogos cada jogador tem em cada rodada (os confrontos dos playoffs valem 2 semanas) ----
    Rodadas: m.po.rounds (normalize). Jogos: tabela da ESPN Fantasy da temporada toda (S.proG, guardada no loadSpAnchor) */
+const PO_TIP='Quantos jogos cada jogador tem em cada rodada dos playoffs (cada confronto vale 2 semanas), pela tabela de jogos da ESPN Fantasy. Verde = acima da média dos times da NBA na rodada; vermelho = abaixo. Outros times: os 30 melhores jogadores dos outros elencos pela média da temporada nas categorias da liga, bons alvos de troca. #n = posição do jogador entre todos os elencos da liga, pela mesma conta. Clique no título de uma coluna pra ordenar.';
 const poGames=(pro,r)=>{const s=S.proG?.[pro];if(!s)return 0;let n=0;for(let d=r.a;d<=r.b;d++)if(s.has(d))n++;return n};
 // nível de cada jogador dos elencos da liga: soma dos desvios (z) da média da temporada em cada categoria da liga
 // (FG% e FT% pelo impacto, acertos acima da média da liga × volume, como nos destaques; em TO, menos é melhor). Serve pra ordenar alvos de troca
@@ -3131,11 +3132,9 @@ function planViewHTML(m){
   let sum='';
   if(!r.msg&&wk==='cur')sum=`${r.pj?`<span class="plnw">projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span> · <span class="plnw">chance <b>${pc(r.pj.pWeek)}</b></span> · `:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span>${r.manual?' <button class="pill btn" id="planReset" title="Desfaz as trocas que você simulou">Voltar pro automático</button>':''}`;
   if(!r.msg&&wk==='next')sum=`contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b> · <span class="plnw">jogos <b>${r.a.games}</b> × ${r.b.games}</span>${r.pj?` · <span class="plnw">prévia <b>${r.pj.wa} × ${r.pj.wb}</b></span>`:''}`;
-  if(!r.msg&&wk==='po')sum=r.sum;
-  const tip=wk==='po'?'Quantos jogos cada jogador tem em cada rodada dos playoffs (cada confronto vale 2 semanas), pela tabela de jogos da ESPN Fantasy. Verde = acima da média dos times da NBA na rodada; vermelho = abaixo. Outros times: os 30 melhores jogadores dos outros elencos pela média da temporada nas categorias da liga, bons alvos de troca. #n = posição do jogador entre todos os elencos da liga, pela mesma conta. Clique no título de uma coluna pra ordenar.'
-    :wk==='cur'?'O app escolhe quem joga em cada dia pelas posições e pela média da temporada. Vazia = vaga sem ninguém com jogo. Banco com jogo = tem jogo mas não cabe, então não pontua. Verde no dia de hoje = mude na ESPN. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga (comparado com todos os jogadores dos times da liga; FG% e FT% pelo impacto, acertos acima da média × volume; TO fica de fora).. Os botões − e + (passe o mouse no cartão) simulam trocas na mão: a projeção e a chance se recalculam e o plano fica salvo neste navegador até o fim da semana. Nada muda na ESPN.'
+  const tip=wk==='cur'?'O app escolhe quem joga em cada dia pelas posições e pela média da temporada. Vazia = vaga sem ninguém com jogo. Banco com jogo = tem jogo mas não cabe, então não pontua. Verde no dia de hoje = mude na ESPN. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga (comparado com todos os jogadores dos times da liga; FG% e FT% pelo impacto, acertos acima da média × volume; TO fica de fora).. Os botões − e + (passe o mouse no cartão) simulam trocas na mão: a projeção e a chance se recalculam e o plano fica salvo neste navegador até o fim da semana. Nada muda na ESPN.'
     :'Escalação sugerida da semana que vem com o elenco de hoje (sem lesionados OUT/IR). Jogos e prévia: média da temporada × jogos de cada time contra o próximo adversário. Bom pra decidir quem pegar na waiver de domingo. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga.';
-  const title=`${wk==='po'?'Calendário dos playoffs':'Escalação de cada dia'} ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
+  const title=`Escalação de cada dia ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
   // celular: os cartões rolam de lado e o app redesenha a cada atualização; guarda a rolagem (na mesma semana) pra devolver no bindPanel
   const old=document.querySelector('#app .dcards');S.dcX=old&&old.dataset.wk===wk?old.scrollLeft:0;
   const st=r.msg?null:plStars(m);
@@ -3177,7 +3176,9 @@ function planViewHTML(m){
       <div class="pln"><span>◂ abaixo da média</span><span><span class="pln-d">escudos = outros times</span><span class="pln-m">pontos = outros times · escudo = adversário</span></span><span>acima ▸</span></div>`}
   const catTitle=`Seu time por categoria ${tipI('Força na liga: a barra sai do meio (a média dos times) e vai pra direita quando você está acima da média na categoria e pra esquerda quando está abaixo; os pontos são os outros times. Verde = entre os 2 melhores, vermelho = entre os 2 piores. Posição e número por semana: os mesmos do ranking, pela média do total da semana nas semanas já encerradas (o time inteiro, IR incluído). 1º é o melhor; em TO, menos é melhor. Última coluna (logo do adversário): chance de vencer a categoria contra ele, pela projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
   const rankTitle=`Ranking da liga por categoria ${tipI('O que cada time já fez na temporada: o número é a média do total da semana em cada categoria, nas semanas já encerradas (conta o time inteiro, inclusive quem foi pro IR depois). Em FG% e FT%, é a porcentagem de todas as semanas somadas. A posição segue esse número (em TO, menos é melhor), e a média é a posição média do time nas categorias. Clique no título de uma coluna pra ordenar por ela (clique de novo pra inverter). Laranja = você, azul = seu adversário desta semana.')}`;
-  return {title,body,catTitle,cats,rankTitle};
+  // botão Playoffs: título próprio (a escalação de cada dia não aparece)
+  const poTitle=wk==='po'?`Calendário dos playoffs ${tipI(PO_TIP)} ${tog}${r.msg?'':`<span class="plsm">${r.sum}</span>`}`:'';
+  return {title:poTitle||title,body,catTitle,cats,rankTitle};
 }
 function bindPanel(root){
   const f=root||$('#feed');if(!f)return;
