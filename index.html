@@ -816,11 +816,10 @@ table.ana.rk td,table.ana.rk th{font-size:14px}
 .stt .nx{display:inline-grid;vertical-align:middle}
 /* corridas de MVP e de GM do ano */
 .stt .chip.tr{display:inline-block;min-width:40px;text-align:center}
-/* corridas: a variação contra ontem fica colada na posição, do lado esquerdo */
+/* corridas: a posição fica do lado esquerdo */
 .stt th.crh,.stt td.crc{text-align:left}
 .stt .crk{display:inline-flex;align-items:center;gap:6px}
 .stt .crk>b{min-width:1.1em;text-align:right;font-weight:600;color:var(--mut)}
-.stt .crk .chip.tr{min-width:36px;font-size:11px;padding:1px 4px}
 /* corrida MVP: foto em todos (maior nos 3 primeiros) e as 3 melhores médias embaixo do nome, como na figurinha do Ao vivo */
 .mvt .mvph{display:block;width:36px;height:27px;border-radius:4px;background:var(--inset);overflow:hidden;position:relative}
 .mvt .mvph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
@@ -842,10 +841,10 @@ table.ana.rk td,table.ana.rk th{font-size:14px}
   .p-liga .mvt th{padding-top:4px;padding-bottom:4px}.p-liga .mvt td{padding-top:2px;padding-bottom:2px}.mvt .mvph{width:32px;height:24px}.mvt .mv3 .mvph{width:46px;height:34px}}
 /* computador estreito (até 1599px): médias e variação mais justas, pra sobrar lugar pro nome */
 @media (min-width:1200px) and (max-width:1599px){.mvt .mvc{gap:8px}.mvt .mvs{gap:7px}.mvt .mvs span{gap:2px}.mvt .mvs b{font-size:13px}.mvt .mv3 .mvs{gap:10px}
-  .p-liga .stt .crk{gap:4px}.p-liga .stt .crk .chip.tr{min-width:30px;padding:1px 3px}}
+  .p-liga .stt .crk{gap:4px}}
 .p-liga .swnote{font-size:13px;padding:6px 14px 8px}
-/* aba Liga (tela grande), em 3 colunas: prêmios da semana numa faixa em cima das duas primeiras; embaixo, classificação sobre a
-   chance de playoff (1ª coluna) e corrida MVP sobre o GM do ano (2ª); movimentações de cima a baixo na 3ª.
+/* aba Liga (tela grande), em 3 colunas: classificação sobre a chance de playoff (1ª coluna), corrida MVP sobre o
+   GM do ano (2ª) e movimentações de cima a baixo na 3ª. Os prêmios da semana abrem numa janela pelo botão da classificação.
    Cada quadro divide a altura com o de baixo e rola por dentro se faltar lugar */
 .p-liga{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"st mv tx" "po gm tx"}
 .pgh .pghn{float:right;text-transform:none;letter-spacing:0;font-size:12px;color:var(--dim)}
@@ -872,7 +871,6 @@ table.ana.rk td,table.ana.rk th{font-size:14px}
   .p-liga .stt th{font-size:13px}
   .p-liga .stt td.tn2 small{font-size:13px}
   .p-liga .stt .lg{width:26px!important;height:26px!important}
-  .p-liga .stt .crk .chip.tr{font-size:12px;min-width:42px}
   .p-liga .pob{width:130px}.p-liga .pob b{font-size:15px;line-height:22px}
   .p-liga .mvt .mvn .lg{width:20px!important;height:20px!important}
   .p-liga .mvt .mvph{width:40px;height:30px}
@@ -2663,10 +2661,6 @@ function calcCorridaMVP(m,R,F,upto){
 }
 // última semana já encerrada antes do dia "upto" (pro fator do time na mesma data)
 const corrWk=(m,upto)=>Math.max(0,...(m.weeks||[]).filter(w=>w.sps.length&&w.sps[w.sps.length-1]<upto).map(w=>w.mp));
-// variação de posição contra ontem: ▲ subiu, ▼ caiu, = igual, "novo" = não estava na lista ontem
-function corrMove(prev,key,i,top){const p=prev?.[key];if(prev==null)return '<span class="dimt">–</span>';
-  if(p==null||(top&&p>=top))return '<span class="chip tr hot" title="Entrou na lista hoje">novo</span>';const d=p-i;
-  return `<span class="chip tr ${d>0?'hot':d<0?'cold':''}" title="${d?`${Math.abs(d)} posiç${Math.abs(d)>1?'ões':'ão'} ${d>0?'acima':'abaixo'} de ontem`:'Mesma posição de ontem'}">${d>0?'▲ '+d:d<0?'▼ '+(-d):'='}</span>`}
 /* ---- histórico dia a dia da temporada (base do GM do ano) ----
    Cada dia encerrado: o elenco de cada time, a vaga de cada jogador e os números dele no dia (view mBoxscore filtrada na semana,
    ~135 KB por dia). Os jogos de quem passou um tempo fora dos elencos (dispensados) e de quem foi escolhido no draft vêm do
@@ -2791,21 +2785,21 @@ function calcCorridaGM(m,R,h,upto,maxMp){
 }
 const corrF1=x=>x.toFixed(1).replace('.',',').replace(/^-0,0$/,'0,0');
 const chReady=()=>CH.h&&!CH.busy&&Object.keys(CH.h.days).length>=2;
-// Corrida MVP: só posição e variação contra ontem (a nota fica no título da linha, ao passar o mouse)
+// Corrida MVP: só a posição (a nota fica no título da linha, ao passar o mouse)
 function corridaMVPHTML(m){
   const R=corridaRegua();if(!R)return '<div class="empty-feed">Aguardando as médias da temporada…</div>';
-  let now,prev=null;
+  let now;
   if(chReady()){const key=CH.ver+'|'+m.spToday+'|'+Object.keys(S.avg).length;
-    if(CH.memoM?.key!==key)CH.memoM={key,now:calcCorridaMVP(m,R,corridaFator(m,corrWk(m,m.spToday)),m.spToday),prev:calcCorridaMVP(m,R,corridaFator(m,corrWk(m,m.spToday-1)),m.spToday-1)};
-    now=CH.memoM.now;prev={};CH.memoM.prev.forEach((r,i)=>prev[r.pid]=i)}
+    if(CH.memoM?.key!==key)CH.memoM={key,now:calcCorridaMVP(m,R,corridaFator(m,corrWk(m,m.spToday)),m.spToday)};
+    now=CH.memoM.now}
   else now=calcCorridaMVP(m,R,corridaFator(m));
   if(!now.length)return '<div class="empty-feed">Ninguém elegível ainda (precisa ter jogado 60% dos jogos do time).</div>';
   // foto em todos; os 3 primeiros com foto e números maiores. Embaixo do nome, as 3 melhores médias; o time fantasy ao lado do nome
-  return `<table class="stt mvt"><tr><th class="crh" title="Posição hoje e a variação contra ontem">#</th><th></th><th class="tn2">Jogador</th></tr>`+
-    now.slice(0,10).map((r,i)=>{const t=m.teams[r.team]||{};return `<tr class="${r.team===m.my?'me ':''}${i<3?'mv3':''}" data-pid="${r.pid}" title="${esc(r.name)}${r.pro?' ('+esc(r.pro)+')':''} · ${esc(t.name||'')} · ${r.gp} de ${r.tg} jogos"><td class="crc"><span class="crk"><b>${i+1}</b>${corrMove(prev,r.pid,i)}</span></td><td><span class="mvph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${r.pid}.png" alt="" loading="lazy" onerror="this.remove()"></span></td><td class="tn2"><div class="mvc"><div class="mvn">${lgHTML(t,16)}<span>${esc(r.name)}</span></div><div class="mvs">${r.cats.map(c=>`<span><b>${c.v}</b><small>${c.l}</small></span>`).join('')}</div></div></td></tr>`}).join('')+'</table>';
+  return `<table class="stt mvt"><tr><th class="crh">#</th><th></th><th class="tn2">Jogador</th></tr>`+
+    now.slice(0,10).map((r,i)=>{const t=m.teams[r.team]||{};return `<tr class="${r.team===m.my?'me ':''}${i<3?'mv3':''}" data-pid="${r.pid}" title="${esc(r.name)}${r.pro?' ('+esc(r.pro)+')':''} · ${esc(t.name||'')} · ${r.gp} de ${r.tg} jogos"><td class="crc"><span class="crk"><b>${i+1}</b></span></td><td><span class="mvph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${r.pid}.png" alt="" loading="lazy" onerror="this.remove()"></span></td><td class="tn2"><div class="mvc"><div class="mvn">${lgHTML(t,16)}<span>${esc(r.name)}</span></div><div class="mvs">${r.cats.map(c=>`<span><b>${c.v}</b><small>${c.l}</small></span>`).join('')}</div></div></td></tr>`}).join('')+'</table>';
 }
 const GM_LBL={camp:'Campanha',tr:'Trocas',pk:'Pickups',esc:'Escalação',dr:'Draft'};
-// GM do ano: só posição e variação contra ontem; o ponto forte do time fica embaixo do nome e as partes no título da linha
+// GM do ano: só a posição; a nota e as partes ficam no título da linha
 function corridaGMHTML(m){
   chEnsure(m);
   const h=CH.h;
@@ -2814,13 +2808,12 @@ function corridaGMHTML(m){
     return `<div class="empty-feed">Montando o histórico da temporada${CH.need?`: dia ${CH.done} de ${CH.need}`:''}…${CH.ext?'<br><small>Pela extensão, um dia por vez: pode levar alguns minutos (só na primeira vez).</small>':'<br><small>Só na primeira vez; depois fica guardado neste aparelho.</small>'}</div>`}
   const R=corridaRegua();if(!R)return '<div class="empty-feed">Aguardando as médias da temporada…</div>';
   const key=CH.ver+'|'+m.spToday+'|'+m.curMp+'|'+Object.keys(S.avg).length;
-  if(CH.memo?.key!==key)CH.memo={key,now:calcCorridaGM(m,R,h,m.spToday,corrWk(m,m.spToday)),prev:calcCorridaGM(m,R,h,m.spToday-1,corrWk(m,m.spToday-1))};
+  if(CH.memo?.key!==key)CH.memo={key,now:calcCorridaGM(m,R,h,m.spToday,corrWk(m,m.spToday))};
   const {now}=CH.memo;if(!now)return '<div class="empty-feed">Histórico curto demais pra calcular.</div>';
-  let prev=null;if(CH.memo.prev){prev={};CH.memo.prev.forEach((r,i)=>prev[r.team]=i)}
-  return `<table class="stt"><tr><th class="crh" title="Posição hoje e a variação contra ontem">#</th><th></th><th class="tn2">Time</th></tr>`+
+  return `<table class="stt"><tr><th class="crh">#</th><th></th><th class="tn2">Time</th></tr>`+
     now.map((r,i)=>{const t=m.teams[r.team]||{};const ps=Object.entries(r.parts).filter(([,v])=>v!=null);const top=ps.slice().sort((a,b)=>b[1]-a[1])[0];
       const tip=`nota ${corrF1(r.valor)} · `+ps.map(([k,v])=>`${GM_LBL[k]} ${Math.round(v)}`).join(' · ');
-      return `<tr class="${r.team===m.my?'me':''}" data-tid="${r.team}" title="${esc(t.name||'')} · ${tip}"><td class="crc"><span class="crk"><b>${i+1}</b>${corrMove(prev,r.team,i)}</span></td><td>${lgHTML(t,20)}</td><td class="tn2">${esc(t.name||'')}</td></tr>`}).join('')+'</table>';
+      return `<tr class="${r.team===m.my?'me':''}" data-tid="${r.team}" title="${esc(t.name||'')} · ${tip}"><td class="crc"><span class="crk"><b>${i+1}</b></span></td><td>${lgHTML(t,20)}</td><td class="tn2">${esc(t.name||'')}</td></tr>`}).join('')+'</table>';
 }
 // ordem da classificação: a mesma da ESPN (com os desempates dela); sem isso, por vitórias e derrotas
 function standingsOrder(m){
