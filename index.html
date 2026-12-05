@@ -2160,7 +2160,7 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{co
 }
 /* ficha: o "‹ 2/11 ›" ficava em cima do nome do jogador */
 .pcard:has(#pcPos:not(:empty)) .pch1 .pi{padding-right:96px}
-.aws,.plcm{display:none}
+.aws,.plcm,.dcnav{display:none}
 @media (max-width:340px){.awl{display:none}.aws{display:inline}}
 @media (max-width:820px){html.big .awl{display:none}html.big .aws{display:inline}}
 /* Planejamento: "jogos 19 × 16" e "prévia 6 × 3" não quebram no meio */
@@ -2185,6 +2185,11 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{co
   /* Liga: "Prêmios da semana" do lado de "Classificação", sem descer de linha (em tela estreita vira "Prêmios · S7") */
   .lg-st>.pgh{display:flex;align-items:center;gap:8px;white-space:nowrap}
   .lg-st>.pgh .cmpB{float:none;flex:none;margin:-5px -6px -5px auto;font-size:13px;padding:5px 10px;white-space:nowrap}
+  /* Planejamento: fileira de dias em cima dos cartões (que rolam de lado) */
+  .dcnav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none;scroll-behavior:smooth}
+  .dcnav::-webkit-scrollbar{display:none}
+  .dcnav .day{flex:1 0 auto;min-width:44px;padding:6px 8px;cursor:pointer;font-family:inherit}
+  .dcnav .day small{font-family:var(--num);text-transform:none}
   /* Planejamento, cartões do dia: só a foto, sem a vaga em cima dela; nas vagas vazias a sigla fica dentro do círculo */
   .dcs:not(.e)>i{display:none}
   .dcs{position:relative}
@@ -3044,7 +3049,7 @@ function planViewHTML(m){
   const wk=planWeek(m);const r=wk==='next'?planNext(m):planCur(m);const pc=x=>Math.round(x*100)+'%';
   const tog=`<span class="plw"><button data-w="cur" class="${wk==='cur'?'on':''}">Esta semana</button>${m.next?.[m.my]?`<button data-w="next" class="${wk==='next'?'on':''}">Próxima</button>`:''}</span>`;
   let sum='';
-  if(!r.msg&&wk==='cur')sum=`${r.pj?`projeção <b>${r.pj.wa} × ${r.pj.wb}</b> · chance <b>${pc(r.pj.pWeek)}</b> · `:''}<b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente${r.manual?' <button class="pill btn" id="planReset" title="Desfaz as trocas que você simulou">Voltar pro automático</button>':''}`;
+  if(!r.msg&&wk==='cur')sum=`${r.pj?`<span class="plnw">projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span> · <span class="plnw">chance <b>${pc(r.pj.pWeek)}</b></span> · `:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span>${r.manual?' <button class="pill btn" id="planReset" title="Desfaz as trocas que você simulou">Voltar pro automático</button>':''}`;
   if(!r.msg&&wk==='next')sum=`contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b> · <span class="plnw">jogos <b>${r.a.games}</b> × ${r.b.games}</span>${r.pj?` · <span class="plnw">prévia <b>${r.pj.wa} × ${r.pj.wb}</b></span>`:''}`;
   const tip=wk==='cur'?'O app escolhe quem joga em cada dia pelas posições e pela média da temporada. Vazia = vaga sem ninguém com jogo. Banco com jogo = tem jogo mas não cabe, então não pontua. Verde no dia de hoje = mude na ESPN. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga (comparado com todos os jogadores dos times da liga; FG% e FT% pelo impacto, acertos acima da média × volume; TO fica de fora).. Os botões − e + (passe o mouse no cartão) simulam trocas na mão: a projeção e a chance se recalculam e o plano fica salvo neste navegador até o fim da semana. Nada muda na ESPN.'
     :'Escalação sugerida da semana que vem com o elenco de hoje (sem lesionados OUT/IR). Jogos e prévia: média da temporada × jogos de cada time contra o próximo adversário. Bom pra decidir quem pegar na waiver de domingo. No canto direito de cada vaga: a média do jogador na temporada nas 3 categorias em que ele mais se destaca na liga.';
@@ -3052,7 +3057,9 @@ function planViewHTML(m){
   // celular: os cartões rolam de lado e o app redesenha a cada atualização; guarda a rolagem (na mesma semana) pra devolver no bindPanel
   const old=document.querySelector('#app .dcards');S.dcX=old&&old.dataset.wk===wk?old.scrollLeft:0;
   const st=r.msg?null:plStars(m);
-  const body=r.msg?`<div class="empty-feed ${r.load?'load':''}">${r.msg}</div>`:`<div class="dcards" data-wk="${wk}" style="--nd:${Math.min(7,r.cards.length)};--dcc:${r.cards.map(c=>c.past?'minmax(70px,.4fr)':'minmax(0,1fr)').join(' ')}">${r.cards.map(c=>dayCardHTML(c,st)).join('')}</div>`;
+  // celular: fileira com os dias em cima dos cartões (toca pra ir no dia; o dia à vista fica marcado). Os dias que já foram não aparecem
+  const nav=r.msg?'':`<div class="dcnav">${r.cards.map((c,i)=>c.past?'':`<button type="button" class="day" data-dci="${i}" title="Ver ${c.label} ${c.date}">${c.label}<small>${c.rows.filter(x=>x.p).length}/${c.rows.length}</small></button>`).join('')}</div>`;
+  const body=r.msg?`<div class="empty-feed ${r.load?'load':''}">${r.msg}</div>`:nav+`<div class="dcards" data-wk="${wk}" style="--nd:${Math.min(7,r.cards.length)};--dcc:${r.cards.map(c=>c.past?'minmax(70px,.4fr)':'minmax(0,1fr)').join(' ')}">${r.cards.map(c=>dayCardHTML(c,st)).join('')}</div>`;
   // seu time por categoria: posição na liga (mesma conta do ranking: média dos totais semanais) + chance na semana mostrada
   let cats='',catSum='';const lw=leagueWeekly(m);
   if(!lw.weeks||!lw.rk[m.my]||!m.catIds.every(id=>lw.rk[m.my][id]))cats='<div class="empty-feed">Aparece depois que a primeira semana terminar.</div>';
@@ -3104,7 +3111,18 @@ function bindPanel(root){
     const fit=()=>{const L=dk.getBoundingClientRect().left;let c0=null,bd=1e9;
       for(const c of dk.children){const d=Math.abs(c.getBoundingClientRect().left-L-14);if(d<bd){bd=d;c0=c}}
       if(c0)dk.style.height=(c0.offsetHeight+24)+'px'};
-    let tm;dk.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(fit,90)},{passive:true});fit()}
+    let tm;dk.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(fit,90)},{passive:true});fit()
+    // fileira de dias: toque leva até o cartão; ao deslizar, marca o dia que está à vista
+    const nav=f.querySelector('.dcnav');
+    if(nav){const bs=[...nav.querySelectorAll('[data-dci]')],cs=[...dk.children];
+      const mark=()=>{const L=dk.getBoundingClientRect().left;let on=null,bd=1e9;
+        for(const b of bs){const c=cs[+b.dataset.dci];if(!c)continue;const d=Math.abs(c.getBoundingClientRect().left-L-14);if(d<bd){bd=d;on=b}}
+        for(const b of bs)b.classList.toggle('on',b===on);
+        if(on){const nl=nav.getBoundingClientRect(),bl=on.getBoundingClientRect();if(bl.left<nl.left)nav.scrollLeft-=nl.left-bl.left+12;else if(bl.right>nl.right)nav.scrollLeft+=bl.right-nl.right+12}};
+      let raf;dk.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(mark)},{passive:true});
+      bs.forEach(b=>b.onclick=()=>{const c=cs[+b.dataset.dci];if(!c)return;buzz();
+        dk.scrollTo({left:dk.scrollLeft+c.getBoundingClientRect().left-dk.getBoundingClientRect().left-14,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+      mark()}}
   f.querySelectorAll('.rkm-c button').forEach(b=>b.onclick=()=>{S.rkCat=b.dataset.rk;repaint()});
   // celular, seu time por categoria: os botões ordenam como os títulos da tabela (clicar de novo inverte)
   f.querySelectorAll('.plcm-s button').forEach(b=>b.onclick=()=>{const k=b.dataset.sk,s=sortOf('cat');S.sortT.cat={k,d:s.k===k?-s.d:1};memSet("fc-sort",JSON.stringify(S.sortT));repaint()});
