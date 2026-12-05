@@ -1732,6 +1732,61 @@ body.lite .full{display:none}
 .stg{font-family:var(--ui);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--ta);border-radius:5px;padding:2px 6px;margin-left:2px}
 /* abaixo de 1200px vale o layout de celular / tela média (sem rolar de lado) */
 @media (min-width:1200px){body{min-width:1200px}}
+/* ===================== FEEDBACK DE INTERAÇÃO =====================
+   por onde o mouse passa (realce), o que foi apertado (afunda um pouco) e onde está o teclado (anel laranja).
+   o realce do mouse só vale com mouse (no celular ele ficaria "grudado"); o apertado vale pro mouse e pro dedo */
+:root{--hov:rgb(var(--ink) / .06);--press:rgb(var(--ink) / .1);--ring:rgb(var(--ta-rgb) / .6);--lift:0 10px 24px rgba(30,41,80,.14)}
+html[data-theme="dark"]{--hov:rgba(255,255,255,.07);--press:rgba(255,255,255,.12);--lift:0 10px 26px rgba(0,0,0,.45)}
+html{-webkit-tap-highlight-color:transparent}
+/* tudo que é clicável muda suave em vez de pular */
+button,a,.tab,.pill.btn,.day,.lm,.hnw,.hp[data-pid],.hlr[data-tid],.fig[data-pid],.mk-r,.mk-card,.mk-av,.mk-avi,.aft,.avt,.trp,.pc,.benchB,.onbt,th.srt,td[data-tid],.awi[data-pid],.awt td,table.tct td{
+  transition:background-color .15s,border-color .15s,color .15s,box-shadow .2s,opacity .2s,filter .2s,transform .16s cubic-bezier(.2,.8,.3,1)}
+@media (hover:hover){
+  /* botões e pílulas: fundo e sombra leve */
+  .pill.btn:hover{box-shadow:0 4px 12px rgba(30,41,80,.12)}
+  .tools .pill.ic:hover{background:var(--hov);color:var(--tx)}
+  .day:where(:not(.on):not(:disabled)):hover{border-color:var(--mut);color:var(--tx);box-shadow:0 4px 12px rgba(30,41,80,.12)}
+  .benchB:hover,.pc:where(:not(.on)):hover{background:var(--hov)}
+  .mk-seg button:where(:not(.on)):hover,.mk-need button:hover{color:var(--tx);background:var(--hov)}
+  /* linhas clicáveis: a linha inteira acende */
+  .hp[data-pid]:hover,.hlr[data-tid]:hover,.awi[data-pid]:hover{background:var(--hov)}
+  .hp.dim[data-pid]:hover{opacity:.85}
+  tr[data-pid]:hover>td,tr[data-tid]:hover>td,td[data-tid]:hover{box-shadow:inset 0 0 0 999px var(--hov)}
+  th.srt:hover{background:var(--hov)}
+  /* nomes clicáveis soltos no texto */
+  .dcw[data-pid]:hover,.dct[data-pid]:hover,.nx[data-tid]:hover,.tlk:hover{text-decoration:underline;text-underline-offset:3px}
+  /* cartões clicáveis: sobem um pouco e ganham sombra */
+  @media (prefers-reduced-motion:no-preference){
+    .lm:where(:not(.on)):hover,.fig:where([data-pid]):hover,.mk-card:where(:not(.none)):hover,.aft:hover{transform:translateY(-2px)}
+    .day:where(:not(.on):not(:disabled)):hover{transform:translateY(-1px)}
+  }
+  .lm:where(:not(.on)):hover,.fig:where([data-pid]):hover,.mk-card:where(:not(.none)):hover,.aft:hover{box-shadow:var(--lift)}
+  .mk-av:hover .mk-avi{transform:scale(1.06)}
+}
+/* apertado (mouse e dedo): botões afundam, cartões encolhem de leve, linhas escurecem */
+@media (prefers-reduced-motion:no-preference){
+  :where(button:not(:disabled),.pill.btn):active{transform:scale(.95)}
+  .day:active,.tab:active,.pc:active,.benchB:active,.mk-av:active,.onbt:active,.pill.btn:active,.dcx:active{transform:scale(.94)}
+  .lm:active,.fig:where([data-pid]):active,.mk-card:where(:not(.none)):active,.aft:active,.hnw:active{transform:scale(.98);box-shadow:none}
+}
+.hp[data-pid]:active,.hlr[data-tid]:active,.mk-r:active,.avt:where(:not(.hd)):active,.trp:active,.awi[data-pid]:active,th.srt:active{background:var(--press)}
+tr[data-pid]:active>td,tr[data-tid]:active>td,td[data-tid]:active{box-shadow:inset 0 0 0 999px var(--press)}
+.tab:where(:not(.on)):active,.tools .pill.ic:active{background:var(--press)}
+/* teclado: anel laranja em quem está com o foco */
+:where(button,a,[tabindex],select,th.srt,input[type=color]):focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.tab.on:focus-visible{outline-color:var(--ta)}
+/* trocar de aba: a página entra suave · janelas (ficha, configurar, cores) abrem crescendo */
+@media (prefers-reduced-motion:no-preference){
+  #app.pgin{animation:pgin .24s ease-out}
+  @keyframes pgin{from{opacity:0;transform:translateY(8px)}}
+  .ov.on{animation:ovin .18s ease-out}
+  .ov.on>.modal{animation:mdin .24s cubic-bezier(.2,.8,.3,1)}
+  @keyframes ovin{from{opacity:0}}
+  @keyframes mdin{from{opacity:0;transform:translateY(10px) scale(.97)}}
+}
+/* atualizar agora: o ícone gira enquanto busca */
+#btnRefresh.busy svg{animation:spin .8s linear infinite}
+#btnRefresh.busy{color:var(--tx);cursor:progress}
 </style>
 </head>
 <body>
@@ -4817,6 +4872,8 @@ function render(m){
   $('#leagueName').textContent=m.leagueName;
   m.tight=tightSet(m);
   renderTabs();
+  // trocou de aba: a página entra suave (só na troca, não a cada atualização dos dados)
+  if(S.rv!==S.view){const ap=$('#app');if(S.rv!==undefined){ap.classList.remove('pgin');void ap.offsetWidth;ap.classList.add('pgin')}S.rv=S.view}
   document.body.classList.toggle('vhome',S.view!=='cast');
   // liga por pontos: o Courtside só entende liga por categorias
   if(m.mode!=='cat'){$('#app').innerHTML='<div class="empty-feed">O Courtside funciona só com ligas por categorias (H2H Each Category ou Most Categories). Esta liga é por pontos.</div>';freshTick();return}
@@ -4929,7 +4986,13 @@ function openCfg(){
 $('#btnCfg').onclick=()=>WEB?onbStart():openCfg();
 $('#fCancel').onclick=()=>$('#ov').classList.remove('on');
 // ↻ / R: atualiza agora e pede pra extensão buscar médias e livres sem esperar os 10 min
+// enquanto busca, o ícone do botão gira (e um segundo clique não dispara outra busca)
 async function forceRefresh(){
+  const b=$('#btnRefresh');if(b?.classList.contains('busy'))return;
+  b?.classList.add('busy');
+  try{await forceRefreshRun()}finally{b?.classList.remove('busy')}
+}
+async function forceRefreshRun(){
   clearTimeout(S.timer);refresh();
   if(WEB){W.extraAt={};toast('Atualizando médias, livres e movimentações…');await loadExtra(true);await loadTx(true);toast('Tudo atualizado','good');return}
   const t0=Date.now();
@@ -4938,6 +5001,8 @@ async function forceRefresh(){
     try{const s=await api('/api/push-status');if(s.extraAge!=null&&Date.now()-s.extraAge*1000>=t0-2000){await loadExtra(true);toast('Médias e livres atualizados','good');return}}catch(e){}}
   toast('A extensão não respondeu','bad','Confira se o Chrome está aberto e a extensão na versão 1.7');
 }
+// Safari do iPhone só mostra o "apertado" (:active) se a página escutar toques
+document.addEventListener('touchstart',()=>{},{passive:true});
 document.querySelectorAll('i[data-ic]').forEach(el=>el.outerHTML=ic(el.dataset.ic));
 // modo claro / escuro (fica salvo neste navegador)
 function setThemeBtn(){const d=document.documentElement.dataset.theme==='dark';const b=$('#btnTheme');if(b){b.innerHTML=ic(d?'sun':'moon');b.title=d?'Mudar pro modo claro (D)':'Mudar pro modo escuro (D)'}}
