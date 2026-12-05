@@ -3106,10 +3106,10 @@ function bindPanel(root){
   f.querySelectorAll('.plw button').forEach(b=>b.onclick=()=>{S.planWk=b.dataset.w;repaint()});
   // celular: os cartões dos dias rolam de lado; o app redesenha a cada atualização, então guarda onde a rolagem estava
   const dk=f.querySelector('.dcards');if(dk&&S.dcX)dk.scrollLeft=S.dcX;
-  // celular: a faixa fica da altura do cartão à vista (antes ficava da altura do maior e sobrava um buraco embaixo)
+  // celular: a faixa fica da altura do cartão à vista (antes ficava da altura do maior e sobrava um buraco embaixo). Os dias que já foram estão escondidos e não contam: no fim da rolagem o domingo não encosta na esquerda e um deles, com altura zero, ganhava
   if(dk&&matchMedia('(max-width:820px)').matches){
     const fit=()=>{const L=dk.getBoundingClientRect().left;let c0=null,bd=1e9;
-      for(const c of dk.children){const d=Math.abs(c.getBoundingClientRect().left-L-14);if(d<bd){bd=d;c0=c}}
+      for(const c of dk.children){if(!c.offsetWidth)continue;const d=Math.abs(c.getBoundingClientRect().left-L-14);if(d<bd){bd=d;c0=c}}
       if(c0)dk.style.height=(c0.offsetHeight+24)+'px'};
     let tm;dk.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(fit,90)},{passive:true});fit()
     // fileira de dias: toque leva até o cartão; ao deslizar, marca o dia que está à vista
