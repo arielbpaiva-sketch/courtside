@@ -721,6 +721,9 @@ body.vhome #days{display:none}
 .hmv-tb tr.t1 th,.hmv-tb tr.t2 th{color:var(--tb)}.hmv-tb tr.t1 td,.hmv-tb tr.t2 td{color:var(--tx)}
 .hmv-tb tr.sd th{color:var(--dim)}.hmv-tb tr.sd td{font-weight:700}
 .hmv-tb td.up{color:var(--good)}.hmv-tb td.dn{color:var(--bad)}
+/* bloco largo (tela média, celular deitado): a tabela vai pro lado das fotos, entre elas e o escudo */
+.hmv-list{container:mvl/inline-size}
+@container mvl (min-width:560px){.hmv{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"h h lg" "ps tb lg";column-gap:18px}.hmv-ps{flex-wrap:nowrap}.hmv-tbw{align-self:center}}
 @container (max-width:300px){.hmv-tb{font-size:11px}.hmv-tb col.cl{width:14px}.hmv-tb.tr col.cl{width:32px}.hmv-tb col.cp{width:34px}.hmv-tb .lw{display:none}.hmv-tb .ls{display:inline;font-size:13px}.hmv-tb.tr .ls{font-size:9.5px}}
 .hmv-all{display:block;width:calc(100% - 28px);margin:10px 14px 4px;padding:8px;border:1px solid var(--line);border-radius:10px;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
 .hmv-all:hover{color:var(--tx);border-color:rgb(var(--ink) / .3)}
