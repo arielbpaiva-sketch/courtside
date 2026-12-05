@@ -1001,6 +1001,7 @@ table.plc td.c{font-weight:700;color:var(--tx);width:48px;white-space:nowrap}
 table.plc td.rn{width:38px;text-align:center}table.plc td.rn .rkc{min-width:32px;text-align:center}
 table.plc td.plv,table.plc th.plvh{text-align:right;white-space:nowrap}table.plc td.plv{font-family:var(--num);color:var(--tx);width:58px}
 table.plc td.plbar{width:100%;min-width:90px}
+table.plc th.plop{text-align:center;padding-top:2px;padding-bottom:2px;vertical-align:middle}table.plc th.plop>*{vertical-align:middle}table.plc tr>td:last-child{text-align:center}
 .plt{position:relative;height:16px;border-radius:999px;background:rgb(var(--ink) / 0.06)}
 .plt:before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;margin-left:-.75px;background:rgb(var(--ink) / 0.28)}
 .plt i{position:absolute;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgb(var(--ink) / 0.3)}
@@ -2169,14 +2170,18 @@ function planViewHTML(m){
     const cids=[...m.catIds].sort((a,b)=>cs.d*(cs.k==='rk'?k[a]-k[b]||zOf[b](m.my)-zOf[a](m.my):cs.k==='p'?(prob?.[b]??-1)-(prob?.[a]??-1):0)||ci(a)-ci(b));
     if(cs.k==='cat'&&cs.d<0)cids.reverse();
     const others=Object.keys(val).filter(t=>+t!==m.my);
-    cats=`<table class="plc"><tr>${sortTh('cat','cat','Cat.')}${sortTh('cat','rk','Força na liga',' colspan="2"')}<th class="plvh">Por sem.</th>${sortTh('cat','p','Chance')}</tr>${cids.map(id=>{const x=k[id];const t=x<=2?'top':x>=n-1?'bot':'mid';const p=prob?.[id];const e=pos(zOf[id](m.my));
+    // no lugar de "Chance": a logo do adversário da semana escolhida (o número embaixo é a chance de vencer a categoria contra ele)
+    const myMu=m.matchups.find(x=>x.home===m.my||x.away===m.my),oppT=wk==='next'?r.opp:myMu?m.teams[myMu.home===m.my?myMu.away:myMu.home]:null;
+    const ps=sortOf('cat'),pOn=ps.k==='p',pTip=oppT?`Chance de vencer cada categoria contra ${oppT.name} ${wk==='next'?'na próxima semana':'nesta semana'} · clique pra ordenar`:'Chance de vencer cada categoria na semana · clique pra ordenar';
+    const pTh=`<th data-st="cat" data-sk="p" class="srt plop ${pOn?'on':''}" title="${esc(pTip)}">${oppT?lgHTML(oppT,26):'Chance'}<i>${pOn?(ps.d>0?'▾':'▴'):''}</i></th>`;
+    cats=`<table class="plc"><tr>${sortTh('cat','cat','Cat.')}${sortTh('cat','rk','Força na liga',' colspan="2"')}<th class="plvh">Por sem.</th>${pTh}</tr>${cids.map(id=>{const x=k[id];const t=x<=2?'top':x>=n-1?'bot':'mid';const p=prob?.[id];const e=pos(zOf[id](m.my));
       const dots=others.map(o=>{const zo=zOf[id](o);return zo==null?'':`<i style="left:${pos(zo).toFixed(1)}%"></i>`}).join('');
       return `<tr class="pl${t}" title="${CAT[id]}: ${x}º de ${n} · ${rkFmt(id,val[m.my][id])} por semana${id===11?' (menos é melhor)':''}"><td class="c">${CAT[id]}</td>
         <td class="plbar"><div class="plt">${dots}<b style="left:${Math.min(50,e).toFixed(1)}%;width:${Math.abs(e-50).toFixed(1)}%"></b><u style="left:${e.toFixed(1)}%"></u></div></td>
         <td class="rn"><span class="rkc r${t}">${x}º</span></td><td class="plv">${rkFmt(id,val[m.my][id])}</td>
         <td>${p==null?'–':`<span class="plp ${p>=.6?'hi':p<=.4?'lo':''}">${pc(p)}</span>`}</td></tr>`}).join('')}</table>
       <div class="pln"><span>◂ abaixo da média</span><span><i></i> outros times</span><span>acima ▸</span></div>`}
-  const catTitle=`Seu time por categoria ${tipI('Força na liga: a barra sai do meio (a média dos times) e vai pra direita quando você está acima da média na categoria e pra esquerda quando está abaixo; os pontos são os outros times. Verde = entre os 2 melhores, vermelho = entre os 2 piores. Posição e número por semana: os mesmos do ranking, pela média do total da semana nas semanas já encerradas (o time inteiro, IR incluído). 1º é o melhor; em TO, menos é melhor. Chance: projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
+  const catTitle=`Seu time por categoria ${tipI('Força na liga: a barra sai do meio (a média dos times) e vai pra direita quando você está acima da média na categoria e pra esquerda quando está abaixo; os pontos são os outros times. Verde = entre os 2 melhores, vermelho = entre os 2 piores. Posição e número por semana: os mesmos do ranking, pela média do total da semana nas semanas já encerradas (o time inteiro, IR incluído). 1º é o melhor; em TO, menos é melhor. Última coluna (logo do adversário): chance de vencer a categoria contra ele, pela projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
   const rankTitle=`Ranking da liga por categoria ${tipI('O que cada time já fez na temporada: o número é a média do total da semana em cada categoria, nas semanas já encerradas (conta o time inteiro, inclusive quem foi pro IR depois). Em FG% e FT%, é a porcentagem de todas as semanas somadas. A posição segue esse número (em TO, menos é melhor), e a média é a posição média do time nas categorias. Clique no título de uma coluna pra ordenar por ela (clique de novo pra inverter). Laranja = você, azul = seu adversário desta semana.')}`;
   return {title,body,catTitle,cats,rankTitle};
 }
