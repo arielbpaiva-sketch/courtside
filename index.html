@@ -3279,9 +3279,8 @@ function anaLeftHTML(m,po){
   const ds=po.dec.slice().sort((a,b)=>b.delta-a.delta);const flat=ds[0].delta-ds[ds.length-1].delta<.03;
   const hot=new Set(flat?[]:ds.slice(0,3).map(d=>d.mp));const avg=po.dec.reduce((s,d)=>s+d.delta,0)/po.dec.length;
   return `<h5>O que falta <small>· ${po.left} semana${po.left===1?'':'s'} até a ${po.reg} · cada vitória vale ~+${Math.round(avg*100)} na sua chance de playoff</small></h5>
-    <div class="afut" title="Sua chance de vencer cada semana: verde = você é favorito, vermelho = mais difícil. Passe o mouse numa casinha pra ver quanto ela mexe na chance de playoff.">${po.dec.map(d=>{const t=m.teams[d.opp];const p=pw(d);
-      return `<div class="aft ${anaPc(p)} ${hot.has(d.mp)?'hot':''} ${d.mp===m.curMp?'now':''}" data-tid="${d.opp}" title="Semana ${d.mp} contra ${esc(t?.name||'')}: chance de vencer ${pct0(p)} · se vencer, playoff ${pct0(d.ifW)}; se perder, ${pct0(d.ifL)}"><small>${d.mp===m.curMp?'agora':'S'+d.mp}</small>${lgHTML(t||{},26)}<b>${pct0(p)}</b></div>`}).join('')}</div>
-    <small class="swnote">Sua chance de vencer cada semana: verde = você é favorito, vermelho = mais difícil. ${flat?'Por enquanto nenhuma semana pesa mais que outra; perto do fim, as que mais mexem na sua chance de playoff ganham borda.':'As casinhas com borda são as semanas que mais mexem na sua chance de playoff.'}</small>`;
+    <div class="afut" title="Sua chance de vencer cada semana: verde = você é favorito, vermelho = mais difícil. Com borda: as semanas que mais mexem na sua chance de playoff. Passe o mouse numa casinha pra ver quanto ela mexe.">${po.dec.map(d=>{const t=m.teams[d.opp];const p=pw(d);
+      return `<div class="aft ${anaPc(p)} ${hot.has(d.mp)?'hot':''} ${d.mp===m.curMp?'now':''}" data-tid="${d.opp}" title="Semana ${d.mp} contra ${esc(t?.name||'')}: chance de vencer ${pct0(p)} · se vencer, playoff ${pct0(d.ifW)}; se perder, ${pct0(d.ifL)}"><small>${d.mp===m.curMp?'agora':'S'+d.mp}</small>${lgHTML(t||{},26)}<b>${pct0(p)}</b></div>`}).join('')}</div>`;
 }
 /* ===== sua temporada em gráfico ===== */
 function seasonHTML(m,po){
