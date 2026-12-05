@@ -1982,13 +1982,13 @@ html[data-theme="dark"] .skl::after{background:linear-gradient(100deg,transparen
 .toast.act small{flex-basis:100%;order:2}
 .tact{order:1;margin-left:auto;font:700 14px var(--ui);color:var(--ta-ink);background:none;border:0;padding:4px 2px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 @media (max-width:820px){#toasts{left:12px;right:12px;align-items:stretch}.toast{max-width:none}}
-/* compartilhar o placar (canto do cartão do seu confronto) */
-.h-hero{position:relative}
-.hshr{position:absolute;top:10px;right:10px;z-index:2;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;background:#fff;border:1px solid rgba(15,23,42,.16);color:var(--tx);box-shadow:0 2px 8px rgba(30,41,80,.14);cursor:pointer}
+/* compartilhar o placar (botão no fim do cartão do seu confronto, fora de cima do texto) */
+.hshr{order:9;grid-column:1/-1;justify-self:end;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px 0 11px;margin-top:2px;border-radius:999px;background:#fff;border:1px solid rgba(15,23,42,.16);color:var(--tx);font:inherit;font-size:13px;font-weight:650;box-shadow:0 2px 8px rgba(30,41,80,.12);cursor:pointer;white-space:nowrap}
 html[data-theme="dark"] .hshr{background:#1f2937;border-color:rgba(255,255,255,.18);color:#e9eef6;box-shadow:0 2px 8px rgba(0,0,0,.4)}
-.hshr .ico{width:19px;height:19px;stroke-width:2.2}
+.hshr .ico{width:17px;height:17px;stroke-width:2.2}
 .hshr.busy{cursor:progress}.hshr.busy .ico{animation:spin .8s linear infinite}
 @media (hover:hover){.hshr:hover{color:var(--ta-ink);border-color:var(--ta)}}
+@media (max-width:1199px){.hshr{justify-self:center}}
 /* cartão que vira imagem (fica fora da tela enquanto é desenhado) */
 .shc{position:fixed;left:-10000px;top:0;width:560px;padding:26px 28px 20px;background:var(--panel);color:var(--tx);font-family:var(--ui);border-radius:18px}
 .shc-h{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);text-align:center}
@@ -3958,7 +3958,7 @@ function homeHTML(m){
     return `<div class="hc ${r==='WIN'?'w':r==='LOSS'?'l':'t'} ${hot.has(id)?'hot':''} ${S.flips[id]&&Date.now()-S.flips[id]<9000?'flip':''}"><b>${CAT[id]}</b><span>${fmt(id,H.cats[id].v)}<i>×</i>${fmt(id,O.cats[id].v)}</span><em>${p!=null?Math.round(p*100)+'%':''}${g?' · '+g.t:''}</em></div>`}).join('');
   const wp=wphLoad();
   const rd=today?remainingDays(H,m):null,rdo=today?remainingDays(O,m):null;
-  const hero=`<div class="h-hero frame37"><button class="hshr" type="button" title="Compartilhar o placar como imagem">${ic('share')}</button>
+  const hero=`<div class="h-hero frame37"><button class="hshr" type="button" title="Compartilhar o placar como imagem">${ic('share')}<span>Compartilhar placar</span></button>
     <div class="hh-t">${lgHTML(H.team,72)}<div><small>seu confronto · semana ${m.mp}</small><b>${esc(H.team.name)}</b><span>contra ${esc(O.team.name)}</span></div></div>
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}</div>
     <div class="hh-c">${cats}</div>
