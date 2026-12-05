@@ -2066,8 +2066,9 @@ function plStars(m){
     const pct={};
     for(const id of ids){const g=fn[id]||(a=>+a[id]||0);const xs=A.map(g);
       ps.forEach((p,i)=>{const v=xs[i];let lo=0,eq=0;for(const x of xs){if(x<v)lo++;else if(x===v)eq++}(pct[p.id]=pct[p.id]||[]).push({id,p:Math.round((lo+(eq-1)/2)/Math.max(1,xs.length-1)*100)})})}
-    // as 3 em que ele mais se destaca, mostradas na mesma ordem das categorias do Ao vivo
-    for(const id in pct)r[id]=pct[id].sort((a,b)=>b.p-a.p).slice(0,3).sort((a,b)=>m.catIds.indexOf(a.id)-m.catIds.indexOf(b.id))}
+    // as 3 em que ele mais se destaca, mostradas na ordem da figurinha do Ao vivo: PTS REB AST · STL BLK 3PM TO · FG FT
+    const ord=[0,6,3,2,1,17,11,19,20],oi=id=>{const i=ord.indexOf(id);return i<0?99:i};
+    for(const id in pct)r[id]=pct[id].sort((a,b)=>b.p-a.p).slice(0,3).sort((a,b)=>oi(a.id)-oi(b.id))}
   S.plStar={a:S.avg,f:S.faMap,k:ck,r};return r;
 }
 // o chip mostra a média dele na temporada (FG%/FT% = acertos ÷ tentativas); a cor diz o quanto ele se destaca na liga
