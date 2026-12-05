@@ -3131,7 +3131,9 @@ function poCalHTML(m){
   S.poSum=sum;
   return {sum,body:`<div class="pcw"><div>${table}${foot}</div>${byT.length>=10?nba:''}</div>`};
 }
-function planViewHTML(m){
+// no modo Playoffs o título é o do calendário (o resto da página é o mesmo)
+function planViewHTML(m){const pl=planViewBase(m);if(planWeek(m)==='po')pl.title=poHeadHTML(m);return pl}
+function planViewBase(m){
   const wk=planWeek(m);const r=wk==='next'?planNext(m):wk==='po'?poCalHTML(m):planCur(m);const pc=x=>Math.round(x*100)+'%';
   const tog=planTogHTML(m,wk);
   let sum='';
@@ -4154,7 +4156,7 @@ function pageHTML(v,m){
   const sec=(t,body,cls)=>`<section class="pg frame37 ${cls||''}"><h3 class="pgh">${t}</h3><div class="pgb">${body}</div></section>`;
   if(v==='liga')return `<div class="page p-liga">${sec(`Classificação <button class="pill btn cmpB" id="awOpen" type="button">${ic('trophy')} Prêmios<span class="awl">da semana ${m.mp}</span><span class="aws">· S${m.mp}</span></button>`,standingsHTML(),'lg-st')}${sec('Chance de playoff',playoffHTML(),'lg-po')}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
   if(v==='jog')return `<div class="page p-jog">${sec('Mercado · quem melhoraria seu time',mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
-  if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(planWeek(m)==='po'?poHeadHTML(m):pl.title,pl.body,'pl-days')}<div class="pl-bot">${sec(pl.catTitle,pl.cats)}${sec(pl.rankTitle,rankHTML(m))}</div></div>`}
+  if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(pl.title,pl.body,'pl-days')}<div class="pl-bot">${sec(pl.catTitle,pl.cats)}${sec(pl.rankTitle,rankHTML(m))}</div></div>`}
   if(v==='ana')return anaPageHTML(m,sec);
   return '';
 }
