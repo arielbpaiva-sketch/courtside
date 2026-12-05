@@ -547,7 +547,6 @@ svg.spark{vertical-align:middle;margin-left:6px}
 .tabs2:empty{display:none}
 body.vhome #days{display:none}
 .tab{padding:7px 12px;border-radius:5px;font-size:14px;font-weight:600;color:var(--mut)}
-.tab:hover{color:var(--tx);background:var(--hov)}
 .tab.on{color:var(--bg);background:var(--tx)}
 /* Home (tela grande): placar em cima; notícias (larga) | seus jogadores | movimentações; confrontos e classificação embaixo */
 .home{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.85fr) minmax(0,.85fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%}
@@ -5765,7 +5764,7 @@ var TIP=document.createElement('div');TIP.id='tip';TIP.setAttribute('role','tool
 var tipEl=null,tipT=0,tipLong=0;
 // sem balão: nome e detalhes de time/jogador (células e linhas de tabela, figurinhas, avatares, prêmios, siglas dos times).
 // Ficam só os que explicam botões, siglas, colunas e selos.
-const NOTIP='td,.bt,.mk-tm,.mk-av,.aft,.avs:not(.hd),.hmv-pf,.awtt th';
+const NOTIP='td,.tab,.bt,.mk-tm,.mk-av,.aft,.avs:not(.hd),.hmv-pf,.awtt th';
 const noTip=t=>t.matches('tr')||!!t.closest(NOTIP)||(!!t.closest('[data-pid],[data-tid]')&&!t.closest('.chip,.st3,em'));
 function tipTake(n){const t=n?.closest?.('[title],[data-tip]');if(!t||t.closest('#tip'))return null;
   if(t.hasAttribute('title')){const v=t.getAttribute('title');t.removeAttribute('title');if(!v)return null;t.dataset.tip=v;
