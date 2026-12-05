@@ -678,7 +678,7 @@ body.vhome #days{display:none}
 .h-pl .hps{grid-area:st;text-align:left;white-space:normal;line-height:1.45;font-size:13px}.h-pl .hps b{font-size:15px}
 /* Home · últimas movimentações da liga: em cima tipo, time e quando; embaixo as fotos com o nome de cada jogador;
    escudo do time no canto direito. Anel verde = entrou, vermelho = saiu, azul = troca */
-.hmv{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h lg" "ps lg";gap:8px 10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--hair)}
+.hmv{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h lg" "ps lg" "tb tb";gap:8px 10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--hair)}
 .hmv.me{background:rgb(var(--ink) / 0.045)}
 .hmv-h{grid-area:h;display:flex;align-items:baseline;gap:8px;min-width:0}
 .hmv-k{flex:none;font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
@@ -706,6 +706,22 @@ body.vhome #days{display:none}
 .hmv-lg{grid-area:lg;display:flex;align-items:center}
 .hmv-lg>span{display:flex;cursor:pointer}
 .hmv-lg.two{flex-direction:column;gap:6px}
+/* mini tabela "entrou × saiu" (médias da temporada nas categorias da liga), deitada embaixo das fotos.
+   Colunas de % um pouco mais largas; no bloco estreito (computador) o rótulo vira + / − / = */
+.hmv-tbw{grid-area:tb;container-type:inline-size;min-width:0}
+.hmv-tb{width:100%;border-collapse:collapse;table-layout:fixed;font:500 11.5px/1.2 var(--ui);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--mut)}
+.hmv-tb col.cl{width:46px}.hmv-tb col.cp{width:38px}
+.hmv-tb th,.hmv-tb td{padding:3px 0;text-align:center;white-space:nowrap;overflow:hidden}
+.hmv-tb tr:first-of-type th{font-size:9.5px;font-weight:700;letter-spacing:.03em;color:var(--dim);padding-bottom:4px}
+.hmv-tb tr>th:first-child{text-align:left;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.hmv-tb .ls{display:none}
+.hmv-tb tr+tr td,.hmv-tb tr+tr th{border-top:1px solid var(--hair)}
+.hmv-tb tr.in th{color:var(--good)}.hmv-tb tr.in td{color:var(--tx);font-weight:700}
+.hmv-tb tr.out th{color:var(--bad)}
+.hmv-tb tr.t1 th,.hmv-tb tr.t2 th{color:var(--tb)}.hmv-tb tr.t1 td,.hmv-tb tr.t2 td{color:var(--tx)}
+.hmv-tb tr.sd th{color:var(--dim)}.hmv-tb tr.sd td{font-weight:700}
+.hmv-tb td.up{color:var(--good)}.hmv-tb td.dn{color:var(--bad)}
+@container (max-width:300px){.hmv-tb{font-size:11px}.hmv-tb col.cl{width:14px}.hmv-tb.tr col.cl{width:32px}.hmv-tb col.cp{width:34px}.hmv-tb .lw{display:none}.hmv-tb .ls{display:inline;font-size:13px}.hmv-tb.tr .ls{font-size:9.5px}}
 .hmv-all{display:block;width:calc(100% - 28px);margin:10px 14px 4px;padding:8px;border:1px solid var(--line);border-radius:10px;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer}
 .hmv-all:hover{color:var(--tx);border-color:rgb(var(--ink) / .3)}
 .mvmore{display:none}
@@ -3264,21 +3280,36 @@ function homeTxHTML(m){
   // cada jogador: foto grande (anel verde = entrou, vermelho = saiu, azul = troca), com o nome e o time da NBA embaixo
   const card=(pid,c,note)=>{const k=S.txP[pid];const nm=txName(pid);const ini=nm.split(/\s+/).map(w=>w[0]).slice(0,2).join('');
     return `<figure class="hmv-pf ${c}" data-pid="${pid}" title="${esc(nm)}"><span class="hmv-f"><b>${esc(ini)}</b><img src="https://a.espncdn.com/i/headshots/nba/players/full/${pid}.png" alt="" onerror="this.remove()"><i>${c==='in'?'+':c==='out'?'−':ic('swap')}</i></span><figcaption><span>${esc(nm)}</span><small>${esc(note||k?.pro||'')}</small>${gd.has(pid)?'<em title="Jogador bom e disponível agora">disponível</em>':''}</figcaption></figure>`};
+  // mini tabela "entrou × saiu": médias da temporada nas categorias da liga, somando quem entrou e quem saiu
+  // (FG% e FT% pela soma de acertos e tentativas), e o saldo colorido (em TO, menos é melhor)
+  const cats=m.catIds.filter(id=>CAT[id]);
+  const sumA=pids=>{const as=pids.map(p=>S.txP[p]?.avg).filter(Boolean);if(!as.length)return null;const o={};
+    for(const id of cats){if(id===19||id===20){const [mk,at]=id===19?[13,14]:[15,16];const M=as.reduce((s,a)=>s+(+a[mk]||0),0),A=as.reduce((s,a)=>s+(+a[at]||0),0);o[id]=A?M/A:as.reduce((s,a)=>s+(+a[id]||0),0)/as.length}
+      else o[id]=as.reduce((s,a)=>s+(+a[id]||0),0)}return o};
+  const pct=id=>id===19||id===20;
+  const fv=(id,v)=>v==null||isNaN(v)?'–':pct(id)?v.toFixed(3).replace(/^0/,''):nwF1(v);
+  const fd=(id,d)=>{if(d==null||isNaN(d))return '–';const r=pct(id)?Math.round(d*1000)/1000:Math.round(d*10)/10;if(!r)return '0';const s=pct(id)?Math.abs(r).toFixed(3).replace(/^0/,''):Math.abs(r)>=10?String(Math.round(Math.abs(r))):nwF1(Math.abs(r));return (r>0?'+':'−')+s};
+  const statT=(rowsT,saldo)=>{const ok=rowsT.filter(r=>r.v);if(!ok.length)return '';
+    let h=`<div class="hmv-tbw"><table class="hmv-tb ${saldo?'':'tr'}"><colgroup><col class="cl">${cats.map(id=>`<col class="${pct(id)?'cp':''}">`).join('')}</colgroup><tr><th></th>${cats.map(id=>`<th>${CAT[id]}</th>`).join('')}</tr>`+ok.map(r=>`<tr class="${r.c}"><th><span class="lw">${r.l}</span><span class="ls">${r.s||r.l}</span></th>${cats.map(id=>`<td>${fv(id,r.v[id])}</td>`).join('')}</tr>`).join('');
+    if(saldo&&ok.length===2){const [a,b]=ok;h+=`<tr class="sd"><th><span class="lw">saldo</span><span class="ls">=</span></th>${cats.map(id=>{const d=a.v[id]-b.v[id];const good=id===11?d<0:d>0;const r=pct(id)?Math.round(d*1000):Math.round(d*10);return `<td class="${!r?'':good?'up':'dn'}">${fd(id,d)}</td>`}).join('')}</tr>`}
+    return h+'</table></div>'};
   const rows=S.tx.slice(0,12).map(t=>{
     const trade=t.items.some(i=>i.type==='TRADE');const tm=m.teams[t.teamId];
     const adds=t.items.filter(i=>i.type==='ADD'),drops=t.items.filter(i=>i.type==='DROP');
     const k=trade?'tr':t.type==='WAIVER'?'wv':adds.length?'add':'drop';
     const lab={tr:'Troca',wv:'Waiver',add:'Contratação',drop:'Dispensa'}[k];
     const mine=t.teamId===m.my||t.items.some(i=>i.to===m.my||i.from===m.my);
-    let who,pics,logos;
+    let who,pics,logos,tb;
     if(trade){const tos=[...new Set(t.items.map(i=>i.to))].filter(id=>m.teams[id]);
       who=tos.map(id=>`<span class="hmv-t" data-tid="${id}">${esc(m.teams[id].name)}</span>`).join('<span class="hmv-x">⇄</span>');
       pics=tos.flatMap(to=>t.items.filter(i=>i.to===to).map(i=>card(i.pid,'tr','vai pro '+(m.teams[to].abbrev||m.teams[to].name))));
-      logos=tos.slice(0,2).map(id=>`<span data-tid="${id}">${lgHTML(m.teams[id],30)}</span>`).join('')}
+      logos=tos.slice(0,2).map(id=>`<span data-tid="${id}">${lgHTML(m.teams[id],30)}</span>`).join('');
+      tb=statT(tos.slice(0,2).map((to,j)=>({l:esc(m.teams[to].abbrev||m.teams[to].name),c:j?'t2':'t1',v:sumA(t.items.filter(i=>i.to===to).map(i=>i.pid))})),false)}
     else{who=tm?`<span class="hmv-t" data-tid="${tm.id}">${esc(tm.name)}</span>`:'';
       pics=[...adds.map(i=>card(i.pid,'in')),...drops.map(i=>card(i.pid,'out'))];
-      logos=tm?`<span data-tid="${tm.id}">${lgHTML(tm,40)}</span>`:''}
-    return `<div class="hmv ${mine?'me':''}"><div class="hmv-h"><span class="hmv-k k-${k}">${lab}${t.bid?' · $'+t.bid:''}</span>${who}<small>${ago(t.date)}</small></div><div class="hmv-ps">${pics.join('')}</div><span class="hmv-lg ${trade?'two':''}">${logos}</span></div>`}).join('');
+      logos=tm?`<span data-tid="${tm.id}">${lgHTML(tm,40)}</span>`:'';
+      tb=statT([{l:'entrou',s:'+',c:'in',v:adds.length?sumA(adds.map(i=>i.pid)):null},{l:'saiu',s:'−',c:'out',v:drops.length?sumA(drops.map(i=>i.pid)):null}],true)}
+    return `<div class="hmv ${mine?'me':''}"><div class="hmv-h"><span class="hmv-k k-${k}">${lab}${t.bid?' · $'+t.bid:''}</span>${who}<small>${ago(t.date)}</small></div><div class="hmv-ps">${pics.join('')}</div><span class="hmv-lg ${trade?'two':''}">${logos}</span>${tb}</div>`}).join('');
   // no site divulgado a aba Liga ainda é "em breve": lá o botão não aparece
   const n=Math.min(12,S.tx.length);
   return `<div class="hmv-list ${S.open.mv?'all':''}">${rows}</div>${n>MV_PHONE?`<button class="mvmore" type="button">${S.open.mv?'mostrar menos':'ver mais '+(n-MV_PHONE)+' movimentações'}</button>`:''}`+(isSoon('liga')?'':`<button class="hmv-all" type="button">ver o mural completo na aba Liga</button>`);
