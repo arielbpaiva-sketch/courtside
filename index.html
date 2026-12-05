@@ -1052,6 +1052,7 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .dct em{display:contents;font-style:normal}
 .dct i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.03em;color:var(--dim)}
 .dct b{font-family:var(--num);font-size:12px;font-weight:600;color:var(--tx);text-align:right}
+.dct.alt b{color:var(--mut)}
 /* cartão estreito (7 dias lado a lado no computador): a vaga vira um selo em cima da foto e as médias ficam mais justas */
 @container (max-width:250px){
   .dcs{position:relative;padding-left:8px;gap:7px}
@@ -2456,6 +2457,16 @@ async function loadSched(m){
 const WD=['dom','seg','ter','qua','qui','sex','sáb'];
 function dayLabel(sp){if(sp===S.spToday)return 'hoje';const ds=dateForSp(sp);if(!ds)return 'D'+sp;const d=new Date(`${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6)}T12:00:00Z`);return WD[d.getUTCDay()]}
 const avgOf=p=>S.avg[p.id]?.avg||S.faMap?.[p.id]?.avg||null;
+// média do Planejamento (médias dos jogadores e produção esperada): últimos 15 dias; sem jogo neles, últimos 30;
+// sem jogo neles, a temporada; sem jogo na temporada, a projeção da ESPN pra temporada
+const PLAN_SRC={l15:'últimos 15 dias',l30:'últimos 30 dias',temporada:'temporada',projeção:'projeção da temporada'};
+function planAvg(p){const x=S.avg[p.id]||S.faMap?.[p.id];if(!x)return null;
+  for(const k of ['l15','l30'])if(x[k]&&x[k].gp>0&&x[k].avg)return {a:x[k].avg,src:k,gp:x[k].gp};
+  if(x.src==='temporada'&&x.gp>0&&x.avg)return {a:x.avg,src:'temporada',gp:x.gp};
+  const pj=x.pj||(x.src==='projeção'?x.avg:null);if(pj)return {a:pj,src:'projeção',gp:0};
+  return x.avg?{a:x.avg,src:x.src||'temporada',gp:x.gp||0}:null}
+const planAvgOf=p=>planAvg(p)?.a||null;
+const planSrcTxt=r=>r?PLAN_SRC[r.src]+(r.gp?` (${r.gp} jogo${r.gp>1?'s':''})`:''):'';
 // quem do time ainda joga em cada dia restante da semana (hoje: só quem não começou), sem lesionados,
 // no máximo um time titular por dia (os de maior média de pontos)
 /* ---- escalação respeitando as posições: cada vaga de titular só aceita quem é elegível pra ela ---- */
@@ -2575,7 +2586,7 @@ function parseKonaAvg(j){
     const rec=k=>{const s=st.find(z=>z.id===k+yr&&z.averageStats);return s?{avg:s.averageStats,gp:+(s.stats?.['42']||0)}:null};
     // últimos jogos (a extensão traz os 5 mais recentes)
     const games=st.filter(s=>s.statSourceId===0&&s.statSplitTypeId===5&&s.scoringPeriodId&&s.stats).sort((a,b)=>b.scoringPeriodId-a.scoringPeriodId).map(s=>({sp:s.scoringPeriodId,st:s.stats}));
-    out[pl.id||x.id]={avg:use.averageStats,gp:+(use.stats?.['42']||0),src:act?'temporada':'projeção',l7:rec('01'),l15:rec('02'),games,
+    out[pl.id||x.id]={avg:use.averageStats,gp:+(use.stats?.['42']||0),src:act?'temporada':'projeção',l7:rec('01'),l15:rec('02'),l30:rec('03'),pj:pj?.averageStats||null,games,
       name:pl.fullName,pro:PRO[pl.proTeamId]||'',pos:POS[pl.defaultPositionId]||'',elig:pl.eligibleSlots||[],inj:pl.injuryStatus,own:pl.ownership?.percentOwned||0,status:x.status,team:x.onTeamId||0};}
   return out;
 }
@@ -2973,10 +2984,10 @@ function planWeek(m){
 // FG% e FT% pelo impacto (acertos acima da média da liga × volume, a mesma ideia do valor do Mercado), pra arremessador de 2 tentativas não liderar.
 // TO fica de fora: errar pouco quase sempre é só jogar pouco. Guarda o resultado até as médias ou os elencos mudarem
 function plStars(m){
-  const ps=Object.values(m.teams).flatMap(t=>t.roster||[]).filter(p=>avgOf(p));
+  const ps=Object.values(m.teams).flatMap(t=>t.roster||[]).filter(p=>planAvgOf(p));
   const ck=m.catIds.join(',')+'|'+ps.map(p=>p.id).join(',');
   if(S.plStar&&S.plStar.a===S.avg&&S.plStar.f===S.faMap&&S.plStar.k===ck)return S.plStar.r;
-  const A=ps.map(avgOf),r={};
+  const A=ps.map(planAvgOf),r={};
   if(A.length>=10){
     const lg=(mk,at)=>A.reduce((s,a)=>s+(+a[mk]||0),0)/Math.max(1,A.reduce((s,a)=>s+(+a[at]||0),0)),lgF=lg(13,14),lgT=lg(15,16);
     const fn={19:a=>(+a[13]||0)-lgF*(+a[14]||0),20:a=>(+a[15]||0)-lgT*(+a[16]||0)};
@@ -2989,16 +3000,16 @@ function plStars(m){
     for(const id in pct)r[id]=pct[id].sort((a,b)=>b.p-a.p).slice(0,3).sort((a,b)=>oi(a.id)-oi(b.id))}
   S.plStar={a:S.avg,f:S.faMap,k:ck,r};return r;
 }
-// o chip mostra a média dele na temporada (FG%/FT% = acertos ÷ tentativas); a cor diz o quanto ele se destaca na liga
+// o chip mostra a média dele (últimos 15 dias → 30 → temporada → projeção; FG%/FT% = acertos ÷ tentativas); a cor diz o quanto ele se destaca na liga
 const plAvgTxt=(a,id)=>{if(id===19||id===20){const [mk,at]=id===19?[13,14]:[15,16];return +a[at]?rkFmt(id,(+a[mk]||0)/(+a[at])):'–'}return rkFmt(id,+a[id]||0)};
-const plStarHTML=(p,st)=>{const t=st&&st[p.id],a=avgOf(p);if(!t||!t.length||!a)return '';
+const plStarHTML=(p,st)=>{const t=st&&st[p.id],pa=planAvg(p),a=pa?.a;if(!t||!t.length||!a)return '';
   const s=t.map(x=>({x,v:plAvgTxt(a,x.id)}));const tip=s.map(({x,v})=>`${v} ${CAT[x.id]} (melhor que ${x.p}% da liga)`).join(' · ');
-  return `<span class="dct" data-pid="${p.id}" title="${esc(p.name)}, média por jogo na temporada: ${esc(tip)}">${s.map(({x,v})=>`<em><i>${CAT[x.id]}</i><b>${v}</b></em>`).join('')}</span>`};
+  return `<span class="dct${pa.src==='l15'?'':' alt'}" data-pid="${p.id}" title="${esc(p.name)}, média por jogo, ${esc(planSrcTxt(pa))}: ${esc(tip)}">${s.map(({x,v})=>`<em><i>${CAT[x.id]}</i><b>${v}</b></em>`).join('')}</span>`};
 // por que alguém do elenco não pode jogar no dia: lesão, sem jogo ou (hoje) já entrou em quadra no banco
 const planWhy=(p,today)=>p.slotId===13||p.inj==='INJURY_RESERVE'?'IR':p.inj==='OUT'?'OUT':today&&p.state==='in'?'em quadra':today&&p.state==='post'?'já jogou':'sem jogo';
-// produção esperada num dia: soma das médias da temporada de quem está escalado (FG% e FT% = acertos ÷ tentativas somados)
+// produção esperada num dia: soma das médias de quem está escalado (últimos 15 dias → 30 → temporada → projeção; FG% e FT% = acertos ÷ tentativas somados)
 function dayProd(a,b){
-  const sum=ps=>{const v={};for(const k of PROJ_KEYS)v[k]=0;for(const p of ps){const x=avgOf(p);if(!x)continue;for(const k of PROJ_KEYS)v[k]+=+(x[k]||0)}
+  const sum=ps=>{const v={};for(const k of PROJ_KEYS)v[k]=0;for(const p of ps){const x=planAvgOf(p);if(!x)continue;for(const k of PROJ_KEYS)v[k]+=+(x[k]||0)}
     v[19]=v[14]?v[13]/v[14]:null;v[20]=v[16]?v[15]/v[16]:null;return v};
   return {me:sum(a),op:sum(b),n:a.length,on:b.length};
 }
@@ -3142,8 +3153,8 @@ function planViewHTML(m){
   const dTxt=r.auto&&dA?`<em class="pld ${dA>0?'up':dA<0?'dn':''}" title="Diferença pro plano automático (sem as suas mudanças): ${pc(r.auto.pWeek)}">${dA>0?'+':dA<0?'−':'±'}${Math.abs(dA)}</em>`:'';
   if(!r.msg&&wk==='cur')sum=`${r.pj?`<span class="plnw">projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span> · <span class="plnw">chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span> · `:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span>${r.manual?' <button class="pill btn" id="planReset" data-wk="cur" title="Desfaz as mudanças e as trocas que você simulou">Voltar pro automático</button>':''} <button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no seu elenco: a escalação, a produção e a chance se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}`;
   if(!r.msg&&wk==='next')sum=`contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b> · <span class="plnw">jogos <b>${r.a.games}</b> × ${r.b.games}</span>${r.pj?` · <span class="plnw">prévia <b>${r.pj.wa} × ${r.pj.wb}</b> · chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span>`:''}${r.manual?' <button class="pill btn" id="planReset" data-wk="next" title="Desfaz as mudanças que você fez na semana que vem">Voltar pro automático</button>':''} <button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no elenco da semana que vem: a escalação, a produção e a prévia se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}`;
-  const tip=wk==='cur'?'Quem joga em cada dia, pelas posições e pela média da temporada. Vazia = ninguém com jogo. Embaixo de cada dia, o banco (quem tem jogo dá pra arrastar pra uma vaga, ou tocar no +) e a produção esperada: a soma das médias de quem está escalado, verde onde você produz mais que o adversário no mesmo dia. Ao arrastar, a vaga mostra como a chance da semana fica. Verde hoje = mude na ESPN (o ↗ de cada dia abre aquele dia lá). Simular troca testa um livre ou uma troca. Tudo fica salvo neste navegador até o fim da semana; nada muda na ESPN.'
-    :'Escalação sugerida da semana que vem com o elenco de hoje (sem OUT/IR), pela média da temporada × jogos de cada time. Ajuda a decidir a waiver de domingo. Dá pra arrastar do banco pra uma vaga (ou usar o + e o −) e simular um livre ou uma troca (Simular troca), vendo como fica a prévia; fica salvo e vira o plano quando a semana começar. À direita de cada vaga, as 3 categorias em que o jogador mais se destaca na liga.';
+  const tip=wk==='cur'?'Quem joga em cada dia, pelas posições e pela média da temporada. Vazia = ninguém com jogo. Embaixo de cada dia, o banco (quem tem jogo dá pra arrastar pra uma vaga, ou tocar no +) e a produção esperada: a soma das médias de quem está escalado (últimos 15 dias; quem não jogou neles, últimos 30, depois temporada, depois projeção), verde onde você produz mais que o adversário no mesmo dia. Ao arrastar, a vaga mostra como a chance da semana fica. Verde hoje = mude na ESPN (o ↗ de cada dia abre aquele dia lá). Simular troca testa um livre ou uma troca. Tudo fica salvo neste navegador até o fim da semana; nada muda na ESPN.'
+    :'Escalação sugerida da semana que vem com o elenco de hoje (sem OUT/IR), pela média da temporada × jogos de cada time. Ajuda a decidir a waiver de domingo. Dá pra arrastar do banco pra uma vaga (ou usar o + e o −) e simular um livre ou uma troca (Simular troca), vendo como fica a prévia; fica salvo e vira o plano quando a semana começar. Embaixo de cada nome, as 3 categorias em que o jogador mais se destaca na liga, pela média dos últimos 15 dias (sem jogo neles: 30 dias, temporada ou projeção; com o mouse em cima aparece qual; número mais apagado = não é dos últimos 15 dias). A produção esperada de cada dia usa essas mesmas médias.';
   const title=`Escalação de cada dia ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
   // celular: os cartões rolam de lado e o app redesenha a cada atualização; guarda a rolagem (na mesma semana) pra devolver no bindPanel
   if(S.view==='plano'){const old=document.querySelector('#app .dcards');S.dcX=old&&old.dataset.wk===wk?old.scrollLeft:0}
@@ -5141,8 +5152,8 @@ async function webExtra(k,c){
   const L=W.L;if(!L){const e=new Error('liga ainda não carregou');e.status=425;throw e}
   const yr=String(c.season),base=`${ESPN_API}${c.season}/segments/0/leagues/${c.leagueId}`;let out;
   if(k==='avg'){const ids=[];for(const t of L.teams||[])for(const e of (t.roster&&t.roster.entries)||[])if(e.playerId)ids.push(e.playerId);
-    out=await espnGet(base+'?view=kona_player_info',{players:{filterIds:{value:ids},filterStatsForTopScoringPeriodIds:{value:5,additionalValue:['00'+yr,'10'+yr,'01'+yr,'02'+yr]}}})}
-  else if(k==='fa')out=await espnGet(base+'?view=kona_player_info&scoringPeriodId='+L.scoringPeriodId,{players:{filterStatus:{value:['FREEAGENT','WAIVERS']},limit:80,sortPercOwned:{sortPriority:1,sortAsc:false},filterStatsForTopScoringPeriodIds:{value:5,additionalValue:['00'+yr,'01'+yr,'02'+yr]}}});
+    out=await espnGet(base+'?view=kona_player_info',{players:{filterIds:{value:ids},filterStatsForTopScoringPeriodIds:{value:5,additionalValue:['00'+yr,'10'+yr,'01'+yr,'02'+yr,'03'+yr]}}})}
+  else if(k==='fa')out=await espnGet(base+'?view=kona_player_info&scoringPeriodId='+L.scoringPeriodId,{players:{filterStatus:{value:['FREEAGENT','WAIVERS']},limit:80,sortPercOwned:{sortPriority:1,sortAsc:false},filterStatsForTopScoringPeriodIds:{value:5,additionalValue:['00'+yr,'10'+yr,'01'+yr,'02'+yr,'03'+yr]}}});
   else if(k==='tx'){const cur=L.scoringPeriodId;const tx={};const days=W.extra.tx?2:7;   // 1ª vez 7 dias, depois só hoje e ontem
     for(let i=0;i<days&&cur-i>0;i++){try{const j=await espnGet(base+'?view=mTransactions2&scoringPeriodId='+(cur-i));
       for(const t of j.transactions||[]){if(t.status!=='EXECUTED'||/ROSTER/.test(t.type||''))continue;const items=(t.items||[]).filter(x=>x.type!=='LINEUP').map(x=>({pid:x.playerId,type:x.type,from:x.fromTeamId,to:x.toTeamId}));

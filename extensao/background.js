@@ -42,11 +42,11 @@ async function syncExtra(s, L, cfg, base, force) {
   for (const t of L.teams || []) for (const e of (t.roster && t.roster.entries) || []) if (e.playerId) ids.push(e.playerId);
   const kona = (filter, extra) => espn(base + '?view=kona_player_info' + (extra || ''), { headers: { 'x-fantasy-filter': JSON.stringify(filter) } });
   if (ids.length) {
-    const a = await kona({ players: { filterIds: { value: ids }, filterStatsForTopScoringPeriodIds: { value: 5, additionalValue: ['00' + yr, '10' + yr, '01' + yr, '02' + yr] } } });
+    const a = await kona({ players: { filterIds: { value: ids }, filterStatsForTopScoringPeriodIds: { value: 5, additionalValue: ['00' + yr, '10' + yr, '01' + yr, '02' + yr, '03' + yr] } } });
     if (a.ok) await fetch(`${B}/api/push?sp=avg`, { method: 'POST', body: await a.text() });
   }
   const f = await kona({ players: { filterStatus: { value: ['FREEAGENT', 'WAIVERS'] }, limit: 80,
-    sortPercOwned: { sortPriority: 1, sortAsc: false }, filterStatsForTopScoringPeriodIds: { value: 5, additionalValue: ['00' + yr, '01' + yr, '02' + yr] } } },
+    sortPercOwned: { sortPriority: 1, sortAsc: false }, filterStatsForTopScoringPeriodIds: { value: 5, additionalValue: ['00' + yr, '10' + yr, '01' + yr, '02' + yr, '03' + yr] } } },
     '&scoringPeriodId=' + L.scoringPeriodId);
   if (f.ok) await fetch(`${B}/api/push?sp=fa`, { method: 'POST', body: await f.text() });
 }
