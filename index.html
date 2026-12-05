@@ -1002,15 +1002,16 @@ table.plc td.rn{width:38px;text-align:center}table.plc td.rn .rkc{min-width:32px
 table.plc td.plv,table.plc th.plvh{text-align:right;white-space:nowrap}table.plc td.plv{font-family:var(--num);color:var(--tx);width:58px}
 table.plc td.plbar{width:100%;min-width:90px}
 table.plc th.plop{text-align:center;padding-top:2px;padding-bottom:2px;vertical-align:middle}table.plc th.plop>*{vertical-align:middle}table.plc tr>td:last-child{text-align:center}
-.plt{position:relative;height:16px;border-radius:999px;background:rgb(var(--ink) / 0.06)}
+.plt{position:relative;height:24px;border-radius:999px;background:rgb(var(--ink) / 0.05)}
 .plt:before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;margin-left:-.75px;background:rgb(var(--ink) / 0.28)}
-.plt i{position:absolute;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgb(var(--ink) / 0.3)}
-.plt b{position:absolute;top:3px;bottom:3px;border-radius:999px;background:var(--mut);opacity:.55}
-.plt u{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 2px var(--panel2,var(--bg))}
+/* outros times: o escudo de cada um no ponto da régua em que ele está */
+.plt i{position:absolute;top:50%;margin:-9px 0 0 -9px;z-index:1;opacity:.8;font-style:normal;line-height:0}.plt i:hover{opacity:1;z-index:3}
+.plt i .lg{border-radius:50%;box-shadow:0 0 0 1.5px var(--panel2,var(--bg))}.plt i .lg img{padding:1px}
+.plt b{position:absolute;top:8px;bottom:8px;border-radius:999px;background:var(--mut);opacity:.55}
+.plt u{position:absolute;top:50%;z-index:2;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--mut);box-shadow:0 0 0 2px var(--panel2,var(--bg))}
 tr.pltop .plt b,tr.pltop .plt u{background:var(--good);opacity:1}tr.plbot .plt b,tr.plbot .plt u{background:var(--bad);opacity:1}
 tr.pltop .plt b{opacity:.75}tr.plbot .plt b{opacity:.7}
 .pln{display:flex;justify-content:space-between;gap:8px;margin:2px 14px 12px;padding:6px 6px 0 calc(48px + 12px);border-top:1px solid var(--line);font-size:11px;color:var(--dim);white-space:nowrap}
-.pln i{display:inline-block;width:5px;height:5px;border-radius:50%;background:rgb(var(--ink) / 0.3);vertical-align:middle;margin-right:2px}
 .plsm b.plsg{color:var(--good)}.plsm b.plsb{color:var(--bad)}
 .plp{font-family:var(--num);font-weight:700;color:var(--tx)}.plp.hi{color:var(--good)}.plp.lo{color:var(--bad)}
 /* títulos de coluna que ordenam a tabela (Planejamento) */
@@ -1393,6 +1394,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   table.plc{width:calc(100% - 20px);margin:4px 10px 0}
   table.plc th,table.plc td{padding-left:4px;padding-right:4px}
   table.plc td.c{width:40px;font-size:13px}table.plc td.plv{width:46px;font-size:13px}table.plc td.plbar{min-width:0}
+  .plt i .lg{width:15px!important;height:15px!important}.plt i{margin:-7.5px 0 0 -7.5px}
   .pln{margin:2px 10px 12px;padding-left:48px}
   /* Planejamento, ranking da liga: escolhe a categoria e a lista reordena */
   table.ana.rk{display:none}
@@ -2175,12 +2177,12 @@ function planViewHTML(m){
     const ps=sortOf('cat'),pOn=ps.k==='p',pTip=oppT?`Chance de vencer cada categoria contra ${oppT.name} ${wk==='next'?'na próxima semana':'nesta semana'} · clique pra ordenar`:'Chance de vencer cada categoria na semana · clique pra ordenar';
     const pTh=`<th data-st="cat" data-sk="p" class="srt plop ${pOn?'on':''}" title="${esc(pTip)}">${oppT?lgHTML(oppT,26):'Chance'}<i>${pOn?(ps.d>0?'▾':'▴'):''}</i></th>`;
     cats=`<table class="plc"><tr>${sortTh('cat','cat','Cat.')}${sortTh('cat','rk','Força na liga',' colspan="2"')}<th class="plvh">Por sem.</th>${pTh}</tr>${cids.map(id=>{const x=k[id];const t=x<=2?'top':x>=n-1?'bot':'mid';const p=prob?.[id];const e=pos(zOf[id](m.my));
-      const dots=others.map(o=>{const zo=zOf[id](o);return zo==null?'':`<i style="left:${pos(zo).toFixed(1)}%"></i>`}).join('');
+      const dots=others.map(o=>{const zo=zOf[id](o),t=m.teams[o];return zo==null||!t?'':`<i style="left:${pos(zo).toFixed(1)}%" title="${esc(t.name)}: ${val[o][id]==null?'–':rkFmt(id,val[o][id])} por semana (${rk[o]?.[id]}º)">${lgHTML(t,18)}</i>`}).join('');
       return `<tr class="pl${t}" title="${CAT[id]}: ${x}º de ${n} · ${rkFmt(id,val[m.my][id])} por semana${id===11?' (menos é melhor)':''}"><td class="c">${CAT[id]}</td>
         <td class="plbar"><div class="plt">${dots}<b style="left:${Math.min(50,e).toFixed(1)}%;width:${Math.abs(e-50).toFixed(1)}%"></b><u style="left:${e.toFixed(1)}%"></u></div></td>
         <td class="rn"><span class="rkc r${t}">${x}º</span></td><td class="plv">${rkFmt(id,val[m.my][id])}</td>
         <td>${p==null?'–':`<span class="plp ${p>=.6?'hi':p<=.4?'lo':''}">${pc(p)}</span>`}</td></tr>`}).join('')}</table>
-      <div class="pln"><span>◂ abaixo da média</span><span><i></i> outros times</span><span>acima ▸</span></div>`}
+      <div class="pln"><span>◂ abaixo da média</span><span>escudos = outros times</span><span>acima ▸</span></div>`}
   const catTitle=`Seu time por categoria ${tipI('Força na liga: a barra sai do meio (a média dos times) e vai pra direita quando você está acima da média na categoria e pra esquerda quando está abaixo; os pontos são os outros times. Verde = entre os 2 melhores, vermelho = entre os 2 piores. Posição e número por semana: os mesmos do ranking, pela média do total da semana nas semanas já encerradas (o time inteiro, IR incluído). 1º é o melhor; em TO, menos é melhor. Última coluna (logo do adversário): chance de vencer a categoria contra ele, pela projeção da semana escolhida no calendário. Clique no título de uma coluna pra ordenar por ela; clique de novo pra inverter.')}${catSum}`;
   const rankTitle=`Ranking da liga por categoria ${tipI('O que cada time já fez na temporada: o número é a média do total da semana em cada categoria, nas semanas já encerradas (conta o time inteiro, inclusive quem foi pro IR depois). Em FG% e FT%, é a porcentagem de todas as semanas somadas. A posição segue esse número (em TO, menos é melhor), e a média é a posição média do time nas categorias. Clique no título de uma coluna pra ordenar por ela (clique de novo pra inverter). Laranja = você, azul = seu adversário desta semana.')}`;
   return {title,body,catTitle,cats,rankTitle};
