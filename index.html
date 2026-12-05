@@ -3951,7 +3951,7 @@ function lsPrune(m){
   if(lsPruned||!m||m.spToday==null)return;lsPruned=true;
   try{const del=[];
     for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);let x;
-      if((x=k.match(/^fc-(?:lock|clutch|bd)-(\d+)/))&&+x[1]<m.spToday-2)del.push(k);
+      if((x=k.match(/^fc-(?:lock|clutch|bd|dec)-(\d+)/))&&+x[1]<m.spToday-2)del.push(k);
       else if((x=k.match(/^fc-plan-w(\d+)$/))&&+x[1]<m.curMp-1)del.push(k);
       else if((x=k.match(/^fc-wph-(?:\d{4}-)?w(\d+)$/))&&+x[1]<m.curMp-3)del.push(k)}
     del.forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -3979,6 +3979,41 @@ function clutchCheck(m){
     const b=`${nm(mineL)} em quadra no fim do jogo (${esc(mineL[0].game.detail)})${opL.length?' · do outro lado: '+nm(opL):' · o adversário não tem ninguém em quadra'}`;
     toast(t,'',b);notify(t,b);S.feed.unshift({t:Date.now(),kind:'clutch',txt:t,sub:b,cls:''});evAdd(1);panelBody()
   }
+}
+
+/* ---- categoria decisiva: a categoria em jogo que mais mexe na chance da semana, quanto falta e quem do seu time ajuda ----
+   Peso = quanto a chance da semana muda entre ganhar e perder a categoria (mesma conta da projeção), vezes a incerteza dela.
+   TO fica de fora: não tem quem "ajude" a fazer menos. Quem ajuda = média da temporada na categoria × jogos que ele ainda faz
+   como titular (FG%/FT%: acertos acima da % projetada do adversário × volume) */
+function decisiveCat(m){
+  if(!m||m.mode!=='cat'||m.sp!==m.spToday)return null;
+  const H=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;if(!H)return null;const O=H===m.home?m.away:m.home;
+  const pj=projectionFor(H,O,m),rd=remainingDays(H,m);if(!pj||!rd)return null;
+  const ps=j=>m.catIds.map(k=>k===j.id?j.p:pj.prob[k]??.5);
+  let best=null;
+  for(const id of m.catIds){const p=pj.prob[id];if(id===11||p==null||p<.12||p>.55)continue;
+    const sw=weekWinP(ps({id,p:1}))-weekWinP(ps({id,p:0}));const sc=sw*4*p*(1-p);
+    if(sw>=.12&&(!best||sc>best.sc))best={id,p,sw,sc}}
+  if(!best)return null;
+  const id=best.id,games={};for(const d of rd)for(const p of d.list)games[p.id]=(games[p.id]||0)+1;
+  const op=id===19||id===20?pj.b.v[id]:0;
+  const val=a=>id===19?(+a[13]||0)-op*(+a[14]||0):id===20?(+a[15]||0)-op*(+a[16]||0):+a[id]||0;
+  const help=H.players.filter(p=>games[p.id]).map(p=>{const a=avgOf(p);return a?{p,a,g:games[p.id],tot:val(a)*games[p.id]}:null})
+    .filter(x=>x&&x.tot>0).sort((x,y)=>y.tot-x.tot).slice(0,2);
+  return {...best,gap:gapInfo(id,H,O),help};
+}
+function decisiveTxt(d){
+  const c=CAT[d.id],pc=d.id===19||d.id===20;
+  const need=d.gap&&!d.gap.ok&&/^faltam/.test(d.gap.t)?(pc?`${d.gap.t} em ${c}`:`${d.gap.t} ${c}`):d.gap?.ok?`a projeção vira ${c} contra você`:`${c} empatado`;
+  const per=x=>pc?`${plAvgTxt(x.a,d.id)} em ${(+x.a[d.id===19?14:16]||0).toFixed(1).replace('.',',')} tent.`:`${(+x.a[d.id]||0).toFixed(1).replace('.',',')}/jogo`;
+  const who=d.help.map(x=>`${x.p.name} (${per(x)}, joga ${x.g}x)`).join(' e ');
+  return {t:`${c} decide a semana`,s:`${need}${who?` · quem ajuda: ${who}`:''} · chance ${Math.round(d.p*100)}%, vale ~${Math.round(d.sw*100)} pontos na chance da semana`};
+}
+// aviso uma vez por situação (dia + categoria), como o momento decisivo
+function decisiveCheck(m){
+  const d=decisiveCat(m);if(!d)return;
+  const k=`fc-dec-${m.sp}-${d.id}`;if(memGet(k))return;memSet(k,'1');
+  const {t,s}=decisiveTxt(d);toast(t,'',s);notify(t,s);
 }
 
 /* ===== bom dia: resumo da noite anterior ===== */
@@ -4174,6 +4209,7 @@ function homeHTML(m){
   if(iss)urg.push({c:'bad',i:ic('alert'),t:`Escalação: dá pra usar mais ${iss.gain} jogo${iss.gain>1?'s':''} hoje${tip}`,s:`coloque ${iss.good.map(p=>p.name+' ('+iss.slotOf[p.id]+')').join(', ')}${iss.bad.length?' · tire '+iss.bad.map(p=>p.name+' ('+whyOut(p)+')').join(', '):''}`,btn:espnBtn('lineup')});
   const outSt=today?H.starters.filter(isOutP):[];
   if(outSt.length&&!iss)urg.push({c:'bad',i:ic('injury'),t:`${outSt.length} titular${outSt.length>1?'es':''} fora`,s:outSt.map(p=>`${p.name} (${injLab(p.inj)})`).join(', '),btn:espnBtn('lineup')});
+  {const d=today?decisiveCat(m):null;if(d){const x=decisiveTxt(d);urg.push({c:'',i:ic('alert'),t:x.t,s:x.s})}}
   const haRow=a=>`<div class="ha ${a.c}"><i>${a.i}</i><div class="hat"><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}</div>${a.btn?`<div class="hab">${a.btn}</div>`:''}</div>`;
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
@@ -5600,7 +5636,7 @@ async function refresh(){
     try{sinceCalc(m);render(m)}catch(err){console.error(err);err.data=true;throw err}
     S.okAt=Date.now();netTick();visitSave(m);lsPrune(m);weekWinCheck(m);watchAlerts(m);tourMaybe();
     if(m.mode==='cat'){loadSched(m);loadExtra();loadTx();refreshMyNews(m);
-      wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);
+      wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);decisiveCheck(m);
       // guarda a chance de vencer do seu confronto pra o gráfico da semana
       if(m.sp===m.spToday&&m.home.teamId===m.my){const pj=projection(m);if(pj)wphPush(pj.pWeek)}}
     // alerta de escalação: avisa uma vez por situação
