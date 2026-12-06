@@ -588,6 +588,9 @@ body.vhome #days{display:none}
 /* Home · notícias da liga (esquerda, larga) + seus jogadores (direita) */
 @media (min-width:1200px) and (max-width:1700px){.h-col .ha{flex-wrap:wrap}.h-col .ha .hab{flex-basis:100%;padding-left:32px}}
 .h-news .ha{margin-bottom:10px}
+/* avisos da Home: ficam ~10s e somem (desbotam e fecham o espaço); a duração bate com HA_MS */
+.ha.haout{overflow:hidden;animation:haOut 10s linear forwards}
+@keyframes haOut{0%,94%{opacity:1;max-height:220px}100%{opacity:0;max-height:0;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0;border-width:0}}
 /* notícias com cara de revista: manchete grande, 3 destaques com ilustração e a lista do resto.
    O tamanho de cada parte segue a largura da coluna de notícias (container), não da tela */
 .h-news{container:hn/inline-size}
@@ -4934,7 +4937,16 @@ function homeHTML(m){
   const outSt=today?H.starters.filter(isOutP):[];
   if(outSt.length&&!iss)urg.push({c:'bad',i:ic('injury'),t:`${outSt.length} titular${outSt.length>1?'es':''} fora`,s:outSt.map(p=>`${p.name} (${injLab(p.inj)})`).join(', '),btn:espnBtn('lineup')});
   {const d=today?decisiveCat(m):null;if(d){const x=decisiveTxt(d);urg.push({c:'',i:ic('alert'),t:x.t,s:x.s})}}
-  const haRow=a=>`<div class="ha ${a.c}"><i>${a.i}</i><div class="hat"><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}</div>${a.btn?`<div class="hab">${a.btn}</div>`:''}</div>`;
+  // os avisos aparecem por HA_MS e somem sozinhos. A Home é redesenhada a toda hora, então a hora em que cada aviso
+  // apareceu fica guardada (pelo título sem os números) e a animação continua de onde estava. Volta ao abrir o app de novo.
+  const haSeen=S.haSeen||(S.haSeen={}),now=Date.now();
+  const haAge=a=>{const k=a.t.replace(/[\d.,]+/g,'#');return now-(haSeen[k]??=now)};
+  // além da animação, um relógio tira o aviso da página quando o tempo acaba (com "menos animação" ligado, a animação não roda)
+  const haRow=a=>{const age=haAge(a);if(age>=HA_MS)return '';const end=now+HA_MS-age;
+    if(!(S.haNext>Date.now()&&S.haNext<=end)){clearTimeout(S.haTo);S.haNext=end;
+      S.haTo=setTimeout(function sweep(){S.haNext=0;let nx=Infinity;document.querySelectorAll('.ha.haout').forEach(e=>{const t=+e.dataset.end;if(t<=Date.now()+50)e.remove();else nx=Math.min(nx,t)});
+        if(nx<Infinity){S.haNext=nx;S.haTo=setTimeout(sweep,nx-Date.now())}},end-Date.now())}
+    return `<div class="ha haout ${a.c}" data-end="${end}" style="animation-delay:-${age}ms"><i>${a.i}</i><div class="hat"><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}</div>${a.btn?`<div class="hab">${a.btn}</div>`:''}</div>`};
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
   const bs=today?bestSwaps(m,null,3):null;
@@ -5674,6 +5686,7 @@ function newsArticleHTML(n){
 }
 // celular: da lista de notícias (depois da manchete e dos destaques) a Home mostra só as 3 primeiras; o botão abre o resto
 const NW_PHONE=3;
+const HA_MS=10000; // quanto tempo cada aviso da Home fica na tela (a animação .haout usa os mesmos 10s)
 const nwMoreLab=n=>S.open.news?'mostrar menos':`ver mais ${n-NW_PHONE} notícias`;
 function openNews(i){const n=S.nwFeed?.[i];if(!n)return;S.pc={news:n};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
