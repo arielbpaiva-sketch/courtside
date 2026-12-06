@@ -2518,11 +2518,12 @@ const S={cfg:null,sp:null,spToday:null,mid:null,model:null,prev:null,feed:[],gam
   flips:{},unseen:0,pushAt:null,baseDate:null,sched:{},schedBusy:{},avg:{},fa:[],extraAt:0,panel:null,lineupKey:''};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// números com vírgula decimal (pt-BR): dc troca o ponto, f1 = 1 casa, f3 = porcentagem de arremesso em número cheio (0.482 → 48,2).
-// Só a escrita: as contas continuam em fração (0 a 1). Diferença também: 0.012 → 1,2.
+// números com vírgula decimal (pt-BR): dc troca o ponto, f1 = 1 casa.
+// Porcentagem é exceção e sempre usa ponto: f3 = porcentagem de arremesso em número cheio (0.482 → 48.2).
+// Só a escrita: as contas continuam em fração (0 a 1). Diferença também: 0.012 → 1.2.
 const dc=s=>String(s).replace('.',',');
 const f1=n=>dc((Math.round((+n||0)*10)/10).toFixed(1));
-const f3=v=>{const x=Math.round((+v||0)*1000)/10;return dc((Object.is(x,-0)?0:x).toFixed(1))};
+const f3=v=>{const x=Math.round((+v||0)*1000)/10;return (Object.is(x,-0)?0:x).toFixed(1)};
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
 const cdf=z=>.5*(1+erf(z/Math.SQRT2));
 
@@ -4445,7 +4446,7 @@ function mktListHTML(m){
     <div class="mk-need mk-punt"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=puntGet().has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
   const s=S.mkt.sel||S.mkt.auto;
   const w0=r.X.win(r.X.base[m.my]),nOpp=Object.keys(m.teams).length-1;
-  const pc=v=>{v*=100;return (v>=0?'+':'−')+(Math.abs(v)>=10?Math.round(Math.abs(v)):Math.abs(v).toFixed(1).replace('.',','))+'%'};
+  const pc=v=>{v*=100;return (v>=0?'+':'−')+(Math.abs(v)>=10?Math.round(Math.abs(v)):Math.abs(v).toFixed(1))+'%'};  // porcentagem: sempre com ponto
   // as duas visões da mesma troca (livre × quem sai), pra mostrar a outra como apoio
   const wkOf={};for(const x of wk?.rows||[])wkOf[x.ad.id+'|'+x.dr.id]=x;
   const ssOf={};for(const x of r.faPairs)ssOf[x.p.id+'|'+x.give[0].id]=x;
