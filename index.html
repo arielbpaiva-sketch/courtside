@@ -904,6 +904,8 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .aft:hover{background:var(--hov)}
 .aft small{font-size:12px;color:var(--dim);font-weight:700}.aft b{font-size:14px;font-family:var(--num);color:var(--mut);font-variant-numeric:tabular-nums}
 .aft.fav{background:#16a34a14}.aft.fav b{color:var(--good)}.aft.dif{background:#dc262614}.aft.dif b{color:var(--bad)}
+.aft{font:inherit;color:inherit}.aft.ifw{background:#16a34a2e;border-color:var(--good)}.aft.ifw b{color:var(--good)}.aft.ifl{background:#dc26262e;border-color:var(--bad)}.aft.ifl b{color:var(--bad)}
+.aif{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 2px;font-size:14px;color:var(--mut)}.aif b{color:var(--tx)}.aif .pill.btn{font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:6px}.aif0{display:block;margin:4px 0 2px;font-size:12px;color:var(--dim)}
 .aft.now{border:1.5px dashed var(--ta)}.aft.now small{color:var(--ta-ink)}.aft.hot{border:2px solid var(--tx)}
 /* análise: essa semana (todos os times × todas as categorias) */
 .awk{overflow-x:auto}
@@ -3953,7 +3955,9 @@ function catZ(a,b,ids){
     return .7*d/sd});
 }
 function weekWinP(ps){let dist=[1];for(const p of ps){const nd=Array(dist.length+1).fill(0);dist.forEach((q,i)=>{nd[i]+=q*(1-p);nd[i+1]+=q*p});dist=nd}const n=ps.length;let w=0;dist.forEach((q,k)=>{if(k>n-k)w+=q;else if(k===n-k)w+=q/2});return w}
-function playoffSim(m){
+// force (opcional, "E se?" da Análise): {semana: 1 vitória | 0 derrota}, sempre do seu lado; essas semanas não são sorteadas
+function playoffSim(m,force){
+  const fk=force&&Object.keys(force).length?JSON.stringify(force):'',CK=fk?'poIfC':'poCache';
   if(!m||m.mode!=='cat'||!m.fut||!m.fut.length||!Object.keys(S.avg).length)return null;
   const ids=Object.keys(m.teams).map(Number),nt=ids.length,ix=Object.fromEntries(ids.map((t,i)=>[t,i]));
   const wp=wphLoad();const lastWp=wp.length&&Date.now()-wp[wp.length-1].t<30*60*1000?wp[wp.length-1].p:null;
@@ -3961,8 +3965,8 @@ function playoffSim(m){
   const curX=m.fut.filter(x=>x.mp===m.curMp);const pjOf={};
   if(m.sp===m.spToday&&m.mp===m.curMp&&m.sides)for(const x of curX){const a=m.sides[x.h],b=m.sides[x.a];const pj=a&&b?projectionFor(a,b,m):null;if(pj)pjOf[x.h+'-'+x.a]=pj}
   const key=[m.curMp,m.spToday,ids.map(i=>{const r=m.teams[i].record||{};return `${r.wins}-${r.losses}-${r.ties}`}).join(','),curX.map(x=>x.hs+'-'+x.as).join(','),S.extraAt,S.proSched?1:0,
-    curX.map(x=>{const p=pjOf[x.h+'-'+x.a];return p?Math.round(p.pWeek*200)+'/'+Math.round(p.pTie*200):''}).join(','),lastWp==null?'':Math.round(lastWp*50)].join('|');
-  if(S.poCache?.key===key)return S.poCache.res;
+    curX.map(x=>{const p=pjOf[x.h+'-'+x.a];return p?Math.round(p.pWeek*200)+'/'+Math.round(p.pTie*200):''}).join(','),lastWp==null?'':Math.round(lastWp*50),fk].join('|');
+  if(S[CK]?.key===key)return S[CK].res;
   // força de cada time em cada semana que falta, com os jogos de verdade daquela semana
   const str={};const strOf=(t,k)=>{const c=t+'-'+k;return str[c]||(str[c]=teamWeekStr(m.teams[t],m.futSps?.[k],k-m.curMp))};
   const pc={};const zs=(a,b,k)=>pc[a+'-'+b+'-'+k]||(pc[a+'-'+b+'-'+k]=catZ(strOf(a,k),strOf(b,k),m.catIds));const probs=(a,b,k)=>zs(a,b,k).map(z=>cdf(z));
@@ -3997,6 +4001,8 @@ function playoffSim(m){
     for(const {x,c:cp,zz} of pre){let hw;
       if(zz){const e=E[x.h]-E[x.a];let c=0;for(const z of zz)if(rnd()<cdf(z+e))c++;hw=c*2>nc?1:c*2<nc?0:.5;PF[x.h]+=c;PF[x.a]+=nc-c}
       else{const u=rnd();hw=u<cp.p?1:u<cp.p+cp.t?.5:0;PF[x.h]+=hw===1?5:hw?4.5:4;PF[x.a]+=hw===1?4:hw?4.5:5}
+      // semana fixada no "E se?": sorteia igual (o resto da simulação fica idêntico à conta normal) e troca só o resultado
+      const fv=fk&&(x.h===m.my||x.a===m.my)?force[x.mp]:null;if(fv!=null)hw=x.h===m.my?fv:1-fv;
       W[x.h]+=hw;W[x.a]+=1-hw;const jh=ix[x.h]*nt+ix[x.a],ja=ix[x.a]*nt+ix[x.h];h2[jh]+=hw;h2[ja]+=1-hw;hn[jh]++;hn[ja]++;
       if(x.h===m.my)myRes[x.mp]={r:hw,o:x.a};else if(x.a===m.my)myRes[x.mp]={r:1-hw,o:x.h}}
     const order=rankOf(W,PF,h2,hn);
@@ -4010,7 +4016,7 @@ function playoffSim(m){
   const dec=myW.map(k=>{const c=cond[k];const x=m.fut.find(y=>y.mp===k&&(y.h===m.my||y.a===m.my));
     const ifW=c.wm/N,ifL=c.lm/N;return {mp:k,opp:x.h===m.my?x.a:x.h,pWin:c.w/N,ifW,ifL,delta:ifW-ifL}});
   const res={teams,dec,n,N,reg:m.po.regEnd,left:myW.length};
-  S.poCache={key,res};return res;
+  S[CK]={key,res};return res;
 }
 const pct0=x=>x==null?'–':Math.round(x*100)+'%';
 // o que falta: uma casinha por semana com o adversário e sua chance de vencer
@@ -4020,11 +4026,19 @@ function anaLeftHTML(m,po){
   const wk=anaWeekP(m);const pw=d=>d.mp===m.curMp&&wk!=null?wk:d.pWin;
   const ds=po.dec.slice().sort((a,b)=>b.delta-a.delta);const flat=ds[0].delta-ds[ds.length-1].delta<.03;
   const hot=new Set(flat?[]:ds.slice(0,3).map(d=>d.mp));const avg=po.dec.reduce((s,d)=>s+d.delta,0)/po.dec.length;
+  // "E se?": tocar numa semana alterna vitória → derrota → sem escolha, e a chance de playoff é refeita com essas semanas fixas
+  const fx=Object.fromEntries(Object.entries(S.poIf||{}).filter(([k])=>po.dec.some(d=>d.mp===+k)));const nf=Object.keys(fx).length;
+  const alt=nf?playoffSim(m,fx):null,a1=alt?.teams[m.my]?.p,a0=po.teams[m.my]?.p;
+  const dl=a1!=null&&a0!=null?Math.round(a1*100)-Math.round(a0*100):0;
+  const ifs=nf?`<div class="aif"><span>E se ${po.dec.filter(d=>fx[d.mp]!=null).map(d=>`${fx[d.mp]?'vencer':'perder'} ${d.mp===m.curMp?'esta semana':'a S'+d.mp}`).join(', ')}: playoff <b>${pct0(a1)}</b> <em class="pld ${dl>0?'up':dl<0?'dn':''}">${dl>0?'+':dl<0?'−':'±'}${Math.abs(dl)}</em></span><button type="button" class="pill btn" data-ifclr="1">Limpar</button></div>`
+    :'<small class="aif0">E se? Toque numa semana: 1 toque = vitória, 2 = derrota. A chance de playoff é refeita.</small>';
   return `<h5>O que falta <small>· ${po.left} semana${po.left===1?'':'s'} até a ${po.reg} · cada vitória vale ~+${Math.round(avg*100)} na sua chance de playoff</small></h5>
-    <div class="afut" title="Sua chance de vencer cada semana: verde = você é favorito, vermelho = mais difícil. Com borda: as semanas que mais mexem na sua chance de playoff. Passe o mouse numa casinha pra ver quanto ela mexe.">${po.dec.map(d=>{const t=m.teams[d.opp];const p=pw(d);
-      return `<div class="aft ${anaPc(p)} ${hot.has(d.mp)?'hot':''} ${d.mp===m.curMp?'now':''}" data-tid="${d.opp}" title="Semana ${d.mp} contra ${esc(t?.name||'')}: chance de vencer ${pct0(p)} · se vencer, playoff ${pct0(d.ifW)}; se perder, ${pct0(d.ifL)}"><small>${d.mp===m.curMp?'agora':'S'+d.mp}</small>${lgHTML(t||{},26)}<b>${pct0(p)}</b></div>`}).join('')}</div>`;
+    <div class="afut" title="Sua chance de vencer cada semana: verde = você é favorito, vermelho = mais difícil. Com borda: as semanas que mais mexem na sua chance de playoff. Toque numa semana pra simular vitória ou derrota.">${po.dec.map(d=>{const t=m.teams[d.opp];const p=pw(d),f=fx[d.mp];
+      return `<button type="button" class="aft ${f==null?anaPc(p):f?'ifw':'ifl'} ${hot.has(d.mp)?'hot':''} ${d.mp===m.curMp?'now':''}" data-ifk="${d.mp}" aria-pressed="${f!=null}" title="Semana ${d.mp} contra ${esc(t?.name||'')}: chance de vencer ${pct0(p)} · se vencer, playoff ${pct0(d.ifW)}; se perder, ${pct0(d.ifL)} · toque pra simular"><small>${d.mp===m.curMp?'agora':'S'+d.mp}</small>${lgHTML(t||{},26)}<b>${f==null?pct0(p):f?'vence':'perde'}</b></button>`}).join('')}</div>${ifs}`;
 }
 /* ===== sua temporada em gráfico ===== */
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const k=t.closest('[data-ifk]'),c=t.closest('[data-ifclr]');if(!k&&!c)return;buzz();
+  const f=S.poIf=S.poIf||{};if(c)S.poIf={};else{const mp=+k.dataset.ifk;if(f[mp]==null)f[mp]=1;else if(f[mp]===1)f[mp]=0;else delete f[mp]}repaint()});
 function seasonHTML(m,po){
   const nc=m.catIds.length,ids=Object.keys(m.teams).map(Number),nt=ids.length;
   const mine=(m.hist?.[m.my]||[]).slice().sort((a,b)=>a.mp-b.mp);
