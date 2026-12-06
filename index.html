@@ -523,6 +523,12 @@ svg.spark{vertical-align:middle;margin-left:6px}
 body.vhome #days{display:none}
 .tab{padding:7px 12px;border-radius:5px;font-size:14px;font-weight:600;color:var(--mut)}
 .tab.on{color:var(--bg);background:var(--tx)}
+/* computador: as abas esticam e ocupam a barra de cima toda (do logo até os dias/relógio); celular e tablet seguem com a barra de baixo */
+@media (min-width:1200px){.tabs2{flex:1 1 auto}.tabs2 .tab{flex:1 1 0;text-align:center;white-space:nowrap}.top>.sp{display:none}
+  /* Ao vivo: os dias saem do topo e vão pra fileira dos jogos do dia, à direita (o placeDays move o #days pra lá) */
+  .d-games{display:flex;align-items:stretch;gap:10px}.d-games>.gstrip{flex:1 1 auto;min-width:0}.d-games>#days{flex:none;margin-left:auto}
+  /* relógio dos dados com largura fixa ("7s" e "61s" ocupam o mesmo espaço), pras abas não mexerem a cada segundo */
+  #upd b{display:inline-block;min-width:3ch;text-align:right;font-variant-numeric:tabular-nums}}
 /* Home (tela grande): placar em cima; notícias (larga) | seus jogadores | movimentações; confrontos e classificação embaixo */
 .home{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.85fr) minmax(0,.85fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%}
 .h-hero{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:26px;padding:16px 22px}
@@ -2515,10 +2521,12 @@ const S={cfg:null,sp:null,spToday:null,mid:null,model:null,prev:null,feed:[],gam
   flips:{},unseen:0,pushAt:null,baseDate:null,sched:{},schedBusy:{},avg:{},fa:[],extraAt:0,panel:null,lineupKey:''};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// números com vírgula decimal (pt-BR): dc troca o ponto, f1 = 1 casa, f3 = porcentagem de arremesso (,482)
+// números com vírgula decimal (pt-BR): dc troca o ponto, f1 = 1 casa.
+// Porcentagem é exceção e sempre usa ponto: f3 = porcentagem de arremesso em número cheio (0.482 → 48.2).
+// Só a escrita: as contas continuam em fração (0 a 1). Diferença também: 0.012 → 1.2.
 const dc=s=>String(s).replace('.',',');
 const f1=n=>dc((Math.round((+n||0)*10)/10).toFixed(1));
-const f3=v=>dc((+v).toFixed(3).replace(/^(-?)0\./,'$1.'));
+const f3=v=>{const x=Math.round((+v||0)*1000)/10;return (Object.is(x,-0)?0:x).toFixed(1)};
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
 const cdf=z=>.5*(1+erf(z/Math.SQRT2));
 
@@ -4441,7 +4449,7 @@ function mktListHTML(m){
     <div class="mk-need mk-punt"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=puntGet().has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
   const s=S.mkt.sel||S.mkt.auto;
   const w0=r.X.win(r.X.base[m.my]),nOpp=Object.keys(m.teams).length-1;
-  const pc=v=>{v*=100;return (v>=0?'+':'−')+(Math.abs(v)>=10?Math.round(Math.abs(v)):Math.abs(v).toFixed(1).replace('.',','))+'%'};
+  const pc=v=>{v*=100;return (v>=0?'+':'−')+(Math.abs(v)>=10?Math.round(Math.abs(v)):Math.abs(v).toFixed(1))+'%'};  // porcentagem: sempre com ponto
   // as duas visões da mesma troca (livre × quem sai), pra mostrar a outra como apoio
   const wkOf={};for(const x of wk?.rows||[])wkOf[x.ad.id+'|'+x.dr.id]=x;
   const ssOf={};for(const x of r.faPairs)ssOf[x.p.id+'|'+x.give[0].id]=x;
@@ -6030,12 +6038,19 @@ function evBoxHTML(m){
     <div class="feed" id="feed">${feedHTML()}</div>${n>5?`<button class="evmore">${S.open.feed?'mostrar só os últimos':'ver todos ('+n+')'}</button>`:''}</div>`;
 }
 function bindEvBox(){const b=document.querySelector('.d-ev .evmore');if(b)b.onclick=()=>{S.open.feed=!S.open.feed;panelBody()}}
+// dias da semana: no computador ficam na fileira dos jogos do dia (Ao vivo), pra barra de abas ser igual em todas as abas;
+// no celular e no tablet continuam no topo, embaixo da marca. O #days é um só: volta pro topo antes de o #app ser redesenhado.
+const DESK=matchMedia('(min-width:1200px)');
+function daysToTop(){const el=$('#days');if(el&&el.parentNode!==$('.top'))$('.top').insertBefore(el,$('#upd'))}
+function placeDays(){const slot=DESK.matches&&$('#app .d-games');if(slot){const el=$('#days');if(el.parentNode!==slot)slot.appendChild(el)}else daysToTop()}
+DESK.addEventListener('change',placeDays);
 function daysHTML(m){
   const el=$('#days');
   const wk=m.weeks?weekNavHTML(m):'';
   el.innerHTML=wk+(m.days.length<2?'':m.days.map((d,i)=>`<button class="day ${d===m.sp?'on':''} ${d===m.spToday?'today':''} ${d>m.spToday?'fut':''}" data-sp="${d}" ${d>m.spToday?'aria-disabled="true" title="Esse dia ainda não aconteceu"':''}>${d===m.spToday?'hoje':(S.baseDate?dayLabel(d):'D'+(i+1))}<small>${d}</small></button>`).join(''));
   el.querySelectorAll('.day[data-sp]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-disabled')){tipFlash(b);return}loadStart(b);S.sp=+b.dataset.sp;S.feed=[];S.prev=null;clearTimeout(S.timer);refresh()});
   const wp=$('#wkPrev'),wn=$('#wkNext');[[wp,-1],[wn,1]].forEach(([b,d])=>{if(b)b.onclick=()=>{if(b.getAttribute('aria-disabled')){tipFlash(b);return}loadStart(b);goWeek(d)}});
+  placeDays();
   // se não couber tudo, garante que o dia aberto (normalmente hoje) fique à vista
   const on=el.querySelector('.day.on');if(on&&el.scrollWidth>el.clientWidth)el.scrollLeft=Math.max(0,on.offsetLeft+on.offsetWidth-el.clientWidth+4);
 }
@@ -6219,7 +6234,7 @@ function teamRowHTML(s){
 
 // só troca o HTML do #app quando ele mudou: sem nada novo, a atualização a cada 15–30 s não redesenha a página
 // nem religa os eventos (e o que estiver rolado, aberto ou com foco fica como está)
-function setApp(html){const ap=$('#app');if(ap._h===html)return false;ap.innerHTML=html;ap._h=html;return true}
+function setApp(html){const ap=$('#app');if(ap._h===html)return false;daysToTop();ap.innerHTML=html;ap._h=html;return true}
 function renderCore(m){
   S.model=m;
   if(!viewOk(S.view))S.view='home';
