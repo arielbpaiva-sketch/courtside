@@ -2524,11 +2524,11 @@ const S={cfg:null,sp:null,spToday:null,mid:null,model:null,prev:null,feed:[],gam
   flips:{},unseen:0,pushAt:null,baseDate:null,sched:{},schedBusy:{},avg:{},fa:[],extraAt:0,panel:null,lineupKey:''};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// números com vírgula decimal (pt-BR): dc troca o ponto, f1 = 1 casa.
-// Porcentagem é exceção e sempre usa ponto: f3 = porcentagem de arremesso em número cheio (0.482 → 48.2).
+// Stats (de jogador e de time) e porcentagens usam ponto: f1 = 1 casa (18.5), f3 = porcentagem de arremesso em número cheio (0.482 → 48.2).
+// dc troca o ponto por vírgula: fica só pro que não é stat (posição média, vitórias projetadas, nota).
 // Só a escrita: as contas continuam em fração (0 a 1). Diferença também: 0.012 → 1.2.
 const dc=s=>String(s).replace('.',',');
-const f1=n=>dc((Math.round((+n||0)*10)/10).toFixed(1));
+const f1=n=>(Math.round((+n||0)*10)/10).toFixed(1);
 const f3=v=>{const x=Math.round((+v||0)*1000)/10;return (Object.is(x,-0)?0:x).toFixed(1)};
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
 const cdf=z=>.5*(1+erf(z/Math.SQRT2));
@@ -2866,7 +2866,7 @@ const CORR_KS=[0,6,3,2,1,17,11];   // PTS REB AST STL BLK 3PM TO (FG% e FT% entr
 const CORR_ORD=[[0,'PTS'],[6,'REB'],[3,'AST'],[2,'STL'],[1,'BLK'],[17,'3PM'],[11,'TO'],['fg','FG%'],['ft','FT%']];   // ordem das categorias na figurinha do Ao vivo
 // média por jogo de uma categoria (FG% e FT% saem dos acertos e tentativas) e o jeito de escrever, igual à figurinha
 const corrVal=(a,k)=>k==='fg'?(a[14]>0?a[13]/a[14]:0):k==='ft'?(a[16]>0?a[15]/a[16]:0):+a[k]||0;
-const corrFmt=(k,v)=>k==='fg'||k==='ft'?f3(v):dc(v.toFixed(1));
+const corrFmt=(k,v)=>k==='fg'||k==='ft'?f3(v):v.toFixed(1);
 // régua comum: o valor de um jogo é a soma do z das 9 categorias contra o jogo médio de um jogador de rotação (20 minutos ou mais).
 // TO entra invertido; FG% e FT% entram por impacto (acertos − média da liga × tentativas).
 // Os jogos saem do histórico da temporada (chHist, abaixo); enquanto ele não chega, dos 5 últimos jogos de cada jogador que o app
@@ -3849,11 +3849,11 @@ function anaWeekHTML(m){
   // sigla do time na tabela (o nome completo fica no balão do mouse) pra sobrar espaço pros números
   const ab=tm=>esc((tm.abbrev||tm.name||'?').slice(0,4).toUpperCase());
   const head=`<tr>${th('name','Time','awn','Ordenar pelo nome')}${cats.map(id=>th(String(id),CAT[id],'',`${CAT[id]}${lowBest(id)?' (menos é melhor)':''}`)).join('')}${th('avg','média','awa',`Posição média do time nas ${cats.length} categorias desta semana (1º é o melhor)`)}${th('vs','vs todos','awv','Seu placar se você enfrentasse cada time da liga com os números desta semana (vitórias-derrotas-empates)')}</tr>`;
-  const mine=me?`<tr class="awme"><td class="awn" title="Sua posição na liga em cada categoria nesta semana (1º é o melhor; em TO, menos é melhor)">você</td>${cats.map(id=>{const r=RK[me.id][id];return `<td title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" title="Sua posição média nas categorias desta semana">${f1(AVG[me.id])}º</td><td class="awv"></td></tr>`:'';
+  const mine=me?`<tr class="awme"><td class="awn" title="Sua posição na liga em cada categoria nesta semana (1º é o melhor; em TO, menos é melhor)">você</td>${cats.map(id=>{const r=RK[me.id][id];return `<td title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" title="Sua posição média nas categorias desta semana">${dc(f1(AVG[me.id]))}º</td><td class="awv"></td></tr>`:'';
   const body=rows.map(t=>{const tm=m.teams[t.id];const vs=VS[t.id];
     return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn" title="${esc(tm.name)}"><span class="dtn">${lgHTML(tm,18)}<span>${ab(tm)}</span></span></td>`+
       cats.map(id=>{const r=RK[t.id][id];return `<td title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[t.id][id])} (${r}º de ${n})" class="${r===1?'aw1':''}">${fv(id,V[t.id][id])}</td>`}).join('')+
-      `<td class="awa" title="${esc(tm.name)}: posição média de ${f1(AVG[t.id])} nas categorias desta semana">${f1(AVG[t.id])}º</td>`+
+      `<td class="awa" title="${esc(tm.name)}: posição média de ${dc(f1(AVG[t.id]))} nas categorias desta semana">${dc(f1(AVG[t.id]))}º</td>`+
       `<td class="awv">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td></tr>`}).join('');
   // larguras fixas (não mudam com a ordenação): a coluna do time tem largura certa e as de números dividem o resto por igual
   const cols=`<colgroup><col class="cwn">${'<col>'.repeat(cats.length+2)}</colgroup>`;
@@ -3862,7 +3862,7 @@ function anaWeekHTML(m){
   const tcols=rows.map(t=>m.teams[t.id]);
   const phone=`<div class="awm"><table class="awtt"><tr><th></th>${tcols.map(tm=>`<th class="${tm.id===m.my?'awmy':''}" title="${esc(tm.name)}">${ab(tm)}</th>`).join('')}</tr>`+
     cats.map(id=>`<tr><td class="awtc">${CAT[id]}</td>${tcols.map(tm=>{const r=RK[tm.id][id];return `<td class="${r===1?'aw1':''} ${tm.id===m.my?'awmy':''}" title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[tm.id][id])} (${r}º de ${n})">${fv(id,V[tm.id][id])}</td>`}).join('')}</tr>`).join('')+
-    `<tr class="awtf awtf1"><td class="awtc">média</td>${tcols.map(tm=>`<td class="${tm.id===m.my?'awmy':''}">${f1(AVG[tm.id])}º</td>`).join('')}</tr>`+
+    `<tr class="awtf awtf1"><td class="awtc">média</td>${tcols.map(tm=>`<td class="${tm.id===m.my?'awmy':''}">${dc(f1(AVG[tm.id]))}º</td>`).join('')}</tr>`+
     `<tr class="awtf awtv"><td class="awtc">vs todos</td>${tcols.map(tm=>{const vs=VS[tm.id];return `<td class="${tm.id===m.my?'awmy':''}">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td>`}).join('')}</tr></table></div>`;
   return `<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>${phone}`;
 }
@@ -3921,7 +3921,7 @@ function leagueWeekly(m){
   for(const id of m.catIds){const order=ts.filter(t=>val[t.id]&&val[t.id][id]!=null).sort((a,b)=>id===11?val[a.id][id]-val[b.id][id]:val[b.id][id]-val[a.id][id]);order.forEach((t,i)=>{(rk[t.id]=rk[t.id]||{})[id]=i+1})}
   return {rk,val,n:ts.length,weeks};
 }
-const rkFmt=(id,v)=>v==null?'–':id===19||id===20?f3(v):dc((+v).toFixed(1));
+const rkFmt=(id,v)=>v==null?'–':id===19||id===20?f3(v):(+v).toFixed(1);
 function rankHTML(m){
   const {rk,val,n:nt,weeks}=leagueWeekly(m);
   if(!weeks||Object.keys(rk).length<2)return '<div class="empty-feed">O ranking aparece depois que a primeira semana terminar.</div>';
@@ -4104,7 +4104,7 @@ function glPro(pro,m){
   return out;
 }
 function catVal(id,a){if(!a)return null;if(id===19)return +a[14]?+a[13]/+a[14]:null;if(id===20)return +a[16]?+a[15]/+a[16]:null;return +a[id]||0}
-function fmtCat(id,a){const v=catVal(id,a);if(v==null)return '–';return id===19||id===20?f3(v):dc(v.toFixed(1))}
+function fmtCat(id,a){const v=catVal(id,a);if(v==null)return '–';return id===19||id===20?f3(v):v.toFixed(1)}
 function avgGames(gs){if(!gs||!gs.length)return null;const v={};for(const k of [0,1,2,3,6,11,13,14,15,16,17,40])v[k]=gs.reduce((s,g)=>s+(+g.st[k]||0),0)/gs.length;return v}
 function pHead(P,m){
   const gl=glPro(P.pro,m);
@@ -4530,7 +4530,7 @@ function mktDetailHTML(m){
   const giveP=mine.filter(p=>s.give.includes(p.id));
   const per=S.mkt.per;
   const pct=id=>id===19||id===20;
-  const f=(id,v)=>v==null?'–':pct(id)?f3(v):dc(v.toFixed(1));
+  const f=(id,v)=>v==null?'–':pct(id)?f3(v):v.toFixed(1);
   // carta: foto, nome, time e as 9 médias
   const card=(p,k)=>{const a=mktAvg(p,per);const sub=k==='get'&&!T?(p.status==='WAIVERS'?'waiver':'livre'):'';
     return `<div class="mk-card ${k}" data-pid="${p.id}"><div class="mk-cph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()"><span class="mk-ctag">${k==='give'?'sai':'chega'}</span>${mktInj(p)}</div>
@@ -4553,7 +4553,7 @@ function mktDetailHTML(m){
   let up=0,dn=0;
   const hl=r.X.catD(res.nMe,T?T.id:null,res.nT);
   const tiles=m.catIds.map(id=>{const d=dir(id,b1[id],a1[id]);if(d>0)up++;if(d<0)dn++;
-    const dv=a1[id]!=null&&b1[id]!=null?a1[id]-b1[id]:null;const ds=dv==null||!d?'=':(dv>0?'+':'−')+(pct(id)?f3(Math.abs(dv)):dc(Math.abs(dv).toFixed(1)));
+    const dv=a1[id]!=null&&b1[id]!=null?a1[id]-b1[id]:null;const ds=dv==null||!d?'=':(dv>0?'+':'−')+(pct(id)?f3(Math.abs(dv)):Math.abs(dv).toFixed(1));
     return `<div class="mk-tile ${d>0&&hl.up.has(id)?'g':d<0&&hl.dn.has(id)?'r':d?'n':''}" title="Seu time (soma das médias por jogo): ${f(id,b1[id])} → ${f(id,a1[id])}"><b>${CAT[id]}</b>${ds}</div>`}).join('');
   const gain=mktGainTxt(r.X.win(res.nMe,T?T.id:null,res.nT),r.X.win(r.X.base[m.my]),Object.keys(m.teams).length-1);
   const them=!T?'':res.fair<-.5?'Pra eles é pior: você leva o jogador mais valioso. <b>Difícil aceitarem.</b>'
@@ -4724,7 +4724,7 @@ function decisiveCat(m){
 function decisiveTxt(d){
   const c=CAT[d.id],pc=d.id===19||d.id===20;
   const need=d.gap&&!d.gap.ok&&/^faltam/.test(d.gap.t)?(pc?`${d.gap.t} em ${c}`:`${d.gap.t} ${c}`):d.gap?.ok?`a projeção vira ${c} contra você`:`${c} empatado`;
-  const per=x=>pc?`${plAvgTxt(x.a,d.id)} em ${(+x.a[d.id===19?14:16]||0).toFixed(1).replace('.',',')} tent.`:`${(+x.a[d.id]||0).toFixed(1).replace('.',',')}/jogo`;
+  const per=x=>pc?`${plAvgTxt(x.a,d.id)} em ${(+x.a[d.id===19?14:16]||0).toFixed(1)} tent.`:`${(+x.a[d.id]||0).toFixed(1)}/jogo`;
   const who=d.help.map(x=>`${x.p.name} (${per(x)}, joga ${x.g}x)`).join(' e ');
   return {t:`${c} decide a semana`,s:`${need}${who?` · quem ajuda: ${who}`:''} · chance ${Math.round(d.p*100)}%, vale ~${Math.round(d.sw*100)} pontos na chance da semana`};
 }
@@ -5041,7 +5041,7 @@ const nwHash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h
 function nwRng(seed){let a=nwHash(seed);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 const nwList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
 const nwAgo=t=>{const s=(Date.now()-t)/1000;if(s<3600)return Math.max(1,Math.round(s/60))+' min';if(s<86400)return Math.round(s/3600)+' h';const d=Math.round(s/86400);return d+(d>1?' dias':' dia')};
-const nwF1=v=>(Math.round((+v||0)*10)/10).toFixed(1).replace('.',',');
+const nwF1=v=>(Math.round((+v||0)*10)/10).toFixed(1);
 // banco de frases: cada item é uma função dos dados da notícia; devolve null quando falta o dado que ela usa
 const NWB={
   // ---- seu confronto
@@ -6113,7 +6113,7 @@ function lgHTML(t,s,clean=true){
 function leagueStripHTML(m){
   if(m.matchups.length<2)return '';
   const row=(t,s,lo)=>`<div class="r ${lo?'lo':''}">${lgHTML(t,38)}<b>${esc(t.name)}</b><span class="s">${s}</span></div>`;
-  const fv=(id,v)=>v==null?'–':[19,20].includes(id)?f3(v):(Number.isInteger(+v)?v:dc((+v).toFixed(1)));
+  const fv=(id,v)=>v==null?'–':[19,20].includes(id)?f3(v):(Number.isInteger(+v)?v:(+v).toFixed(1));
   // uma categoria por linha: número do time de cima à esquerda, sigla no meio, número do time de baixo à direita (quem vence em negrito)
   const mlistH=x=>`<div class="mlist">${m.catIds.map(id=>{const c=x.cats[id]||{};const wa=c.res==='WIN',wb=c.res==='LOSS';
     return `<div class="mr"><b>${CAT[id]||id}</b><span class="${wa?'on':''}">${fv(id,c.a)}</span><span class="${wb?'on':''}">${fv(id,c.b)}</span></div>`}).join('')}</div>`;
@@ -6123,7 +6123,7 @@ function leagueStripHTML(m){
 }
 function matchHeadHTML(m){
   const H=m.home,A=m.away;
-  const fmt=(id,v)=>[19,20].includes(id)?f3(v):(Number.isInteger(+v)?v:dc((+v).toFixed(1)));
+  const fmt=(id,v)=>[19,20].includes(id)?f3(v):(Number.isInteger(+v)?v:(+v).toFixed(1));
   const col=id=>{const r=H.cats[id]?.res;return r==='WIN'?COLA:r==='LOSS'?COLB:'var(--dim)'};
   const rec=t=>t.record?`campanha ${t.record.wins}-${t.record.losses}`:'';
   const ids=m.catIds.filter(id=>H.cats[id]&&A.cats[id]);
