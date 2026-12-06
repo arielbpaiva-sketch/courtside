@@ -569,7 +569,6 @@ body.vhome #days{display:none}
 .ha.good{border-left-color:var(--good)}
 /* selo do limite de movimentações (título do Mercado) */
 .acqb{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid var(--good);color:var(--good);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
-.acqb.zero{border-color:var(--line);color:var(--dim)}
 .acqb.punt{border-color:var(--bad);color:var(--bad);cursor:help}
 .mk-punt button.on{background:#dc262614;border-color:var(--bad);color:var(--bad);text-decoration:line-through}.mk-need button.pz{opacity:.45;text-decoration:line-through}
 .hp{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair)}
@@ -4458,7 +4457,8 @@ function mktListHTML(m){
     if(!daily&&left&&left<=2&&(ssD||0)>.003&&!(p.status==='WAIVERS'&&left<=1))return 'vence domingo';
     return ''};
   const nMv=k=>k===1?'1 movimentação':k+' movimentações',per=daily?'hoje':'nesta semana';
-  const acqNote=!lim?'':used?`Você já usou ${daily?'a movimentação de hoje':'as movimentações desta semana'} (${usedN} de ${lim}): ${daily?'a próxima libera amanhã':'o que aparece aqui só entra quando a semana virar'}.`
+  // limite já usado: sem aviso (a lista continua valendo pra amanhã)
+  const acqNote=!lim||used?''
     :`Você tem ${nMv(lim-usedN)} ${per} (a liga deixa ${nMv(lim)} por ${daily?'dia':'semana'} e não acumula). <b>Vale gastar</b> marca a melhor troca, quando ela paga a vaga${!daily&&left<=2?'; <b>vence domingo</b>, a que ajuda pouco mas é melhor que deixar a movimentação vencer':''}.`;
   const row=(x,o)=>{const p=x.p,inf=mktInfo(p)||{},t=x.kind==='tr'?m.teams[x.T]:null;
     const on=s&&s.kind===x.kind&&(s.T??null)===(x.T??null)&&s.get.length===1&&s.get[0]===p.id&&(!o.grp||s.give[0]===x.give[0].id);
@@ -4825,7 +4825,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 function pageHTML(v,m){
   const sec=(t,body,cls)=>`<section class="pg frame37 ${cls||''}"><h3 class="pgh">${t}</h3><div class="pgb">${body}</div></section>`;
   if(v==='liga')return `<div class="page p-liga">${sec(`Classificação <button class="pill btn cmpB" id="awOpen" type="button">${ic('trophy')} Prêmios<span class="awl">da semana ${m.mp}</span><span class="aws">· S${m.mp}</span></button>`,standingsHTML(),'lg-st')}${sec('Chance de playoff',playoffHTML(),'lg-po')}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
-  if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=acqTxt(q);return t?` <span class="acqb ${q.left?'':'zero'}" title="Limite de contratações da liga: ${q.lim}${q.perDay?' por dia, não acumula':' por semana'}">${t}</span>`:''})()}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana segue a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}`,mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
+  if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=q?.left?acqTxt(q):'';return t?` <span class="acqb" title="Limite de contratações da liga: ${q.lim}${q.perDay?' por dia, não acumula':' por semana'}">${t}</span>`:''})()}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana segue a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}`,mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
   if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(pl.title,pl.body,'pl-days')}</div>`}
   if(v==='ana')return anaPageHTML(m,sec);
   return '';
