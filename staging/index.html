@@ -1217,6 +1217,17 @@ html[data-theme="dark"] .awmv-i small{color:#fbbf24}
 @media(max-width:820px){.awtro{width:72px;height:72px}.awtro .ico{width:34px;height:34px}.awg{grid-template-columns:minmax(0,1fr)}}
 .plsm b.plsg{color:var(--good)}.plsm b.plsb{color:var(--bad)}
 .plp{font-family:var(--num);font-weight:700;color:var(--tx)}.plp.hi{color:var(--good)}.plp.lo{color:var(--bad)}
+/* calendário dos playoffs (Planejamento › Playoffs) */
+.pocal td .tl{width:22px;height:22px;vertical-align:middle}.pocal td.tn2{cursor:pointer}.pocal tr.pco td{opacity:.6}
+.pocal th.srt{cursor:pointer}.pocal td.num,.pocal th:nth-child(n+3){text-align:right;width:46px;letter-spacing:0}
+.pocal th:first-child,.pocal td:first-child{width:22px;padding-right:2px}.pocal td.tn2,.pocal th:nth-child(2){width:100%}.pocal td.tn2 em{margin-left:5px}
+@media (max-width:820px){.pocal td.num,.pocal th:nth-child(n+3){width:40px;padding-left:2px}.pocal th:last-child,.pocal td:last-child{padding-right:12px}}
+.pcf{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 12px 4px;font-size:13px;color:var(--dim)}
+.pcf>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.pct{display:inline-flex;align-items:center;gap:2px}
+.pct .tl{width:20px;height:20px}.pct b{font-family:var(--num);color:var(--tx);font-weight:700}
+.pcw{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:0 14px;align-items:start}.pcw .pcf{display:none}
+.pcnba{border-left:1px solid var(--hair)}.pcnba td.tn2{cursor:default}
+@media (max-width:820px){.pcw{display:block}.pcw .pcf{display:flex}.pcnba{display:none}}
 /* títulos de coluna que ordenam a tabela (Planejamento) */
 th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover,th.srt.on{color:var(--tx)}
 th.srt i{font-style:normal;margin-left:2px;font-size:11px}th.srt i:empty{display:none}
@@ -3002,6 +3013,7 @@ const shortName=n=>{const w=String(n||'').split(' ');return w.length>1?w.slice(1
 const tipI=t=>`<i class="pli" title="${esc(t)}">${ic('info')}</i>`;
 // semana mostrada: a escolhida no botão; sem escolha, a próxima quando faltam 2 dias ou menos
 function planWeek(m){
+  if(S.planWk==='po'&&m.po?.rounds?.length)return 'po';
   if(S.planWk==='next'&&m.next?.[m.my])return 'next';if(S.planWk==='cur')return 'cur';
   return m.days.filter(d=>d>=m.spToday).length<=2&&m.next?.[m.my]?'next':'cur';
 }
@@ -3098,9 +3110,69 @@ function catProbs(a,b,m){
   const c=simCompare(simRun(a.tid,{},a.ent,SIM_N),simRun(b.tid,{},b.ent,SIM_N),m.catIds,SIM_N);
   return {prob:c.prob,wa,wb,pWeek:c.pWeek,pTie:c.pTie};
 }
-function planViewHTML(m){
-  const wk=planWeek(m);const r=wk==='next'?planNext(m):planCur(m);const pc=x=>Math.round(x*100)+'%';
-  const tog=`<span class="plw"><button data-w="cur" class="${wk==='cur'?'on':''}">Esta semana</button>${m.next?.[m.my]?`<button data-w="next" class="${wk==='next'?'on':''}">Próxima</button>`:''}</span>`;
+/* ---- calendário dos playoffs: quantos jogos cada jogador tem em cada rodada (os confrontos dos playoffs valem 2 semanas) ----
+   Rodadas: m.po.rounds (normalize). Jogos: tabela da ESPN Fantasy da temporada toda (S.proG, guardada no loadSpAnchor) */
+const PO_TIP='Quantos jogos cada jogador tem em cada rodada dos playoffs (cada confronto vale 2 semanas), pela tabela de jogos da ESPN Fantasy. Verde = acima da média dos times da NBA na rodada; vermelho = abaixo. Outros times: os 30 melhores jogadores dos outros elencos pela média da temporada nas categorias da liga, bons alvos de troca. #n = posição do jogador entre todos os elencos da liga, pela mesma conta. Clique no título de uma coluna pra ordenar.';
+// botões Esta semana / Próxima / Playoffs no título do Planejamento
+const planTogHTML=(m,wk)=>`<span class="plw"><button data-w="cur" class="${wk==='cur'?'on':''}">Esta semana</button>${m.next?.[m.my]?`<button data-w="next" class="${wk==='next'?'on':''}">Próxima</button>`:''}${m.po?.rounds?.length?`<button data-w="po" class="${wk==='po'?'on':''}">Playoffs</button>`:''}</span>`;
+// título no modo Playoffs (o resumo das rodadas vem do último poCalHTML, que roda logo antes dentro do planViewHTML)
+const poHeadHTML=m=>`Calendário dos playoffs ${tipI(PO_TIP)} ${planTogHTML(m,'po')}${S.proG&&S.poSum?`<span class="plsm">${S.poSum}</span>`:''}`;
+const poGames=(pro,r)=>{const s=S.proG?.[pro];if(!s)return 0;let n=0;for(let d=r.a;d<=r.b;d++)if(s.has(d))n++;return n};
+// nível de cada jogador dos elencos da liga: soma dos desvios (z) da média da temporada em cada categoria da liga
+// (FG% e FT% pelo impacto, acertos acima da média da liga × volume, como nos destaques; em TO, menos é melhor). Serve pra ordenar alvos de troca
+function poValues(m){
+  const ps=Object.values(m.teams).flatMap(t=>(t.roster||[]).map(p=>({p,t:t.id}))).filter(x=>avgOf(x.p));
+  const ck=m.catIds.join(',')+'|'+ps.map(x=>x.p.id).join(',');
+  if(S.poVal&&S.poVal.a===S.avg&&S.poVal.f===S.faMap&&S.poVal.k===ck)return S.poVal.r;
+  const A=ps.map(x=>avgOf(x.p)),r={};
+  if(A.length>=10){
+    const lg=(mk,at)=>A.reduce((s,a)=>s+(+a[mk]||0),0)/Math.max(1,A.reduce((s,a)=>s+(+a[at]||0),0)),lgF=lg(13,14),lgT=lg(15,16);
+    const fn={19:a=>(+a[13]||0)-lgF*(+a[14]||0),20:a=>(+a[15]||0)-lgT*(+a[16]||0),11:a=>-(+a[11]||0)};
+    const z=A.map(()=>0);
+    for(const id of m.catIds){const g=fn[id]||(a=>+a[id]||0);const xs=A.map(g);const mu=xs.reduce((s,v)=>s+v,0)/xs.length;
+      const sd=Math.sqrt(xs.reduce((s,v)=>s+(v-mu)**2,0)/xs.length)||1;xs.forEach((v,i)=>z[i]+=(v-mu)/sd)}
+    ps.map((x,i)=>i).sort((a,b)=>z[b]-z[a]).forEach((i,k)=>r[ps[i].p.id]={z:z[i],rk:k+1});
+  }
+  S.poVal={a:S.avg,f:S.faMap,k:ck,r};return r;
+}
+function poCalHTML(m){
+  const R=m.po?.rounds||[];
+  if(!R.length)return {msg:'A ESPN não mostra as semanas dos playoffs desta liga.'};
+  if(!S.proG)return {msg:'Carregando a tabela de jogos da NBA…',load:1};
+  const nm=R.map((r,i)=>i===R.length-1?'Final':i===R.length-2?'Semi':'R'+(i+1));
+  const rng=r=>{const a=spDate(r.a),b=spDate(r.b);if(!a||!b)return '';const [,ma,da]=a.split('-'),[,mb,db]=b.split('-');return ma===mb?`${+da}–${+db}/${+mb}`:`${+da}/${+ma}–${+db}/${+mb}`};
+  const pros=Object.keys(S.proG),gOf=p=>R.map(r=>poGames(p,r));
+  const avg=R.map(r=>pros.reduce((s,p)=>s+poGames(p,r),0)/Math.max(1,pros.length)),avgT=avg.reduce((s,v)=>s+v,0);
+  const val=poValues(m),side=S.poSide==='opp'?'opp':'me';
+  let list=side==='me'?(m.teams[m.my]?.roster||[]).map(p=>({p,tid:m.my}))
+    :Object.values(m.teams).filter(t=>t.id!==m.my).flatMap(t=>(t.roster||[]).map(p=>({p,tid:t.id}))).filter(x=>val[x.p.id]).sort((a,b)=>val[a.p.id].rk-val[b.p.id].rk).slice(0,30);
+  list=list.map(x=>{const g=gOf(x.p.pro);return {...x,g,t:g.reduce((s,v)=>s+v,0),rk:val[x.p.id]?.rk??1e9}});
+  const s=sortOf('po'),k=s.k,d=s.d;
+  const key=x=>k==='nm'?null:k==='rk'?-x.rk:k==='t'?x.t:/^r\d$/.test(k)?x.g[+k.slice(1)]??0:x.t;
+  list.sort((a,b)=>k==='nm'?d*a.p.name.localeCompare(b.p.name):d*(key(b)-key(a))||a.rk-b.rk);
+  const cls=(v,mu,w)=>v>=mu+w?'hi':v<=mu-w?'lo':'';
+  const rows=list.map(x=>{const t=m.teams[x.tid],out=isOutP(x.p);
+    return `<tr class="${out?'pco':''}"><td>${proLogo(x.p.pro)}</td><td class="tn2" data-pid="${x.p.id}" title="${esc(x.p.name)}${x.rk<1e9?` · ${x.rk}º entre os jogadores da liga`:''}">${esc(x.p.name)}${out?`<em>${x.p.inj==='INJURY_RESERVE'?'IR':'OUT'}</em>`:''}<small>${side==='opp'&&t?esc(t.abbrev||t.name)+' · ':''}${x.rk<1e9?'#'+x.rk:''}</small></td>`+
+      x.g.map((g,i)=>`<td class="num"><span class="plp ${cls(g,avg[i],1)}">${g}</span></td>`).join('')+`<td class="num"><span class="plp ${cls(x.t,avgT,1.5)}">${x.t}</span></td></tr>`}).join('');
+  const table=list.length?`<table class="stt pocal"><tr><th></th>${sortTh('po','nm','Jogador')}${R.map((r,i)=>sortTh('po','r'+i,nm[i])).join('')}${sortTh('po','t','Total')}</tr>${rows}</table>`
+    :'<div class="empty-feed">Aparece quando as médias da temporada chegarem (aperte ↻).</div>';
+  // times da NBA com mais e menos jogos somando as rodadas (alvo pra waiver também)
+  const byT=pros.map(p=>[p,gOf(p).reduce((s,v)=>s+v,0)]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const tl=a=>a.map(([p,n])=>`<span class="pct" title="${esc(p)}: ${n} jogos">${proLogo(p)}<b>${n}</b></span>`).join('');
+  const foot=byT.length>=10?`<div class="pcf"><span>Mais jogos ${tl(byT.slice(0,5))}</span><span>Menos ${tl(byT.slice(-5).reverse())}</span></div>`:'';
+  // tela grande: ao lado da tabela, os 30 times da NBA por jogos nas rodadas (no celular fica só o resumo acima)
+  const nba=`<table class="stt pocal pcnba"><tr><th></th><th>Time NBA</th>${nm.map(n=>`<th>${n}</th>`).join('')}<th>Total</th></tr>${byT.map(([p,n])=>{const g=gOf(p);
+    return `<tr><td>${proLogo(p)}</td><td class="tn2">${esc(p)}</td>${g.map((v,i)=>`<td class="num"><span class="plp ${cls(v,avg[i],1)}">${v}</span></td>`).join('')}<td class="num"><span class="plp ${cls(n,avgT,1.5)}">${n}</span></td></tr>`}).join('')}</table>`;
+  const seg=`<span class="plw"><button data-pos="me" class="${side==='me'?'on':''}">Seu time</button><button data-pos="opp" class="${side==='opp'?'on':''}">Outros times</button></span>`;
+  const sum=`${seg}${R.map((r,i)=>`<span class="plnw">${nm[i]} <b>${rng(r)}</b></span>`).join(' · ')}`;
+  S.poSum=sum;
+  return {sum,body:`<div class="pcw"><div>${table}${foot}</div>${byT.length>=10?nba:''}</div>`};
+}
+// no modo Playoffs o título é o do calendário (o resto da página é o mesmo)
+function planViewHTML(m){const pl=planViewBase(m);if(planWeek(m)==='po')pl.title=poHeadHTML(m);return pl}
+function planViewBase(m){
+  const wk=planWeek(m);const r=wk==='next'?planNext(m):wk==='po'?poCalHTML(m):planCur(m);const pc=x=>Math.round(x*100)+'%';
+  const tog=planTogHTML(m,wk);
   let sum='';
   if(!r.msg&&wk==='cur')sum=`${r.pj?`<span class="plnw">projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span> · <span class="plnw">chance <b>${pc(r.pj.pWeek)}</b></span> · `:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span>${r.manual?' <button class="pill btn" id="planReset" title="Desfaz as trocas que você simulou">Voltar pro automático</button>':''}`;
   if(!r.msg&&wk==='next')sum=`contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b> · <span class="plnw">jogos <b>${r.a.games}</b> × ${r.b.games}</span>${r.pj?` · <span class="plnw">prévia <b>${r.pj.wa} × ${r.pj.wb}</b></span>`:''}`;
@@ -3111,8 +3183,8 @@ function planViewHTML(m){
   const old=document.querySelector('#app .dcards');S.dcX=old&&old.dataset.wk===wk?old.scrollLeft:0;
   const st=r.msg?null:plStars(m);
   // celular: fileira com os dias em cima dos cartões (toca pra ir no dia; o dia à vista fica marcado). Os dias que já foram não aparecem
-  const nav=r.msg?'':`<div class="dcnav">${r.cards.map((c,i)=>c.past?'':`<button type="button" class="day" data-dci="${i}" title="Ver ${c.label} ${c.date}">${c.label}<small>${c.rows.filter(x=>x.p).length}/${c.rows.length}</small></button>`).join('')}</div>`;
-  const body=r.msg?`<div class="empty-feed ${r.load?'load':''}">${r.msg}</div>`:nav+`<div class="dcards" data-wk="${wk}" style="--nd:${Math.min(7,r.cards.length)};--dcc:${r.cards.map(c=>c.past?'minmax(70px,.4fr)':'minmax(0,1fr)').join(' ')}">${r.cards.map(c=>dayCardHTML(c,st)).join('')}</div>`;
+  const nav=r.msg||wk==='po'?'':`<div class="dcnav">${r.cards.map((c,i)=>c.past?'':`<button type="button" class="day" data-dci="${i}" title="Ver ${c.label} ${c.date}">${c.label}<small>${c.rows.filter(x=>x.p).length}/${c.rows.length}</small></button>`).join('')}</div>`;
+  const body=r.msg?`<div class="empty-feed ${r.load?'load':''}">${r.msg}</div>`:wk==='po'?r.body:nav+`<div class="dcards" data-wk="${wk}" style="--nd:${Math.min(7,r.cards.length)};--dcc:${r.cards.map(c=>c.past?'minmax(70px,.4fr)':'minmax(0,1fr)').join(' ')}">${r.cards.map(c=>dayCardHTML(c,st)).join('')}</div>`;
   // seu time por categoria: posição na liga (mesma conta do ranking: média dos totais semanais) + chance na semana mostrada
   let cats='',catSum='';const lw=leagueWeekly(m);
   if(!lw.weeks||!lw.rk[m.my]||!m.catIds.every(id=>lw.rk[m.my][id]))cats='<div class="empty-feed">Aparece depois que a primeira semana terminar.</div>';
@@ -3156,7 +3228,8 @@ function bindPanel(root){
   f.querySelectorAll('.dcx').forEach(b=>b.onclick=()=>{
     const sp=+b.dataset.sp,id=+b.dataset.id;S.plan=S.plan||{};S.plan[sp]=S.plan[sp]||{};
     S.plan[sp][id]=b.dataset.on!=='1';savePlan();render(S.model)});
-  f.querySelectorAll('.plw button').forEach(b=>b.onclick=()=>{S.planWk=b.dataset.w;repaint()});
+  f.querySelectorAll('.plw button[data-w]').forEach(b=>b.onclick=()=>{S.planWk=b.dataset.w;repaint()});
+  f.querySelectorAll('.plw button[data-pos]').forEach(b=>b.onclick=()=>{S.poSide=b.dataset.pos;repaint()});
   // celular: os cartões dos dias rolam de lado; o app redesenha a cada atualização, então guarda onde a rolagem estava
   const dk=f.querySelector('.dcards');if(dk&&S.dcX)dk.scrollLeft=S.dcX;
   // celular: a faixa fica da altura do cartão à vista (antes ficava da altura do maior e sobrava um buraco embaixo). Os dias que já foram estão escondidos e não contam: no fim da rolagem o domingo não encosta na esquerda e um deles, com altura zero, ganhava
@@ -3374,7 +3447,7 @@ function anaOppHTML(m,po){
 }
 // ordenação das tabelas do Planejamento (fica só nesta aba aberta): k = coluna, d = 1 na ordem natural (melhor primeiro), -1 invertida
 S.sortT=(()=>{try{return JSON.parse(localStorage.getItem('fc-sort')||'{}')||{}}catch(e){return {}}})();
-const SORT_DEF={rk:'avg',cat:'rk',wk:'avg'};
+const SORT_DEF={rk:'avg',cat:'rk',wk:'avg',po:'t'};
 const sortOf=t=>S.sortT[t]||{k:SORT_DEF[t],d:1};
 function sortTh(t,k,label,attrs){const s=sortOf(t),on=s.k===k;
   return `<th data-st="${t}" data-sk="${k}" class="srt ${on?'on':''}"${attrs||''} title="Ordenar por ${esc(label)}">${label}<i>${on?(s.d>0?'▾':'▴'):''}</i></th>`}
@@ -5373,6 +5446,11 @@ function normalize(L,SB,sp,cfg){
   const sides={};if(mp===curMp)for(const x of matchups){try{for(const k of ['home','away']){const tid=x._m[k].teamId;sides[tid]=tid===H.teamId?H:tid===A.teamId?A:side(x,k)}}catch(e){}}
   // vagas de titular da liga (PG, SG, SF, PF, C, UTIL…)
   const slots=L.settings?.rosterSettings?.lineupSlotCounts||null;
+  // rodadas dos playoffs: cada uma junta semanas da ESPN (scheduleSettings.matchupPeriods, ex.: 20:[20,21]). As semanas vão de segunda a domingo
+  // e a última acaba no último dia do fantasy (status.finalScoringPeriod); contando de lá pra trás, a semana longa do All-Star não atrapalha
+  {const mpw=ss.matchupPeriods||{},fin=L.status?.finalScoringPeriod,lastW=Math.max(0,...Object.values(mpw).flat().map(Number).filter(Boolean));
+    po.rounds=fin&&lastW?Object.keys(mpw).map(Number).filter(k=>k>regEnd).sort((a,b)=>a-b).map(k=>{const w=(mpw[k]||[]).map(Number);
+      return {mp:k,a:fin-7*(lastW-Math.min(...w))-6,b:fin-7*(lastW-Math.max(...w))}}).filter(r=>r.a>0&&r.b>=r.a):[]}
   // totais da semana de cada time e jogador (pros prêmios da semana)
   const wk=[];for(const x of matchups){const mm=x._m;for(const [me,op] of [[mm.home,mm.away],[mm.away,mm.home]]){const cs=cumOf(me);const sb={};for(const [k,v] of Object.entries(cs.scoreByStat||{}))sb[k]=+v.score||0;
     const pl=[];for(const e of (me.rosterForMatchupPeriod?.entries||[])){const p=e.playerPoolEntry?.player||{};const s5=(p.stats||[]).find(z=>z.statSourceId===0&&z.statSplitTypeId===5);if(s5)pl.push({id:p.id,name:p.fullName,pro:PRO[p.proTeamId]||'',st:s5.stats||{}})}
@@ -5714,6 +5792,9 @@ function setAlert(html,cls){$('#alert').innerHTML=html?`<div class="msg ${cls||'
 async function loadSpAnchor(){
   try{const j=await getJ(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/${S.cfg?.season||2027}?view=proTeamSchedules_wl`);
     let best=null;
+    // de quebra, guarda os dias de jogo de cada time da NBA na temporada toda (calendário dos playoffs no Planejamento)
+    const pg={};for(const t of j.settings?.proTeams||[]){const ab=PRO[t.id]||t.abbrev;const ds=Object.entries(t.proGamesByScoringPeriod||{});if(ab&&t.id&&ds.length)pg[ab]=new Set(ds.filter(([,gs])=>(gs||[]).length).map(([sp])=>+sp))}
+    if(Object.keys(pg).length)S.proG=pg;
     for(const t of j.settings?.proTeams||[])for(const [sp,gs] of Object.entries(t.proGamesByScoringPeriod||{})){const g=(gs||[])[0];if(!g?.date)continue;
       const n=+sp;if(!best||Math.abs(n-(S.spToday||n))<Math.abs(best.sp-(S.spToday||n)))best={sp:n,date:new Date(g.date).toLocaleDateString('en-CA',{timeZone:'America/New_York'})}}
     if(best)S.spAnchor=best;
