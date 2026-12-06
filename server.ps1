@@ -33,15 +33,22 @@ function Send-Json($ctx, $obj, [int]$status = 200) {
   Send-Bytes $ctx ([Text.Encoding]::UTF8.GetBytes($json)) 'application/json; charset=utf-8' $status
 }
 
-function Invoke-Espn($ctx, [string]$url, [bool]$withCookies) {
+$direct = @{}   # respostas buscadas direto na ESPN (sem a extensão), guardadas 30 s pra não repetir o pedido a cada atualização
+function Invoke-Espn($ctx, [string]$url, [bool]$withCookies, [string]$cacheKey = '') {
+  if ($cacheKey -and $direct[$cacheKey] -and ((Get-Date) - $direct[$cacheKey].t).TotalSeconds -lt 30) {
+    Send-Bytes $ctx $direct[$cacheKey].b 'application/json; charset=utf-8'; return
+  }
   $headers = @{ 'User-Agent' = 'Mozilla/5.0'; 'Accept' = 'application/json' }
   if ($withCookies) {
     $c = Get-Cfg
     if ($c.espn_s2 -and $c.swid) { $headers['Cookie'] = "espn_s2=$($c.espn_s2); SWID=$($c.swid)" }
   }
   try {
-    $r = Invoke-WebRequest -Uri $url -Headers $headers -UseBasicParsing -TimeoutSec 20
-    Send-Bytes $ctx ($r.RawContentStream.ToArray()) 'application/json; charset=utf-8'
+    # 10 s no máximo: o servidor atende um pedido por vez, e uma ESPN lenta travava a página e a extensão juntas
+    $r = Invoke-WebRequest -Uri $url -Headers $headers -UseBasicParsing -TimeoutSec 10
+    $b = $r.RawContentStream.ToArray()
+    if ($cacheKey) { $direct[$cacheKey] = @{ t = Get-Date; b = $b } }
+    Send-Bytes $ctx $b 'application/json; charset=utf-8'
   } catch {
     $code = 502
     if ($_.Exception.Response) { $code = [int]$_.Exception.Response.StatusCode }
@@ -100,6 +107,14 @@ while ($listener.IsListening) {
     $path = $req.Url.AbsolutePath
     $qs   = $req.QueryString
 
+    # POST só da própria página, da extensão ou da aba da ESPN: um site qualquer aberto no navegador não pode
+    # trocar o config.json, gravar arquivos em logos/ nem empurrar dados falsos (pedido sem Origin, como o curl, passa)
+    $origin = "$($req.Headers['Origin'])"
+    if ($req.HttpMethod -eq 'POST' -and $origin -and
+        $origin -ne "http://localhost:$Port" -and $origin -ne 'https://fantasy.espn.com' -and -not $origin.StartsWith('chrome-extension://')) {
+      Send-Json $ctx @{ error = 'origem nao permitida' } 403; continue
+    }
+
     if ($req.HttpMethod -eq 'OPTIONS') {
       Send-Bytes $ctx ([byte[]]@()) 'text/plain' 204
     }
@@ -110,6 +125,10 @@ while ($listener.IsListening) {
       $raw = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
       $store[$sp] = @{ t = Get-Date; body = $raw }
       if ($qs['cur']) { $latest = $sp }
+      # cada dia guardado tem 1 a 3 MB: dias antigos que ninguém olha há 1 h saem da memória (a extensão traz de novo se pedirem)
+      foreach ($k in @($store.Keys)) {
+        if ($k -match '^\d+$' -and $k -ne "$latest" -and $k -ne $sp -and ((Get-Date) - $store[$k].t).TotalMinutes -gt 60) { $store.Remove($k) }
+      }
       # só os dias pedidos nos últimos 5 minutos (senão a extensão ficava buscando dias velhos pra sempre)
       $w = @($want.Keys | Where-Object { $_ -ne $latest -and ((Get-Date) - $want[$_]).TotalMinutes -lt 5 })
       $fx = $false
@@ -120,13 +139,30 @@ while ($listener.IsListening) {
       # chance de vencer ao longo da semana (calculada pela página) guardada no PC
       $mp = "$($qs['mp'])"
       if ($mp -notmatch '^\d{1,3}$') { Send-Json $ctx @{ error = 'mp invalido' } 400; continue }
-      $f = Join-Path $histDir "wph-$mp.json"
+      # um arquivo por temporada e semana; o antigo (sem temporada) é desta temporada e serve de ponto de partida
+      $season = "$($qs['season'])"
+      $old = Join-Path $histDir "wph-$mp.json"
+      $f = if ($season -match '^\d{4}$') { Join-Path $histDir "wph-$season-$mp.json" } else { $old }
+      $src = if (Test-Path $f) { $f } elseif (Test-Path $old) { $old } else { $null }
       if ($req.HttpMethod -eq 'POST') {
         $raw = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
-        if ($raw -match '^\[' -and $raw.Length -lt 200000) { [IO.File]::WriteAllText($f, $raw, (New-Object Text.UTF8Encoding($false))) }
+        if ($raw -match '^\[' -and $raw.Length -lt 200000) {
+          # junta com o que já está guardado (pelo horário de cada ponto) em vez de sobrescrever: um navegador com
+          # pouco histórico não apaga o que outro guardou
+          $pts = @{}
+          $inv = [Globalization.CultureInfo]::InvariantCulture
+          $lists = @()
+          if ($src) { try { $lists += ,(ConvertFrom-Json ([IO.File]::ReadAllText($src))) } catch {} }
+          try { $lists += ,(ConvertFrom-Json $raw) } catch {}
+          foreach ($l in $lists) { foreach ($x in @($l)) { if ($null -ne $x.t -and $null -ne $x.p) { $pts[[int64]$x.t] = [double]$x.p } } }
+          $keys = @($pts.Keys | Sort-Object)
+          if ($keys.Count -gt 1500) { $keys = $keys[($keys.Count - 1500)..($keys.Count - 1)] }
+          $json = '[' + (($keys | ForEach-Object { '{"t":' + $_.ToString($inv) + ',"p":' + $pts[$_].ToString('0.####', $inv) + '}' }) -join ',') + ']'
+          [IO.File]::WriteAllText($f, $json, (New-Object Text.UTF8Encoding($false)))
+        }
         Send-Json $ctx @{ ok = $true }
       } else {
-        $body = '[]'; if (Test-Path $f) { $body = [IO.File]::ReadAllText($f) }
+        $body = '[]'; if ($src) { $body = [IO.File]::ReadAllText($src) }
         Send-Bytes $ctx ([Text.Encoding]::UTF8.GetBytes($body)) 'application/json; charset=utf-8'
       }
     }
@@ -186,11 +222,21 @@ while ($listener.IsListening) {
       $want_sp = $qs['sp']
       $key = if ($want_sp -and $want_sp -match '^\d{1,3}$') { $want_sp } else { $latest }
       if ($want_sp -and $want_sp -match '^\d{1,3}$') { $want[$want_sp] = Get-Date }
-      if ($key -and $store[$key] -and (((Get-Date) - $store[$key].t).TotalSeconds -lt 120)) {
+      # dia que já passou quase não muda: aceita o que está guardado por até 6 h (antes buscava de novo a cada 2 min)
+      $maxAge = 120
+      if ($key -and $latest -and $key -match '^\d+$' -and "$latest" -match '^\d+$' -and [int]$key -lt [int]$latest) { $maxAge = 6 * 3600 }
+      if ($key -and $store[$key] -and (((Get-Date) - $store[$key].t).TotalSeconds -lt $maxAge)) {
         Send-Bytes $ctx ([Text.Encoding]::UTF8.GetBytes($store[$key].body)) 'application/json; charset=utf-8'
         continue
       }
       if ($want_sp -and $store.Count -gt 0) { Send-Json $ctx @{ error = 'Aguardando o script da aba da ESPN trazer esse dia'; status = 202 } 202; continue }
+      # a ESPN pausou a extensão (pedidos demais): não busca direto deste mesmo PC, mostra o último dado guardado
+      $blocked = $false
+      if ($store['st']) { try { $st = ConvertFrom-Json $store['st'].body; $blocked = [bool]$st.blocked -and [double]$st.until -gt [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() } catch {} }
+      if ($blocked -and $key -and $store[$key]) {
+        Send-Bytes $ctx ([Text.Encoding]::UTF8.GetBytes($store[$key].body)) 'application/json; charset=utf-8'
+        continue
+      }
       # 2) senao tenta direto na ESPN com cookies
       if (-not $c.leagueId) { Send-Json $ctx @{ error = 'Liga nao configurada'; status = 400 } 400; continue }
       if ("$($c.leagueId)" -notmatch '^\d+$' -or "$($c.season)" -notmatch '^\d{4}$') { Send-Json $ctx @{ error = 'leagueId/season invalidos'; status = 400 } 400; continue }
@@ -198,11 +244,11 @@ while ($listener.IsListening) {
              '?view=mTeam&view=mSettings&view=mMatchup&view=mMatchupScore&view=mBoxscore&view=mRoster'
       $sp = $qs['sp']
       if ($sp -and $sp -match '^\d{1,3}$') { $url += "&scoringPeriodId=$sp" }
-      Invoke-Espn $ctx $url $true
+      Invoke-Espn $ctx $url $true "league-$sp"
     }
     elseif ($path -eq '/api/scoreboard') {
       $url = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard'
-      Invoke-Espn $ctx $url $false
+      Invoke-Espn $ctx $url $false 'scoreboard'
     }
     elseif ($path -eq '/' -or $path -eq '/index.html') {
       Send-Bytes $ctx ([IO.File]::ReadAllBytes((Join-Path $root 'index.html'))) 'text/html; charset=utf-8'
