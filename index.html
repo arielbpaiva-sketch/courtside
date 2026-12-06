@@ -3657,7 +3657,7 @@ function fmtCat(id,a){const v=catVal(id,a);if(v==null)return '–';return id===1
 function avgGames(gs){if(!gs||!gs.length)return null;const v={};for(const k of [0,1,2,3,6,11,13,14,15,16,17,40])v[k]=gs.reduce((s,g)=>s+(+g.st[k]||0),0)/gs.length;return v}
 function pHead(P,m){
   const gl=glPro(P.pro,m);
-  const own=P.team?`<span class="tlink" data-tid="${P.team.id}">${lgHTML(P.team,20)} ${esc(P.team.name)}</span>${P.team.id===m?.my?' (seu time)':''}${P.slotId===13?' · IR':''}`:P.status==='WAIVERS'?'na waiver':'livre';
+  const own=P.team?`<span class="tlink" data-tid="${P.team.id}">${lgHTML(P.team,20)} ${esc(P.team.name)}</span>${P.team.id===m?.my?' (seu time)':''}${P.slotId===13?' · IR':''}`:P.status==='WAIVERS'?'na waiver · '+waiverTxt(P.id):'livre';
   const act=!P.team?espnBtn('add',P.name,P.status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN'):P.team.id===m?.my?espnBtn('lineup',null,'Meu time na ESPN'):espnBtn('team',P.team.id,'Propor troca na ESPN');
   return `<div class="pch">${headshot(P.id,'ph')}<div class="pi"><h2>${esc(P.name)}</h2>
     <div class="pm">${proLogo(P.pro,'fa-tl')}${esc(P.pro)}${P.pos?' · '+esc(P.pos):''} ${P.inj&&P.inj!=='ACTIVE'&&P.inj!=='NORMAL'?`<span class="chip ${isOutP(P)?'inj':'dtd'}">${esc(injLab(P.inj))}</span>`:''} ${trendChip(P.id)}</div>
@@ -3672,7 +3672,7 @@ const PC_PER=[['Temporada',k=>k?.avg,k=>k?.gp],['15 dias',k=>k?.l15?.avg,k=>k?.l
 function pHeadC(P,m){
   const gl=glPro(P.pro,m),my=P.team&&P.team.id===m?.my;
   const own=P.team?`<span class="tlink" data-tid="${P.team.id}">${lgHTML(P.team,18)} ${esc(P.team.name)}</span>${my?'<span class="pcme">seu time</span>':''}${P.slotId===13?'<span class="pcme">IR</span>':''}`
-    :`<span>${P.status==='WAIVERS'?'Na waiver':'Livre'}${P.own!=null?` · ${(+P.own).toFixed(0)}% escalado na ESPN`:''}</span>`;
+    :`<span>${P.status==='WAIVERS'?'Na waiver · '+waiverTxt(P.id):'Livre'}${P.own!=null?` · ${(+P.own).toFixed(0)}% escalado na ESPN`:''}</span>`;
   const act=!P.team?espnBtn('add',P.name,P.status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN'):my?espnBtn('lineup',null,'Meu time na ESPN'):espnBtn('team',P.team.id,'Propor troca');
   const inj=P.inj&&P.inj!=='ACTIVE'&&P.inj!=='NORMAL'?`<span class="chip ${isOutP(P)?'inj':'dtd'}">${esc(injLab(P.inj))}</span>`:'';
   // faixa do alto na cor de quem tem o jogador: o seu time, outro time ou verde (livre)
@@ -3785,10 +3785,31 @@ function goodDrops(){
       if(!k||!['FREEAGENT','WAIVERS'].includes(k.status)||(+k.own||0)<50)continue;seen.add(i.pid);out.push({pid:i.pid,k,team:S.model?.teams[i.from],date:t.date})}}
   return out;
 }
+/* ---- quando a waiver processa: os pedidos rodam na madrugada seguinte, por volta das 08:00 UTC (≈5h de Brasília, 3h em NY),
+   em qualquer dia. O "domingo às 8h" da configuração não limita: as execuções de status.waiverProcessStatus e as transações
+   WAIVER (sp 1 a 47) caem em dias variados, sempre perto das 08:00 UTC (conferido com o Pacote 2 em 5/12/2026).
+   Jogador solto há menos de waiverHours (24 h) ainda está no prazo: fica pra primeira madrugada depois dele.
+   Quando a ESPN manda a data de processamento do jogador (waiverProcessDate, a mesma do Mercado), vale ela; a conta é só reserva */
+function waiverAt(pid){
+  const wpd=S.faMap?.[pid]?.wpd||S.txP?.[pid]?.wpd||S.avg?.[pid]?.wpd;if(wpd>Date.now())return wpd;
+  const hrs=+S.model?.acq?.waiverHours||24;let drop=0;
+  for(const t of S.tx||[])if(t.date>drop&&(t.items||[]).some(i=>i.pid===pid&&i.type==='DROP'))drop=t.date;
+  const from=Math.max(Date.now(),drop?drop+hrs*3600e3:0),d=new Date(from);d.setUTCHours(8,0,0,0);
+  if(d.getTime()<=from)d.setUTCDate(d.getUTCDate()+1);return d.getTime();
+}
+// curto: "6 h"; longo: "processa em 6 h (amanhã, ~05:00)", na hora deste aparelho
+function waiverTxt(pid,short){
+  const at=waiverAt(pid),h=(at-Date.now())/3600e3,em=h<1?`${Math.max(1,Math.round(h*60))} min`:`${Math.round(h)} h`;
+  if(short)return em;
+  const d=new Date(at),ds=x=>x.toDateString(),dia=ds(d)===ds(new Date())?'hoje':ds(d)===ds(new Date(Date.now()+864e5))?'amanhã':d.toLocaleDateString('pt-BR',{weekday:'long'});
+  return `processa em ${em} (${dia}, ~${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})})`;
+}
+// selo dos jogadores bons soltos (mural da Liga e da Home): na waiver mostra quanto falta pra ela processar
+const dropTag=pid=>{const k=S.txP[pid];return k?.status==='WAIVERS'?`<em title="Jogador bom na waiver · ${esc(waiverTxt(pid))}">waiver ${waiverTxt(pid,1)}</em>`:'<em title="Jogador bom e disponível agora">disponível</em>'};
 function checkDrops(){
   let seen={};try{seen=JSON.parse(localStorage.getItem('fc-dropseen')||'{}')}catch(e){}
   for(const d of goodDrops()){if(seen[d.pid])continue;seen[d.pid]=Date.now();
-    const t=`Jogador bom disponível: ${d.k.name}`,b=`${(+d.k.own).toFixed(0)}% escalado na ESPN · solto por ${d.team?.name||'outro time'} · ${d.k.status==='WAIVERS'?'na waiver':'livre'}`;
+    const t=`Jogador bom disponível: ${d.k.name}`,b=`${(+d.k.own).toFixed(0)}% escalado na ESPN · solto por ${d.team?.name||'outro time'} · ${d.k.status==='WAIVERS'?'na waiver, '+waiverTxt(d.pid):'livre'}`;
     toast(t,'good',b);notify(t,b)}
   for(const k in seen)if(Date.now()-seen[k]>7*24*3600*1000)delete seen[k];
   try{localStorage.setItem('fc-dropseen',JSON.stringify(seen))}catch(e){}
@@ -3798,10 +3819,10 @@ function txHTML(list,bare){
   if(!S.tx)return '<div class="empty-feed">As movimentações chegam pela extensão 1.7 (recarregue em chrome://extensions) e atualizam a cada 2 minutos.</div>';
   if(!S.tx.length)return '<div class="empty-feed">Nenhuma movimentação nos últimos 7 dias.</div>';
   const gd=new Set(goodDrops().map(d=>d.pid));
-  const pl=(pid,sign)=>{const k=S.txP[pid];return `<span class="txp ${sign==='−'?'out':''}" data-pid="${pid}">${sign} ${esc(txName(pid))}<small>${esc(k?.pro||'')}${k?.own!=null?' · '+(+k.own).toFixed(0)+'%':''}</small>${gd.has(pid)?'<em title="Jogador bom e disponível agora">disponível</em>':''}</span>`};
+  const pl=(pid,sign)=>{const k=S.txP[pid];return `<span class="txp ${sign==='−'?'out':''}" data-pid="${pid}">${sign} ${esc(txName(pid))}<small>${esc(k?.pro||'')}${k?.own!=null?' · '+(+k.own).toFixed(0)+'%':''}</small>${gd.has(pid)?dropTag(pid):''}</span>`};
   const lab={FREEAGENT:'livre',WAIVER:'waiver',TRADE_ACCEPT:'troca',TRADE:'troca'};
   let lastDay='';
-  return (bare?'':`<div class="pnote">Contratações, dispensas, waivers e trocas de todos os times nos últimos 7 dias. <b>disponível</b> = jogador com mais de 50% de escalação que foi solto e ainda está livre ou na waiver.</div>`)+(list||S.tx).map(t=>{
+  return (bare?'':`<div class="pnote">Contratações, dispensas, waivers e trocas de todos os times nos últimos 7 dias. <b>disponível</b> = jogador com mais de 50% de escalação que foi solto e está livre; <b>waiver 10 h</b> = o mesmo, na waiver, com quanto falta pra ela processar (madrugada, ~5h de Brasília).</div>`)+(list||S.tx).map(t=>{
     const d=new Date(t.date);const day=d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
     const hd=day!==lastDay?`<div class="txd">${day}</div>`:'';lastDay=day;
     const isTrade=t.items.some(i=>i.type==='TRADE');const tm=m.teams[t.teamId];
@@ -4547,7 +4568,7 @@ function homeTxHTML(m){
   const gd=new Set(goodDrops().map(d=>d.pid));
   // cada jogador: foto grande (anel verde = entrou, vermelho = saiu, azul = troca), com o nome e o time da NBA embaixo
   const card=(pid,c,note)=>{const k=S.txP[pid];const nm=txName(pid);const ini=nm.split(/\s+/).map(w=>w[0]).slice(0,2).join('');
-    return `<figure class="hmv-pf ${c}" data-pid="${pid}" title="${esc(nm)}"><span class="hmv-f"><b>${esc(ini)}</b><img src="https://a.espncdn.com/i/headshots/nba/players/full/${pid}.png" alt="" onerror="this.remove()"><i>${c==='in'?'+':c==='out'?'−':ic('swap')}</i></span><figcaption><span>${esc(nm)}</span><small>${esc(note||k?.pro||'')}</small>${gd.has(pid)?'<em title="Jogador bom e disponível agora">disponível</em>':''}</figcaption></figure>`};
+    return `<figure class="hmv-pf ${c}" data-pid="${pid}" title="${esc(nm)}"><span class="hmv-f"><b>${esc(ini)}</b><img src="https://a.espncdn.com/i/headshots/nba/players/full/${pid}.png" alt="" onerror="this.remove()"><i>${c==='in'?'+':c==='out'?'−':ic('swap')}</i></span><figcaption><span>${esc(nm)}</span><small>${esc(note||k?.pro||'')}</small>${gd.has(pid)?dropTag(pid):''}</figcaption></figure>`};
   // mini tabela "entrou × saiu": médias da temporada nas categorias da liga, somando quem entrou e quem saiu
   // (FG% e FT% pela soma de acertos e tentativas), e o saldo colorido (em TO, menos é melhor)
   const cats=m.catIds.filter(id=>CAT[id]);
