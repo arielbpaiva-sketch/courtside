@@ -523,6 +523,8 @@ svg.spark{vertical-align:middle;margin-left:6px}
 body.vhome #days{display:none}
 .tab{padding:7px 12px;border-radius:5px;font-size:14px;font-weight:600;color:var(--mut)}
 .tab.on{color:var(--bg);background:var(--tx)}
+/* computador: as abas esticam e ocupam a barra de cima toda (do logo até os dias/relógio); celular e tablet seguem com a barra de baixo */
+@media (min-width:1200px){.tabs2{flex:1 1 auto}.tabs2 .tab{flex:1 1 0;text-align:center;white-space:nowrap}.top>.sp{display:none}}
 /* Home (tela grande): placar em cima; notícias (larga) | seus jogadores | movimentações; confrontos e classificação embaixo */
 .home{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.85fr) minmax(0,.85fr);grid-template-rows:auto minmax(0,1fr) auto;gap:10px;height:100%}
 .h-hero{grid-column:1/-1;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:26px;padding:16px 22px}
@@ -2506,10 +2508,11 @@ const S={cfg:null,sp:null,spToday:null,mid:null,model:null,prev:null,feed:[],gam
   flips:{},unseen:0,pushAt:null,baseDate:null,sched:{},schedBusy:{},avg:{},fa:[],extraAt:0,panel:null,lineupKey:''};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// números com vírgula decimal (pt-BR): dc troca o ponto, f1 = 1 casa, f3 = porcentagem de arremesso (,482)
+// números com vírgula decimal (pt-BR): dc troca o ponto, f1 = 1 casa, f3 = porcentagem de arremesso em número cheio (0.482 → 48,2).
+// Só a escrita: as contas continuam em fração (0 a 1). Diferença também: 0.012 → 1,2.
 const dc=s=>String(s).replace('.',',');
 const f1=n=>dc((Math.round((+n||0)*10)/10).toFixed(1));
-const f3=v=>dc((+v).toFixed(3).replace(/^(-?)0\./,'$1.'));
+const f3=v=>{const x=Math.round((+v||0)*1000)/10;return dc((Object.is(x,-0)?0:x).toFixed(1))};
 const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-.284496736)*t+.254829592)*t*Math.exp(-x*x);return x>=0?y:-y};
 const cdf=z=>.5*(1+erf(z/Math.SQRT2));
 
