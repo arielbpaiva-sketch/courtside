@@ -3696,8 +3696,10 @@ function goodDrops(){
 /* ---- quando a waiver processa: os pedidos rodam na madrugada seguinte, por volta das 08:00 UTC (≈5h de Brasília, 3h em NY),
    em qualquer dia. O "domingo às 8h" da configuração não limita: as execuções de status.waiverProcessStatus e as transações
    WAIVER (sp 1 a 47) caem em dias variados, sempre perto das 08:00 UTC (conferido com o Pacote 2 em 5/12/2026).
-   Jogador solto há menos de waiverHours (24 h) ainda está no prazo: fica pra primeira madrugada depois dele (não testado) */
+   Jogador solto há menos de waiverHours (24 h) ainda está no prazo: fica pra primeira madrugada depois dele.
+   Quando a ESPN manda a data de processamento do jogador (waiverProcessDate, a mesma do Mercado), vale ela; a conta é só reserva */
 function waiverAt(pid){
+  const wpd=S.faMap?.[pid]?.wpd||S.txP?.[pid]?.wpd||S.avg?.[pid]?.wpd;if(wpd>Date.now())return wpd;
   const hrs=+S.model?.acq?.waiverHours||24;let drop=0;
   for(const t of S.tx||[])if(t.date>drop&&(t.items||[]).some(i=>i.pid===pid&&i.type==='DROP'))drop=t.date;
   const from=Math.max(Date.now(),drop?drop+hrs*3600e3:0),d=new Date(from);d.setUTCHours(8,0,0,0);
