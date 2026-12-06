@@ -2456,7 +2456,10 @@ async function loadSched(m){
 // sem lesionados (OUT/IR), no máximo um time titular por dia
 const WD=['dom','seg','ter','qua','qui','sex','sáb'];
 function dayLabel(sp){if(sp===S.spToday)return 'hoje';const ds=dateForSp(sp);if(!ds)return 'D'+sp;const d=new Date(`${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6)}T12:00:00Z`);return WD[d.getUTCDay()]}
-const avgOf=p=>S.avg[p.id]?.avg||S.faMap?.[p.id]?.avg||null;
+// PLAN_AVG: enquanto o Planejamento faz as contas (escalação automática, chance da semana, produção), a média é a do Planejamento
+let PLAN_AVG=false;
+const avgOf=p=>(PLAN_AVG&&planAvgOf(p))||S.avg[p.id]?.avg||S.faMap?.[p.id]?.avg||null;
+function withPlanAvg(fn){const o=PLAN_AVG;PLAN_AVG=true;try{return fn()}finally{PLAN_AVG=o}}
 // média do Planejamento (médias dos jogadores e produção esperada): últimos 15 dias; sem jogo neles, últimos 30;
 // sem jogo neles, a temporada; sem jogo na temporada, a projeção da ESPN pra temporada
 const PLAN_SRC={l15:'últimos 15 dias',l30:'últimos 30 dias',temporada:'temporada',projeção:'projeção da temporada'};
@@ -3060,7 +3063,8 @@ function simSides(m,s,o){
 const mySides=m=>{const s=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;return s?{s,o:s===m.home?m.away:m.home}:null};
 // projeção da semana com o plano e as simulações de agora
 // (nx = próxima semana: mesma conta da prévia, com o elenco de hoje e o seu plano da semana que vem)
-function planPj(nx){const m=S.model;if(!m)return null;
+function planPj(nx){return withPlanAvg(()=>planPj_(nx))}
+function planPj_(nx){const m=S.model;if(!m)return null;
   if(nx){const opp=m.teams[m.next?.[m.my]],me=m.teams[m.my];if(!opp||!me||!Object.keys(S.avg).length)return null;const sets=m.nextDays.map(d=>S.sched[dateForSp(d)]);if(sets.some(z=>!z))return null;
     const y=simRoster(m,me,opp),a=rosterWeek(y.me,sets,S.planN,m.nextDays);return {...catProbs(a,rosterWeek(y.opp,sets,null,m.nextDays),m),a}}
   const x=mySides(m);if(!x||m.sp!==m.spToday)return null;const y=simSides(m,x.s,x.o);return projectionFor(y.s,y.o,m)}
@@ -3075,7 +3079,8 @@ function planChange(fn,label,nx){
   toast(label,d>0?'good':d<0?'bad':'',`chance ${pc(a.pWeek)}% → ${pc(b.pWeek)}% · placar ${b.wa}×${b.wb}${parts.length?' · '+parts.join(' · '):''}`,undo);
 }
 // esta semana: dias que faltam (remainingDays, com o seu planejamento e as simulações) e os que já foram
-function planCur(m){
+function planCur(m){return withPlanAvg(()=>planCur_(m))}
+function planCur_(m){
   const x=mySides(m);
   if(!x)return {msg:'Abra o seu confronto (no Ao vivo) pra ver a escalação desta semana.'};
   if(m.sp!==m.spToday)return {msg:'Volte pro dia de hoje pra planejar os dias que faltam.'};
@@ -3110,7 +3115,8 @@ function planCur(m){
   return {cards,pj:projectionFor(s,o,m),left,manual,auto};
 }
 // próxima semana: escalação sugerida com o elenco de hoje, contra o próximo adversário
-function planNext(m){
+function planNext(m){return withPlanAvg(()=>planNext_(m))}
+function planNext_(m){
   const opp=m.teams[m.next?.[m.my]],me=m.teams[m.my];
   if(!opp)return {msg:'A ESPN ainda não mostra o adversário da próxima semana.'};
   const dates=m.nextDays.map(dateForSp);
@@ -3153,8 +3159,8 @@ function planViewHTML(m){
   const dTxt=r.auto&&dA?`<em class="pld ${dA>0?'up':dA<0?'dn':''}" title="Diferença pro plano automático (sem as suas mudanças): ${pc(r.auto.pWeek)}">${dA>0?'+':dA<0?'−':'±'}${Math.abs(dA)}</em>`:'';
   if(!r.msg&&wk==='cur')sum=`${r.pj?`<span class="plnw">projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span> · <span class="plnw">chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span> · `:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span>${r.manual?' <button class="pill btn" id="planReset" data-wk="cur" title="Desfaz as mudanças e as trocas que você simulou">Voltar pro automático</button>':''} <button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no seu elenco: a escalação, a produção e a chance se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}`;
   if(!r.msg&&wk==='next')sum=`contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b> · <span class="plnw">jogos <b>${r.a.games}</b> × ${r.b.games}</span>${r.pj?` · <span class="plnw">prévia <b>${r.pj.wa} × ${r.pj.wb}</b> · chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span>`:''}${r.manual?' <button class="pill btn" id="planReset" data-wk="next" title="Desfaz as mudanças que você fez na semana que vem">Voltar pro automático</button>':''} <button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no elenco da semana que vem: a escalação, a produção e a prévia se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}`;
-  const tip=wk==='cur'?'Quem joga em cada dia, pelas posições e pela média da temporada. Vazia = ninguém com jogo. Embaixo de cada dia, o banco (quem tem jogo dá pra arrastar pra uma vaga, ou tocar no +) e a produção esperada: a soma das médias de quem está escalado (últimos 15 dias; quem não jogou neles, últimos 30, depois temporada, depois projeção), verde onde você produz mais que o adversário no mesmo dia. Ao arrastar, a vaga mostra como a chance da semana fica. Verde hoje = mude na ESPN (o ↗ de cada dia abre aquele dia lá). Simular troca testa um livre ou uma troca. Tudo fica salvo neste navegador até o fim da semana; nada muda na ESPN.'
-    :'Escalação sugerida da semana que vem com o elenco de hoje (sem OUT/IR), pela média da temporada × jogos de cada time. Ajuda a decidir a waiver de domingo. Dá pra arrastar do banco pra uma vaga (ou usar o + e o −) e simular um livre ou uma troca (Simular troca), vendo como fica a prévia; fica salvo e vira o plano quando a semana começar. Embaixo de cada nome, as 3 categorias em que o jogador mais se destaca na liga, pela média dos últimos 15 dias (sem jogo neles: 30 dias, temporada ou projeção; com o mouse em cima aparece qual; número mais apagado = não é dos últimos 15 dias). A produção esperada de cada dia usa essas mesmas médias.';
+  const tip=wk==='cur'?'Quem joga em cada dia, pelas posições e pela média dos últimos 15 dias (sem jogo neles: 30 dias, temporada ou projeção). A chance da semana aqui usa essas médias, então pode ser diferente da prévia da Home. Vazia = ninguém com jogo. Embaixo de cada dia, o banco (quem tem jogo dá pra arrastar pra uma vaga, ou tocar no +) e a produção esperada: a soma das médias de quem está escalado (últimos 15 dias; quem não jogou neles, últimos 30, depois temporada, depois projeção), verde onde você produz mais que o adversário no mesmo dia. Ao arrastar, a vaga mostra como a chance da semana fica. Verde hoje = mude na ESPN (o ↗ de cada dia abre aquele dia lá). Simular troca testa um livre ou uma troca. Tudo fica salvo neste navegador até o fim da semana; nada muda na ESPN.'
+    :'Escalação sugerida da semana que vem com o elenco de hoje (sem OUT/IR), pela média dos últimos 15 dias (ou 30 dias, temporada, projeção) × jogos de cada time. Ajuda a decidir a waiver de domingo. Dá pra arrastar do banco pra uma vaga (ou usar o + e o −) e simular um livre ou uma troca (Simular troca), vendo como fica a prévia; fica salvo e vira o plano quando a semana começar. Embaixo de cada nome, as 3 categorias em que o jogador mais se destaca na liga, pela média dos últimos 15 dias (sem jogo neles: 30 dias, temporada ou projeção; com o mouse em cima aparece qual; número mais apagado = não é dos últimos 15 dias). A produção esperada de cada dia usa essas mesmas médias.';
   const title=`Escalação de cada dia ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
   // celular: os cartões rolam de lado e o app redesenha a cada atualização; guarda a rolagem (na mesma semana) pra devolver no bindPanel
   if(S.view==='plano'){const old=document.querySelector('#app .dcards');S.dcX=old&&old.dataset.wk===wk?old.scrollLeft:0}
