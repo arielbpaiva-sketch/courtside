@@ -567,6 +567,9 @@ body.vhome #days{display:none}
 .ha b{display:block;font-size:16px}.ha small{display:block;color:var(--mut);font-size:14px;margin-top:2px}
 .ha.bad{border-left-color:var(--bad)}.ha.bad i{color:var(--bad)}
 .ha.good{border-left-color:var(--good)}
+/* selo do limite de movimentações (título do Mercado) */
+.acqb{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid var(--good);color:var(--good);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
+.acqb.zero{border-color:var(--line);color:var(--dim)}
 .hp{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair)}
 .hp.dim{opacity:.45}.hp.live .hph{box-shadow:0 0 0 1.5px var(--bad)}
 .hph{width:52px;height:38px;border-radius:4px;background:var(--inset);overflow:hidden;position:relative}
@@ -1168,6 +1171,17 @@ tr.pltop .plt b{opacity:.75}tr.plbot .plt b{opacity:.7}
 html[data-theme="dark"] .awmv-i small{color:#fbbf24}
 @media(max-width:820px){.awtro{width:72px;height:72px}.awtro .ico{width:34px;height:34px}.awg{grid-template-columns:minmax(0,1fr)}}
 .plp{font-family:var(--num);font-weight:700;color:var(--tx)}.plp.hi{color:var(--good)}.plp.lo{color:var(--bad)}
+/* calendário dos playoffs (Planejamento › Playoffs) */
+.pocal td .tl{width:22px;height:22px;vertical-align:middle}.pocal td.tn2{cursor:pointer}.pocal tr.pco td{opacity:.6}
+.pocal th.srt{cursor:pointer}.pocal td.num,.pocal th:nth-child(n+3){text-align:right;width:46px;letter-spacing:0}
+.pocal th:first-child,.pocal td:first-child{width:22px;padding-right:2px}.pocal td.tn2,.pocal th:nth-child(2){width:100%}.pocal td.tn2 em{margin-left:5px}
+@media (max-width:820px){.pocal td.num,.pocal th:nth-child(n+3){width:40px;padding-left:2px}.pocal th:last-child,.pocal td:last-child{padding-right:12px}}
+.pcf{display:flex;flex-wrap:wrap;gap:6px 18px;padding:10px 12px 4px;font-size:13px;color:var(--dim)}
+.pcf>span{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.pct{display:inline-flex;align-items:center;gap:2px}
+.pct .tl{width:20px;height:20px}.pct b{font-family:var(--num);color:var(--tx);font-weight:700}
+.pcw{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:0 14px;align-items:start}.pcw .pcf{display:none}
+.pcnba{border-left:1px solid var(--hair)}.pcnba td.tn2{cursor:default}
+@media (max-width:820px){.pcw{display:block}.pcw .pcf{display:flex}.pcnba{display:none}}
 /* títulos de coluna que ordenam a tabela (Planejamento) */
 th.srt{cursor:pointer;user-select:none;white-space:nowrap}th.srt:hover,th.srt.on{color:var(--tx)}
 th.srt i{font-style:normal;margin-left:2px;font-size:11px}th.srt i:empty{display:none}
@@ -3125,6 +3139,7 @@ const shortName=n=>{const w=String(n||'').split(' ');return w.length>1?w.slice(1
 const tipI=t=>`<i class="pli" title="${esc(t)}">${ic('info')}</i>`;
 // semana mostrada: a escolhida no botão; sem escolha, a próxima quando faltam 2 dias ou menos
 function planWeek(m){
+  if(S.planWk==='po'&&m.po?.rounds?.length)return 'po';
   if(S.planWk==='next'&&m.next?.[m.my])return 'next';if(S.planWk==='cur')return 'cur';
   return m.days.filter(d=>d>=m.spToday).length<=2&&m.next?.[m.my]?'next':'cur';
 }
@@ -3309,9 +3324,69 @@ function catProbs(a,b,m){
   const c=simCompare(simRun(a.tid,{},a.ent,SIM_N),simRun(b.tid,{},b.ent,SIM_N),m.catIds,SIM_N);
   return {prob:c.prob,wa,wb,pWeek:c.pWeek,pTie:c.pTie};
 }
-function planViewHTML(m){
-  const wk=planWeek(m);const r=wk==='next'?planNext(m):planCur(m);const pc=x=>Math.round(x*100)+'%';
-  const tog=`<span class="plw"><button data-w="cur" class="${wk==='cur'?'on':''}">Esta semana</button>${m.next?.[m.my]?`<button data-w="next" class="${wk==='next'?'on':''}">Próxima</button>`:''}</span>`;
+/* ---- calendário dos playoffs: quantos jogos cada jogador tem em cada rodada (os confrontos dos playoffs valem 2 semanas) ----
+   Rodadas: m.po.rounds (normalize). Jogos: tabela da ESPN Fantasy da temporada toda (S.proG, guardada no loadSpAnchor) */
+const PO_TIP='Quantos jogos cada jogador tem em cada rodada dos playoffs (cada confronto vale 2 semanas), pela tabela de jogos da ESPN Fantasy. Verde = acima da média dos times da NBA na rodada; vermelho = abaixo. Outros times: os 30 melhores jogadores dos outros elencos pela média da temporada nas categorias da liga, bons alvos de troca. #n = posição do jogador entre todos os elencos da liga, pela mesma conta. Clique no título de uma coluna pra ordenar.';
+// botões Esta semana / Próxima / Playoffs no título do Planejamento
+const planTogHTML=(m,wk)=>`<span class="plw"><button data-w="cur" class="${wk==='cur'?'on':''}">Esta semana</button>${m.next?.[m.my]?`<button data-w="next" class="${wk==='next'?'on':''}">Próxima</button>`:''}${m.po?.rounds?.length?`<button data-w="po" class="${wk==='po'?'on':''}">Playoffs</button>`:''}</span>`;
+// título no modo Playoffs (o resumo das rodadas vem do último poCalHTML, que roda logo antes dentro do planViewHTML)
+const poHeadHTML=m=>`Calendário dos playoffs ${tipI(PO_TIP)} ${planTogHTML(m,'po')}${S.proG&&S.poSum?`<span class="plsm">${S.poSum}</span>`:''}`;
+const poGames=(pro,r)=>{const s=S.proG?.[pro];if(!s)return 0;let n=0;for(let d=r.a;d<=r.b;d++)if(s.has(d))n++;return n};
+// nível de cada jogador dos elencos da liga: soma dos desvios (z) da média da temporada em cada categoria da liga
+// (FG% e FT% pelo impacto, acertos acima da média da liga × volume, como nos destaques; em TO, menos é melhor). Serve pra ordenar alvos de troca
+function poValues(m){
+  const ps=Object.values(m.teams).flatMap(t=>(t.roster||[]).map(p=>({p,t:t.id}))).filter(x=>avgOf(x.p));
+  const ck=m.catIds.join(',')+'|'+ps.map(x=>x.p.id).join(',');
+  if(S.poVal&&S.poVal.a===S.avg&&S.poVal.f===S.faMap&&S.poVal.k===ck)return S.poVal.r;
+  const A=ps.map(x=>avgOf(x.p)),r={};
+  if(A.length>=10){
+    const lg=(mk,at)=>A.reduce((s,a)=>s+(+a[mk]||0),0)/Math.max(1,A.reduce((s,a)=>s+(+a[at]||0),0)),lgF=lg(13,14),lgT=lg(15,16);
+    const fn={19:a=>(+a[13]||0)-lgF*(+a[14]||0),20:a=>(+a[15]||0)-lgT*(+a[16]||0),11:a=>-(+a[11]||0)};
+    const z=A.map(()=>0);
+    for(const id of m.catIds){const g=fn[id]||(a=>+a[id]||0);const xs=A.map(g);const mu=xs.reduce((s,v)=>s+v,0)/xs.length;
+      const sd=Math.sqrt(xs.reduce((s,v)=>s+(v-mu)**2,0)/xs.length)||1;xs.forEach((v,i)=>z[i]+=(v-mu)/sd)}
+    ps.map((x,i)=>i).sort((a,b)=>z[b]-z[a]).forEach((i,k)=>r[ps[i].p.id]={z:z[i],rk:k+1});
+  }
+  S.poVal={a:S.avg,f:S.faMap,k:ck,r};return r;
+}
+function poCalHTML(m){
+  const R=m.po?.rounds||[];
+  if(!R.length)return {msg:'A ESPN não mostra as semanas dos playoffs desta liga.'};
+  if(!S.proG)return {msg:'Carregando a tabela de jogos da NBA…',load:1};
+  const nm=R.map((r,i)=>i===R.length-1?'Final':i===R.length-2?'Semi':'R'+(i+1));
+  const rng=r=>{const a=spDate(r.a),b=spDate(r.b);if(!a||!b)return '';const [,ma,da]=a.split('-'),[,mb,db]=b.split('-');return ma===mb?`${+da}–${+db}/${+mb}`:`${+da}/${+ma}–${+db}/${+mb}`};
+  const pros=Object.keys(S.proG),gOf=p=>R.map(r=>poGames(p,r));
+  const avg=R.map(r=>pros.reduce((s,p)=>s+poGames(p,r),0)/Math.max(1,pros.length)),avgT=avg.reduce((s,v)=>s+v,0);
+  const val=poValues(m),side=S.poSide==='opp'?'opp':'me';
+  let list=side==='me'?(m.teams[m.my]?.roster||[]).map(p=>({p,tid:m.my}))
+    :Object.values(m.teams).filter(t=>t.id!==m.my).flatMap(t=>(t.roster||[]).map(p=>({p,tid:t.id}))).filter(x=>val[x.p.id]).sort((a,b)=>val[a.p.id].rk-val[b.p.id].rk).slice(0,30);
+  list=list.map(x=>{const g=gOf(x.p.pro);return {...x,g,t:g.reduce((s,v)=>s+v,0),rk:val[x.p.id]?.rk??1e9}});
+  const s=sortOf('po'),k=s.k,d=s.d;
+  const key=x=>k==='nm'?null:k==='rk'?-x.rk:k==='t'?x.t:/^r\d$/.test(k)?x.g[+k.slice(1)]??0:x.t;
+  list.sort((a,b)=>k==='nm'?d*a.p.name.localeCompare(b.p.name):d*(key(b)-key(a))||a.rk-b.rk);
+  const cls=(v,mu,w)=>v>=mu+w?'hi':v<=mu-w?'lo':'';
+  const rows=list.map(x=>{const t=m.teams[x.tid],out=isOutP(x.p);
+    return `<tr class="${out?'pco':''}"><td>${proLogo(x.p.pro)}</td><td class="tn2" data-pid="${x.p.id}" title="${esc(x.p.name)}${x.rk<1e9?` · ${x.rk}º entre os jogadores da liga`:''}">${esc(x.p.name)}${out?`<em>${x.p.inj==='INJURY_RESERVE'?'IR':'OUT'}</em>`:''}<small>${side==='opp'&&t?esc(t.abbrev||t.name)+' · ':''}${x.rk<1e9?'#'+x.rk:''}</small></td>`+
+      x.g.map((g,i)=>`<td class="num"><span class="plp ${cls(g,avg[i],1)}">${g}</span></td>`).join('')+`<td class="num"><span class="plp ${cls(x.t,avgT,1.5)}">${x.t}</span></td></tr>`}).join('');
+  const table=list.length?`<table class="stt pocal"><tr><th></th>${sortTh('po','nm','Jogador')}${R.map((r,i)=>sortTh('po','r'+i,nm[i])).join('')}${sortTh('po','t','Total')}</tr>${rows}</table>`
+    :'<div class="empty-feed">Aparece quando as médias da temporada chegarem (aperte ↻).</div>';
+  // times da NBA com mais e menos jogos somando as rodadas (alvo pra waiver também)
+  const byT=pros.map(p=>[p,gOf(p).reduce((s,v)=>s+v,0)]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const tl=a=>a.map(([p,n])=>`<span class="pct" title="${esc(p)}: ${n} jogos">${proLogo(p)}<b>${n}</b></span>`).join('');
+  const foot=byT.length>=10?`<div class="pcf"><span>Mais jogos ${tl(byT.slice(0,5))}</span><span>Menos ${tl(byT.slice(-5).reverse())}</span></div>`:'';
+  // tela grande: ao lado da tabela, os 30 times da NBA por jogos nas rodadas (no celular fica só o resumo acima)
+  const nba=`<table class="stt pocal pcnba"><tr><th></th><th>Time NBA</th>${nm.map(n=>`<th>${n}</th>`).join('')}<th>Total</th></tr>${byT.map(([p,n])=>{const g=gOf(p);
+    return `<tr><td>${proLogo(p)}</td><td class="tn2">${esc(p)}</td>${g.map((v,i)=>`<td class="num"><span class="plp ${cls(v,avg[i],1)}">${v}</span></td>`).join('')}<td class="num"><span class="plp ${cls(n,avgT,1.5)}">${n}</span></td></tr>`}).join('')}</table>`;
+  const seg=`<span class="plw"><button data-pos="me" class="${side==='me'?'on':''}">Seu time</button><button data-pos="opp" class="${side==='opp'?'on':''}">Outros times</button></span>`;
+  const sum=`${seg}${R.map((r,i)=>`<span class="plnw">${nm[i]} <b>${rng(r)}</b></span>`).join(' · ')}`;
+  S.poSum=sum;
+  return {sum,body:`<div class="pcw"><div>${table}${foot}</div>${byT.length>=10?nba:''}</div>`};
+}
+// no modo Playoffs o título é o do calendário (o resto da página é o mesmo)
+function planViewHTML(m){const pl=planViewBase(m);if(planWeek(m)==='po')pl.title=poHeadHTML(m);return pl}
+function planViewBase(m){
+  const wk=planWeek(m);const r=wk==='next'?planNext(m):wk==='po'?poCalHTML(m):planCur(m);const pc=x=>Math.round(x*100)+'%';
+  const tog=planTogHTML(m,wk);
   let sum='';
   // diferença pro plano automático (o que você mexeu ganha ou perde de chance)
   const dA=r.pj&&r.auto?Math.round(r.pj.pWeek*100)-Math.round(r.auto.pWeek*100):0;
@@ -3325,8 +3400,8 @@ function planViewHTML(m){
   if(S.view==='plano'){const old=document.querySelector('#app .dcards');S.dcX=old&&old.dataset.wk===wk?old.scrollLeft:0}
   const st=r.msg?null:plStars(m);
   // celular: fileira com os dias em cima dos cartões (toca pra ir no dia; o dia à vista fica marcado). Os dias que já foram não aparecem
-  const nav=r.msg?'':`<div class="dcnav">${r.cards.map((c,i)=>c.past?'':`<button type="button" class="day" data-dci="${i}" title="Ver ${c.label} ${c.date}">${c.label}<small>${c.rows.filter(x=>x.p).length}/${c.rows.length}</small></button>`).join('')}</div>`;
-  const body=r.msg?`<div class="empty-feed ${r.load?'load':''}">${r.msg}</div>`:simPanelHTML(m,wk==='next')+nav+`<div class="dcards" data-wk="${wk}" style="--ns:${r.cards.find(c=>!c.past)?.rows.length||8};--nf:${(r.cards.filter(c=>!c.past).length+.4*r.cards.filter(c=>c.past).length).toFixed(1)};--gp:${(r.cards.length-1)*12}px;--nd:${Math.min(7,r.cards.length)};--dcc:${r.cards.map(c=>c.past?'minmax(70px,.4fr)':'minmax(0,1fr)').join(' ')}">${r.cards.map(c=>dayCardHTML(c,st)).join('')}</div>`;
+  const nav=r.msg||wk==='po'?'':`<div class="dcnav">${r.cards.map((c,i)=>c.past?'':`<button type="button" class="day" data-dci="${i}" title="Ver ${c.label} ${c.date}">${c.label}<small>${c.rows.filter(x=>x.p).length}/${c.rows.length}</small></button>`).join('')}</div>`;
+  const body=r.msg?`<div class="empty-feed ${r.load?'load':''}">${r.msg}</div>`:wk==='po'?r.body:simPanelHTML(m,wk==='next')+nav+`<div class="dcards" data-wk="${wk}" style="--ns:${r.cards.find(c=>!c.past)?.rows.length||8};--nf:${(r.cards.filter(c=>!c.past).length+.4*r.cards.filter(c=>c.past).length).toFixed(1)};--gp:${(r.cards.length-1)*12}px;--nd:${Math.min(7,r.cards.length)};--dcc:${r.cards.map(c=>c.past?'minmax(70px,.4fr)':'minmax(0,1fr)').join(' ')}">${r.cards.map(c=>dayCardHTML(c,st)).join('')}</div>`;
   // seu time por categoria: posição na liga (mesma conta do ranking: média dos totais semanais) + chance na semana mostrada
   let cats='';const lw=leagueWeekly(m);
   if(!lw.weeks||!lw.rk[m.my]||!m.catIds.every(id=>lw.rk[m.my][id]))cats='<div class="empty-feed">Aparece depois que a primeira semana terminar.</div>';
@@ -3462,6 +3537,7 @@ function bindPanel(root){
     planChange(()=>{S[SK]=(S[SK]||[]).concat({src,add:+id,tm:+tm||0,drop,from,nm});S.simSel={};saveSim()},`Simulado: entra ${shortName(nm)}, sai ${shortName(dn)}${snx?' (semana que vem)':''}`,snx)};
   f.querySelectorAll('[data-simx]').forEach(b=>b.onclick=()=>{const i=+b.dataset.simx;planChange(()=>{S[SK]=(S[SK]||[]).filter((z,k)=>k!==i);saveSim()},'Simulação desfeita',snx)});
   f.querySelectorAll('.plw button[data-w]').forEach(b=>b.onclick=()=>{S.planWk=b.dataset.w;repaint()});
+  f.querySelectorAll('.plw button[data-pos]').forEach(b=>b.onclick=()=>{S.poSide=b.dataset.pos;repaint()});
   // Análise: o título de alguns cartões é um seletor (Sua temporada / Adversário, Esta semana / Seu time por categoria)
   f.querySelectorAll('.atg button').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.av.split(':');S[k]=v;memSet('fc-'+k,v);repaint()});
   // celular: os cartões dos dias rolam de lado; o app redesenha a cada atualização, então guarda onde a rolagem estava
@@ -3511,11 +3587,27 @@ function loadScript(src){return new Promise((ok,bad)=>{if(document.querySelector
 
 /* ---- limite de contratações ---- */
 const WDF={SUNDAY:'domingo',MONDAY:'segunda',TUESDAY:'terça',WEDNESDAY:'quarta',THURSDAY:'quinta',FRIDAY:'sexta',SATURDAY:'sábado'};
+// limite de movimentações: texto curto (selo do Mercado) e aviso da Home, com a melhor contratação do dia quando ela vale a pena
+function acqTxt(q){if(!q||q.left==null)return '';const per=q.perDay?'hoje':'nesta semana';
+  return q.left>0?`resta${q.left>1?'m':''} ${q.left} movimentaç${q.left>1?'ões':'ão'} ${per}`:`nenhuma movimentação ${per}`}
+function acqUrg(m,today,bs){
+  const q=today?acqInfo(m):null;if(!q||q.left==null||!m.days.some(d=>d>=m.spToday))return null;
+  const t=acqTxt(q),T=t[0].toUpperCase()+t.slice(1);
+  if(!q.left)return {c:'',i:ic('userPlus'),t:T,s:`o limite da liga (${q.lim}${q.perDay?' por dia':' por semana'}) já foi usado · a próxima libera ${q.perDay?'amanhã':'na semana que vem'}`};
+  const r=bs?.top?.[0],g=r?Math.round((r.pj.pWeek-bs.base.pWeek)*100):0;
+  if(g>=2)return {c:'good',i:ic('userPlus'),t:T,s:`melhor uso: ${r.ad.name} no lugar de ${r.dr.name} · chance ${Math.round(bs.base.pWeek*100)}% → ${Math.round(r.pj.pWeek*100)}%`,btn:espnBtn('add',r.ad.name)};
+  return {c:'',i:ic('userPlus'),t:T,s:q.perDay?'não acumula: a de hoje se perde se não for usada · nenhum livre sobe sua chance agora':'nenhum livre sobe sua chance agora'};
+}
 function acqInfo(m){
   const me=m.teams[m.my];if(!me)return null;const a=m.acq||{};
   const etDay=ms=>{if(!ms)return '';const d=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
   const today=(me.roster||[]).filter(p=>p.acqType&&!/DRAFT|TRADE/i.test(p.acqType)&&S.baseDate&&etDay(p.acqDate)===S.baseDate).length;
-  return {today,lim:a.matchupAcquisitionLimit,perDay:!!a.matchupLimitPerScoringPeriod,week:me.tx?.matchupAcquisitionTotals?.[m.curMp]||0,season:me.tx?.acquisitions||0,seasonLim:a.acquisitionLimit,
+  // contratações de hoje pelas movimentações da liga: pega também quem entrou e já saiu no mesmo dia (o elenco não mostra)
+  const txToday=(S.tx||[]).filter(t=>t.sp===m.spToday&&(t.items||[]).some(i=>i.type==='ADD'&&i.to===m.my)).length;
+  // quanto do limite sobra (nesta liga: 1 por dia, não acumula); null = liga sem limite
+  const lim=+a.matchupAcquisitionLimit||0,perDay=!!a.matchupLimitPerScoringPeriod,wk=me.tx?.matchupAcquisitionTotals?.[m.curMp]||0;
+  const used=perDay?Math.max(today,txToday):wk,left=lim>0?Math.max(0,lim-used):null;
+  return {today,used,left,lim:a.matchupAcquisitionLimit,perDay:!!a.matchupLimitPerScoringPeriod,week:me.tx?.matchupAcquisitionTotals?.[m.curMp]||0,season:me.tx?.acquisitions||0,seasonLim:a.acquisitionLimit,
     waiver:(a.waiverProcessDays||[]).map(d=>WDF[d]||d).join(', '),hour:a.waiverProcessHour};
 }
 /* ===== motor único dos livres: a Home e o Mercado usam a mesma conta =====
@@ -3687,7 +3779,7 @@ function anaOppHTML(m,po){
 }
 // ordenação das tabelas do Planejamento (fica só nesta aba aberta): k = coluna, d = 1 na ordem natural (melhor primeiro), -1 invertida
 S.sortT=(()=>{try{return JSON.parse(localStorage.getItem('fc-sort')||'{}')||{}}catch(e){return {}}})();
-const SORT_DEF={rk:'avg',cat:'rk',wk:'avg'};
+const SORT_DEF={rk:'avg',cat:'rk',wk:'avg',po:'t'};
 const sortOf=t=>S.sortT[t]||{k:SORT_DEF[t],d:1};
 function sortTh(t,k,label,attrs){const s=sortOf(t),on=s.k===k;
   return `<th data-st="${t}" data-sk="${k}" class="srt ${on?'on':''}"${attrs||''} title="Ordenar por ${esc(label)}">${label}<i>${on?(s.d>0?'▾':'▴'):''}</i></th>`}
@@ -3878,7 +3970,7 @@ function fmtCat(id,a){const v=catVal(id,a);if(v==null)return '–';return id===1
 function avgGames(gs){if(!gs||!gs.length)return null;const v={};for(const k of [0,1,2,3,6,11,13,14,15,16,17,40])v[k]=gs.reduce((s,g)=>s+(+g.st[k]||0),0)/gs.length;return v}
 function pHead(P,m){
   const gl=glPro(P.pro,m);
-  const own=P.team?`<span class="tlink" data-tid="${P.team.id}">${lgHTML(P.team,20)} ${esc(P.team.name)}</span>${P.team.id===m?.my?' (seu time)':''}${P.slotId===13?' · IR':''}`:P.status==='WAIVERS'?'na waiver':'livre';
+  const own=P.team?`<span class="tlink" data-tid="${P.team.id}">${lgHTML(P.team,20)} ${esc(P.team.name)}</span>${P.team.id===m?.my?' (seu time)':''}${P.slotId===13?' · IR':''}`:P.status==='WAIVERS'?'na waiver · '+waiverTxt(P.id):'livre';
   const act=!P.team?espnBtn('add',P.name,P.status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN'):P.team.id===m?.my?espnBtn('lineup',null,'Meu time na ESPN'):espnBtn('team',P.team.id,'Propor troca na ESPN');
   return `<div class="pch">${headshot(P.id,'ph')}<div class="pi"><h2>${esc(P.name)}</h2>
     <div class="pm">${proLogo(P.pro,'fa-tl')}${esc(P.pro)}${P.pos?' · '+esc(P.pos):''} ${P.inj&&P.inj!=='ACTIVE'&&P.inj!=='NORMAL'?`<span class="chip ${isOutP(P)?'inj':'dtd'}">${esc(injLab(P.inj))}</span>`:''} ${trendChip(P.id)}</div>
@@ -3893,7 +3985,7 @@ const PC_PER=[['Temporada',k=>k?.avg,k=>k?.gp],['15 dias',k=>k?.l15?.avg,k=>k?.l
 function pHeadC(P,m){
   const gl=glPro(P.pro,m),my=P.team&&P.team.id===m?.my;
   const own=P.team?`<span class="tlink" data-tid="${P.team.id}">${lgHTML(P.team,18)} ${esc(P.team.name)}</span>${my?'<span class="pcme">seu time</span>':''}${P.slotId===13?'<span class="pcme">IR</span>':''}`
-    :`<span>${P.status==='WAIVERS'?'Na waiver':'Livre'}${P.own!=null?` · ${(+P.own).toFixed(0)}% escalado na ESPN`:''}</span>`;
+    :`<span>${P.status==='WAIVERS'?'Na waiver · '+waiverTxt(P.id):'Livre'}${P.own!=null?` · ${(+P.own).toFixed(0)}% escalado na ESPN`:''}</span>`;
   const act=!P.team?espnBtn('add',P.name,P.status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN'):my?espnBtn('lineup',null,'Meu time na ESPN'):espnBtn('team',P.team.id,'Propor troca');
   const inj=P.inj&&P.inj!=='ACTIVE'&&P.inj!=='NORMAL'?`<span class="chip ${isOutP(P)?'inj':'dtd'}">${esc(injLab(P.inj))}</span>`:'';
   // faixa do alto na cor de quem tem o jogador: o seu time, outro time ou verde (livre)
@@ -4006,10 +4098,31 @@ function goodDrops(){
       if(!k||!['FREEAGENT','WAIVERS'].includes(k.status)||(+k.own||0)<50)continue;seen.add(i.pid);out.push({pid:i.pid,k,team:S.model?.teams[i.from],date:t.date})}}
   return out;
 }
+/* ---- quando a waiver processa: os pedidos rodam na madrugada seguinte, por volta das 08:00 UTC (≈5h de Brasília, 3h em NY),
+   em qualquer dia. O "domingo às 8h" da configuração não limita: as execuções de status.waiverProcessStatus e as transações
+   WAIVER (sp 1 a 47) caem em dias variados, sempre perto das 08:00 UTC (conferido com o Pacote 2 em 5/12/2026).
+   Jogador solto há menos de waiverHours (24 h) ainda está no prazo: fica pra primeira madrugada depois dele.
+   Quando a ESPN manda a data de processamento do jogador (waiverProcessDate, a mesma do Mercado), vale ela; a conta é só reserva */
+function waiverAt(pid){
+  const wpd=S.faMap?.[pid]?.wpd||S.txP?.[pid]?.wpd||S.avg?.[pid]?.wpd;if(wpd>Date.now())return wpd;
+  const hrs=+S.model?.acq?.waiverHours||24;let drop=0;
+  for(const t of S.tx||[])if(t.date>drop&&(t.items||[]).some(i=>i.pid===pid&&i.type==='DROP'))drop=t.date;
+  const from=Math.max(Date.now(),drop?drop+hrs*3600e3:0),d=new Date(from);d.setUTCHours(8,0,0,0);
+  if(d.getTime()<=from)d.setUTCDate(d.getUTCDate()+1);return d.getTime();
+}
+// curto: "6 h"; longo: "processa em 6 h (amanhã, ~05:00)", na hora deste aparelho
+function waiverTxt(pid,short){
+  const at=waiverAt(pid),h=(at-Date.now())/3600e3,em=h<1?`${Math.max(1,Math.round(h*60))} min`:`${Math.round(h)} h`;
+  if(short)return em;
+  const d=new Date(at),ds=x=>x.toDateString(),dia=ds(d)===ds(new Date())?'hoje':ds(d)===ds(new Date(Date.now()+864e5))?'amanhã':d.toLocaleDateString('pt-BR',{weekday:'long'});
+  return `processa em ${em} (${dia}, ~${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})})`;
+}
+// selo dos jogadores bons soltos (mural da Liga e da Home): na waiver mostra quanto falta pra ela processar
+const dropTag=pid=>{const k=S.txP[pid];return k?.status==='WAIVERS'?`<em title="Jogador bom na waiver · ${esc(waiverTxt(pid))}">waiver ${waiverTxt(pid,1)}</em>`:'<em title="Jogador bom e disponível agora">disponível</em>'};
 function checkDrops(){
   let seen={};try{seen=JSON.parse(localStorage.getItem('fc-dropseen')||'{}')}catch(e){}
   for(const d of goodDrops()){if(seen[d.pid])continue;seen[d.pid]=Date.now();
-    const t=`Jogador bom disponível: ${d.k.name}`,b=`${(+d.k.own).toFixed(0)}% escalado na ESPN · solto por ${d.team?.name||'outro time'} · ${d.k.status==='WAIVERS'?'na waiver':'livre'}`;
+    const t=`Jogador bom disponível: ${d.k.name}`,b=`${(+d.k.own).toFixed(0)}% escalado na ESPN · solto por ${d.team?.name||'outro time'} · ${d.k.status==='WAIVERS'?'na waiver, '+waiverTxt(d.pid):'livre'}`;
     toast(t,'good',b);notify(t,b)}
   for(const k in seen)if(Date.now()-seen[k]>7*24*3600*1000)delete seen[k];
   try{localStorage.setItem('fc-dropseen',JSON.stringify(seen))}catch(e){}
@@ -4019,10 +4132,10 @@ function txHTML(list,bare){
   if(!S.tx)return '<div class="empty-feed">As movimentações chegam pela extensão e atualizam a cada 10 minutos.</div>';
   if(!S.tx.length)return '<div class="empty-feed">Nenhuma movimentação nos últimos 7 dias.</div>';
   const gd=new Set(goodDrops().map(d=>d.pid));
-  const pl=(pid,sign)=>{const k=S.txP[pid];return `<span class="txp ${sign==='−'?'out':''}" data-pid="${pid}">${sign} ${esc(txName(pid))}<small>${esc(k?.pro||'')}${k?.own!=null?' · '+(+k.own).toFixed(0)+'%':''}</small>${gd.has(pid)?'<em title="Jogador bom e disponível agora">disponível</em>':''}</span>`};
+  const pl=(pid,sign)=>{const k=S.txP[pid];return `<span class="txp ${sign==='−'?'out':''}" data-pid="${pid}">${sign} ${esc(txName(pid))}<small>${esc(k?.pro||'')}${k?.own!=null?' · '+(+k.own).toFixed(0)+'%':''}</small>${gd.has(pid)?dropTag(pid):''}</span>`};
   const lab={FREEAGENT:'livre',WAIVER:'waiver',TRADE_ACCEPT:'troca',TRADE:'troca'};
   let lastDay='';
-  return (bare?'':`<div class="pnote">Contratações, dispensas, waivers e trocas de todos os times nos últimos 7 dias. <b>disponível</b> = jogador com mais de 50% de escalação que foi solto e ainda está livre ou na waiver.</div>`)+(list||S.tx).map(t=>{
+  return (bare?'':`<div class="pnote">Contratações, dispensas, waivers e trocas de todos os times nos últimos 7 dias. <b>disponível</b> = jogador com mais de 50% de escalação que foi solto e está livre; <b>waiver 10 h</b> = o mesmo, na waiver, com quanto falta pra ela processar (madrugada, ~5h de Brasília).</div>`)+(list||S.tx).map(t=>{
     const d=new Date(t.date);const day=d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
     const hd=day!==lastDay?`<div class="txd">${day}</div>`:'';lastDay=day;
     const isTrade=t.items.some(i=>i.type==='TRADE');const tm=m.teams[t.teamId];
@@ -4413,7 +4526,7 @@ function lsPrune(m){
   if(lsPruned||!m||m.spToday==null)return;lsPruned=true;
   try{const del=[];
     for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);let x;
-      if((x=k.match(/^fc-(?:lock|clutch|bd)-(\d+)/))&&+x[1]<m.spToday-2)del.push(k);
+      if((x=k.match(/^fc-(?:lock|clutch|bd|dec)-(\d+)/))&&+x[1]<m.spToday-2)del.push(k);
       else if((x=k.match(/^fc-plan-w(\d+)$/))&&+x[1]<m.curMp-1)del.push(k);
       else if((x=k.match(/^fc-wph-(?:\d{4}-)?w(\d+)$/))&&+x[1]<m.curMp-3)del.push(k)}
     del.forEach(k=>localStorage.removeItem(k))}catch(e){}
@@ -4441,6 +4554,41 @@ function clutchCheck(m){
     const b=`${nm(mineL)} em quadra no fim do jogo (${esc(mineL[0].game.detail)})${opL.length?' · do outro lado: '+nm(opL):' · o adversário não tem ninguém em quadra'}`;
     toast(t,'',b);notify(t,b);S.feed.unshift({t:Date.now(),kind:'clutch',txt:t,sub:b,cls:''});evAdd(1);panelBody()
   }
+}
+
+/* ---- categoria decisiva: a categoria em jogo que mais mexe na chance da semana, quanto falta e quem do seu time ajuda ----
+   Peso = quanto a chance da semana muda entre ganhar e perder a categoria (mesma conta da projeção), vezes a incerteza dela.
+   TO fica de fora: não tem quem "ajude" a fazer menos. Quem ajuda = média da temporada na categoria × jogos que ele ainda faz
+   como titular (FG%/FT%: acertos acima da % projetada do adversário × volume) */
+function decisiveCat(m){
+  if(!m||m.mode!=='cat'||m.sp!==m.spToday)return null;
+  const H=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;if(!H)return null;const O=H===m.home?m.away:m.home;
+  const pj=projectionFor(H,O,m),rd=remainingDays(H,m);if(!pj||!rd)return null;
+  const ps=j=>m.catIds.map(k=>k===j.id?j.p:pj.prob[k]??.5);
+  let best=null;
+  for(const id of m.catIds){const p=pj.prob[id];if(id===11||p==null||p<.12||p>.55)continue;
+    const sw=weekWinP(ps({id,p:1}))-weekWinP(ps({id,p:0}));const sc=sw*4*p*(1-p);
+    if(sw>=.12&&(!best||sc>best.sc))best={id,p,sw,sc}}
+  if(!best)return null;
+  const id=best.id,games={};for(const d of rd)for(const p of d.list)games[p.id]=(games[p.id]||0)+1;
+  const op=id===19||id===20?pj.b.v[id]:0;
+  const val=a=>id===19?(+a[13]||0)-op*(+a[14]||0):id===20?(+a[15]||0)-op*(+a[16]||0):+a[id]||0;
+  const help=H.players.filter(p=>games[p.id]).map(p=>{const a=avgOf(p);return a?{p,a,g:games[p.id],tot:val(a)*games[p.id]}:null})
+    .filter(x=>x&&x.tot>0).sort((x,y)=>y.tot-x.tot).slice(0,2);
+  return {...best,gap:gapInfo(id,H,O),help};
+}
+function decisiveTxt(d){
+  const c=CAT[d.id],pc=d.id===19||d.id===20;
+  const need=d.gap&&!d.gap.ok&&/^faltam/.test(d.gap.t)?(pc?`${d.gap.t} em ${c}`:`${d.gap.t} ${c}`):d.gap?.ok?`a projeção vira ${c} contra você`:`${c} empatado`;
+  const per=x=>pc?`${plAvgTxt(x.a,d.id)} em ${(+x.a[d.id===19?14:16]||0).toFixed(1).replace('.',',')} tent.`:`${(+x.a[d.id]||0).toFixed(1).replace('.',',')}/jogo`;
+  const who=d.help.map(x=>`${x.p.name} (${per(x)}, joga ${x.g}x)`).join(' e ');
+  return {t:`${c} decide a semana`,s:`${need}${who?` · quem ajuda: ${who}`:''} · chance ${Math.round(d.p*100)}%, vale ~${Math.round(d.sw*100)} pontos na chance da semana`};
+}
+// aviso uma vez por situação (dia + categoria), como o momento decisivo
+function decisiveCheck(m){
+  const d=decisiveCat(m);if(!d)return;
+  const k=`fc-dec-${m.sp}-${d.id}`;if(memGet(k))return;memSet(k,'1');
+  const {t,s}=decisiveTxt(d);toast(t,'',s);notify(t,s);
 }
 
 /* ===== bom dia: resumo da noite anterior ===== */
@@ -4544,7 +4692,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 function pageHTML(v,m){
   const sec=(t,body,cls)=>`<section class="pg frame37 ${cls||''}"><h3 class="pgh">${t}</h3><div class="pgb">${body}</div></section>`;
   if(v==='liga')return `<div class="page p-liga">${sec(`Classificação <button class="pill btn cmpB" id="awOpen" type="button">${ic('trophy')} Prêmios<span class="awl">da semana ${m.mp}</span><span class="aws">· S${m.mp}</span></button>`,standingsHTML(),'lg-st')}${sec('Chance de playoff',playoffHTML(),'lg-po')}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
-  if(v==='jog')return `<div class="page p-jog">${sec('Mercado · quem melhoraria seu time',mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
+  if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=acqTxt(q);return t?` <span class="acqb ${q.left?'':'zero'}" title="Limite de contratações da liga: ${q.lim}${q.perDay?' por dia, não acumula':' por semana'}">${t}</span>`:''})()}`,mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
   if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(pl.title,pl.body,'pl-days')}</div>`}
   if(v==='ana')return anaPageHTML(m,sec);
   return '';
@@ -4644,11 +4792,13 @@ function homeHTML(m){
   if(iss)urg.push({c:'bad',i:ic('alert'),t:`Escalação: dá pra usar mais ${iss.gain} jogo${iss.gain>1?'s':''} hoje${tip}`,s:`coloque ${iss.good.map(p=>p.name+' ('+iss.slotOf[p.id]+')').join(', ')}${iss.bad.length?' · tire '+iss.bad.map(p=>p.name+' ('+whyOut(p)+')').join(', '):''}`,btn:espnBtn('lineup')});
   const outSt=today?H.starters.filter(isOutP):[];
   if(outSt.length&&!iss)urg.push({c:'bad',i:ic('injury'),t:`${outSt.length} titular${outSt.length>1?'es':''} fora`,s:outSt.map(p=>`${p.name} (${injLab(p.inj)})`).join(', '),btn:espnBtn('lineup')});
+  {const d=today?decisiveCat(m):null;if(d){const x=decisiveTxt(d);urg.push({c:'',i:ic('alert'),t:x.t,s:x.s})}}
   const haRow=a=>`<div class="ha ${a.c}"><i>${a.i}</i><div class="hat"><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}</div>${a.btn?`<div class="hab">${a.btn}</div>`:''}</div>`;
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
   const bs=today?bestSwaps(m,null,3):null;
   const news=leagueNews(m,{H,O,pj,rd,rdo,bs,today});S.nwFeed=news;
+  {const it=acqUrg(m,today,bs);if(it)urg.push(it)}
   // hierarquia de revista: manchete (com ilustração grande), 3 destaques (com ilustração) e a lista com o resto
   const [top,...rest0]=news;const dest=rest0.slice(0,3),rest=rest0.slice(3);
   const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>semana ${m.mp}</span></h4>${bomDiaHTML(m)}${urg.map(haRow).join('')}
@@ -5635,6 +5785,11 @@ function normalize(L,SB,sp,cfg){
   const sides={};if(mp===curMp)for(const x of matchups){try{for(const k of ['home','away']){const tid=x._m[k].teamId;sides[tid]=tid===H.teamId?H:tid===A.teamId?A:side(x,k)}}catch(e){}}
   // vagas de titular da liga (PG, SG, SF, PF, C, UTIL…)
   const slots=L.settings?.rosterSettings?.lineupSlotCounts||null;
+  // rodadas dos playoffs: cada uma junta semanas da ESPN (scheduleSettings.matchupPeriods, ex.: 20:[20,21]). As semanas vão de segunda a domingo
+  // e a última acaba no último dia do fantasy (status.finalScoringPeriod); contando de lá pra trás, a semana longa do All-Star não atrapalha
+  {const mpw=ss.matchupPeriods||{},fin=L.status?.finalScoringPeriod,lastW=Math.max(0,...Object.values(mpw).flat().map(Number).filter(Boolean));
+    po.rounds=fin&&lastW?Object.keys(mpw).map(Number).filter(k=>k>regEnd).sort((a,b)=>a-b).map(k=>{const w=(mpw[k]||[]).map(Number);
+      return {mp:k,a:fin-7*(lastW-Math.min(...w))-6,b:fin-7*(lastW-Math.max(...w))}}).filter(r=>r.a>0&&r.b>=r.a):[]}
   // totais da semana de cada time e jogador (pros prêmios da semana)
   const wk=[];for(const x of matchups){const mm=x._m;for(const [me,op] of [[mm.home,mm.away],[mm.away,mm.home]]){const cs=cumOf(me);const sb={};for(const [k,v] of Object.entries(cs.scoreByStat||{}))sb[k]=+v.score||0;
     const pl=[];for(const e of (me.rosterForMatchupPeriod?.entries||[])){const p=e.playerPoolEntry?.player||{};const s5=(p.stats||[]).find(z=>z.statSourceId===0&&z.statSplitTypeId===5);if(s5)pl.push({id:p.id,name:p.fullName,pro:PRO[p.proTeamId]||'',st:s5.stats||{}})}
@@ -5980,6 +6135,9 @@ function setAlert(html,cls){$('#alert').innerHTML=html?`<div class="msg ${cls||'
 async function loadSpAnchor(){
   try{const j=await getJ(`https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba/seasons/${S.cfg?.season||2027}?view=proTeamSchedules_wl`);
     let best=null;
+    // de quebra, guarda os dias de jogo de cada time da NBA na temporada toda (calendário dos playoffs no Planejamento)
+    const pg={};for(const t of j.settings?.proTeams||[]){const ab=PRO[t.id]||t.abbrev;const ds=Object.entries(t.proGamesByScoringPeriod||{});if(ab&&t.id&&ds.length)pg[ab]=new Set(ds.filter(([,gs])=>(gs||[]).length).map(([sp])=>+sp))}
+    if(Object.keys(pg).length)S.proG=pg;
     for(const t of j.settings?.proTeams||[])for(const [sp,gs] of Object.entries(t.proGamesByScoringPeriod||{})){const g=(gs||[])[0];if(!g?.date)continue;
       const n=+sp;if(!best||Math.abs(n-(S.spToday||n))<Math.abs(best.sp-(S.spToday||n)))best={sp:n,date:new Date(g.date).toLocaleDateString('en-CA',{timeZone:'America/New_York'})}}
     if(best)S.spAnchor=best;
@@ -6031,7 +6189,7 @@ async function refresh(){
     try{sinceCalc(m);render(m)}catch(err){console.error(err);err.data=true;throw err}
     S.okAt=Date.now();netTick();visitSave(m);lsPrune(m);weekWinCheck(m);watchAlerts(m);tourMaybe();
     if(m.mode==='cat'){loadSched(m);loadExtra();loadTx();refreshMyNews(m);
-      wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);
+      wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);decisiveCheck(m);
       // guarda a chance de vencer do seu confronto pra o gráfico da semana
       if(m.sp===m.spToday&&m.home.teamId===m.my){const pj=projection(m);if(pj)wphPush(pj.pWeek)}
       calibLog(m)}
