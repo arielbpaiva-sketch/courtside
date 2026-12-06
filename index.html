@@ -1302,7 +1302,7 @@ th.srt i{font-style:normal;margin-left:2px;font-size:11px}th.srt i:empty{display
 @media (min-width:1200px){
   .p-plano .dcards{grid-template-rows:auto repeat(var(--ns,8),1fr) auto auto auto;align-items:stretch;container-type:inline-size}
   /* a subgrade não funciona dentro de um "container", então quem mede a largura é a grade: --k = largura de um cartão ÷ 100 */
-  .p-plano .dc{container-type:normal;--k:min(calc((100cqi - var(--gp,72px)) / var(--nf,7) / 100),.24vh)}
+  .p-plano .dc{container-type:normal;--k:calc(min(calc((100cqi - var(--gp,72px)) / var(--nf,7) / 100),.24vh) * var(--kf,1))}
   .p-plano .dc{--ph:clamp(38px,calc(var(--k)*22),58px)}
   .p-plano .dcpg span{padding:2px 2px 3px;line-height:1.12}.p-plano .dcpg i{font-size:max(9px,calc(var(--k)*4.6))}.p-plano .dcpg b{font-size:max(12px,calc(var(--k)*6.8))}
   .p-plano .dcbo{font-size:max(12px,calc(var(--k)*5.8));line-height:1.4}.p-plano .dc h4{padding-top:8px;padding-bottom:10px}
@@ -1326,6 +1326,32 @@ th.srt i{font-style:normal;margin-left:2px;font-size:11px}th.srt i:empty{display
   .p-plano .dcpr{margin:3px 5px 5px;padding-top:4px}
   .p-plano .dcpg{gap:3px}.p-plano .dcph{margin-bottom:2px}
 }
+/* banco v2: separado por uma linha fina; quem tem jogo continua em ficha (dá pra arrastar), quem não pode jogar vira fotinhos agrupadas pelo motivo */
+.p-plano .dcbz{background:transparent;border-top:1px solid var(--line);border-radius:0;margin:6px 10px 0;padding:8px 0 4px;gap:6px}
+.p-plano .dcbh{color:var(--dim)}
+.p-plano .dcbo{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;line-height:1}
+.p-plano .dcbw{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin:0;max-width:100%;cursor:default}
+.p-plano .dcav{display:inline-flex;padding-left:8px}
+.p-plano .dcav .dcp{width:22px;height:22px;margin-left:-7px;border:2px solid #fff;box-shadow:none;background:var(--xbar);filter:grayscale(.9);opacity:.8;cursor:pointer;transition:filter .15s,opacity .15s,transform .15s;position:relative}
+html[data-theme="dark"] .p-plano .dcav .dcp{border-color:#1a2233}
+.p-plano .dcav .dcp:hover{filter:none;opacity:1;transform:translateY(-2px);z-index:2}
+.p-plano .dcav .dcp.sim{border-style:dashed;border-color:var(--ta)}
+.p-plano .dcav .dcp.noimg::before{font-size:9px}
+.p-plano .dcmore{display:inline-grid;place-items:center;font:700 10px var(--num);color:var(--mut);filter:none!important;opacity:1!important}
+.p-plano .dcbw small{font-size:.92em;color:var(--dim);white-space:nowrap}
+.p-plano .dcbw small b{font:700 1.05em var(--num);color:var(--mut)}
+.p-plano .dcbw.inj small b{color:var(--bad)}
+.p-plano .dcc{border:1px solid rgb(var(--ta-rgb) / .45);background:var(--panel2);padding:2px 8px 2px 2px;gap:5px;box-shadow:none}
+.p-plano .dcc.ok .tg{color:var(--ta-ink,var(--ta))}
+/* produção esperada v2: números neutros; as categorias que você ganharia no dia ficam circuladas na sua cor */
+.p-plano .dcpg span,.p-plano .dcpg .w,.p-plano .dcpg .l{background:transparent;border:1.5px solid transparent;border-radius:10px}
+.p-plano .dcpg .w,.p-plano .dcpg .l{background:transparent}
+.p-plano .dcpg .w b,.p-plano .dcpg .l b{color:var(--tx)}
+.p-plano .dcpg .w{border-color:var(--ta);background:rgb(var(--ta-rgb) / .07)}
+.p-plano .dcpg .w b{color:var(--ta-ink,var(--ta))}
+.p-plano .dcpg .w i{color:var(--ta-ink,var(--ta))}
+.p-plano .dcph small,.p-plano .dcph small.l{background:var(--inset);color:var(--mut)}
+.p-plano .dcph small.w{background:rgb(var(--ta-rgb) / .14);color:var(--ta-ink,var(--ta))}
 /* regra de cores: verde = bom pra você · vermelho = ruim pra você · branco = neutro / ação */
 .chip.in{background:rgb(var(--ink) / 0.122);color:var(--tx)}
 .fig .pic .mt .chip.in{background:#000d;color:var(--tx)}
@@ -3125,13 +3151,16 @@ function dayCardHTML(o,st){
   const bt=(p,on)=>o.edit?`<button class="dcx" data-sp="${o.sp}" data-id="${p.id}" data-on="${on?1:0}" title="${on?'Tirar deste dia (só simula, não muda a ESPN)':'Escalar neste dia (só simula, não muda a ESPN)'}">${on?'−':'+'}</button>`:'';
   const dr=p=>o.edit?` data-drag="1" data-dsp="${o.sp}" data-did="${p.id}"`:'';
   const sim=p=>p.sim?'<small class="tg sim">simulado</small>':'';
-  const chip=(p,cls,tag,t,btn)=>`<span class="dcn dcc ${cls}"${btn?dr(p):''}${t?` title="${esc(t)}"`:''}>${ph(p)}<b data-pid="${p.id}">${esc(shortName(p.name))}</b>${sim(p)}<small class="tg">${tag}</small>${btn||''}</span>`;
+  const chip=(p,cls,tag,t,btn)=>`<span class="dcn dcc ${cls}"${btn?dr(p):''}${t?` title="${esc(t)}"`:''}>${ph(p)}<b data-pid="${p.id}">${esc(shortName(p.name))}</b>${sim(p)}${tag?`<small class="tg">${tag}</small>`:''}${btn||''}</span>`;
   const bench=[...o.over.map(p=>chip(p,'bad','sem vaga','Está no plano, mas não cabe nas posições que sobraram',bt(p,1))),
-    ...o.bench.map(p=>chip(p,'ok','com jogo',o.today&&p.slotId<12?'Hoje ele está escalado na ESPN: tire ele de lá':o.edit?'Arraste pra uma vaga (ou toque no +) pra escalar':'',bt(p,0)))].join('');
+    ...o.bench.map(p=>chip(p,'ok','',o.today&&p.slotId<12?'Hoje ele está escalado na ESPN: tire ele de lá':o.edit?'Arraste pra uma vaga (ou toque no +) pra escalar':'',bt(p,0)))].join('');
   // quem não pode jogar no dia fica numa linha só, agrupado pelo motivo (sem jogo, OUT, IR…)
   const zero0=!o.rows.some(r=>r.p)&&!o.bench.length&&!o.over.length;
   const why=['já jogou','em quadra',...(zero0?[]:['sem jogo']),'OUT','IR'],idle=why.map(w=>{const ps=(o.idle||[]).filter(x=>x.why===w).map(x=>x.p);
-    return ps.length?`<span class="dcbw"><i>${w}:</i> ${ps.map(p=>`<b data-pid="${p.id}" class="${p.sim?'sim':''}" title="${esc(p.name)}${p.sim?' (simulado)':''}">${esc(shortName(p.name))}</b>`).join(', ')}</span>`:''}).join('');
+    // cada motivo vira um grupinho de fotos sobrepostas + a contagem; o nome aparece ao parar o mouse (e o toque abre o jogador)
+    const av=p=>`<em class="dcp${p.sim?' sim':''}" data-pid="${p.id}" data-i="${ini(p)}" title="${esc(p.name)}${p.sim?' (simulado)':''}"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"></em>`;
+    const MX=6,more=ps.length-MX;
+    return ps.length?`<span class="dcbw ${w==='OUT'||w==='IR'?'inj':''}" title="${esc(w)}: ${esc(ps.map(p=>p.name).join(', '))}"><span class="dcav">${ps.slice(0,MX).map(av).join('')}${more>0?`<em class="dcp dcmore">+${more}</em>`:''}</span><small><b>${ps.length}</b> ${w}</small></span>`:''}).join('');
   const espn=`<a class="dce" href="${espnURL.team(S.model?.my,o.sp)}" target="_blank" rel="noopener" title="Ajustar a escalação de ${esc(o.label)} na ESPN" aria-label="Ajustar ${esc(o.label)} na ESPN">${ic('external')}</a>`;
   const full=o.rows.length,zero=!n&&!o.bench.length&&!o.over.length;
   // cabeçalho: dia e data à esquerda, quantas vagas têm jogo à direita; a barrinha embaixo enche com as vagas ocupadas
@@ -3373,8 +3402,12 @@ function planDragInit(){
   // depois de arrastar, o soltar não vale como clique (abriria o cartão do jogador)
   document.addEventListener('click',e=>{if(PD.noClick&&Date.now()-PD.noClick<400){e.preventDefault();e.stopPropagation();PD.noClick=0}},true);
 }
+// PC: se o banco de algum dia crescer (muita gente com jogo fora da escalação), o Planejamento encolhe um pouco tudo (--kf) pra continuar sem rolagem
+function planFit(){const dc=document.querySelector('.p-plano .dcards');if(!dc)return;const b=dc.closest('.pgb');dc.style.removeProperty('--kf');if(!b||innerWidth<1200)return;
+  let f=1;for(let i=0;i<4;i++){const over=b.scrollHeight-b.clientHeight;if(over<=0)break;f*=Math.max(.7,(dc.clientHeight-over-4)/dc.clientHeight);dc.style.setProperty('--kf',f.toFixed(3))}}
+let planFitT=0;addEventListener('resize',()=>{clearTimeout(planFitT);planFitT=setTimeout(planFit,120)});
 function bindPanel(root){
-  const f=root||$('#feed');if(!f)return;
+  const f=root||$('#feed');if(!f)return;planFit();
   // planejamento: − e + nos cartões simulam quem joga em cada dia (com o efeito no confronto); botão Esta semana / Próxima
   f.querySelectorAll('.dcx').forEach(b=>b.onclick=()=>{
     const sp=+b.dataset.sp,id=+b.dataset.id,on=b.dataset.on==='1',nm=b.closest('.dcs,.dcn')?.querySelector('b')?.textContent||'';
