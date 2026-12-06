@@ -1,6 +1,6 @@
 # Courtside
 
-Sua liga de **ESPN Fantasy Basketball** (categorias H2H) ao vivo, num visual muito melhor: placar categoria por categoria, figurinhas dos jogadores, chance de vencer a semana, chance de playoff, corrida de MVP e de GM do ano, prêmios da semana, escalação ideal, streaming, caçador de trocas, mural de movimentações, notícias e muito mais.
+Sua liga de **ESPN Fantasy Basketball** (categorias H2H) ao vivo, num visual muito melhor: placar categoria por categoria, figurinhas dos jogadores, chance de vencer a semana, chance de playoff com "E se?", calendário dos playoffs, corrida de MVP e de GM do ano, prêmios da semana, escalação pela chance, streaming até domingo, caçador de trocas com modo punt, aviso da categoria que decide a semana, mural de movimentações com a contagem da waiver, notícias e muito mais.
 
 **Abra no navegador do PC ou do celular, cole o link da sua liga e escolha o seu time. Só isso.** Nada pra instalar, nada pra pagar.
 
