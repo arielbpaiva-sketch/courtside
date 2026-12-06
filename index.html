@@ -570,6 +570,8 @@ body.vhome #days{display:none}
 /* selo do limite de movimentações (título do Mercado) */
 .acqb{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid var(--good);color:var(--good);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
 .acqb.zero{border-color:var(--line);color:var(--dim)}
+.acqb.punt{border-color:var(--bad);color:var(--bad);cursor:help}
+.mk-punt button.on{background:#dc262614;border-color:var(--bad);color:var(--bad);text-decoration:line-through}.mk-need button.pz{opacity:.45;text-decoration:line-through}
 .hp{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair)}
 .hp.dim{opacity:.45}.hp.live .hph{box-shadow:0 0 0 1.5px var(--bad)}
 .hph{width:52px;height:38px;border-radius:4px;background:var(--inset);overflow:hidden;position:relative}
@@ -3100,13 +3102,19 @@ function v9Ref(){
   const sF=Math.sqrt(pool.reduce((s,a)=>s+iF(a)**2,0)/pool.length)||1,sT=Math.sqrt(pool.reduce((s,a)=>s+iT(a)**2,0)/pool.length)||1;
   return S.v9r={...k,ok:true,KS,mu,sd,iF,iT,sF,sT};
 }
-const val9=a=>{if(!a)return 0;const R=v9Ref();if(!R.ok)return formIdx(a)/10;let z=R.iF(a)/R.sF+R.iT(a)/R.sT;for(const k of R.KS){const q=((+a[k]||0)-R.mu[k])/R.sd[k];z+=k===11?-q:q}return z};
+// all = conta as 9 mesmo com o modo punt ligado (quente/frio é sobre o jogador, não sobre o seu plano)
+const val9=(a,all)=>{if(!a)return 0;const R=v9Ref();if(!R.ok)return formIdx(a)/10;const P=all?null:puntGet();
+  let z=(P?.has(19)?0:R.iF(a)/R.sF)+(P?.has(20)?0:R.iT(a)/R.sT);for(const k of R.KS){if(P?.has(k))continue;const q=((+a[k]||0)-R.mu[k])/R.sd[k];z+=k===11?-q:q}return z};
+// modo punt: categorias de que você abre mão. Peso zero no valor dos jogadores (val9/pval) e no Mercado; fica salvo no navegador
+function puntGet(){if(!S.punt){let a=[];try{a=JSON.parse(memGet('fc-punt')||'[]')}catch(e){}S.punt=new Set(Array.isArray(a)?a.map(Number):[])}return S.punt}
+function puntToggle(id){const P=puntGet();P.has(id)?P.delete(id):P.add(id);memSet('fc-punt',JSON.stringify([...P]));S.faWk=S.mktCache=S.poVal=null}
+const puntTxt=()=>[...puntGet()].sort((a,b)=>PROD_ORD.indexOf(a)-PROD_ORD.indexOf(b)).map(id=>CAT[id]).join(' · ');
 // quente/frio em %: o valor de 9 categorias deslocado (+15) pra virar uma escala positiva onde a variação faz sentido em
 // porcentagem. O 15 foi calibrado na liga (5/12/2026) pra marcar quente/frio em mais ou menos tantos jogadores quanto a conta antiga
 const TV0=15;
 function trendOf(id){
   const x=S.avg[id]||S.faMap?.[id];if(!x||!x.l15||x.l15.gp<3)return null;
-  const s=val9(x.avg)+TV0,r=val9(x.l15.avg)+TV0;if(s<=3)return null;
+  const s=val9(x.avg,1)+TV0,r=val9(x.l15.avg,1)+TV0;if(s<=3)return null;
   const d=(r-s)/s;
   const tip=`Últimos 15 dias (${x.l15.gp} jogos): ${f1(x.l15.avg[0])} PTS · ${f1(x.l15.avg[6])} REB · ${f1(x.l15.avg[3])} AST — temporada: ${f1(x.avg[0])} · ${f1(x.avg[6])} · ${f1(x.avg[3])}`;
   if(d>=.12)return {cls:'hot',t:'▲',tip:'Quente: '+tip,d};
@@ -3336,14 +3344,14 @@ const poGames=(pro,r)=>{const s=S.proG?.[pro];if(!s)return 0;let n=0;for(let d=r
 // (FG% e FT% pelo impacto, acertos acima da média da liga × volume, como nos destaques; em TO, menos é melhor). Serve pra ordenar alvos de troca
 function poValues(m){
   const ps=Object.values(m.teams).flatMap(t=>(t.roster||[]).map(p=>({p,t:t.id}))).filter(x=>avgOf(x.p));
-  const ck=m.catIds.join(',')+'|'+ps.map(x=>x.p.id).join(',');
+  const P=puntGet(),ck=m.catIds.filter(id=>!P.has(id)).join(',')+'|'+ps.map(x=>x.p.id).join(',');
   if(S.poVal&&S.poVal.a===S.avg&&S.poVal.f===S.faMap&&S.poVal.k===ck)return S.poVal.r;
   const A=ps.map(x=>avgOf(x.p)),r={};
   if(A.length>=10){
     const lg=(mk,at)=>A.reduce((s,a)=>s+(+a[mk]||0),0)/Math.max(1,A.reduce((s,a)=>s+(+a[at]||0),0)),lgF=lg(13,14),lgT=lg(15,16);
     const fn={19:a=>(+a[13]||0)-lgF*(+a[14]||0),20:a=>(+a[15]||0)-lgT*(+a[16]||0),11:a=>-(+a[11]||0)};
     const z=A.map(()=>0);
-    for(const id of m.catIds){const g=fn[id]||(a=>+a[id]||0);const xs=A.map(g);const mu=xs.reduce((s,v)=>s+v,0)/xs.length;
+    for(const id of m.catIds){if(P.has(id))continue;const g=fn[id]||(a=>+a[id]||0);const xs=A.map(g);const mu=xs.reduce((s,v)=>s+v,0)/xs.length;
       const sd=Math.sqrt(xs.reduce((s,v)=>s+(v-mu)**2,0)/xs.length)||1;xs.forEach((v,i)=>z[i]+=(v-mu)/sd)}
     ps.map((x,i)=>i).sort((a,b)=>z[b]-z[a]).forEach((i,k)=>r[ps[i].p.id]={z:z[i],rk:k+1});
   }
@@ -4236,7 +4244,7 @@ function mktEngine(m){
   const add=(a,b,s)=>{const v={};for(const k of PROJ_KEYS)v[k]=a[k]+s*b[k];return v};
   const ids=Object.keys(m.teams).map(Number);
   const base={};for(const i of ids){let v=Object.fromEntries(PROJ_KEYS.map(k=>[k,0]));for(const p of mktAct(m.teams[i],per))v=add(v,vec(p),1);base[i]=v}
-  const W=m.catIds.map(id=>need.has(id)?2:1);
+  const P=puntGet(),W=m.catIds.map(id=>P.has(id)?0:need.has(id)?2:1);
   // w = com o peso do "Preciso de" (pra ordenar), c = categorias de verdade (pra mostrar)
   const E=(v,self,other,ov)=>{let w=0,c=0,n=0;for(const o of ids){if(o===self)continue;catZ(v,o===other?ov:base[o],m.catIds).forEach((z,j)=>{const q=cdf(z);w+=q*W[j];c+=q});n++}return {w:w/n,c:c/n}};
   const e0={};const E0=i=>e0[i]||(e0[i]=E(base[i],i));
@@ -4247,7 +4255,7 @@ function mktEngine(m){
   const lg=(mk,at)=>pool.reduce((s,a)=>s+(+a[mk]||0),0)/Math.max(1,pool.reduce((s,a)=>s+(+a[at]||0),0)),lgF=lg(13,14),lgT=lg(15,16);
   const iF=a=>(+a[13]||0)-lgF*(+a[14]||0),iT=a=>(+a[15]||0)-lgT*(+a[16]||0);
   const sF=Math.sqrt(pool.reduce((s,a)=>s+iF(a)**2,0)/pool.length)||1,sT=Math.sqrt(pool.reduce((s,a)=>s+iT(a)**2,0)/pool.length)||1;
-  const val=p=>{const a=mktAvg(p,per);if(!a)return 0;let z=iF(a)/sF+iT(a)/sT;for(const k of KS){const q=((+a[k]||0)-mu[k])/sd[k];z+=k===11?-q:q}return z};
+  const val=p=>{const a=mktAvg(p,per);if(!a)return 0;let z=(P.has(19)?0:iF(a)/sF)+(P.has(20)?0:iT(a)/sT);for(const k of KS){if(P.has(k))continue;const q=((+a[k]||0)-mu[k])/sd[k];z+=k===11?-q:q}return z};
   // sai (lista do seu time) e chega (lista); T = outro time, ou null quando quem chega é livre
   const swap=(T,give,get)=>{let nMe=base[m.my];for(const p of give)nMe=add(nMe,vec(p),-1);for(const q of get)nMe=add(nMe,vec(q),1);
     let nT=null;if(T!=null){nT=base[T];for(const q of get)nT=add(nT,vec(q),-1);for(const p of give)nT=add(nT,vec(p),1)}
@@ -4256,10 +4264,12 @@ function mktEngine(m){
     if(T!=null){const t0=E0(T),t1=E(nT,T,m.my,nMe);r.dT=t1.c-t0.c;r.fair=give.reduce((s,p)=>s+val(p),0)-get.reduce((s,q)=>s+val(q),0)}
     return r};
   // chance média de vencer um confronto contra os outros times (com o seu vetor v; T/ov = o time da troca com o elenco novo)
-  const win=(v,T,ov)=>{let s=0,n=0;for(const o of ids){if(o===m.my)continue;s+=weekWinP(catZ(v,o===T?ov:base[o],m.catIds).map(cdf));n++}return s/n};
+  // punt: nas categorias de que você abre mão, a chance fica a de hoje (a troca não ganha nem perde nada nelas)
+  const win=(v,T,ov)=>{let s=0,n=0;for(const o of ids){if(o===m.my)continue;const ob=o===T?ov:base[o],z=catZ(v,ob,m.catIds);
+    if(P.size){const z0=catZ(base[m.my],ob,m.catIds);m.catIds.forEach((id,j)=>{if(P.has(id))z[j]=z0[j]})}s+=weekWinP(z.map(cdf));n++}return s/n};
   // quanto a chance de vencer cada categoria (média contra os outros times) muda com o seu vetor novo v1
   const catD=(v1,T,ov)=>{const out=m.catIds.map(()=>0);let n=0;for(const o of ids){if(o===m.my)continue;const z0=catZ(base[m.my],base[o],m.catIds);catZ(v1,o===T?ov:base[o],m.catIds).forEach((z,j)=>out[j]+=cdf(z)-cdf(z0[j]));n++}
-    const r=out.map((x,j)=>[x/n,m.catIds[j]]);
+    const r=out.map((x,j)=>[x/n,m.catIds[j]]).filter(x=>!P.has(x[1]));
     // ups: da que mais melhora pra menos; dns: da que menos piora pra que mais piora
     const ups=r.filter(x=>x[0]>.002).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]),dns=r.filter(x=>x[0]<-.002).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]).reverse();
     return {up:new Set(ups),dn:new Set(dns),ups,dns}};
@@ -4268,7 +4278,7 @@ function mktEngine(m){
 function marketScan(m){
   if(!m||m.mode!=='cat'||!Object.keys(S.avg).length)return null;
   const per=S.mkt.per;
-  const key=[S.extraAt,per,[...S.mkt.need].sort().join(','),Object.values(m.teams).map(t=>(t.roster||[]).map(p=>p.id+(p.inj||'')+'/'+p.slotId).join(',')).join(';')].join('|');
+  const key=[S.extraAt,per,[...S.mkt.need].sort().join(','),[...puntGet()].sort().join(','),Object.values(m.teams).map(t=>(t.roster||[]).map(p=>p.id+(p.inj||'')+'/'+p.slotId).join(',')).join(';')].join('|');
   if(S.mktCache&&S.mktCache.key===key&&S.mktCache.fa===S.fa)return S.mktCache.res;
   const X=mktEngine(m);const mine=mktAct(m.teams[m.my],per);const list=[];
   // livres: guarda todas as trocas que ajudam (pra agrupar por quem sai); na lista geral entra a melhor de cada livre
@@ -4308,7 +4318,8 @@ function mktListHTML(m){
   // visão do ganho: contra a liga (temporada) ou contra o adversário desta semana (só livres, pela simulação da semana)
   const wk=faWeek(m),view=S.mkt.view==='week'&&wk?'week':'season';
   const head=`<div class="mk-top"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','Nesta semana']]):''}${view==='season'?seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]])+seg('per',[['season','Temporada'],['l15','Últimos 15 dias']]):''}</div>
-    ${view==='season'?`<div class="mk-need"><span title="As categorias marcadas pesam o dobro na ordem da lista. O número é a sua posição na liga em cada uma.">Preciso de</span>${m.catIds.map(id=>`<button class="${S.mkt.need.has(id)?'on':''}" data-need="${id}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${S.mkt.need.has(id)?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}<small>${rk[id]?rk[id]+'º':''}</small></button>`).join('')}</div>`:''}</div>`;
+    ${view==='season'?`<div class="mk-need"><span title="As categorias marcadas pesam o dobro na ordem da lista. O número é a sua posição na liga em cada uma.">Preciso de</span>${m.catIds.map(id=>`<button class="${S.mkt.need.has(id)?'on':''}${puntGet().has(id)?' pz':''}" data-need="${id}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${S.mkt.need.has(id)?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}<small>${rk[id]?rk[id]+'º':''}</small></button>`).join('')}</div>
+    <div class="mk-need mk-punt"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=puntGet().has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
   const s=S.mkt.sel||S.mkt.auto;
   const w0=r.X.win(r.X.base[m.my]),nOpp=Object.keys(m.teams).length-1;
   const pc=v=>{v*=100;return (v>=0?'+':'−')+(Math.abs(v)>=10?Math.round(Math.abs(v)):Math.abs(v).toFixed(1).replace('.',','))+'%'};
@@ -4428,6 +4439,8 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='
     // trocar o filtro descarta a troca montada: dá pra desfazer
     if(b.dataset.mk==='f'&&b.dataset.v!==old.f){S.mkt.sel=null;if(old.sel&&(old.sel.get?.length||old.sel.give?.length))toast('Troca montada descartada','','',{label:'Desfazer',fn:()=>{S.mkt.f=old.f;S.mkt.sel=old.sel;repaint()}})}
     repaint();return}
+  const pu=t.closest('[data-punt]');if(pu){const id=+pu.dataset.punt;puntToggle(id);buzz();const on=puntGet().has(id);
+    toast(on?`Punt em ${CAT[id]}`:`${CAT[id]} volta a contar`,on?'':'good',puntGet().size?`peso zero em ${puntTxt()} · valor dos jogadores e Mercado`:'modo punt desligado');repaint();return}
   const nd=t.closest('[data-need]');if(nd){const id=+nd.dataset.need;S.mkt.need.has(id)?S.mkt.need.delete(id):S.mkt.need.add(id);repaint();return}
   const tm=t.closest('[data-mkteam]');if(tm){const T=+tm.dataset.mkteam;const s=mktSel(m);S.mkt.sel={kind:'tr',T,get:[],give:s&&s.kind==='tr'&&s.T===T?s.give.slice():[]};if(s&&s.kind==='tr'&&s.T===T)S.mkt.sel.get=s.get.slice();repaint();return}
   const gv=t.closest('[data-mkgive]');if(gv){const id=+gv.dataset.mkgive;const s=mktSel(m);if(!s)return;const n={...s,give:s.give.slice(),get:s.get.slice()};
@@ -4692,7 +4705,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 function pageHTML(v,m){
   const sec=(t,body,cls)=>`<section class="pg frame37 ${cls||''}"><h3 class="pgh">${t}</h3><div class="pgb">${body}</div></section>`;
   if(v==='liga')return `<div class="page p-liga">${sec(`Classificação <button class="pill btn cmpB" id="awOpen" type="button">${ic('trophy')} Prêmios<span class="awl">da semana ${m.mp}</span><span class="aws">· S${m.mp}</span></button>`,standingsHTML(),'lg-st')}${sec('Chance de playoff',playoffHTML(),'lg-po')}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
-  if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=acqTxt(q);return t?` <span class="acqb ${q.left?'':'zero'}" title="Limite de contratações da liga: ${q.lim}${q.perDay?' por dia, não acumula':' por semana'}">${t}</span>`:''})()}`,mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
+  if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=acqTxt(q);return t?` <span class="acqb ${q.left?'':'zero'}" title="Limite de contratações da liga: ${q.lim}${q.perDay?' por dia, não acumula':' por semana'}">${t}</span>`:''})()}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana segue a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}`,mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
   if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(pl.title,pl.body,'pl-days')}</div>`}
   if(v==='ana')return anaPageHTML(m,sec);
   return '';
