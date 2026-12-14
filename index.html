@@ -2347,7 +2347,8 @@ html[data-theme="dark"] .hapc::before{background:#111827;box-shadow:0 8px 22px r
 .hapr .trk{stroke:color-mix(in srgb,var(--hc) 18%,transparent)}
 .hapr .run{stroke:var(--hc);stroke-linecap:round;stroke-dasharray:100;animation:hapRing 10s linear forwards}
 @keyframes hapRing{from{stroke-dashoffset:0}to{stroke-dashoffset:100}}
-.hap.hold .hapr .run{animation-play-state:paused}
+.hap.hold .hapr .run,#toasts.hold .hapr .run{animation-play-state:paused}
+@media (hover:hover){.toast{pointer-events:auto}}
 .hape{position:relative;font-size:24px;line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
 .hapc img{position:absolute;inset:7px;width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:var(--inset)}
 .hapc.wimg .hape{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:24px;height:24px;font-size:14px;border-radius:50%;background:rgba(255,255,255,.97);box-shadow:0 2px 6px rgba(30,41,80,.25)}
@@ -2545,6 +2546,22 @@ const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152
 const cdf=z=>.5*(1+erf(z/Math.SQRT2));
 
 /* ============ avisos, eventos, indicador de dados ============ */
+// relógio dos avisos (os comuns e as bolinhas da Home): todos param enquanto o mouse está em cima de qualquer aviso.
+// pin = o próprio aviso pediu pra parar (bolinha aberta com um toque)
+const NTS=new Set();let ntHover=false;
+function ntTimer(ms,fire){
+  const t={left:ms,t0:0,to:0,pin:false,
+    run(){t.t0=Date.now();clearTimeout(t.to);t.to=setTimeout(()=>{t.to=0;NTS.delete(t);fire()},t.left)},
+    stop(){if(!t.to)return;clearTimeout(t.to);t.to=0;t.left=Math.max(0,t.left-(Date.now()-t.t0))},
+    sync(){if(ntHover||t.pin)t.stop();else if(!t.to&&NTS.has(t))t.run()},
+    kill(){clearTimeout(t.to);t.to=0;NTS.delete(t)}};
+  NTS.add(t);t.sync();return t;
+}
+function ntHoverSet(v){if(v===ntHover)return;ntHover=v;document.getElementById('toasts')?.classList.toggle('hold',v);NTS.forEach(t=>t.sync())}
+// quando um aviso some debaixo do mouse, o navegador nem sempre avisa que o mouse saiu: confere de novo
+const ntHoverCheck=()=>ntHoverSet(!!document.querySelector('#toasts :is(.toast,.hap):hover'));
+document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')ntHoverSet(!!e.target.closest?.('#toasts .toast,#toasts .hap'))});
+document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!e.relatedTarget)ntHoverSet(false)});
 // act = {label, fn}: botão no aviso (ex.: Desfazer); com botão o aviso fica um pouco mais na tela
 function toast(txt,cls,sub,act){
   const box=document.getElementById('toasts');if(!box)return;
@@ -2553,7 +2570,8 @@ function toast(txt,cls,sub,act){
   if(act)el.querySelector('.tact').onclick=()=>{buzz();el.remove();act.fn()};
   box.appendChild(el);
   while(box.children.length>4)box.firstChild.remove();
-  const t=act?9000:6500;setTimeout(()=>el.classList.add('out'),t);setTimeout(()=>el.remove(),t+500);
+  const tm=ntTimer(act?9000:6500,()=>{el.classList.add('out');setTimeout(()=>{el.remove();ntHoverCheck()},500)});
+  if(act)el.querySelector('.tact').addEventListener('click',()=>{tm.kill();setTimeout(ntHoverCheck)});
 }
 function setUnseen(){const n=document.getElementById('evN');if(n)n.textContent=S.unseen?String(S.unseen):''}
 // os eventos ficam na coluna da esquerda do Ao vivo: com ele aberto, ninguém fica "sem ver"
@@ -5724,18 +5742,16 @@ function haPop(list){
     const img=a.img?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${a.img}.png" alt="" onerror="this.parentNode.classList.remove('wimg');this.remove()">`:'';
     el.innerHTML=`<div class="hapl"><button type="button" class="hapx" aria-label="Fechar aviso" title="Fechar">${ic('x')}</button><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}${a.btn?`<div class="hapa">${a.btn}</div>`:''}</div>
       <button type="button" class="hapc ${img?'wimg':''}" aria-label="${esc(a.t)}" aria-expanded="false"><svg class="hapr" viewBox="0 0 60 60" aria-hidden="true"><circle class="trk" cx="30" cy="30" r="28"/><circle class="run" cx="30" cy="30" r="28" pathLength="100"/></svg>${img}<span class="hape" aria-hidden="true">${a.e||'🔔'}</span></button>`;
-    // cronômetro pausável: o que falta, e desde quando está correndo
-    let left=HA_MS,t0=0,to=0,pin=false,hov=false,gone=false;
-    const bye=()=>{if(gone)return;gone=true;clearTimeout(to);el.classList.add('out');setTimeout(()=>el.remove(),350)};
-    const run=()=>{t0=Date.now();clearTimeout(to);to=setTimeout(bye,left)};
-    const sync=()=>{const open=pin||hov,was=el.classList.contains('open');if(open===was)return;
-      el.classList.toggle('open',open);el.classList.toggle('hold',open);el.querySelector('.hapc').setAttribute('aria-expanded',open);
-      if(open){clearTimeout(to);left=Math.max(0,left-(Date.now()-t0))}else run()};
+    // cronômetro: o relógio comum dos avisos (para com o mouse em cima de qualquer aviso) e também com a bolinha aberta
+    let tm=null,pin=false,hov=false,gone=false;
+    const bye=()=>{if(gone)return;gone=true;tm?.kill();el.classList.add('out');setTimeout(()=>{el.remove();ntHoverCheck()},350)};
+    const sync=()=>{const open=pin||hov;el.classList.toggle('open',open);el.classList.toggle('hold',open);
+      el.querySelector('.hapc').setAttribute('aria-expanded',open);if(tm){tm.pin=open;tm.sync()}};
     el.querySelector('.hapc').onclick=()=>{pin=!pin;sync()};
     el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hov=true;sync()}});
     el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hov=false;sync()}});
     el.querySelector('.hapx').onclick=bye;el.querySelector('.hapa')?.addEventListener('click',bye);
-    setTimeout(()=>{box.appendChild(el);run()},n++*250)}
+    setTimeout(()=>{box.appendChild(el);tm=ntTimer(HA_MS,bye)},n++*250)}
 }
 const nwMoreLab=n=>S.open.news?'mostrar menos':`ver mais ${n-NW_PHONE} notícias`;
 function openNews(i){const n=S.nwFeed?.[i];if(!n)return;S.pc={news:n};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0}
