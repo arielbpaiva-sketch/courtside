@@ -2352,6 +2352,31 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
 }
 /* reduzir animações: tira os movimentos, mas os indicadores de carregando continuam */
 /* "menos movimento" do sistema: param os pulsos e brilhos que repetem sem fim (os giradores de carregando continuam) */
+/* avisos da Home (escalação, titular fora, categoria que decide, movimentação): um cartão só com uma linha por aviso,
+   ícone numa bolinha da cor do aviso e uma barrinha embaixo que encolhe até o aviso sumir (HA_MS).
+   No celular o botão da ESPN vira só o ícone e o aviso inteiro abre o link */
+.ha-stack{margin:0 12px 10px;border-radius:14px;overflow:hidden;background:var(--panel2);border:1px solid var(--line);box-shadow:0 1px 4px rgba(30,41,80,.05)}
+.ha-stack:empty{display:none}
+.ha-stack .ha{--hc:var(--mut);position:relative;margin:0;border:0;border-radius:0;background:none;box-shadow:none;align-items:center;gap:12px;padding:12px 14px}
+.ha-stack .ha+.ha{border-top:1px solid var(--hair)}
+.ha-stack .ha.bad{--hc:var(--bad)}.ha-stack .ha.good,.ha-stack .ha.ok{--hc:var(--good)}
+.ha-stack .ha>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--hc);background:color-mix(in srgb,var(--hc) 14%,transparent)}
+.ha-stack .ha>i .ico{width:17px;height:17px}
+.ha-stack .ha b{font-size:15px;line-height:1.25}
+.ha-stack .ha small{font-size:13px;line-height:1.35}
+.ha-stack .ha.haout{animation-delay:var(--hd,0s)}
+.ha-stack .ha.haout::after{content:'';position:absolute;left:0;bottom:0;width:100%;height:2px;background:var(--hc);opacity:.5;transform-origin:left;animation:haBar 10s linear forwards;animation-delay:var(--hd,0s);pointer-events:none}
+@keyframes haBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+html.rm .ha-stack .ha.haout::after{display:none}
+@media (min-width:1200px) and (max-width:1700px){.h-col .ha-stack .ha .hab{padding-left:46px}}
+@media (max-width:1199px){
+  .ha-stack .ha{flex-wrap:nowrap}
+  .ha-stack .ha .hab{flex-basis:auto;padding:0;align-self:center}
+  .ha-stack .ha .hab .espn{font-size:0;gap:0;width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}
+  .ha-stack .ha .hab .espn .ico{width:15px;height:15px}
+  .ha-stack .ha .hab .espn::before{content:'';position:absolute;inset:0}
+  .ha-stack .ha:has(.espn):active{background:var(--hov)}
+}
 @media (prefers-reduced-motion:reduce){
   .brand i::after,.fd::after,.fig .pic .mt .chip.foul,html[data-theme="dark"] .fig .pic .mt .chip.foul,.ld::after,.skl::after{animation:none!important}
 }
@@ -4969,7 +4994,7 @@ function homeHTML(m){
     if(!(S.haNext>Date.now()&&S.haNext<=end)){clearTimeout(S.haTo);S.haNext=end;
       S.haTo=setTimeout(function sweep(){S.haNext=0;let nx=Infinity;document.querySelectorAll('.ha.haout').forEach(e=>{const t=+e.dataset.end;if(t<=Date.now()+50)e.remove();else nx=Math.min(nx,t)});
         if(nx<Infinity){S.haNext=nx;S.haTo=setTimeout(sweep,nx-Date.now())}},end-Date.now())}
-    return `<div class="ha haout ${a.c}" data-end="${end}" style="animation-delay:-${age}ms"><i>${a.i}</i><div class="hat"><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}</div>${a.btn?`<div class="hab">${a.btn}</div>`:''}</div>`};
+    return `<div class="ha haout ${a.c}" data-end="${end}" style="--hd:-${age}ms"><i>${a.i}</i><div class="hat"><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}</div>${a.btn?`<div class="hab">${a.btn}</div>`:''}</div>`};
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
   const bs=today?bestSwaps(m,null,3):null;
@@ -4978,7 +5003,7 @@ function homeHTML(m){
   {const it=today?streamUrg(m):null;if(it)urg.push(it)}
   // hierarquia de revista: manchete (com ilustração grande), 3 destaques (com ilustração) e a lista com o resto
   const [top,...rest0]=news;const dest=rest0.slice(0,3),rest=rest0.slice(3);
-  const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>semana ${m.mp}</span></h4>${bomDiaHTML(m)}${urg.map(haRow).join('')}
+  const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>semana ${m.mp}</span></h4>${bomDiaHTML(m)}${(h=>h?`<div class="ha-stack">${h}</div>`:'')(urg.map(haRow).join(''))}
     ${top?nwCardHTML(top,'lead',news):sklRows(3)}
     ${dest.length?`<div class="hnw-dest">${dest.map(n=>nwCardHTML(n,'mid',news)).join('')}</div>`:''}
     ${rest.length?`<h5 class="hnw-sec">Mais da liga</h5><div class="hnw-list ${S.open.news?'all':''}">${rest.map(n=>nwCardHTML(n,'sm',news)).join('')}</div>${rest.length>NW_PHONE?`<button class="nwmore">${nwMoreLab(rest.length)}</button>`:''}`:''}</div>`;
