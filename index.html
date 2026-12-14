@@ -2605,12 +2605,24 @@ function dayLabel(sp){if(sp===S.spToday)return 'hoje';const ds=dateForSp(sp);if(
 let PLAN_AVG=false;
 const avgOf=p=>(PLAN_AVG&&planAvgOf(p))||S.avg[p.id]?.avg||S.faMap?.[p.id]?.avg||null;
 function withPlanAvg(fn){const o=PLAN_AVG;PLAN_AVG=true;try{return fn()}finally{PLAN_AVG=o}}
-// média do Planejamento (médias dos jogadores e produção esperada): últimos 15 dias; sem jogo neles, últimos 30;
-// sem jogo neles, a temporada; sem jogo na temporada, a projeção da ESPN pra temporada
+// média do Planejamento e da chance da semana: últimos 15 dias; sem jogo neles (lesão, por exemplo), últimos 30;
+// sem jogo neles, a temporada, se ele jogou pelo menos 10% dos jogos que o time dele já fez (5 de 60 não serve);
+// abaixo disso, ou sem jogo na temporada, a projeção da ESPN pra temporada
 const PLAN_SRC={l15:'últimos 15 dias',l30:'últimos 30 dias',temporada:'temporada',projeção:'projeção da temporada'};
+const PLAN_MIN_GP=.1;
+// jogos que o time da NBA já fez na temporada: pela tabela da ESPN Fantasy (dias antes de hoje); sem ela, o jogador do
+// mesmo time com mais jogos. Guardado até as médias ou o dia mudarem
+function teamGP(pro){
+  const c=S.tgp&&S.tgp.a===S.avg&&S.tgp.f===S.faMap&&S.tgp.sp===S.spToday&&S.tgp.g===S.proG?S.tgp:(S.tgp={a:S.avg,f:S.faMap,sp:S.spToday,g:S.proG,r:{},mx:null});
+  if(pro in c.r)return c.r[pro];
+  let n=0;const s=S.proG?.[pro];if(s&&S.spToday)for(const d of s)if(d<S.spToday)n++;
+  if(!n){if(!c.mx){c.mx={};for(const x of [...Object.values(S.avg||{}),...Object.values(S.faMap||{})])if(x.pro&&x.src==='temporada')c.mx[x.pro]=Math.max(c.mx[x.pro]||0,x.gp||0)}n=c.mx[pro]||0}
+  return c.r[pro]=n;
+}
 function planAvg(p){const x=S.avg[p.id]||S.faMap?.[p.id];if(!x)return null;
   for(const k of ['l15','l30'])if(x[k]&&x[k].gp>0&&x[k].avg)return {a:x[k].avg,src:k,gp:x[k].gp};
-  if(x.src==='temporada'&&x.gp>0&&x.avg)return {a:x.avg,src:'temporada',gp:x.gp};
+  const tg=teamGP(x.pro||p.pro),few=tg>0&&x.gp<PLAN_MIN_GP*tg;
+  if(x.src==='temporada'&&x.gp>0&&x.avg&&!(few&&x.pj))return {a:x.avg,src:'temporada',gp:x.gp};
   const pj=x.pj||(x.src==='projeção'?x.avg:null);if(pj)return {a:pj,src:'projeção',gp:0};
   return x.avg?{a:x.avg,src:x.src||'temporada',gp:x.gp||0}:null}
 const planAvgOf=p=>planAvg(p)?.a||null;
@@ -2632,7 +2644,9 @@ function fitLineup(list,m,slots){
     if(j>=0){own[i]=own[j];own[j]=p}}
   return {players:own.filter(Boolean),assign:own.map((p,i)=>({slot:slots[i],p}))};
 }
-function remainingDays(s,m){
+// a escalação automática dos dias que faltam escolhe pela média do Planejamento, a mesma da chance da semana
+function remainingDays(s,m){return withPlanAvg(()=>remainingDays_(s,m))}
+function remainingDays_(s,m){
   if(m.mode!=='cat'||m.sp!==m.spToday||!S.baseDate)return null;
   const cap=slotList(m).length;
   const out=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE'||p.slotId===13;
@@ -2666,7 +2680,7 @@ function saveSim(){try{localStorage.setItem(simKey(),JSON.stringify(S.planSim||[
 function planFor(sp){const p=S.plan&&S.plan[sp];return p&&Object.keys(p).length?p:null}
 function gamesLeft(s,m){const r=remainingDays(s,m);return r?r.reduce((a,d)=>a+d.list.length,0):null}
 
-/* ---- projeção até o fim da semana: placar atual + média da temporada × jogos restantes ---- */
+/* ---- projeção até o fim da semana: placar atual + média dos últimos 15 dias (planAvg) × jogos restantes ---- */
 const PROJ_KEYS=[0,6,3,2,1,17,11,13,14,15,16];
 // variação de jogo pra jogo: ~Poisson com folga; pontos variam bem mais (um jogador de 20 pontos faz 13 ou 27 fácil)
 const varOf=(k,mu)=>Math.max(mu,.15)*(k===0?2.7:1.3);
@@ -2729,7 +2743,9 @@ function simCompare(A,B,ids,n){
   for(let d=0;d<n;d++){if(ws[d]>ls[d])pw++;else if(ws[d]===ls[d])pt++}
   return {prob,pWeek:pw/n,pTie:pt/n};
 }
-function projectionFor(H,A,m,opt){
+// a chance da semana usa sempre a média do Planejamento (últimos 15 dias): Home, Ao vivo, Análise, Mercado e notícias dão o mesmo número
+function projectionFor(H,A,m,opt){return withPlanAvg(()=>projectionFor_(H,A,m,opt))}
+function projectionFor_(H,A,m,opt){
   if(m.mode!=='cat')return null;
   const n=opt?.n||SIM_N;
   const a=projectSide(H,m,n),b=projectSide(A,m,n);if(!a||!b)return null;
@@ -3974,7 +3990,9 @@ function catZ(a,b,ids){
 }
 function weekWinP(ps){let dist=[1];for(const p of ps){const nd=Array(dist.length+1).fill(0);dist.forEach((q,i)=>{nd[i]+=q*(1-p);nd[i+1]+=q*p});dist=nd}const n=ps.length;let w=0;dist.forEach((q,k)=>{if(k>n-k)w+=q;else if(k===n-k)w+=q/2});return w}
 // force (opcional, "E se?" da Análise): {semana: 1 vitória | 0 derrota}, sempre do seu lado; essas semanas não são sorteadas
-function playoffSim(m,force){
+// a chance de playoff usa a mesma média da chance da semana (últimos 15 dias, planAvg) em todas as semanas que faltam
+function playoffSim(m,force){return withPlanAvg(()=>playoffSim_(m,force))}
+function playoffSim_(m,force){
   const fk=force&&Object.keys(force).length?JSON.stringify(force):'',CK=fk?'poIfC':'poCache';
   if(!m||m.mode!=='cat'||!m.fut||!m.fut.length||!Object.keys(S.avg).length)return null;
   const ids=Object.keys(m.teams).map(Number),nt=ids.length,ix=Object.fromEntries(ids.map((t,i)=>[t,i]));
@@ -4223,9 +4241,13 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 
 /* ===== mural de movimentações da liga (a extensão traz os últimos 7 dias) ===== */
 S.tx=null;S.txP={};S.txAt=0;
+// só contratação, dispensa e troca: a ESPN marca como executada também a proposta de troca recusada (TRADE_DECLINE),
+// com os jogadores sem tipo, e ela quebrava as notícias da Home e aparecia no mural como dois jogadores saindo
+const TX_OK=new Set(['ADD','DROP','TRADE']);
+const txClean=list=>(list||[]).map(t=>({...t,items:(t.items||[]).filter(i=>TX_OK.has(i.type))})).filter(t=>t.items.length);
 async function loadTx(force){
   if(!force&&Date.now()-S.txAt<60*1000)return;S.txAt=Date.now();
-  try{const j=await api('/api/extra?k=tx');S.txP=parseKonaAvg({players:j.players||[]});S.tx=(j.tx||[]).slice().sort((a,b)=>b.date-a.date);checkDrops();if(S.model)watchAlerts(S.model);if(S.model&&S.view==='home')render(S.model)}catch(e){}
+  try{const j=await api('/api/extra?k=tx');S.txP=parseKonaAvg({players:j.players||[]});S.tx=txClean(j.tx).sort((a,b)=>b.date-a.date);checkDrops();if(S.model)watchAlerts(S.model);if(S.model&&S.view==='home')render(S.model)}catch(e){}
 }
 const txName=id=>S.txP[id]?.name||pInfo(id)?.name||('#'+id);
 // jogador bom que foi solto e está disponível (livre ou waiver)
@@ -4702,9 +4724,10 @@ function clutchCheck(m){
 
 /* ---- categoria decisiva: a categoria em jogo que mais mexe na chance da semana, quanto falta e quem do seu time ajuda ----
    Peso = quanto a chance da semana muda entre ganhar e perder a categoria (mesma conta da projeção), vezes a incerteza dela.
-   TO fica de fora: não tem quem "ajude" a fazer menos. Quem ajuda = média da temporada na categoria × jogos que ele ainda faz
-   como titular (FG%/FT%: acertos acima da % projetada do adversário × volume) */
-function decisiveCat(m){
+   TO fica de fora: não tem quem "ajude" a fazer menos. Quem ajuda = média dos últimos 15 dias (a da chance) na categoria × jogos que ele
+   ainda faz como titular (FG%/FT%: acertos acima da % projetada do adversário × volume) */
+function decisiveCat(m){return withPlanAvg(()=>decisiveCat_(m))}
+function decisiveCat_(m){
   if(!m||m.mode!=='cat'||m.sp!==m.spToday)return null;
   const H=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;if(!H)return null;const O=H===m.home?m.away:m.home;
   const pj=projectionFor(H,O,m),rd=remainingDays(H,m);if(!pj||!rd)return null;
@@ -5591,7 +5614,7 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       const v={T1:N(T(tos[0])),T2:N(T(tos[1])),G1:got(tos[1]),G2:got(tos[0])};
       const box=tbl(['Time','Recebe'],tos.map(to=>[B(T(to)),nwList(t.items.filter(i=>i.to===to).map(i=>{const a2=S.txP[i.pid]?.avg;return `${P(i.pid,nmP(i.pid))}${a2?` <small>(${avgL(a2)})</small>`:''}`}))]));
       push({k:'trade',w:95,teams:tos,img:{pids:tos.map(to=>t.items.filter(i=>i.to===to).sort((x,y)=>(own(y.pid)??0)-(own(x.pid)??0))[0]?.pid).filter(Boolean),teams:tos},when:nwAgo(t.date),h:say('trade',v,s),lede:tos.map(to=>`O ${B(T(to))} recebe ${nwList(t.items.filter(i=>i.to===to).map(i=>P(i.pid,nmP(i.pid))))}`).join('; ')+'.',body:[],box,verdict:say('tradeVerdict',v,s)});continue}
-    const tm=T(t.teamId);if(!tm)continue;const ad=t.items.filter(i=>i.type==='ADD'),dr=t.items.filter(i=>i.type==='DROP');const a0=ad[0],d0=dr[0];
+    const tm=T(t.teamId);if(!tm)continue;const ad=t.items.filter(i=>i.type==='ADD'),dr=t.items.filter(i=>i.type==='DROP');const a0=ad[0],d0=dr[0];if(!a0&&!d0)continue;
     const oA=a0?own(a0.pid):null,oD=d0?own(d0.pid):null;const k0=d0&&S.txP[d0.pid];
     const hot=!!(k0&&oD>=50&&['FREEAGENT','WAIVERS'].includes(k0.status));
     const both=!!(a0&&d0);const up=both&&oA!=null&&oD!=null&&oA>oD+15,bold=both&&oA!=null&&oD!=null&&oD>oA+15,lat=both&&!up&&!bold&&oA!=null&&oD!=null;
@@ -5752,7 +5775,7 @@ async function webExtra(k,c){
   else if(k==='fa')out=await espnGet(base+'?view=kona_player_info&scoringPeriodId='+L.scoringPeriodId,{players:{filterStatus:{value:['FREEAGENT','WAIVERS']},limit:80,sortPercOwned:{sortPriority:1,sortAsc:false},filterStatsForTopScoringPeriodIds:{value:5,additionalValue:['00'+yr,'10'+yr,'01'+yr,'02'+yr,'03'+yr]}}});
   else if(k==='tx'){const cur=L.scoringPeriodId;const tx={};const days=W.extra.tx?2:7;   // 1ª vez 7 dias, depois só hoje e ontem
     for(let i=0;i<days&&cur-i>0;i++){try{const j=await espnGet(base+'?view=mTransactions2&scoringPeriodId='+(cur-i));
-      for(const t of j.transactions||[]){if(t.status!=='EXECUTED'||/ROSTER/.test(t.type||''))continue;const items=(t.items||[]).filter(x=>x.type!=='LINEUP').map(x=>({pid:x.playerId,type:x.type,from:x.fromTeamId,to:x.toTeamId}));
+      for(const t of j.transactions||[]){if(t.status!=='EXECUTED'||/ROSTER/.test(t.type||''))continue;const items=(t.items||[]).filter(x=>TX_OK.has(x.type)).map(x=>({pid:x.playerId,type:x.type,from:x.fromTeamId,to:x.toTeamId}));
         if(items.length)tx[t.id]={id:t.id,type:t.type,teamId:t.teamId,date:t.proposedDate,sp:t.scoringPeriodId,bid:t.bidAmount||0,items}}}catch(e){}}
     for(const t of ((W.extra.tx&&W.extra.tx.tx)||[]))if(!tx[t.id])tx[t.id]=t;
     const list=Object.values(tx);const ids=[...new Set(list.flatMap(t=>t.items.map(i=>i.pid)))];let players=[];
@@ -6154,7 +6177,7 @@ function matchHeadHTML(m){
     const fl=flips.map(id=>{const r=pj.res[id];return `${CAT[id]} ${r==='a'?(you?'vira pra você':'vira pro '+H.team.name):r==='b'?(you?'vira contra':'vira pro '+A.team.name):'empata'}`});
     const miss=pj.a.miss+pj.b.miss;
     const pw=Math.round(pj.pWeek*100);
-    const tip=`Placar atual + média da temporada de cada jogador × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''} · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
+    const tip=`Placar atual + média dos últimos 15 dias de cada jogador × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''} · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
     pjTxt=` · <span title="${esc(tip)}">projeção ${pj.wa} × ${pj.wb}</span>`}
   // número grande: os jogos que faltam ficam no texto ao passar o mouse
   const glT=s=>{const n=gamesLeft(s,m);return n==null?'':`${n} jogos restantes até domingo (sem lesionados, até ${s.starters.length||7} por dia)${perDay?' · por dia: '+perDay:''}`};
