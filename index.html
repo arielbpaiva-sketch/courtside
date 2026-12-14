@@ -4241,9 +4241,13 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 
 /* ===== mural de movimentações da liga (a extensão traz os últimos 7 dias) ===== */
 S.tx=null;S.txP={};S.txAt=0;
+// só contratação, dispensa e troca: a ESPN marca como executada também a proposta de troca recusada (TRADE_DECLINE),
+// com os jogadores sem tipo, e ela quebrava as notícias da Home e aparecia no mural como dois jogadores saindo
+const TX_OK=new Set(['ADD','DROP','TRADE']);
+const txClean=list=>(list||[]).map(t=>({...t,items:(t.items||[]).filter(i=>TX_OK.has(i.type))})).filter(t=>t.items.length);
 async function loadTx(force){
   if(!force&&Date.now()-S.txAt<60*1000)return;S.txAt=Date.now();
-  try{const j=await api('/api/extra?k=tx');S.txP=parseKonaAvg({players:j.players||[]});S.tx=(j.tx||[]).slice().sort((a,b)=>b.date-a.date);checkDrops();if(S.model)watchAlerts(S.model);if(S.model&&S.view==='home')render(S.model)}catch(e){}
+  try{const j=await api('/api/extra?k=tx');S.txP=parseKonaAvg({players:j.players||[]});S.tx=txClean(j.tx).sort((a,b)=>b.date-a.date);checkDrops();if(S.model)watchAlerts(S.model);if(S.model&&S.view==='home')render(S.model)}catch(e){}
 }
 const txName=id=>S.txP[id]?.name||pInfo(id)?.name||('#'+id);
 // jogador bom que foi solto e está disponível (livre ou waiver)
@@ -5610,7 +5614,7 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       const v={T1:N(T(tos[0])),T2:N(T(tos[1])),G1:got(tos[1]),G2:got(tos[0])};
       const box=tbl(['Time','Recebe'],tos.map(to=>[B(T(to)),nwList(t.items.filter(i=>i.to===to).map(i=>{const a2=S.txP[i.pid]?.avg;return `${P(i.pid,nmP(i.pid))}${a2?` <small>(${avgL(a2)})</small>`:''}`}))]));
       push({k:'trade',w:95,teams:tos,img:{pids:tos.map(to=>t.items.filter(i=>i.to===to).sort((x,y)=>(own(y.pid)??0)-(own(x.pid)??0))[0]?.pid).filter(Boolean),teams:tos},when:nwAgo(t.date),h:say('trade',v,s),lede:tos.map(to=>`O ${B(T(to))} recebe ${nwList(t.items.filter(i=>i.to===to).map(i=>P(i.pid,nmP(i.pid))))}`).join('; ')+'.',body:[],box,verdict:say('tradeVerdict',v,s)});continue}
-    const tm=T(t.teamId);if(!tm)continue;const ad=t.items.filter(i=>i.type==='ADD'),dr=t.items.filter(i=>i.type==='DROP');const a0=ad[0],d0=dr[0];
+    const tm=T(t.teamId);if(!tm)continue;const ad=t.items.filter(i=>i.type==='ADD'),dr=t.items.filter(i=>i.type==='DROP');const a0=ad[0],d0=dr[0];if(!a0&&!d0)continue;
     const oA=a0?own(a0.pid):null,oD=d0?own(d0.pid):null;const k0=d0&&S.txP[d0.pid];
     const hot=!!(k0&&oD>=50&&['FREEAGENT','WAIVERS'].includes(k0.status));
     const both=!!(a0&&d0);const up=both&&oA!=null&&oD!=null&&oA>oD+15,bold=both&&oA!=null&&oD!=null&&oD>oA+15,lat=both&&!up&&!bold&&oA!=null&&oD!=null;
@@ -5771,7 +5775,7 @@ async function webExtra(k,c){
   else if(k==='fa')out=await espnGet(base+'?view=kona_player_info&scoringPeriodId='+L.scoringPeriodId,{players:{filterStatus:{value:['FREEAGENT','WAIVERS']},limit:80,sortPercOwned:{sortPriority:1,sortAsc:false},filterStatsForTopScoringPeriodIds:{value:5,additionalValue:['00'+yr,'10'+yr,'01'+yr,'02'+yr,'03'+yr]}}});
   else if(k==='tx'){const cur=L.scoringPeriodId;const tx={};const days=W.extra.tx?2:7;   // 1ª vez 7 dias, depois só hoje e ontem
     for(let i=0;i<days&&cur-i>0;i++){try{const j=await espnGet(base+'?view=mTransactions2&scoringPeriodId='+(cur-i));
-      for(const t of j.transactions||[]){if(t.status!=='EXECUTED'||/ROSTER/.test(t.type||''))continue;const items=(t.items||[]).filter(x=>x.type!=='LINEUP').map(x=>({pid:x.playerId,type:x.type,from:x.fromTeamId,to:x.toTeamId}));
+      for(const t of j.transactions||[]){if(t.status!=='EXECUTED'||/ROSTER/.test(t.type||''))continue;const items=(t.items||[]).filter(x=>TX_OK.has(x.type)).map(x=>({pid:x.playerId,type:x.type,from:x.fromTeamId,to:x.toTeamId}));
         if(items.length)tx[t.id]={id:t.id,type:t.type,teamId:t.teamId,date:t.proposedDate,sp:t.scoringPeriodId,bid:t.bidAmount||0,items}}}catch(e){}}
     for(const t of ((W.extra.tx&&W.extra.tx.tx)||[]))if(!tx[t.id])tx[t.id]=t;
     const list=Object.values(tx);const ids=[...new Set(list.flatMap(t=>t.items.map(i=>i.pid)))];let players=[];
