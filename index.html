@@ -3990,7 +3990,9 @@ function catZ(a,b,ids){
 }
 function weekWinP(ps){let dist=[1];for(const p of ps){const nd=Array(dist.length+1).fill(0);dist.forEach((q,i)=>{nd[i]+=q*(1-p);nd[i+1]+=q*p});dist=nd}const n=ps.length;let w=0;dist.forEach((q,k)=>{if(k>n-k)w+=q;else if(k===n-k)w+=q/2});return w}
 // force (opcional, "E se?" da Análise): {semana: 1 vitória | 0 derrota}, sempre do seu lado; essas semanas não são sorteadas
-function playoffSim(m,force){
+// a chance de playoff usa a mesma média da chance da semana (últimos 15 dias, planAvg) em todas as semanas que faltam
+function playoffSim(m,force){return withPlanAvg(()=>playoffSim_(m,force))}
+function playoffSim_(m,force){
   const fk=force&&Object.keys(force).length?JSON.stringify(force):'',CK=fk?'poIfC':'poCache';
   if(!m||m.mode!=='cat'||!m.fut||!m.fut.length||!Object.keys(S.avg).length)return null;
   const ids=Object.keys(m.teams).map(Number),nt=ids.length,ix=Object.fromEntries(ids.map((t,i)=>[t,i]));
