@@ -306,7 +306,7 @@ html,body{height:100%;overflow:hidden}
 .fa-tl{width:15px;height:15px;object-fit:contain}
 /* ===== Mercado (aba jog) ===== */
 .mk-top{position:sticky;top:0;z-index:2;background:var(--panel2);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
-.mk-bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mk-bar{display:flex;justify-content:flex-start;align-items:center;gap:8px 10px;flex-wrap:wrap}  /* os três seletores juntos à esquerda, não espalhados */
 .mk-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--inset)}
 .mk-seg button{border:0;background:none;font:inherit;font-size:14px;color:var(--mut);padding:4px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .mk-seg button small{font-size:12px;color:var(--dim);margin-left:2px}
@@ -459,7 +459,7 @@ html,body{height:100%;overflow:hidden}
   .mk-tm{max-width:130px}
   .mk-top{padding:8px 10px}.mk-seg button{padding:4px 9px}
   /* celular: visão e período lado a lado (rótulos mais curtos), o filtro na linha de baixo */
-  .mk-bar{justify-content:flex-start;gap:4px}.mk-bar .mk-seg button{padding:4px 6px;font-size:12.5px}.mk-ult{display:none}
+  .mk-bar{gap:6px 4px}.mk-bar .mk-seg button{padding:4px 6px;font-size:12.5px}.mk-ult{display:none}
   .pgh .mk-tms{float:none;margin:8px 0 0;flex-wrap:wrap}
   .mk-cards{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:4px;padding:12px 8px}
   .mk-card{width:100%;max-width:170px}.mk-cph{height:100px}.mk-card.none{height:240px}
