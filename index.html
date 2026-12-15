@@ -474,34 +474,43 @@ html[data-theme="dark"] .mk-need button.bad:not(.on){background:rgba(248,113,113
 /* tela larga (2560, ultrawide): usa a largura em vez de esticar as linhas.
    Lista: livres e trocas lado a lado. Montar a troca: cartas e quadradinhos à esquerda, elencos e resultado à direita.
    Decide pela largura de cada painel (container), então meia tela ou 1920 continuam numa coluna só */
-.mk-col{display:contents}.mk-gfa{display:none}
+.mk-col{display:contents}.mk-gfa,.mk-sol{display:none}
 @media (min-width:1200px){
   .mk-l .pgb{container:mkl/inline-size}.mk-det .pgb{container:mkd/inline-size}
   .mk-dw{display:flex;flex-direction:column;flex:1 0 auto}.mk-dw>*{flex-shrink:0}
   @container mkl (min-width:1150px){
     .mk-list{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start}
     .mk-col{display:block}.mk-col+.mk-col{border-left:1px solid var(--line)}.mk-gfa{display:block}
-    .mk-r{min-height:calc((100vh - 150px - 170*var(--u))/6.6)}
+    /* livres e trocas lado a lado, alinhados linha a linha: sem os subtítulos "solte X" (o nome vai na linha) e todas as linhas da mesma altura */
+    .mk-col:not(:only-child) .mk-sol{display:inline}.mk-col:not(:only-child) .mk-grp:not(.mk-gh){display:none}
+    .mk-gh{height:calc(52*var(--u));box-sizing:border-box;overflow:hidden}
+    .mk-col:not(:only-child) .mk-r{min-height:0;height:calc((100vh - 150px - 170*var(--u))/5.8)}
     /* linha em duas alturas: nome e time em cima, categorias embaixo, ganho à direita (nome não corta na coluna mais estreita) */
     .mk-r{grid-template-columns:calc(52*var(--u)) minmax(0,1fr) calc(120*var(--u));grid-template-areas:"ph i g" "ph d g";row-gap:calc(4*var(--u))}
     .mk-ph{grid-area:ph}.mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}
   }
   @container mkd (min-width:1250px){
-    .mk-dw{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:1fr auto}
-    .mk-dw>.mk-cards{grid-area:1/1;--A:calc(100vh - 230px - 110*var(--u))}
-    .mk-dw>.mk-tiles{grid-area:2/1;align-self:end;padding-top:calc(12*var(--u))}
+    /* os jogadores da troca são o destaque: a coluna das cartas é bem mais larga e ocupa a altura toda;
+       elencos, quadradinhos e resultado ficam numa coluna mais estreita à direita */
+    .mk-dw{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:1fr auto auto}
+    .mk-dw>.mk-cards{grid-area:1/1/4/2;--A:calc(100vh - 190px - 50*var(--u));align-self:stretch}
     .mk-dw>.mk-avs{grid-area:1/2;border-top:0;border-left:1px solid var(--line);align-content:center;grid-template-columns:1fr}
-    .mk-dw>:is(.mk-res,.mk-res0){grid-area:2/2;border-left:1px solid var(--line)}
-    /* troca de 2 jogadores: cada lado do tamanho das próprias cartas (não metade fixa), cartas maiores */
+    .mk-dw>.mk-tiles{grid-area:2/2;border-left:1px solid var(--line);padding-top:calc(12*var(--u));grid-template-columns:repeat(9,minmax(0,1fr));gap:calc(4*var(--u))}
+    .mk-dw>.mk-tiles .mk-tile{padding:calc(10*var(--u)) 0;font-size:calc(14*var(--u))}.mk-dw>.mk-tiles .mk-tile b{font-size:calc(15*var(--u))}
+    .mk-dw>:is(.mk-res,.mk-res0){grid-area:3/2;border-left:1px solid var(--line)}
+    /* 1 por 1: carta grande, limitada pela altura */
+    .mk-dw .mk-cards{--ph:clamp(110px,min(calc((var(--A) - 60px)/1.78),calc(var(--A) - 32px - 176*var(--u))),620px)}
+    .mk-dw .mk-cards:not(.multi) .mk-card{width:max(150px,min(calc(var(--ph)*1.25),44cqw))}
+    /* troca de 2 jogadores: cada lado do tamanho das próprias cartas, cartas maiores */
     .mk-dw .mk-cards.multi{grid-template-columns:auto 36px auto;justify-content:center;column-gap:calc(16*var(--u))}
-    .mk-dw .mk-cards.multi .mk-side{--ph2:clamp(72px,min(calc(var(--A) - 330px),23cqw),360px)}
-    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.25),29cqw)}
-    .mk-dw .mk-side.two{grid-template-columns:repeat(2,min(calc(var(--ph2)*1.25),29cqw))}
+    .mk-dw .mk-cards.multi .mk-side{--ph2:clamp(72px,min(calc(var(--A) - 380px),27cqw),440px)}
+    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.1),29cqw)}
+    .mk-dw .mk-side.two{grid-template-columns:repeat(2,min(calc(var(--ph2)*1.1),29cqw))}
+    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-cph{height:var(--ph2)}
     .mk-dw .mk-side.two .mk-cn,.mk-dw .mk-side.two .mk-cs b{font-size:max(15px,calc(var(--k)*.075))}
-    /* elencos com a coluna inteira: fotos maiores, até 8 por fileira */
-    .mk-dw>.mk-avs .mk-av{width:min(calc(96*var(--u)),calc((100cqw - 20px)/8))}.mk-dw>.mk-avs .mk-av small{font-size:calc(15*var(--u))}
-    .mk-dw>.mk-avs .mk-avi{width:min(calc(80*var(--u)),calc((100cqw - 20px)/8 - 10px))}
-    .mk-dw>.mk-avs h6{font-size:calc(14*var(--u))}
+    /* elencos: fotos de apoio, menores que as cartas */
+    .mk-dw>.mk-avs .mk-av{width:min(calc(80*var(--u)),calc((100cqw - 20px)/8))}.mk-dw>.mk-avs .mk-av small{font-size:calc(13*var(--u))}
+    .mk-dw>.mk-avs .mk-avi{width:min(calc(64*var(--u)),calc((100cqw - 20px)/8 - 10px))}
   }
 }
 @media (max-width:820px){
@@ -4643,7 +4652,9 @@ function mktListHTML(m){
   // temporada: linha de livre (dentro do grupo de quem sai) e de troca
   const ssRow=(x,grp)=>{const w=x.kind==='fa'?wkOf[x.p.id+'|'+x.give[0].id]:null;
     return row(x,{grp,g:x.wg,lab:'chance de vencer',tip:mktGainTxt(w0+x.wg,w0,nOpp,1)+(x.kind==='tr'?` A chance do ${m.teams[x.T]?.name||'outro time'} sobe ${pc(x.gT)}.`:''),tfc:mktTop4(r.X.catD(x.nMe,x.T,x.nT)),
-      sub:x.kind==='tr'?`dê <b>${x.give.map(g=>esc(mktShort(g.name))).join(' + ')}</b>`:w?`nesta semana <b>${pc(w.d)}</b>`:x.p.status==='WAIVERS'?`chega ${faArrLab(faArrive(x.p,m),m)} (waiver)`:'',
+      sub:x.kind==='tr'?`dê <b>${x.give.map(g=>esc(mktShort(g.name))).join(' + ')}</b>`:(()=>{const t=w?`nesta semana <b>${pc(w.d)}</b>`:x.p.status==='WAIVERS'?`chega ${faArrLab(faArrive(x.p,m),m)} (waiver)`:'';
+        // lista larga: quem você solta vai na própria linha (como o "dê" das trocas), pra livres e trocas ficarem alinhados linha a linha
+        return `<span class="mk-sol">solte <b>${esc(mktShort(x.give[0].name))}</b>${t?' · ':''}</span>`+t})(),
       em:x.kind==='tr'?`eles ${pc(x.gT)}`:worth(x.p,w?.d,x.wg,x.give[0])})};
   // semana: as categorias que mais mudam contra o adversário
   const wkTfc=x=>{const b=wk.base.prob,d=m.catIds.filter(id=>x.pj.prob[id]!=null&&b[id]!=null).map(id=>[x.pj.prob[id]-b[id],id]);
