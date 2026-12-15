@@ -316,13 +316,12 @@ html,body{height:100%;overflow:hidden}
 .mk-need button{font:inherit;font-size:14px;font-weight:600;color:var(--mut);background:none;border:1px solid var(--line);border-radius:5px;padding:2px 7px;cursor:pointer;display:inline-flex;align-items:baseline;gap:4px}
 .mk-need button small{font-size:12px;font-weight:500;color:var(--dim)}
 .mk-need button:hover{border-color:var(--mut)}
-.mk-need button.on{background:var(--ta-soft,var(--inset));border-color:var(--ta);color:var(--ta-ink,var(--tx))}
 /* Preciso de: as duas categorias em que seu time está pior na liga */
 .mk-need button.bad,.mk-need button.bad:hover{color:var(--bad);border-color:#dc262680;background:#dc26260f}
-/* Preciso de: categoria marcada fica cheia (cor do seu time, ou vermelha se é uma das 2 piores) e com ✓ */
-.mk-need:not(.mk-punt) button.on,.mk-need:not(.mk-punt) button.on:hover{background:var(--ta);border-color:var(--ta);color:#fff;font-weight:800;box-shadow:0 1px 3px rgb(0 0 0 / .25)}
-.mk-need:not(.mk-punt) button.on::before{content:'✓';font-size:.9em;margin-right:-1px}
-.mk-need:not(.mk-punt) button.bad.on,.mk-need:not(.mk-punt) button.bad.on:hover{background:var(--bad);border-color:var(--bad);color:#fff}
+/* Preciso de e Abro mão: categoria marcada fica cheia (cor do seu time, ou vermelha se é uma das 2 piores) e com ✓ */
+.mk-need button.on,.mk-need button.on:hover{background:var(--ta);border-color:var(--ta);color:#fff;font-weight:800;box-shadow:0 1px 3px rgb(0 0 0 / .25)}
+.mk-need button.on::before{content:'✓';font-size:.9em;margin-right:-1px}
+.mk-need button.bad.on,.mk-need button.bad.on:hover{background:var(--bad);border-color:var(--bad);color:#fff}
 .mk-r{display:grid;grid-template-columns:52px minmax(0,1.15fr) minmax(0,1fr) 110px;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--hair);cursor:pointer}
 .mk-r:hover{background:var(--hov)}
 .mk-r.on{background:var(--ta-soft,var(--inset));box-shadow:inset 3px 0 0 var(--ta)}
@@ -584,7 +583,7 @@ body.vhome #days{display:none}
 /* selo do limite de movimentações (título do Mercado) */
 .acqb{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid var(--good);color:var(--good);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
 .acqb.punt{border-color:var(--bad);color:var(--bad);cursor:help}
-.mk-punt button.on{background:#dc262614;border-color:var(--bad);color:var(--bad);text-decoration:line-through}.mk-need button.pz{opacity:.45;text-decoration:line-through}
+.mk-need button.pz{opacity:.45;text-decoration:line-through}
 .hp{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair)}
 .hp.dim{opacity:.45}.hp.live .hph{box-shadow:0 0 0 1.5px var(--bad)}
 .hph{width:52px;height:38px;border-radius:4px;background:var(--inset);overflow:hidden;position:relative}
@@ -4556,7 +4555,7 @@ function mktListHTML(m){
   const wk=faWeek(m),view=S.mkt.view==='week'&&wk?'week':'season';
   const head=`<div class="mk-top"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','Nesta semana']]):''}${view==='season'?seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]])+seg('per',[['season','Temporada'],['l15','Últimos 15 dias']]):''}</div>
     ${view==='season'?`<div class="mk-need"><span title="As categorias marcadas pesam o dobro na ordem da lista. Em vermelho, as duas em que seu time está pior na liga.">Preciso de</span>${m.catIds.map(id=>`<button class="${S.mkt.need.has(id)?'on':''}${worst2.has(id)?' bad':''}${puntGet().has(id)?' pz':''}" data-need="${id}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${worst2.has(id)?' (uma das suas 2 piores)':''}${S.mkt.need.has(id)?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}</button>`).join('')}</div>
-    <div class="mk-need mk-punt"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=puntGet().has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
+    <div class="mk-need mk-punt"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Em vermelho, as duas em que seu time está pior na liga. Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=puntGet().has(id);return `<button class="${on?'on':''}${worst2.has(id)?' bad':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
   const s=S.mkt.sel||S.mkt.auto;
   const w0=r.X.win(r.X.base[m.my]),nOpp=Object.keys(m.teams).length-1;
   const pc=v=>{v*=100;return (v>=0?'+':'−')+(Math.abs(v)>=10?Math.round(Math.abs(v)):Math.abs(v).toFixed(1))+'%'};  // porcentagem: sempre com ponto
