@@ -311,11 +311,16 @@ html,body{height:100%;overflow:hidden}
 .mk-seg button{border:0;background:none;font:inherit;font-size:14px;color:var(--mut);padding:4px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .mk-seg button small{font-size:12px;color:var(--dim);margin-left:2px}
 .mk-seg button.on{background:var(--panel);color:var(--tx);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / .12)}
-/* escuro: o fundo do marcado quase não se distinguia do resto. Trilho mais escuro, texto mais claro e o marcado sólido e claro */
+/* seletores em pílula no escuro (Mercado, ficha do jogador, Ajustes): o fundo do marcado quase não se distinguia do resto.
+   Trilho mais escuro com contorno, texto mais claro e o marcado sólido e claro com texto escuro */
 html[data-theme="dark"] .mk-seg{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.16)}
-html[data-theme="dark"] .mk-seg button{color:#d6deea}html[data-theme="dark"] .mk-seg button small{color:#9aa7ba}
-html[data-theme="dark"] .mk-seg button.on{background:#eef2f8;color:#0a0f1c;font-weight:700;box-shadow:0 1px 4px rgb(0 0 0 / .4)}
+html[data-theme="dark"] :is(.pcseg,.sseg){background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+html[data-theme="dark"] :is(.mk-seg,.pcseg,.sseg) button{color:#d6deea}html[data-theme="dark"] .mk-seg button small{color:#9aa7ba}
+html[data-theme="dark"] :is(.mk-seg,.pcseg,.sseg) button.on{background:#eef2f8;color:#0a0f1c;font-weight:700;box-shadow:0 1px 4px rgb(0 0 0 / .4)}
 html[data-theme="dark"] .mk-seg button.on small{color:#475569}
+/* os seletores em que o marcado já é sólido (Liga, Planejamento, Análise): só o texto dos outros, que era cinza, fica mais claro */
+html[data-theme="dark"] :is(.seg2,.plw,.rkm-c,.plcm-s) button:not(.on){color:#d6deea}
+html[data-theme="dark"] :is(.seg2,.plw){border-color:rgba(255,255,255,.16)}html[data-theme="dark"] :is(.rkm-c,.plcm-s) button:not(.on){border-color:rgba(255,255,255,.16)}
 .mk-need{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .mk-need>span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-right:4px;cursor:help}
 .mk-need button{font:inherit;font-size:14px;font-weight:600;color:var(--mut);background:none;border:1px solid var(--line);border-radius:5px;padding:2px 7px;cursor:pointer;display:inline-flex;align-items:baseline;gap:4px}
@@ -2024,7 +2029,6 @@ html[data-theme="dark"] #tip{background:#f1f5f9;color:#0f172a;box-shadow:0 8px 2
 .pcseg{display:flex;gap:2px;background:var(--inset);border-radius:999px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .pcseg button{flex:1;font-size:13px;font-weight:600;color:var(--mut);padding:5px 10px;border-radius:999px;white-space:nowrap}
 .pcseg button.on{background:var(--panel2);color:var(--tx);box-shadow:0 1px 4px rgba(30,41,80,.14)}
-html[data-theme="dark"] .pcseg button.on{background:rgba(255,255,255,.14)}
 .pcmeta{display:block;margin:9px 2px 10px;font-size:12px;color:var(--dim)}
 .pctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pct2{background:var(--inset);border-radius:10px;padding:8px 11px 7px;display:flex;flex-direction:column;min-width:0}
@@ -2243,7 +2247,6 @@ html[data-theme="dark"] .pcstar.on{color:#fbbf24}
 .sseg{display:flex;gap:2px;background:var(--inset);border-radius:999px;padding:3px;flex:none}
 .sseg button{font:600 13px var(--ui);color:var(--mut);padding:5px 11px;border-radius:999px;background:none;border:0;cursor:pointer;white-space:nowrap}
 .sseg button.on{background:var(--panel2);color:var(--tx);box-shadow:0 1px 4px rgba(30,41,80,.14)}
-html[data-theme="dark"] .sseg button.on{background:rgba(255,255,255,.14)}
 .sw{flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);border:0;padding:3px;cursor:pointer;transition:background .18s}
 .sw i{display:block;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
 .sw[aria-checked="true"]{background:var(--ta)}.sw[aria-checked="true"] i{transform:translateX(18px)}
