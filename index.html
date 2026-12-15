@@ -471,6 +471,39 @@ html[data-theme="dark"] .mk-need button.bad:not(.on){background:rgba(248,113,113
   .mk-cards.multi .mk-cn,.mk-cards.multi .mk-cs b{font-size:13px}.mk-cards.multi .mk-ct,.mk-cards.multi .mk-cs div{font-size:12px}
   .mk-cards.multi .mk-card.none{height:calc(var(--ph2) + 90px)}
 }
+/* tela larga (2560, ultrawide): usa a largura em vez de esticar as linhas.
+   Lista: livres e trocas lado a lado. Montar a troca: cartas e quadradinhos à esquerda, elencos e resultado à direita.
+   Decide pela largura de cada painel (container), então meia tela ou 1920 continuam numa coluna só */
+.mk-col{display:contents}.mk-gfa{display:none}
+@media (min-width:1200px){
+  .mk-l .pgb{container:mkl/inline-size}.mk-det .pgb{container:mkd/inline-size}
+  .mk-dw{display:flex;flex-direction:column;flex:1 0 auto}.mk-dw>*{flex-shrink:0}
+  @container mkl (min-width:1150px){
+    .mk-list{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start}
+    .mk-col{display:block}.mk-col+.mk-col{border-left:1px solid var(--line)}.mk-gfa{display:block}
+    .mk-r{min-height:calc((100vh - 150px - 170*var(--u))/6.6)}
+    /* linha em duas alturas: nome e time em cima, categorias embaixo, ganho à direita (nome não corta na coluna mais estreita) */
+    .mk-r{grid-template-columns:calc(52*var(--u)) minmax(0,1fr) calc(120*var(--u));grid-template-areas:"ph i g" "ph d g";row-gap:calc(4*var(--u))}
+    .mk-ph{grid-area:ph}.mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}
+  }
+  @container mkd (min-width:1250px){
+    .mk-dw{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:1fr auto}
+    .mk-dw>.mk-cards{grid-area:1/1;--A:calc(100vh - 230px - 110*var(--u))}
+    .mk-dw>.mk-tiles{grid-area:2/1;align-self:end;padding-top:calc(12*var(--u))}
+    .mk-dw>.mk-avs{grid-area:1/2;border-top:0;border-left:1px solid var(--line);align-content:center;grid-template-columns:1fr}
+    .mk-dw>:is(.mk-res,.mk-res0){grid-area:2/2;border-left:1px solid var(--line)}
+    /* troca de 2 jogadores: cada lado do tamanho das próprias cartas (não metade fixa), cartas maiores */
+    .mk-dw .mk-cards.multi{grid-template-columns:auto 36px auto;justify-content:center;column-gap:calc(16*var(--u))}
+    .mk-dw .mk-cards.multi .mk-side{--ph2:clamp(72px,min(calc(var(--A) - 330px),23cqw),360px)}
+    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.25),29cqw)}
+    .mk-dw .mk-side.two{grid-template-columns:repeat(2,min(calc(var(--ph2)*1.25),29cqw))}
+    .mk-dw .mk-side.two .mk-cn,.mk-dw .mk-side.two .mk-cs b{font-size:max(15px,calc(var(--k)*.075))}
+    /* elencos com a coluna inteira: fotos maiores, até 8 por fileira */
+    .mk-dw>.mk-avs .mk-av{width:min(calc(96*var(--u)),calc((100cqw - 20px)/8))}.mk-dw>.mk-avs .mk-av small{font-size:calc(15*var(--u))}
+    .mk-dw>.mk-avs .mk-avi{width:min(calc(80*var(--u)),calc((100cqw - 20px)/8 - 10px))}
+    .mk-dw>.mk-avs h6{font-size:calc(14*var(--u))}
+  }
+}
 @media (max-width:820px){
   .mk-r{grid-template-columns:44px minmax(0,1fr) 72px;grid-template-areas:"ph i g" "ph d d";gap:4px 10px;padding:8px 10px}
   .mk-ph{grid-area:ph;width:44px;height:33px;align-self:start}
@@ -4624,10 +4657,13 @@ function mktListHTML(m){
   const groups=(pairs,dropOf,gainOf,mk)=>{const by=new Map();for(const x of pairs){const d=dropOf(x);if(!by.has(d.id))by.set(d.id,{d,xs:[]});by.get(d.id).xs.push(x)}
     return [...by.values()].filter(g=>gainOf(g.xs[0])>.001).slice(0,5).map(g=>{const a=avgOf(g.d);const ip=m.teams[m.my]?.roster?.find(p=>p.id===g.d.id)||g.d;
       return `<div class="mk-grp">${view==='week'?'soltando':'solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.slice(0,8).map(mk).join('')}).join('')};
-  let rows='';
-  if(view==='week')rows=groups(wk.best.filter(x=>x.d>.003).slice(0,MK_N),x=>x.dr,x=>x.d,wkRow);
-  else{if(S.mkt.f!=='tr')rows+=groups(faTop,x=>x.give[0],x=>x.wg,x=>ssRow(x,1));
-    if(S.mkt.f!=='fa'){const tr=trTop;if(tr.length)rows+=(S.mkt.f==='all'&&rows?'<div class="mk-grp">de outros times <small>trocas de 1 ou 2 jogadores, boas pros dois</small></div>':'')+tr.map(x=>ssRow(x,0)).join('')}}
+  // livres e trocas em blocos separados (mk-col): numa lista larga eles ficam lado a lado, numa estreita um embaixo do outro
+  let rows='';const cols=[];
+  if(view==='week')cols.push(groups(wk.best.filter(x=>x.d>.003).slice(0,MK_N),x=>x.dr,x=>x.d,wkRow));
+  else{const both=S.mkt.f==='all'&&faTop.length&&trTop.length;
+    if(S.mkt.f!=='tr'){const g=groups(faTop,x=>x.give[0],x=>x.wg,x=>ssRow(x,1));if(g)cols.push((both?'<div class="mk-grp mk-gh mk-gfa">livres <small>pickups, agrupados por quem você solta</small></div>':'')+g)}
+    if(S.mkt.f!=='fa'&&trTop.length)cols.push((both?'<div class="mk-grp mk-gh">de outros times <small>trocas de 1 ou 2 jogadores, boas pros dois</small></div>':'')+trTop.map(x=>ssRow(x,0)).join(''))}
+  rows=cols.filter(Boolean).map(c=>`<div class="mk-col">${c}</div>`).join('');
   const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca melhora você e o outro time ao mesmo tempo.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
   const note=view==='week'?`O número é quanto sobe a sua chance de vencer o confronto desta semana (a mesma simulação da chance da Home, com os jogos que faltam) com o livre no lugar de quem sai. Quem está em waiver só joga a partir do dia em que a waiver dele processa (de madrugada; quem foi solto há menos de 24 h espera uma madrugada a mais). Testa os ${wk.drops.length} jogadores de menor valor do seu elenco como dispensa.`
     :`Só as 10 melhores: 5 livres e 5 trocas com outros times. O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; os livres ficam agrupados por quem sai e cada grupo vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. "Nesta semana" é o mesmo livre contra o seu adversário atual. Trocas (de 1 ou 2 jogadores de cada lado) só aparecem se forem boas pros dois: a chance do outro time também sobe, pelo menos metade do quanto sobe a sua (o "eles" embaixo do número). Em troca desigual, quem recebe mais solta o de menor valor e quem recebe menos pega o melhor livre. Clique no nome pra ver a ficha.`;
@@ -4651,7 +4687,7 @@ function mktTeamsHTML(m){
 function mktDetailHTML(m){
   const r=marketScan(m);if(!r)return '';
   const me=m.teams[m.my];const s=mktSel(m);
-  if(!s)return '<div class="empty-feed">Escolha alguém na lista ou um escudo acima pra montar uma troca.</div>';
+  if(!s)return '<div class="mk-dw"><div class="empty-feed">Escolha alguém na lista ou um escudo acima pra montar uma troca.</div></div>';
   const T=s.kind==='tr'?m.teams[s.T]:null;if(s.kind==='tr'&&!T)return '';
   const mine=(me.roster||[]).filter(p=>p.slotId!==13),theirs=T?(T.roster||[]).filter(p=>p.slotId!==13):[];
   const getP=T?theirs.filter(p=>s.get.includes(p.id)):s.get.map(id=>S.faMap?.[id]).filter(Boolean);
@@ -4664,7 +4700,7 @@ function mktDetailHTML(m){
     return `<div class="mk-card ${k}" data-pid="${p.id}"><div class="mk-cph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()"><span class="mk-ctag">${k==='give'?'sai':'chega'}</span>${mktInj(p)}</div>
       <div class="mk-cn">${esc(p.name)}</div><div class="mk-ct">${esc(p.pro)}${mktInfo(p)?.pos?' · '+esc(mktInfo(p).pos):''}${sub?' · '+sub:''}</div>
       <div class="mk-cs">${[0,6,3,2,1,11,17,19,20].map(id=>`<div><b>${a?f(id,catVal(id,a)):'–'}</b>${CAT[id]}</div>`).join('')}</div></div>`};
-  const empty=k=>`<div class="mk-card none ${k}"><span>${k==='give'?'Escolha quem sai<br>nas fotos abaixo':'Escolha quem chega<br>nas fotos abaixo'}</span></div>`;
+  const empty=k=>`<div class="mk-card none ${k}"><span>${k==='give'?'Escolha quem sai<br>nas fotos do elenco':'Escolha quem chega<br>nas fotos do elenco'}</span></div>`;
   // 2 ou mais do mesmo lado: cartas em fileiras de 2
   const multi=giveP.length>1||getP.length>1;
   const cards=`<div class="mk-cards ${multi?'multi':''}"><div class="mk-side ${giveP.length>1?'two':''}">${giveP.length?giveP.map(p=>card(p,'give')).join(''):empty('give')}</div><div class="mk-sw">${ic('swap')}</div><div class="mk-side ${getP.length>1?'two':''}">${getP.length?getP.map(p=>card(p,'get')).join(''):empty('get')}</div></div>`;
@@ -4672,7 +4708,7 @@ function mktDetailHTML(m){
   const av=(p,on,attr,cls)=>`<button class="mk-av ${on?cls:''}" data-${attr}="${p.id}" title="${esc(p.name)} · ${esc(p.pro)}${isOutP(p)?' · OUT':''}"><span class="mk-avi"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" loading="lazy" onerror="this.remove()"></span><small>${esc(String(p.name).split(' ').filter(w=>!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).slice(-1)[0]||p.name)}</small>${isOutP(p)?'<i>OUT</i>':''}</button>`;
   const pickers=`<div class="mk-avs"><div><h6>Seu elenco${T?'':' · escolha quem sai'}</h6><div>${mine.map(p=>av(p,s.give.includes(p.id),'mkgive','out')).join('')}</div></div>`+
     (T?`<div><h6>${lgHTML(T,16)} ${esc(T.name)}</h6><div>${theirs.map(p=>av(p,s.get.includes(p.id),'mkget','in')).join('')}</div></div>`:'')+'</div>';
-  if(!getP.length||!giveP.length)return cards+pickers+`<div class="empty-feed" style="padding:10px">Marque ${!giveP.length?'quem sai':'quem chega'} pra ver o que muda.</div>`;
+  if(!getP.length||!giveP.length)return `<div class="mk-dw">${cards}${pickers}<div class="empty-feed mk-res0" style="padding:10px">Marque ${!giveP.length?'quem sai':'quem chega'} pra ver o que muda.</div></div>`;
   const res=r.X.swap(T?T.id:null,giveP,getP);
   // quadradinhos: soma das médias por jogo do elenco, antes → depois
   const sum=list=>{const v={};for(const k of PROJ_KEYS)v[k]=0;for(const p of list){const a=mktAvg(p,per);if(!a)continue;for(const k of PROJ_KEYS)v[k]+=+(a[k]||0)}v[19]=v[14]?v[13]/v[14]:null;v[20]=v[16]?v[15]/v[16]:null;return v};
@@ -4701,8 +4737,8 @@ function mktDetailHTML(m){
     T&&ft.out.length?`eles soltam ${nms(ft.out)}`:'',T&&ft.inn.length?`eles abrem vaga e pegam ${nms(ft.inn)} nos livres`:''].filter(Boolean);
   const warn=T&&giveP.length!==getP.length?`<div class="mk-warn">${ic('alert')} <span>${giveP.length} por ${getP.length}: ${fill.join('; ')||(giveP.length>getP.length?'você abre vaga no elenco':'você precisa soltar alguém pra caber')}.</span></div>`:'';
   const act=T?espnBtn('team',T.id,'Propor troca na ESPN'):espnBtn('add',getP[0].name,getP[0].status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN');
-  return cards+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
-    <p>${gain}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${warn}</div>${act}</div>`;
+  return `<div class="mk-dw">`+cards+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
+    <p>${gain}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${warn}</div>${act}</div></div>`;
 }
 // cliques do Mercado (filtros, lista, escolher quem sai e quem chega)
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='jog'||!S.model)return;const m=S.model;
