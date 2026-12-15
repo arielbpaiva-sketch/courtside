@@ -4525,14 +4525,26 @@ function mktEngine(m){
   const iF=a=>(+a[13]||0)-lgF*(+a[14]||0),iT=a=>(+a[15]||0)-lgT*(+a[16]||0);
   const sF=Math.sqrt(pool.reduce((s,a)=>s+iF(a)**2,0)/pool.length)||1,sT=Math.sqrt(pool.reduce((s,a)=>s+iT(a)**2,0)/pool.length)||1;
   const val=p=>{const a=mktAvg(p,per);if(!a)return 0;let z=(P.has(19)?0:iF(a)/sF)+(P.has(20)?0:iT(a)/sT);for(const k of KS){if(P.has(k))continue;const q=((+a[k]||0)-mu[k])/sd[k];z+=k===11?-q:q}return z};
-  // troca desigual (2 por 1, 1 por 2): o elenco continua do mesmo tamanho. Quem recebe mais solta o de menor valor que
-  // não entrou na troca; quem recebe menos fica com a vaga e pega o melhor livre. Esse livre ele pegaria mesmo sem a troca
+  // troca desigual (2 por 1, 1 por 2): o elenco continua do mesmo tamanho. Quem recebe mais solta quem menos faz falta pra
+  // chance de vitória dele depois da troca (não o de menor valor geral: um Gobert vale pouco na liga e muito pra um time
+  // fraco em REB/BLK); quem recebe menos fica com a vaga e pega o melhor livre. Esse livre ele pegaria mesmo sem a troca
   // (no lugar do pior do elenco), então o ganho desse lado é medido contra esse cenário (ref), e não contra o elenco de hoje:
   // assim a troca não leva o crédito do livre
   const rost={},rostOf=i=>rost[i]||(rost[i]=mktAct(m.teams[i],per).slice().sort((a,b)=>val(a)-val(b)));
   let faTop1;const bestFa=()=>faTop1!==undefined?faTop1:(faTop1=(S.fa||[]).filter(p=>!isOutP(p)&&mktAvg(p,per)).sort((a,b)=>val(b)-val(a))[0]||null);
-  const fit=(i,out,inn)=>{const k=inn.length-out.length,r={out:[],inn:[]};
-    if(k>0){const ex=new Set(out.map(p=>p.id));for(const p of rostOf(i)){if(r.out.length>=k)break;if(!ex.has(p.id))r.out.push(p)}}
+  // candidatos ao drop: os 5 de menor valor geral fora da troca; entre eles, o que deixa mais categorias ganhas em média
+  // contra a liga como está hoje (você sem as do punt). Categorias esperadas em vez da chance exata do confronto: escolhe
+  // o mesmo jogador e é bem mais rápido. Guardado por time + quem sai/chega
+  const dropC={},pickDrop=(i,out,inn,k)=>{const key=i+'|'+out.map(p=>p.id).join(',')+'|'+inn.map(p=>p.id).join(',');if(dropC[key])return dropC[key];
+    const ex=new Set(out.map(p=>p.id));let v=base[i];for(const p of out)v=add(v,vec(p),-1);for(const p of inn)v=add(v,vec(p),1);
+    const cand=rostOf(i).filter(p=>!ex.has(p.id)).slice(0,5),r=[];
+    const sc=x=>{let t=0;for(const o of ids){if(o===i)continue;catZ(x,base[o],m.catIds).forEach((z,j)=>{if(!(i===m.my&&P.has(m.catIds[j])))t+=cdf(z)})}return t};
+    for(let j=0;j<k&&cand.length;j++){let bi=0,bs=-1;cand.forEach((p,n)=>{const w=sc(add(v,vec(p),-1));if(w>bs){bs=w;bi=n}});const p=cand.splice(bi,1)[0];r.push(p);v=add(v,vec(p),-1)}
+    return dropC[key]=r};
+  // quick: a primeira passada da varredura usa o de menor valor geral (rápido); a troca que passa é refeita com a escolha certa
+  const fit=(i,out,inn,quick)=>{const k=inn.length-out.length,r={out:[],inn:[]};
+    if(k>0&&quick){const ex=new Set(out.map(p=>p.id));for(const p of rostOf(i)){if(r.out.length>=k)break;if(!ex.has(p.id))r.out.push(p)}}
+    else if(k>0)r.out=pickDrop(i,out,inn,k);
     else if(k<0&&bestFa()&&val(bestFa())>val(rostOf(i)[0]))for(let j=0;j<-k;j++)r.inn.push(bestFa());  // livre só se ele vale mais que o pior do elenco
     return r};
   const fb={},ref=(i,f)=>!f||!f.inn.length?base[i]:fb[i]||(fb[i]=add(add(base[i],vec(rostOf(i)[0]),-1),vec(bestFa()),1));
@@ -4540,9 +4552,10 @@ function mktEngine(m){
   // sai (lista do seu time) e chega (lista); T = outro time, ou null quando quem chega é livre
   // fm/ft: quem cada lado solta (out) ou pega nos livres (inn) pra fechar o elenco
   // lite: só o seu lado (a varredura da lista confere o outro time depois, se a troca já passou pra você)
-  const swap=(T,give,get,lite)=>{const fm=T!=null?fit(m.my,give,get):{out:[],inn:[]};
+  // exact: com lite, usa mesmo assim o drop certo (a varredura refaz a troca desigual que passou do primeiro filtro)
+  const swap=(T,give,get,lite,exact)=>{const q=lite&&!exact,fm=T!=null?fit(m.my,give,get,q):{out:[],inn:[]};
     let nMe=base[m.my];for(const p of give.concat(fm.out))nMe=add(nMe,vec(p),-1);for(const q of get.concat(fm.inn))nMe=add(nMe,vec(q),1);
-    let nT=null,ft=null;if(T!=null){ft=fit(T,get,give);nT=base[T];for(const q of get.concat(ft.out))nT=add(nT,vec(q),-1);for(const p of give.concat(ft.inn))nT=add(nT,vec(p),1)}
+    let nT=null,ft=null;if(T!=null){ft=fit(T,get,give,q);nT=base[T];for(const q of get.concat(ft.out))nT=add(nT,vec(q),-1);for(const p of give.concat(ft.inn))nT=add(nT,vec(p),1)}
     const a=eRef(m.my,fm),b=T!=null?E(nMe,m.my,T,nT):E(nMe,m.my);const r={nMe,nT,d:b.w-a.w,dc:b.c-a.c,fm,ft};
     if(T!=null&&!lite)dTof(r,T);
     return r};
@@ -4584,7 +4597,12 @@ function marketScan(m){
   const myS=sets(mine),trBy=new Map();
   for(const T of X.ids){if(T===m.my)continue;
     for(const get of sets(mktAct(m.teams[T],per)))for(const give of myS){
-      const r=X.swap(T,give,get,1);if(r.d<.02||X.dTof(r,T)<=0)continue;
+      let r=X.swap(T,give,get,1);if(r.d<.015)continue;
+      // troca desigual: a primeira passada usa o drop rápido (menor valor geral) só pra descartar o que é ruim pra você,
+      // com folga; a que passa é refeita com o drop certo (quem menos faz falta pra cada time). O lado deles só é julgado
+      // depois: o drop certo muda muito a conta deles (ex.: soltar o Jerome em vez do Barrett vira -2% em +2,5%)
+      if(give.length!==get.length){if(X.win(r.nMe,T,r.nT)-X.w0Me(r.fm)<=-.01)continue;r=X.swap(T,give,get,1,1)}
+      if(r.d<.02||X.dTof(r,T)<=0)continue;
       const wg=X.win(r.nMe,T,r.nT)-X.w0Me(r.fm);if(wg<=.001)continue;
       const gT=X.winOf(T,r.nT,m.my,r.nMe)-X.w0T(T,r.ft);if(gT<.5*wg)continue;
       const sc=(need?r.d:wg)*(1-.1*(give.length+get.length-2));
