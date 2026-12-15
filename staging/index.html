@@ -306,17 +306,41 @@ html,body{height:100%;overflow:hidden}
 .fa-tl{width:15px;height:15px;object-fit:contain}
 /* ===== Mercado (aba jog) ===== */
 .mk-top{position:sticky;top:0;z-index:2;background:var(--panel2);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
-.mk-bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.mk-bar{display:flex;justify-content:flex-start;align-items:center;gap:8px 10px;flex-wrap:wrap}  /* os três seletores juntos à esquerda, não espalhados */
 .mk-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--inset)}
 .mk-seg button{border:0;background:none;font:inherit;font-size:14px;color:var(--mut);padding:4px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .mk-seg button small{font-size:12px;color:var(--dim);margin-left:2px}
 .mk-seg button.on{background:var(--panel);color:var(--tx);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+/* seletores, filtros e abas sempre em maiúsculas (Mercado, Planejamento, Análise, ficha do jogador, Ajustes, dias, abas) */
+:is(.mk-seg,.pcseg,.sseg,.seg2,.plw,.rkm-c,.plcm-s,.mk-need) button,.tabs2 .tab,:is(.days,.dcnav) .day{text-transform:uppercase;letter-spacing:.03em}
+/* barra de abas do celular: em maiúsculas "MERCADO" não cabia no botão */
+.tabs2 .tab .tabsh{letter-spacing:0;font-size:10.5px}
+/* seletores em pílula no escuro (Mercado, ficha do jogador, Ajustes): o fundo do marcado quase não se distinguia do resto.
+   Trilho mais escuro com contorno, texto mais claro e o marcado sólido e claro com texto escuro */
+html[data-theme="dark"] .mk-seg{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"] :is(.pcseg,.sseg){background:rgba(0,0,0,.3);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+html[data-theme="dark"] :is(.mk-seg,.pcseg,.sseg) button{color:#d6deea}html[data-theme="dark"] .mk-seg button small{color:#9aa7ba}
+html[data-theme="dark"] :is(.mk-seg,.pcseg,.sseg) button.on{background:#eef2f8;color:#0a0f1c;font-weight:700;box-shadow:0 1px 4px rgb(0 0 0 / .4)}
+html[data-theme="dark"] .mk-seg button.on small{color:#475569}
+/* os seletores em que o marcado já é sólido (Liga, Planejamento, Análise): só o texto dos outros, que era cinza, fica mais claro */
+html[data-theme="dark"] :is(.seg2,.plw,.rkm-c,.plcm-s) button:not(.on){color:#d6deea}
+html[data-theme="dark"] :is(.seg2,.plw){border-color:rgba(255,255,255,.16)}html[data-theme="dark"] :is(.rkm-c,.plcm-s) button:not(.on){border-color:rgba(255,255,255,.16)}
+/* Preciso de e Abro mão no escuro: mesmo trilho escuro e texto claro dos seletores; as 2 piores com o vermelho mais visível.
+   A marcada continua cheia (cor do seu time ou vermelha) */
+html[data-theme="dark"] .mk-need button:not(.on):not(.bad){color:#d6deea;border-color:rgba(255,255,255,.16);background:rgba(0,0,0,.3)}
+html[data-theme="dark"] .mk-need button:not(.on):not(.bad):hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}
+html[data-theme="dark"] .mk-need button.bad:not(.on){background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.55)}
 .mk-need{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .mk-need>span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-right:4px;cursor:help}
 .mk-need button{font:inherit;font-size:14px;font-weight:600;color:var(--mut);background:none;border:1px solid var(--line);border-radius:5px;padding:2px 7px;cursor:pointer;display:inline-flex;align-items:baseline;gap:4px}
 .mk-need button small{font-size:12px;font-weight:500;color:var(--dim)}
 .mk-need button:hover{border-color:var(--mut)}
-.mk-need button.on{background:var(--ta-soft,var(--inset));border-color:var(--ta);color:var(--ta-ink,var(--tx))}
+/* Preciso de: as duas categorias em que seu time está pior na liga */
+.mk-need button.bad,.mk-need button.bad:hover{color:var(--bad);border-color:#dc262680;background:#dc26260f}
+/* Preciso de e Abro mão: categoria marcada fica cheia (cor do seu time, ou vermelha se é uma das 2 piores) e com ✓ */
+.mk-need button.on,.mk-need button.on:hover{background:var(--ta);border-color:var(--ta);color:#fff;font-weight:800;box-shadow:0 1px 3px rgb(0 0 0 / .25)}
+.mk-need button.on::before{content:'✓';font-size:.9em;margin-right:-1px}
+.mk-need button.bad.on,.mk-need button.bad.on:hover{background:var(--bad);border-color:var(--bad);color:#fff}
 .mk-r{display:grid;grid-template-columns:52px minmax(0,1.15fr) minmax(0,1fr) 110px;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--hair);cursor:pointer}
 .mk-r:hover{background:var(--hov)}
 .mk-r.on{background:var(--ta-soft,var(--inset));box-shadow:inset 3px 0 0 var(--ta)}
@@ -324,7 +348,7 @@ html,body{height:100%;overflow:hidden}
 .mk-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .mk-i,.mk-d{min-width:0}
 .mk-i .nm{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
-.mk-i .nm b{overflow:hidden;text-overflow:ellipsis}
+.mk-i .nm b{overflow:hidden;text-overflow:ellipsis}.mk-plus{color:var(--dim);font-weight:400;flex:none}
 .mk-r .nm b:hover{text-decoration:underline;text-underline-offset:3px}
 .mk-i .mt{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px;white-space:nowrap;overflow:hidden;flex-wrap:nowrap}
 .mk-i .mt>span:last-child{flex:none}
@@ -367,6 +391,19 @@ html,body{height:100%;overflow:hidden}
 .mk-tile b{display:block;font-size:13px;font-family:inherit;color:var(--tx)}
 .mk-tile.g{background:#16a34a1f;color:var(--good)}.mk-tile.g b{color:var(--good)}
 .mk-tile.r{background:#dc26261a;color:var(--bad)}.mk-tile.r b{color:var(--bad)}
+/* comparativo de médias somadas (troca com 2+ de um lado): melhor valor de cada categoria em verde */
+.mk-cmp{padding:0 14px 12px;overflow-x:auto}
+.mk-cmp table{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px}
+.mk-cmp th,.mk-cmp td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--hair);white-space:nowrap}
+.mk-cmp thead th{font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.03em}
+.mk-cmp thead th:first-child{text-align:left;text-transform:uppercase;letter-spacing:.06em}
+.mk-cmp tbody th{text-align:left;font-family:var(--font,inherit);font-weight:700;color:var(--tx);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.mk-cmp tbody th span{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fff;border-radius:4px;padding:0 5px;margin-right:4px}
+.mk-cmp tr.give th span{background:var(--ta)}.mk-cmp tr.get th span{background:var(--tb)}
+.mk-cmp td{color:var(--mut)}.mk-cmp td.g{color:var(--good);font-weight:800}.mk-cmp td.r{color:var(--bad)}
+.mk-cmp tbody tr:last-child>*{border-bottom:0}
+@media (max-width:820px){.mk-cmp{padding:0 8px 10px}.mk-cmp th,.mk-cmp td{padding:5px 1px;font-size:12px}.mk-cmp .mk-cmpl{display:none}
+  .mk-cmp tbody th{font-size:0}.mk-cmp tbody th span{font-size:10px;margin:0;padding:0 4px}}
 .mk-avs{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 14px;border-top:1px solid var(--line)}
 .mk-avs:has(>div:only-child){grid-template-columns:1fr}
 .mk-avs h6{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:6px}
@@ -402,6 +439,9 @@ html,body{height:100%;overflow:hidden}
   /* elencos e resultado com altura fixa (2 fileiras de fotos, 3 linhas de texto), pra não empurrar as cartas */
   .mk-avs{min-height:calc(164*var(--u) + 40px);align-content:start}
   .mk-res{min-height:calc(124*var(--u))}
+  /* nada encolhe abaixo do próprio conteúdo: com a coluna estreita (meia tela) os elencos viram 3 fileiras e o painel rola,
+     em vez de o resultado ficar por cima das fotos e o pé ser cortado */
+  .mk-det .pgb>*{flex-shrink:0}
   .mk-card{width:max(150px,min(calc(var(--ph)*1.4),40cqw));border-radius:calc(14*var(--u))}
   .mk-cph{height:var(--ph)}
   /* texto da carta cresce junto com a foto */
@@ -420,13 +460,17 @@ html,body{height:100%;overflow:hidden}
   .mk-avs{padding:calc(12*var(--u)) 14px}
   .mk-av{width:calc(64*var(--u))}.mk-av small{font-size:calc(13*var(--u));max-width:calc(64*var(--u))}
   .mk-avi{width:calc(52*var(--u));height:calc(52*var(--u))}
+  /* coluna estreita (meia tela): fotos menores, até 6 por fileira, pra cada elenco caber em 2 fileiras */
+  .mk-avs>div{container-type:inline-size}
+  .mk-av{width:min(calc(64*var(--u)),calc((100cqw - 20px)/6))}.mk-av small{max-width:100%}
+  .mk-avi{width:min(calc(52*var(--u)),calc((100cqw - 20px)/6 - 10px));height:auto;aspect-ratio:1}
   .mk-res{margin-top:auto;padding:calc(12*var(--u)) 14px}
   .mk-v{font-size:calc(18*var(--u))}.mk-res p{font-size:calc(15*var(--u));max-width:calc(600*var(--u))}
 }
 /* PC com tela baixa (até 900 de altura): fotos dos elencos menores e menos espaço, pra caber sem rolar */
 @media (min-width:1200px) and (max-height:900px){
   .mk-avs{padding:8px 14px;gap:10px}.mk-avs h6{margin-bottom:4px}
-  .mk-av{width:52px;padding:0}.mk-av small{max-width:52px}.mk-avi{width:38px;height:38px}
+  .mk-av{width:min(52px,calc((100cqw - 20px)/6));padding:0}.mk-avi{width:min(38px,calc((100cqw - 20px)/6 - 10px))}
   .mk-cards{padding-top:10px;padding-bottom:8px;--A:calc(100vh - 480px)}
   .mk-cards{--ph:clamp(80px,min(calc(var(--A) - 26px - 176*var(--u)),calc((var(--A) - 54px)/1.78)),300px)}
   .mk-avs{min-height:152px}.mk-res{min-height:100px}
@@ -440,12 +484,55 @@ html,body{height:100%;overflow:hidden}
   .mk-cards.multi .mk-cn,.mk-cards.multi .mk-cs b{font-size:13px}.mk-cards.multi .mk-ct,.mk-cards.multi .mk-cs div{font-size:12px}
   .mk-cards.multi .mk-card.none{height:calc(var(--ph2) + 90px)}
 }
+/* tela larga (2560, ultrawide): usa a largura em vez de esticar as linhas.
+   Lista: livres e trocas lado a lado. Montar a troca: cartas e quadradinhos à esquerda, elencos e resultado à direita.
+   Decide pela largura de cada painel (container), então meia tela ou 1920 continuam numa coluna só */
+.mk-col{display:contents}.mk-gfa,.mk-sol{display:none}
+@media (min-width:1200px){
+  .mk-l .pgb{container:mkl/inline-size}.mk-det .pgb{container:mkd/inline-size}
+  .mk-dw{display:flex;flex-direction:column;flex:1 0 auto}.mk-dw>*{flex-shrink:0}
+  @container mkl (min-width:1150px){
+    .mk-list{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start}
+    .mk-col{display:block}.mk-col+.mk-col{border-left:1px solid var(--line)}.mk-gfa{display:block}
+    /* livres e trocas lado a lado, alinhados linha a linha: sem os subtítulos "solte X" (o nome vai na linha) e todas as linhas da mesma altura */
+    .mk-col:not(:only-child) .mk-sol{display:inline}.mk-col:not(:only-child) .mk-grp:not(.mk-gh){display:none}
+    .mk-gh{height:calc(52*var(--u));box-sizing:border-box;overflow:hidden}
+    .mk-col:not(:only-child) .mk-r{min-height:0;height:calc((100vh - 150px - 170*var(--u))/5.8)}
+    /* linha em duas alturas: nome e time em cima, categorias embaixo, ganho à direita (nome não corta na coluna mais estreita) */
+    .mk-r{grid-template-columns:calc(52*var(--u)) minmax(0,1fr) calc(120*var(--u));grid-template-areas:"ph i g" "ph d g";row-gap:calc(4*var(--u))}
+    .mk-ph{grid-area:ph}.mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}
+  }
+  @container mkd (min-width:1250px){
+    /* os jogadores da troca são o destaque: cartas grandes em cima, na largura toda; embaixo delas o comparativo,
+       os quadradinhos e o resultado; os elencos no pé, uma fileira por time */
+    .mk-dw>.mk-cards{order:1;--A:calc(100vh - 145px - 330*var(--u))}
+    .mk-dw>.mk-cmp{order:2}.mk-dw>.mk-tiles{order:3}.mk-dw>:is(.mk-res,.mk-res0){order:4;margin-top:0}.mk-dw>.mk-avs{order:5;margin-top:auto;min-height:0}
+    .mk-dw>.mk-res p{max-width:none}.mk-dw>.mk-res>div:first-child{flex:1 1 0;min-width:0}
+    .mk-dw:has(.mk-cmp)>.mk-cards{--A:calc(100vh - 145px - 420*var(--u))}
+    .mk-dw .mk-cmp table{font-size:calc(15*var(--u))}.mk-dw .mk-cmp thead th{font-size:calc(13*var(--u))}
+    /* 1 por 1: carta grande, limitada pela altura */
+    .mk-dw .mk-cards{--ph:clamp(110px,calc((var(--A) - 40px)/1.9),640px)}
+    .mk-dw .mk-cards:not(.multi) .mk-card{width:max(150px,min(calc(var(--ph)*1.25),44cqw))}
+    /* troca de 2 jogadores: cada lado do tamanho das próprias cartas */
+    .mk-dw .mk-cards.multi{grid-template-columns:auto 36px auto;justify-content:center;column-gap:calc(24*var(--u))}
+    .mk-dw .mk-cards.multi .mk-side{--ph2:clamp(72px,min(calc(var(--A)/1.95),26cqw),440px)}
+    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.15),30cqw)}
+    .mk-dw .mk-side.two{grid-template-columns:repeat(2,min(calc(var(--ph2)*1.15),30cqw));gap:calc(12*var(--u))}
+    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-cph{height:var(--ph2)}
+    .mk-dw .mk-side.two .mk-cn,.mk-dw .mk-side.two .mk-cs b{font-size:max(15px,calc(var(--k)*.075))}
+    /* elencos: fotos de apoio, lado a lado, até 13 por fileira */
+    .mk-dw>.mk-avs .mk-av{width:min(calc(72*var(--u)),calc((100cqw - 20px)/13))}.mk-dw>.mk-avs .mk-av small{font-size:calc(13*var(--u))}
+    .mk-dw>.mk-avs .mk-avi{width:min(calc(56*var(--u)),calc((100cqw - 20px)/13 - 8px))}
+  }
+}
 @media (max-width:820px){
   .mk-r{grid-template-columns:44px minmax(0,1fr) 72px;grid-template-areas:"ph i g" "ph d d";gap:4px 10px;padding:8px 10px}
   .mk-ph{grid-area:ph;width:44px;height:33px;align-self:start}
   .mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}.mk-g small{font-size:11px;line-height:1.2;white-space:normal;text-align:right}
   .mk-tm{max-width:130px}
   .mk-top{padding:8px 10px}.mk-seg button{padding:4px 9px}
+  /* celular: visão e período lado a lado (rótulos mais curtos), o filtro na linha de baixo */
+  .mk-bar{gap:6px 4px}.mk-bar .mk-seg button{padding:4px 6px;font-size:12px;letter-spacing:.01em}.mk-ult{display:none}
   .pgh .mk-tms{float:none;margin:8px 0 0;flex-wrap:wrap}
   .mk-cards{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:4px;padding:12px 8px}
   .mk-card{width:100%;max-width:170px}.mk-cph{height:100px}.mk-card.none{height:240px}
@@ -571,7 +658,7 @@ body.vhome #days{display:none}
 /* selo do limite de movimentações (título do Mercado) */
 .acqb{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid var(--good);color:var(--good);font-size:12px;letter-spacing:0;text-transform:none;font-weight:600;white-space:nowrap}
 .acqb.punt{border-color:var(--bad);color:var(--bad);cursor:help}
-.mk-punt button.on{background:#dc262614;border-color:var(--bad);color:var(--bad);text-decoration:line-through}.mk-need button.pz{opacity:.45;text-decoration:line-through}
+.mk-need button.pz{opacity:.45;text-decoration:line-through}
 .hp{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 16px;border-bottom:1px solid var(--hair)}
 .hp.dim{opacity:.45}.hp.live .hph{box-shadow:0 0 0 1.5px var(--bad)}
 .hph{width:52px;height:38px;border-radius:4px;background:var(--inset);overflow:hidden;position:relative}
@@ -879,6 +966,44 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .apz em{position:absolute;right:4px;bottom:3px;font-size:12px;color:var(--dim);font-style:normal}
 .apd{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--ta);transform:translate(-50%,-50%)}
 .apx{position:relative;height:22px;margin:0 10px}.apx span{position:absolute;top:4px;transform:translateX(-50%);font-size:12px;color:var(--dim)}
+/* Análise > Esta semana: seletor de visão e as visões Forças, Régua e Teia */
+.awv-bar{padding:10px 14px 2px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.awv-vs{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap;cursor:help}.awv-vs b{font-family:var(--num);font-size:18px;letter-spacing:0;margin-left:4px;color:var(--tx)}.awv-vs b.aw-g{color:var(--good)}.awv-vs b.aw-r{color:var(--bad)}.awv-bar .plw button{font-size:12px;padding:4px 10px}
+.aw-g{color:var(--good)}.aw-y{color:var(--warn)}.aw-r{color:var(--bad)}
+.awlg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);align-items:center}
+.awlg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:2px}
+.awlg i.me{background:var(--ta)}.awlg i.op{box-shadow:inset 0 0 0 2.5px var(--tb)}
+.awf{padding:4px 14px 6px;display:grid;gap:4px 16px}
+.awf .g{--c:var(--good)}.awf .y{--c:var(--warn)}.awf .r{--c:var(--bad)}
+.awf h6{display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.awf h6 i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.awf-i{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;margin-bottom:5px;border-radius:10px;background:var(--inset);box-shadow:inset 3px 0 0 var(--c)}
+.awf-i>b{font-size:14px;letter-spacing:.03em}.awf-v{font-size:13px;font-family:var(--num);color:var(--tx)}.awf-v small{color:var(--dim);font-size:11.5px}
+.awf-g{font-size:12px;color:var(--mut)}.awf-r{font-size:18px;font-weight:800;font-family:var(--num);color:var(--c)}
+.awf-go{margin:6px 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 8px 8px 12px;border-radius:10px;border:1px dashed var(--line);font-size:13px;color:var(--mut)}.awf-go b{color:var(--tx)}
+.awf-go .btn{text-transform:uppercase;letter-spacing:.03em;font-size:12px;white-space:nowrap}
+.awr{padding:4px 14px 14px}.awr-hd{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);letter-spacing:.04em;text-transform:uppercase;padding:6px 0 2px}
+.awr-rows{display:grid;column-gap:32px;margin-bottom:10px}
+.awr-i{display:grid;grid-template-columns:40px minmax(0,1fr) 56px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--hair)}.awr-i>b{font-size:13px;letter-spacing:.03em}
+.awr-t{position:relative;height:18px}
+.awr-t::before{content:'';position:absolute;left:4%;right:4%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:linear-gradient(90deg,rgb(220 38 38 / .3),var(--inset),rgb(22 163 74 / .3))}
+.awr-t i{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--dim);opacity:.55}
+.awr-t i.op{width:12px;height:12px;margin:-6px 0 0 -6px;background:var(--panel2);opacity:1;box-shadow:inset 0 0 0 2.5px var(--tb)}
+.awr-t i.me{width:16px;height:16px;margin:-8px 0 0 -8px;background:var(--ta);opacity:1;box-shadow:0 0 0 3px rgb(var(--ta-rgb) / .25);z-index:1}
+.awr-mm{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);font-family:var(--num);margin-top:1px}
+.awr-v{text-align:right;line-height:1.1}.awr-v b{font-size:16px;font-family:var(--num);color:var(--tx)}.awr-v small{display:block;font-size:11px;font-weight:800}
+.awtw{padding:4px 12px 14px}.awtw svg{display:block;width:100%;max-width:380px;height:auto;margin:0 auto}
+.awtw-s{padding:4px 4px 0}.awtw-s .awlg{justify-content:center}.awtw-s p{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--hair);font-size:13.5px;color:var(--mut);line-height:1.5}.awtw-s p b{color:var(--tx)}
+.awt-g{fill:none;stroke:var(--line);stroke-width:1}.awt-a{stroke:var(--hair)}
+.awt-me{fill:rgb(var(--ta-rgb) / .28);stroke:var(--ta);stroke-width:2.5;stroke-linejoin:round}.awt-d{fill:var(--ta)}
+.awt-op{fill:none;stroke:var(--tb);stroke-width:2;stroke-dasharray:5 4;stroke-linejoin:round}
+.awt-l{font:800 12px var(--ui);fill:var(--tx);text-anchor:middle;letter-spacing:.03em}.awt-r{font:800 12px var(--num);text-anchor:middle}
+.awt-r.aw-g{fill:var(--good)}.awt-r.aw-y{fill:var(--warn)}.awt-r.aw-r{fill:var(--bad)}.awt-n{font:10px var(--num);fill:var(--dim);text-anchor:middle}
+@media(min-width:1200px){
+  .awf{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  .awr-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .awtw{display:flex;align-items:center;justify-content:center;gap:32px}.awtw svg{margin:0;flex:0 1 380px}.awtw-s{flex:0 1 340px}.awtw-s .awlg{justify-content:flex-start}
+}
 /* PC: cada caixa vira uma coluna flexível; listas e gráficos esticam pra ocupar a altura toda da tela */
 @media (min-width:1200px){
   .p-ana .pgb{display:flex;flex-direction:column}.p-ana .pgb>*{flex:none}
@@ -2005,7 +2130,6 @@ html[data-theme="dark"] #tip{background:#f1f5f9;color:#0f172a;box-shadow:0 8px 2
 .pcseg{display:flex;gap:2px;background:var(--inset);border-radius:999px;padding:3px;max-width:100%;overflow-x:auto;scrollbar-width:none}
 .pcseg button{flex:1;font-size:13px;font-weight:600;color:var(--mut);padding:5px 10px;border-radius:999px;white-space:nowrap}
 .pcseg button.on{background:var(--panel2);color:var(--tx);box-shadow:0 1px 4px rgba(30,41,80,.14)}
-html[data-theme="dark"] .pcseg button.on{background:rgba(255,255,255,.14)}
 .pcmeta{display:block;margin:9px 2px 10px;font-size:12px;color:var(--dim)}
 .pctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pct2{background:var(--inset);border-radius:10px;padding:8px 11px 7px;display:flex;flex-direction:column;min-width:0}
@@ -2224,7 +2348,6 @@ html[data-theme="dark"] .pcstar.on{color:#fbbf24}
 .sseg{display:flex;gap:2px;background:var(--inset);border-radius:999px;padding:3px;flex:none}
 .sseg button{font:600 13px var(--ui);color:var(--mut);padding:5px 11px;border-radius:999px;background:none;border:0;cursor:pointer;white-space:nowrap}
 .sseg button.on{background:var(--panel2);color:var(--tx);box-shadow:0 1px 4px rgba(30,41,80,.14)}
-html[data-theme="dark"] .sseg button.on{background:rgba(255,255,255,.14)}
 .sw{flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);border:0;padding:3px;cursor:pointer;transition:background .18s}
 .sw i{display:block;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
 .sw[aria-checked="true"]{background:var(--ta)}.sw[aria-checked="true"] i{transform:translateX(18px)}
@@ -3619,6 +3742,8 @@ function bindPanel(root){
   f.querySelectorAll('.plw button[data-pos]').forEach(b=>b.onclick=()=>{S.poSide=b.dataset.pos;repaint()});
   // Análise: o título de alguns cartões é um seletor (Sua temporada / Adversário, Esta semana / Seu time por categoria)
   f.querySelectorAll('.atg button').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.av.split(':');S[k]=v;memSet('fc-'+k,v);repaint()});
+  // Análise > Esta semana > Forças: "Ver no Mercado" abre o Mercado com a pior categoria marcada em Preciso de
+  f.querySelectorAll('[data-awneed]').forEach(b=>b.onclick=()=>{S.mkt.need=new Set([+b.dataset.awneed]);setView('jog')});
   // celular: os cartões dos dias rolam de lado; o app redesenha a cada atualização, então guarda onde a rolagem estava
   const dk=f.querySelector('.dcards');if(dk&&S.dcX)dk.scrollLeft=S.dcX;
   // celular: a faixa fica da altura do cartão à vista (antes ficava da altura do maior e sobrava um buraco embaixo). Os dias que já foram estão escondidos e não contam: no fim da rolagem o domingo não encosta na esquerda e um deles, com altura zero, ganhava
@@ -3911,7 +4036,55 @@ function anaWeekHTML(m){
     cats.map(id=>`<tr><td class="awtc">${CAT[id]}</td>${tcols.map(tm=>{const r=RK[tm.id][id];return `<td class="${r===1?'aw1':''} ${tm.id===m.my?'awmy':''}" title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[tm.id][id])} (${r}º de ${n})">${fv(id,V[tm.id][id])}</td>`}).join('')}</tr>`).join('')+
     `<tr class="awtf awtf1"><td class="awtc">média</td>${tcols.map(tm=>`<td class="${tm.id===m.my?'awmy':''}">${dc(f1(AVG[tm.id]))}º</td>`).join('')}</tr>`+
     `<tr class="awtf awtv"><td class="awtc">vs todos</td>${tcols.map(tm=>{const vs=VS[tm.id];return `<td class="${tm.id===m.my?'awmy':''}">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td>`}).join('')}</tr></table></div>`;
-  return `<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>${phone}`;
+  const table=`<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>${phone}`;
+  // o usuário escolhe como ver a semana: forças e fraquezas, régua (distância pros outros), teia (formato do time) ou a tabela
+  const aV=S.anaV||(S.anaV=['forcas','regua','teia','tabela'].includes(memGet('fc-anaV'))?memGet('fc-anaV'):'forcas');
+  let bar=`<div class="awv-bar"><span class="plw atg">${[['forcas','Forças'],['regua','Régua'],['teia','Teia'],['tabela','Tabela']].map(([v,l])=>`<button type="button" data-av="anaV:${v}" class="${aV===v?'on':''}" aria-pressed="${aV===v}">${l}</button>`).join('')}</span></div>`;
+  if(aV==='tabela'||!me)return bar+table;
+  // o placar "vs todos" da tabela também aparece nas outras visões, ao lado do seletor
+  {const v=VS[me.id];const tip=`Seu placar se você enfrentasse cada time da liga com os números desta semana: ${v.w} vitória${v.w===1?'':'s'}, ${v.l} derrota${v.l===1?'':'s'}${v.e?`, ${v.e} empate${v.e===1?'':'s'}`:''}`;
+    bar=bar.replace(/<\/div>$/,`<span class="awv-vs" title="${tip}">vs todos <b class="${v.w>v.l?'aw-g':v.w<v.l?'aw-r':''}">${v.w}-${v.l}${v.e?'-'+v.e:''}</b></span></div>`)}
+  const mu=(m.matchups||[]).find(x=>x.home===m.my||x.away===m.my),oppId=mu?(mu.home===m.my?mu.away:mu.home):null;
+  const op=wk.find(t=>t.id===oppId)||null,opT=op?m.teams[op.id]:null;
+  const r0=id=>RK[me.id][id],tier=r=>r<=2?'g':r>n-3?'r':'y';
+  const dv=(id,d)=>id===19||id===20?f3(Math.abs(d)):String(Math.round(Math.abs(d)));
+  // quanto falta pro próximo da frente (ou a folga, se você lidera)
+  const gap=id=>{const my=V[me.id][id];if(my==null)return '';
+    if(r0(id)===1){const s=wk.filter(t=>t.id!==me.id&&V[t.id][id]!=null).map(t=>V[t.id][id]).sort((a,b)=>lowBest(id)?a-b:b-a)[0];if(s==null)return '';const d=my-s;return d?`${dv(id,d)} à frente do 2º`:'empatado na frente'}
+    const ah=wk.filter(t=>better(id,V[t.id][id],my)).sort((a,b)=>better(id,V[a.id][id],V[b.id][id])?1:-1)[0];
+    return lowBest(id)?`${dv(id,V[ah.id][id]-my)} TO a menos pro ${RK[ah.id][id]}º`:`falta ${dv(id,V[ah.id][id]-my)} pro ${RK[ah.id][id]}º`};
+  const vs=id=>`${fv(id,V[me.id][id])}${op?` <small>· ${ab(opT)} ${fv(id,V[op.id][id])}</small>`:''}`;
+  const lg=`<div class="awlg"><span><i class="me"></i> você</span>${op?`<span><i class="op"></i> ${esc(opT.name)}, seu adversário</span>`:''}</div>`;
+  if(aV==='forcas'){
+    const grp=[['Onde você manda',r=>r<=2,'g'],['Na briga',r=>r>2&&r<=n-3,'y'],['Ficando pra trás',r=>r>n-3,'r']];
+    const worst=cats.slice().sort((a,b)=>r0(b)-r0(a))[0];
+    return bar+`<div class="awf">${grp.map(([t,fn,c])=>{const its=cats.filter(id=>fn(r0(id)));if(!its.length)return '';
+      return `<div class="${c}"><h6><i></i>${t}</h6>${its.map(id=>`<div class="awf-i" title="${CAT[id]}: você é ${r0(id)}º de ${n} nesta semana${lowBest(id)?' (menos é melhor)':''}"><b>${CAT[id]}</b><div><div class="awf-v">${vs(id)}</div><div class="awf-g">${gap(id)}</div></div><span class="awf-r">${r0(id)}º</span></div>`).join('')}</div>`}).join('')}</div>`+
+      (r0(worst)>2?`<div class="awf-go"><span>Quem ajuda em <b>${CAT[worst]}</b>?</span><button type="button" class="pill btn" data-awneed="${worst}">Ver no Mercado →</button></div>`:'');
+  }
+  if(aV==='regua'){
+    return bar+`<div class="awr"><div class="awr-hd"><span>pior da liga</span><span>melhor da liga →</span></div><div class="awr-rows">${cats.map(id=>{
+      const vs0=wk.map(t=>V[t.id][id]).filter(v=>v!=null),mn=Math.min(...vs0),mx=Math.max(...vs0),sp=mx-mn||1;
+      const x=v=>{let p=(v-mn)/sp;if(lowBest(id))p=1-p;return (4+p*92).toFixed(1)};
+      const dots=wk.filter(t=>t.id!==me.id&&t.id!==op?.id&&V[t.id][id]!=null).map(t=>`<i style="left:${x(V[t.id][id])}%" title="${esc(m.teams[t.id].name)}: ${fv(id,V[t.id][id])}"></i>`).join('')+
+        (op&&V[op.id][id]!=null?`<i class="op" style="left:${x(V[op.id][id])}%" title="${esc(opT.name)}: ${fv(id,V[op.id][id])}"></i>`:'')+(V[me.id][id]!=null?`<i class="me" style="left:${x(V[me.id][id])}%"></i>`:'');
+      const r=r0(id);
+      return `<div class="awr-i"><b>${CAT[id]}</b><div><div class="awr-t">${dots}</div><div class="awr-mm"><span>${fv(id,lowBest(id)?mx:mn)}</span><span>${fv(id,lowBest(id)?mn:mx)}</span></div></div><div class="awr-v"><b>${fv(id,V[me.id][id])}</b><small class="aw-${tier(r)}">${r}º</small></div></div>`}).join('')}</div>${lg}</div>`;
+  }
+  // teia: posição na liga em cada categoria (1º na borda, último no centro), você e o adversário
+  const W=340,H=330,cx=170,cy=166,R=116,na=cats.length,ang=i=>-Math.PI/2+i*2*Math.PI/na,rad=r=>R*(1-(r-1)/n);
+  const pt=(i,r)=>(cx+Math.cos(ang(i))*rad(r)).toFixed(1)+','+(cy+Math.sin(ang(i))*rad(r)).toFixed(1);
+  const ring=r=>`<polygon class="awt-g" points="${cats.map((id,i)=>pt(i,r)).join(' ')}"/>`;
+  const poly=t=>cats.map((id,i)=>pt(i,RK[t.id][id])).join(' ');
+  let g=[1,3,5,n].map(ring).join('')+cats.map((id,i)=>`<line class="awt-a" x1="${cx}" y1="${cy}" x2="${pt(i,1).split(',')[0]}" y2="${pt(i,1).split(',')[1]}"/>`).join('');
+  if(op)g+=`<polygon class="awt-op" points="${poly(op)}"/>`;
+  g+=`<polygon class="awt-me" points="${poly(me)}"/>`+cats.map((id,i)=>{const [px,py]=pt(i,r0(id)).split(',');return `<circle class="awt-d" cx="${px}" cy="${py}" r="4"/>`}).join('');
+  g+=cats.map((id,i)=>{const a=ang(i),lx=(cx+Math.cos(a)*(R+26)).toFixed(1),ly=cy+Math.sin(a)*(R+22),r=r0(id);
+    return `<text class="awt-l" x="${lx}" y="${(ly-3).toFixed(1)}">${CAT[id]}</text><text class="awt-r aw-${tier(r)}" x="${lx}" y="${(ly+12).toFixed(1)}">${r}º</text>`}).join('');
+  g+=`<text class="awt-n" x="${cx}" y="${(cy-rad(1)+12).toFixed(1)}">1º</text>`;
+  const top=cats.filter(id=>r0(id)<=2).map(id=>CAT[id]),ahead=op?cats.filter(id=>RK[op.id][id]<r0(id)).map(id=>CAT[id]):[];
+  const sum=`Quanto mais pra fora, melhor a posição na liga.${top.length?` Você manda em <b>${top.join(', ')}</b>.`:''}${op&&ahead.length?` O ${esc(opT.name)} está na sua frente em <b>${ahead.join(', ')}</b>.`:''}`;
+  return bar+`<div class="awtw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Teia: sua posição na liga em cada categoria">${g}</svg><div class="awtw-s">${lg}<p>${sum}</p></div></div>`;
 }
 // contra cada time: o que já aconteceu e a chance no que falta
 function anaVsHTML(m,po){
@@ -4414,8 +4587,9 @@ function newsBlockHTML(items,done){
 
 /* ===== MERCADO: livres e jogadores dos outros times que melhorariam o seu time =====
    O ganho é medido em "categorias vencidas por semana" contra os outros times da liga (média de cada elenco × jogos típicos).
-   Livre: testa cada jogador seu como dispensa e fica com a melhor. Troca 1 por 1: só entra se não piorar muito o outro time
-   nas categorias e se ele não sai perdendo no valor geral dos jogadores (senão não aceitaria). Em "Preciso de", as categorias marcadas pesam o dobro. */
+   Livre: testa cada jogador seu como dispensa e fica com a melhor. Trocas de 1 ou 2 jogadores de cada lado (1 por 1, 2 por 1,
+   1 por 2, 2 por 2): só entram as boas pros dois, em que a chance do outro time também sobe e pelo menos metade do quanto sobe
+   a sua (senão ele não aceitaria). Em "Preciso de", as categorias marcadas pesam o dobro. */
 S.mkt={f:'all',per:'season',view:'season',need:new Set(),sel:null,auto:null};
 const mktInfo=p=>S.avg[p.id]||S.faMap?.[p.id]||null;
 // média no período escolhido (15 dias só com 3+ jogos; senão a da temporada)
@@ -4439,24 +4613,57 @@ function mktEngine(m){
   const iF=a=>(+a[13]||0)-lgF*(+a[14]||0),iT=a=>(+a[15]||0)-lgT*(+a[16]||0);
   const sF=Math.sqrt(pool.reduce((s,a)=>s+iF(a)**2,0)/pool.length)||1,sT=Math.sqrt(pool.reduce((s,a)=>s+iT(a)**2,0)/pool.length)||1;
   const val=p=>{const a=mktAvg(p,per);if(!a)return 0;let z=(P.has(19)?0:iF(a)/sF)+(P.has(20)?0:iT(a)/sT);for(const k of KS){if(P.has(k))continue;const q=((+a[k]||0)-mu[k])/sd[k];z+=k===11?-q:q}return z};
-  // sai (lista do seu time) e chega (lista); T = outro time, ou null quando quem chega é livre
-  const swap=(T,give,get)=>{let nMe=base[m.my];for(const p of give)nMe=add(nMe,vec(p),-1);for(const q of get)nMe=add(nMe,vec(q),1);
-    let nT=null;if(T!=null){nT=base[T];for(const q of get)nT=add(nT,vec(q),-1);for(const p of give)nT=add(nT,vec(p),1)}
-    const a=E0(m.my),b=T!=null?E(nMe,m.my,T,nT):E(nMe,m.my);const r={nMe,nT,d:b.w-a.w,dc:b.c-a.c};
-    // fair > 0: o outro time recebe mais valor do que entrega
-    if(T!=null){const t0=E0(T),t1=E(nT,T,m.my,nMe);r.dT=t1.c-t0.c;r.fair=give.reduce((s,p)=>s+val(p),0)-get.reduce((s,q)=>s+val(q),0)}
+  // troca desigual (2 por 1, 1 por 2): o elenco continua do mesmo tamanho. Quem recebe mais solta quem menos faz falta pra
+  // chance de vitória dele depois da troca (não o de menor valor geral: um Gobert vale pouco na liga e muito pra um time
+  // fraco em REB/BLK); quem recebe menos fica com a vaga e pega o melhor livre. Esse livre ele pegaria mesmo sem a troca
+  // (no lugar do pior do elenco), então o ganho desse lado é medido contra esse cenário (ref), e não contra o elenco de hoje:
+  // assim a troca não leva o crédito do livre
+  const rost={},rostOf=i=>rost[i]||(rost[i]=mktAct(m.teams[i],per).slice().sort((a,b)=>val(a)-val(b)));
+  let faTop1;const bestFa=()=>faTop1!==undefined?faTop1:(faTop1=(S.fa||[]).filter(p=>!isOutP(p)&&mktAvg(p,per)).sort((a,b)=>val(b)-val(a))[0]||null);
+  // candidatos ao drop: os 5 de menor valor geral fora da troca; entre eles, o que deixa mais categorias ganhas em média
+  // contra a liga como está hoje (você sem as do punt). Categorias esperadas em vez da chance exata do confronto: escolhe
+  // o mesmo jogador e é bem mais rápido. Guardado por time + quem sai/chega
+  const dropC={},pickDrop=(i,out,inn,k)=>{const key=i+'|'+out.map(p=>p.id).join(',')+'|'+inn.map(p=>p.id).join(',');if(dropC[key])return dropC[key];
+    const ex=new Set(out.map(p=>p.id));let v=base[i];for(const p of out)v=add(v,vec(p),-1);for(const p of inn)v=add(v,vec(p),1);
+    const cand=rostOf(i).filter(p=>!ex.has(p.id)).slice(0,5),r=[];
+    const sc=x=>{let t=0;for(const o of ids){if(o===i)continue;catZ(x,base[o],m.catIds).forEach((z,j)=>{if(!(i===m.my&&P.has(m.catIds[j])))t+=cdf(z)})}return t};
+    for(let j=0;j<k&&cand.length;j++){let bi=0,bs=-1;cand.forEach((p,n)=>{const w=sc(add(v,vec(p),-1));if(w>bs){bs=w;bi=n}});const p=cand.splice(bi,1)[0];r.push(p);v=add(v,vec(p),-1)}
+    return dropC[key]=r};
+  // quick: a primeira passada da varredura usa o de menor valor geral (rápido); a troca que passa é refeita com a escolha certa
+  const fit=(i,out,inn,quick)=>{const k=inn.length-out.length,r={out:[],inn:[]};
+    if(k>0&&quick){const ex=new Set(out.map(p=>p.id));for(const p of rostOf(i)){if(r.out.length>=k)break;if(!ex.has(p.id))r.out.push(p)}}
+    else if(k>0)r.out=pickDrop(i,out,inn,k);
+    else if(k<0&&bestFa()&&val(bestFa())>val(rostOf(i)[0]))for(let j=0;j<-k;j++)r.inn.push(bestFa());  // livre só se ele vale mais que o pior do elenco
     return r};
+  const fb={},ref=(i,f)=>!f||!f.inn.length?base[i]:fb[i]||(fb[i]=add(add(base[i],vec(rostOf(i)[0]),-1),vec(bestFa()),1));
+  const eRef=(i,f)=>!f||!f.inn.length?E0(i):E(ref(i,f),i);
+  // sai (lista do seu time) e chega (lista); T = outro time, ou null quando quem chega é livre
+  // fm/ft: quem cada lado solta (out) ou pega nos livres (inn) pra fechar o elenco
+  // lite: só o seu lado (a varredura da lista confere o outro time depois, se a troca já passou pra você)
+  // exact: com lite, usa mesmo assim o drop certo (a varredura refaz a troca desigual que passou do primeiro filtro)
+  const swap=(T,give,get,lite,exact)=>{const q=lite&&!exact,fm=T!=null?fit(m.my,give,get,q):{out:[],inn:[]};
+    let nMe=base[m.my];for(const p of give.concat(fm.out))nMe=add(nMe,vec(p),-1);for(const q of get.concat(fm.inn))nMe=add(nMe,vec(q),1);
+    let nT=null,ft=null;if(T!=null){ft=fit(T,get,give,q);nT=base[T];for(const q of get.concat(ft.out))nT=add(nT,vec(q),-1);for(const p of give.concat(ft.inn))nT=add(nT,vec(p),1)}
+    const a=eRef(m.my,fm),b=T!=null?E(nMe,m.my,T,nT):E(nMe,m.my);const r={nMe,nT,d:b.w-a.w,dc:b.c-a.c,fm,ft};
+    if(T!=null&&!lite)dTof(r,T);
+    return r};
+  const dTof=(r,T)=>r.dT=E(r.nT,T,m.my,r.nMe).c-eRef(T,r.ft).c;
   // chance média de vencer um confronto contra os outros times (com o seu vetor v; T/ov = o time da troca com o elenco novo)
   // punt: nas categorias de que você abre mão, a chance fica a de hoje (a troca não ganha nem perde nada nelas)
   const win=(v,T,ov)=>{let s=0,n=0;for(const o of ids){if(o===m.my)continue;const ob=o===T?ov:base[o],z=catZ(v,ob,m.catIds);
     if(P.size){const z0=catZ(base[m.my],ob,m.catIds);m.catIds.forEach((id,j)=>{if(P.has(id))z[j]=z0[j]})}s+=weekWinP(z.map(cdf));n++}return s/n};
+  // a mesma chance para qualquer time (o do outro lado da troca), sem o punt (o punt é só seu)
+  const winOf=(who,v,T,ov)=>{let s=0,n=0;for(const o of ids){if(o===who)continue;s+=weekWinP(catZ(v,o===T?ov:base[o],m.catIds).map(cdf));n++}return s/n};
   // quanto a chance de vencer cada categoria (média contra os outros times) muda com o seu vetor novo v1
   const catD=(v1,T,ov)=>{const out=m.catIds.map(()=>0);let n=0;for(const o of ids){if(o===m.my)continue;const z0=catZ(base[m.my],base[o],m.catIds);catZ(v1,o===T?ov:base[o],m.catIds).forEach((z,j)=>out[j]+=cdf(z)-cdf(z0[j]));n++}
     const r=out.map((x,j)=>[x/n,m.catIds[j]]).filter(x=>!P.has(x[1]));
     // ups: da que mais melhora pra menos; dns: da que menos piora pra que mais piora
     const ups=r.filter(x=>x[0]>.002).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]),dns=r.filter(x=>x[0]<-.002).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]).reverse();
     return {up:new Set(ups),dn:new Set(dns),ups,dns}};
-  return {base,swap,ids,val,win,catD};
+  // chance de referência (sem a troca) de cada lado: a de hoje, ou com o livre no lugar do pior quando a troca abre vaga
+  const wr={},w0Me=f=>{const k='m'+!!(f&&f.inn.length);return wr[k]??(wr[k]=win(ref(m.my,f)))},
+    w0T=(T,f)=>{const k=T+':'+!!(f&&f.inn.length);return wr[k]??(wr[k]=winOf(T,ref(T,f)))};
+  return {base,swap,dTof,ids,val,win,winOf,catD,w0Me,w0T};
 }
 function marketScan(m){
   if(!m||m.mode!=='cat'||!Object.keys(S.avg).length)return null;
@@ -4469,14 +4676,35 @@ function marketScan(m){
   for(const f of (S.fa||[])){if(isOutP(f)||!mktAvg(f,per))continue;let best=null;
     for(const p of mine){const r=X.swap(null,[p],[f]);const x={kind:'fa',T:null,p:f,...r,give:[p]};if(r.d>.01)faPairs.push(x);if(!best||r.d>best.d)best=x}
     if(best&&best.d>.01)list.push(best)}
+  // wg = quanto sobe a sua chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem é por ele
+  const w0=X.win(X.base[m.my]),need=S.mkt.need.size;
+  // trocas com outros times: 1 por 1, 2 por 1, 1 por 2 e 2 por 2. Só entram as boas pros dois: a chance do outro time
+  // também sobe, e pelo menos metade do quanto sobe a sua (gT ≥ 50% de wg). Cada jogador a mais na troca custa 10% na
+  // ordem: a troca maior só passa a frente quando ganha bem mais que a simples
+  const sets=a=>{const o=a.map(p=>[p]);for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)o.push([a[i],a[j]]);return o};
+  const myS=sets(mine),trBy=new Map();
   for(const T of X.ids){if(T===m.my)continue;
-    for(const q of mktAct(m.teams[T],per)){let best=null;
-      for(const p of mine){const r=X.swap(T,[p],[q]);if(r.d<.02||r.dT<-.03||r.fair<-.5)continue;if(!best||r.d>best.d)best={...r,give:[p]}}
-      if(best)list.push({kind:'tr',T,p:q,...best})}}
-  // wg = quanto sobe a chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem é por ele
-  const w0=X.win(X.base[m.my]);for(const x of [...list.filter(x=>x.kind==='tr'),...faPairs])x.wg=X.win(x.nMe,x.T,x.nT)-w0;
-  const ord=S.mkt.need.size?(a,b)=>b.d-a.d:(a,b)=>b.wg-a.wg;
-  list.sort(ord);faPairs.sort(ord);
+    for(const get of sets(mktAct(m.teams[T],per)))for(const give of myS){
+      let r=X.swap(T,give,get,1);if(r.d<.015)continue;
+      // troca desigual: a primeira passada usa o drop rápido (menor valor geral) só pra descartar o que é ruim pra você,
+      // com folga; a que passa é refeita com o drop certo (quem menos faz falta pra cada time). O lado deles só é julgado
+      // depois: o drop certo muda muito a conta deles (ex.: soltar o Jerome em vez do Barrett vira -2% em +2,5%)
+      if(give.length!==get.length){if(X.win(r.nMe,T,r.nT)-X.w0Me(r.fm)<=-.01)continue;r=X.swap(T,give,get,1,1)}
+      if(r.d<.02||X.dTof(r,T)<=0)continue;
+      const wg=X.win(r.nMe,T,r.nT)-X.w0Me(r.fm);if(wg<=.001)continue;
+      const gT=X.winOf(T,r.nT,m.my,r.nMe)-X.w0T(T,r.ft);if(gT<.5*wg)continue;
+      const sc=(need?r.d:wg)*(1-.1*(give.length+get.length-2));
+      // por grupo de quem chega, fica a melhor forma de pagar
+      const k=T+':'+get.map(p=>p.id).sort().join(','),o=trBy.get(k);
+      if(!o||sc>o.sc)trBy.set(k,{kind:'tr',T,p:get.slice().sort((a,b)=>X.val(b)-X.val(a))[0],get,give,...r,wg,gT,sc})}}
+  for(const x of faPairs)x.wg=X.win(x.nMe,x.T,x.nT)-w0;
+  for(const x of list)x.sc=need?x.d:x.wg;
+  const ord=need?(a,b)=>b.d-a.d:(a,b)=>b.wg-a.wg;
+  faPairs.sort(ord);
+  // a lista mostra cada jogador que chega uma vez só (o Tatum não aparece em 1 por 1, 2 por 1 e 2 por 2)
+  const seen=new Set();
+  for(const x of [...trBy.values()].sort((a,b)=>b.sc-a.sc)){if(x.get.some(p=>seen.has(p.id)))continue;x.get.forEach(p=>seen.add(p.id));list.push(x);if(seen.size>=40)break}
+  list.sort((a,b)=>b.sc-a.sc);
   const res={list,faPairs,X};S.mktCache={key,fa:S.fa,res};return res;
 }
 // ganho em palavras: tamanho (pequeno/médio/grande) + chance de vencer um confronto antes → depois
@@ -4496,13 +4724,17 @@ function mktListHTML(m){
   if(!Object.keys(S.avg).length)return '<div class="empty-feed">Precisa das médias da temporada (chegam pela extensão).</div>';
   const r=marketScan(m);if(!r)return '';
   const rk=leagueWeekly(m).rk[m.my]||{};
-  const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}">${l}</button>`).join('')}</span>`;
-  const nf=new Set(r.faPairs.map(x=>x.p.id)).size,nt=r.list.length-r.list.filter(x=>x.kind==='fa').length;
+  // as 2 piores categorias do seu time (maior posição na liga) ficam em vermelho no "Preciso de"
+  const worst2=new Set(m.catIds.filter(id=>rk[id]).sort((a,b)=>rk[b]-rk[a]).slice(0,2));
+  const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}" aria-label="${l.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}">${l}</button>`).join('')}</span>`;
+  // só as 10 melhores: os 5 melhores livres (cada um com a dispensa que mais ajuda) e as 5 melhores trocas com outros times
+  const MK_N=5,faTop=r.list.filter(x=>x.kind==='fa'&&x.wg>.001).slice(0,MK_N),trTop=r.list.filter(x=>x.kind==='tr').slice(0,MK_N);
+  const nf=faTop.length,nt=trTop.length;
   // visão do ganho: contra a liga (temporada) ou contra o adversário desta semana (só livres, pela simulação da semana)
   const wk=faWeek(m),view=S.mkt.view==='week'&&wk?'week':'season';
-  const head=`<div class="mk-top"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','Nesta semana']]):''}${view==='season'?seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]])+seg('per',[['season','Temporada'],['l15','Últimos 15 dias']]):''}</div>
-    ${view==='season'?`<div class="mk-need"><span title="As categorias marcadas pesam o dobro na ordem da lista. O número é a sua posição na liga em cada uma.">Preciso de</span>${m.catIds.map(id=>`<button class="${S.mkt.need.has(id)?'on':''}${puntGet().has(id)?' pz':''}" data-need="${id}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${S.mkt.need.has(id)?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}<small>${rk[id]?rk[id]+'º':''}</small></button>`).join('')}</div>
-    <div class="mk-need mk-punt"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=puntGet().has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
+  const head=`<div class="mk-top"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','<span class="mk-ult">Nesta </span>semana']]):''}${view==='season'?seg('per',[['season','Temporada'],['l15','<span class="mk-ult">Últimos </span>15 dias']])+seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]]):''}</div>
+    ${view==='season'?`<div class="mk-need"><span title="As categorias marcadas pesam o dobro na ordem da lista. Em vermelho, as duas em que seu time está pior na liga.">Preciso de</span>${m.catIds.map(id=>`<button class="${S.mkt.need.has(id)?'on':''}${worst2.has(id)?' bad':''}${puntGet().has(id)?' pz':''}" data-need="${id}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${worst2.has(id)?' (uma das suas 2 piores)':''}${S.mkt.need.has(id)?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}</button>`).join('')}</div>
+    <div class="mk-need mk-punt"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Em vermelho, as duas em que seu time está pior na liga. Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=puntGet().has(id);return `<button class="${on?'on':''}${worst2.has(id)?' bad':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
   const s=S.mkt.sel||S.mkt.auto;
   const w0=r.X.win(r.X.base[m.my]),nOpp=Object.keys(m.teams).length-1;
   const pc=v=>{v*=100;return (v>=0?'+':'−')+(Math.abs(v)>=10?Math.round(Math.abs(v)):Math.abs(v).toFixed(1))+'%'};  // porcentagem: sempre com ponto
@@ -4525,18 +4757,23 @@ function mktListHTML(m){
   const acqNote=!lim||used?''
     :`Você tem ${nMv(lim-usedN)} ${per} (a liga deixa ${nMv(lim)} por ${daily?'dia':'semana'} e não acumula). <b>Vale gastar</b> marca a melhor troca, quando ela paga a vaga${!daily&&left<=2?'; <b>vence domingo</b>, a que ajuda pouco mas é melhor que deixar a movimentação vencer':''}.`;
   const row=(x,o)=>{const p=x.p,inf=mktInfo(p)||{},t=x.kind==='tr'?m.teams[x.T]:null;
-    const on=s&&s.kind===x.kind&&(s.T??null)===(x.T??null)&&s.get.length===1&&s.get[0]===p.id&&(!o.grp||s.give[0]===x.give[0].id);
+    // quem chega: o principal primeiro (troca de 2 por 1 ou 2 por 2 traz dois)
+    const gets=x.get?[p,...x.get.filter(q=>q.id!==p.id)]:[p],two=gets.length>1,ids=gets.map(q=>q.id);
+    const on=s&&s.kind===x.kind&&(s.T??null)===(x.T??null)&&s.get.length===ids.length&&ids.every(id=>s.get.includes(id))&&(!o.grp||s.give[0]===x.give[0].id);
     const where=t?`<span class="mk-tm" title="${esc(t.name)}">${lgHTML(t,16)}<span>${esc(t.name)}</span></span>`:`<span class="mk-tag ${p.status==='WAIVERS'?'wv':''}">${p.status==='WAIVERS'?'waiver':'livre'}</span>`;
-    const own=inf.own!=null?` · ${(+inf.own).toFixed(0)}%`:'';
-    return `<div class="mk-r ${on?'on':''}" data-mkpick="${x.kind}|${x.T??''}|${p.id}|${x.give.map(g=>g.id).join(',')}">${mktPh(p.id)}
-      <div class="mk-i"><div class="nm"><b data-pid="${p.id}">${esc(p.name)}</b>${mktInj(p)}${trendChip(p.id)}</div><div class="mt">${where}<span>${esc(p.pro)}${inf.pos?' · '+esc(inf.pos):''}${own}</span></div></div>
+    const own=inf.own!=null&&!two?` · ${(+inf.own).toFixed(0)}%`:'';
+    const nm=gets.map(q=>`<b data-pid="${q.id}">${esc(two?mktShort(q.name):q.name)}</b>${mktInj(q)}`).join('<span class="mk-plus">+</span>');
+    return `<div class="mk-r ${on?'on':''}" data-mkpick="${x.kind}|${x.T??''}|${ids.join(',')}|${x.give.map(g=>g.id).join(',')}">${mktPh(p.id)}
+      <div class="mk-i"><div class="nm">${nm}${two?'':trendChip(p.id)}</div><div class="mt">${where}<span>${two?gets.map(q=>esc(q.pro)).join(' + '):esc(p.pro)+(inf.pos?' · '+esc(inf.pos):'')}${own}</span></div></div>
       <div class="mk-d"><div class="mk-gv">${o.sub}</div><div class="tfc">${o.tfc}</div></div>
       <div class="mk-g" title="${esc(o.tip)}"><b class="mk-gn">${pc(o.g)}</b><small>${o.lab}</small>${o.em?`<em>${o.em}</em>`:''}</div></div>`};
   // temporada: linha de livre (dentro do grupo de quem sai) e de troca
   const ssRow=(x,grp)=>{const w=x.kind==='fa'?wkOf[x.p.id+'|'+x.give[0].id]:null;
-    return row(x,{grp,g:x.wg,lab:'chance de vencer',tip:mktGainTxt(w0+x.wg,w0,nOpp,1),tfc:mktTop4(r.X.catD(x.nMe,x.T,x.nT)),
-      sub:x.kind==='tr'?`dê <b>${esc(mktShort(x.give[0].name))}</b>`:w?`nesta semana <b>${pc(w.d)}</b>`:x.p.status==='WAIVERS'?`chega ${faArrLab(faArrive(x.p,m),m)} (waiver)`:'',
-      em:x.kind==='tr'?(x.dT>=0&&x.fair>=0?'boa pros dois':''):worth(x.p,w?.d,x.wg,x.give[0])})};
+    return row(x,{grp,g:x.wg,lab:'chance de vencer',tip:mktGainTxt(w0+x.wg,w0,nOpp,1)+(x.kind==='tr'?` A chance do ${m.teams[x.T]?.name||'outro time'} sobe ${pc(x.gT)}.`:''),tfc:mktTop4(r.X.catD(x.nMe,x.T,x.nT)),
+      sub:x.kind==='tr'?`dê <b>${x.give.map(g=>esc(mktShort(g.name))).join(' + ')}</b>`:(()=>{const t=w?`nesta semana <b>${pc(w.d)}</b>`:x.p.status==='WAIVERS'?`chega ${faArrLab(faArrive(x.p,m),m)} (waiver)`:'';
+        // lista larga: quem você solta vai na própria linha (como o "dê" das trocas), pra livres e trocas ficarem alinhados linha a linha
+        return `<span class="mk-sol">solte <b>${esc(mktShort(x.give[0].name))}</b>${t?' · ':''}</span>`+t})(),
+      em:x.kind==='tr'?`eles ${pc(x.gT)}`:worth(x.p,w?.d,x.wg,x.give[0])})};
   // semana: as categorias que mais mudam contra o adversário
   const wkTfc=x=>{const b=wk.base.prob,d=m.catIds.filter(id=>x.pj.prob[id]!=null&&b[id]!=null).map(id=>[x.pj.prob[id]-b[id],id]);
     return mktTop4({ups:d.filter(z=>z[0]>.02).sort((a,b2)=>b2[0]-a[0]).slice(0,2).map(z=>z[1]),dns:d.filter(z=>z[0]<-.02).sort((a,b2)=>a[0]-b2[0]).slice(0,2).map(z=>z[1]).reverse()})};
@@ -4549,13 +4786,16 @@ function mktListHTML(m){
   const groups=(pairs,dropOf,gainOf,mk)=>{const by=new Map();for(const x of pairs){const d=dropOf(x);if(!by.has(d.id))by.set(d.id,{d,xs:[]});by.get(d.id).xs.push(x)}
     return [...by.values()].filter(g=>gainOf(g.xs[0])>.001).slice(0,5).map(g=>{const a=avgOf(g.d);const ip=m.teams[m.my]?.roster?.find(p=>p.id===g.d.id)||g.d;
       return `<div class="mk-grp">${view==='week'?'soltando':'solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.slice(0,8).map(mk).join('')}).join('')};
-  let rows='';
-  if(view==='week')rows=groups(wk.best.filter(x=>x.d>.003),x=>x.dr,x=>x.d,wkRow);
-  else{if(S.mkt.f!=='tr')rows+=groups(r.list.filter(x=>x.kind==='fa'),x=>x.give[0],x=>x.wg,x=>ssRow(x,1));
-    if(S.mkt.f!=='fa'){const tr=r.list.filter(x=>x.kind==='tr').slice(0,S.mkt.f==='tr'?40:15);if(tr.length)rows+=(S.mkt.f==='all'&&rows?'<div class="mk-grp">de outros times <small>troca 1 por 1</small></div>':'')+tr.map(x=>ssRow(x,0)).join('')}}
-  const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca 1 por 1 melhora você sem piorar muito o outro time.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
+  // livres e trocas em blocos separados (mk-col): numa lista larga eles ficam lado a lado, numa estreita um embaixo do outro
+  let rows='';const cols=[];
+  if(view==='week')cols.push(groups(wk.best.filter(x=>x.d>.003).slice(0,MK_N),x=>x.dr,x=>x.d,wkRow));
+  else{const both=S.mkt.f==='all'&&faTop.length&&trTop.length;
+    if(S.mkt.f!=='tr'){const g=groups(faTop,x=>x.give[0],x=>x.wg,x=>ssRow(x,1));if(g)cols.push((both?'<div class="mk-grp mk-gh mk-gfa">livres <small>pickups, agrupados por quem você solta</small></div>':'')+g)}
+    if(S.mkt.f!=='fa'&&trTop.length)cols.push((both?'<div class="mk-grp mk-gh">de outros times <small>trocas de 1 ou 2 jogadores, boas pros dois</small></div>':'')+trTop.map(x=>ssRow(x,0)).join(''))}
+  rows=cols.filter(Boolean).map(c=>`<div class="mk-col">${c}</div>`).join('');
+  const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca melhora você e o outro time ao mesmo tempo.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
   const note=view==='week'?`O número é quanto sobe a sua chance de vencer o confronto desta semana (a mesma simulação da chance da Home, com os jogos que faltam) com o livre no lugar de quem sai. Quem está em waiver só joga a partir do dia em que a waiver dele processa (de madrugada; quem foi solto há menos de 24 h espera uma madrugada a mais). Testa os ${wk.drops.length} jogadores de menor valor do seu elenco como dispensa.`
-    :`O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; os livres ficam agrupados por quem sai e cada grupo vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. "Nesta semana" é o mesmo livre contra o seu adversário atual. Trocas só aparecem se o outro time não sai perdendo (no valor dos jogadores e nas categorias). Clique no nome pra ver a ficha.`;
+    :`Só as 10 melhores: 5 livres e 5 trocas com outros times. O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; os livres ficam agrupados por quem sai e cada grupo vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. "Nesta semana" é o mesmo livre contra o seu adversário atual. Trocas (de 1 ou 2 jogadores de cada lado) só aparecem se forem boas pros dois: a chance do outro time também sobe, pelo menos metade do quanto sobe a sua (o "eles" embaixo do número). Em troca desigual, quem recebe mais solta o de menor valor e quem recebe menos pega o melhor livre. Clique no nome pra ver a ficha.`;
   return head+(acqNote&&S.mkt.f!=='tr'?`<small class="swnote mk-acq">${acqNote}</small>`:'')+(rows?`<div class="mk-list">${rows}</div><small class="swnote">${note}</small>`:`<div class="empty-feed">${empty}</div>`);
 }
 // seleção atual do painel da direita (se você não escolheu nada, é o 1º da lista)
@@ -4565,7 +4805,7 @@ function mktSel(m){
   const wk=S.mkt.view==='week'?faWeek(m):null,w=wk?.best.find(x=>x.d>.003);
   if(w)return S.mkt.auto={kind:'fa',T:null,get:[w.ad.id],give:[w.dr.id]};
   const r=marketScan(m);const x=r&&r.list.find(x=>S.mkt.f==='all'||x.kind===S.mkt.f);
-  S.mkt.auto=x?{kind:x.kind,T:x.T,get:[x.p.id],give:x.give.map(g=>g.id)}:null;return S.mkt.auto;
+  S.mkt.auto=x?{kind:x.kind,T:x.T,get:(x.get||[x.p]).map(q=>q.id),give:x.give.map(g=>g.id)}:null;return S.mkt.auto;
 }
 // escudos no título do painel: clicar monta uma troca do zero com aquele time
 function mktTeamsHTML(m){
@@ -4576,7 +4816,7 @@ function mktTeamsHTML(m){
 function mktDetailHTML(m){
   const r=marketScan(m);if(!r)return '';
   const me=m.teams[m.my];const s=mktSel(m);
-  if(!s)return '<div class="empty-feed">Escolha alguém na lista ou um escudo acima pra montar uma troca.</div>';
+  if(!s)return '<div class="mk-dw"><div class="empty-feed">Escolha alguém na lista ou um escudo acima pra montar uma troca.</div></div>';
   const T=s.kind==='tr'?m.teams[s.T]:null;if(s.kind==='tr'&&!T)return '';
   const mine=(me.roster||[]).filter(p=>p.slotId!==13),theirs=T?(T.roster||[]).filter(p=>p.slotId!==13):[];
   const getP=T?theirs.filter(p=>s.get.includes(p.id)):s.get.map(id=>S.faMap?.[id]).filter(Boolean);
@@ -4589,7 +4829,7 @@ function mktDetailHTML(m){
     return `<div class="mk-card ${k}" data-pid="${p.id}"><div class="mk-cph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()"><span class="mk-ctag">${k==='give'?'sai':'chega'}</span>${mktInj(p)}</div>
       <div class="mk-cn">${esc(p.name)}</div><div class="mk-ct">${esc(p.pro)}${mktInfo(p)?.pos?' · '+esc(mktInfo(p).pos):''}${sub?' · '+sub:''}</div>
       <div class="mk-cs">${[0,6,3,2,1,11,17,19,20].map(id=>`<div><b>${a?f(id,catVal(id,a)):'–'}</b>${CAT[id]}</div>`).join('')}</div></div>`};
-  const empty=k=>`<div class="mk-card none ${k}"><span>${k==='give'?'Escolha quem sai<br>nas fotos abaixo':'Escolha quem chega<br>nas fotos abaixo'}</span></div>`;
+  const empty=k=>`<div class="mk-card none ${k}"><span>${k==='give'?'Escolha quem sai<br>nas fotos do elenco':'Escolha quem chega<br>nas fotos do elenco'}</span></div>`;
   // 2 ou mais do mesmo lado: cartas em fileiras de 2
   const multi=giveP.length>1||getP.length>1;
   const cards=`<div class="mk-cards ${multi?'multi':''}"><div class="mk-side ${giveP.length>1?'two':''}">${giveP.length?giveP.map(p=>card(p,'give')).join(''):empty('give')}</div><div class="mk-sw">${ic('swap')}</div><div class="mk-side ${getP.length>1?'two':''}">${getP.length?getP.map(p=>card(p,'get')).join(''):empty('get')}</div></div>`;
@@ -4597,25 +4837,44 @@ function mktDetailHTML(m){
   const av=(p,on,attr,cls)=>`<button class="mk-av ${on?cls:''}" data-${attr}="${p.id}" title="${esc(p.name)} · ${esc(p.pro)}${isOutP(p)?' · OUT':''}"><span class="mk-avi"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" loading="lazy" onerror="this.remove()"></span><small>${esc(String(p.name).split(' ').filter(w=>!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).slice(-1)[0]||p.name)}</small>${isOutP(p)?'<i>OUT</i>':''}</button>`;
   const pickers=`<div class="mk-avs"><div><h6>Seu elenco${T?'':' · escolha quem sai'}</h6><div>${mine.map(p=>av(p,s.give.includes(p.id),'mkgive','out')).join('')}</div></div>`+
     (T?`<div><h6>${lgHTML(T,16)} ${esc(T.name)}</h6><div>${theirs.map(p=>av(p,s.get.includes(p.id),'mkget','in')).join('')}</div></div>`:'')+'</div>';
-  if(!getP.length||!giveP.length)return cards+pickers+`<div class="empty-feed" style="padding:10px">Marque ${!giveP.length?'quem sai':'quem chega'} pra ver o que muda.</div>`;
+  if(!getP.length||!giveP.length)return `<div class="mk-dw">${cards}${pickers}<div class="empty-feed mk-res0" style="padding:10px">Marque ${!giveP.length?'quem sai':'quem chega'} pra ver o que muda.</div></div>`;
   const res=r.X.swap(T?T.id:null,giveP,getP);
   // quadradinhos: soma das médias por jogo do elenco, antes → depois
   const sum=list=>{const v={};for(const k of PROJ_KEYS)v[k]=0;for(const p of list){const a=mktAvg(p,per);if(!a)continue;for(const k of PROJ_KEYS)v[k]+=+(a[k]||0)}v[19]=v[14]?v[13]/v[14]:null;v[20]=v[16]?v[15]/v[16]:null;return v};
   const dir=(id,b,a)=>{if(a==null||b==null)return 0;const d=a-b;if(Math.abs(d)<(pct(id)?.0005:.05))return 0;return (id===11?d<0:d>0)?1:-1};
-  const actMe=mktAct(me,per);const b1=sum(actMe),a1=sum(actMe.filter(p=>!s.give.includes(p.id)).concat(getP));
+  const fm=res.fm||{out:[],inn:[]},ft=res.ft||{out:[],inn:[]},cut=new Set(s.give.concat(fm.out.map(p=>p.id)));
+  // antes = o mesmo cenário de referência da conta: se a troca abre vaga pro livre, antes é você com esse livre no lugar do pior
+  const actMe=mktAct(me,per),worst=fm.inn.length?actMe.slice().sort((x,y)=>r.X.val(x)-r.X.val(y))[0]:null;
+  const b1=sum(worst?actMe.filter(p=>p.id!==worst.id).concat(fm.inn):actMe),a1=sum(actMe.filter(p=>!cut.has(p.id)).concat(getP,fm.inn));
   let up=0,dn=0;
   const hl=r.X.catD(res.nMe,T?T.id:null,res.nT);
   const tiles=m.catIds.map(id=>{const d=dir(id,b1[id],a1[id]);if(d>0)up++;if(d<0)dn++;
     const dv=a1[id]!=null&&b1[id]!=null?a1[id]-b1[id]:null;const ds=dv==null||!d?'=':(dv>0?'+':'−')+(pct(id)?f3(Math.abs(dv)):Math.abs(dv).toFixed(1));
-    return `<div class="mk-tile ${d>0&&hl.up.has(id)?'g':d<0&&hl.dn.has(id)?'r':d?'n':''}" title="Seu time (soma das médias por jogo): ${f(id,b1[id])} → ${f(id,a1[id])}"><b>${CAT[id]}</b>${ds}</div>`}).join('');
-  const gain=mktGainTxt(r.X.win(res.nMe,T?T.id:null,res.nT),r.X.win(r.X.base[m.my]),Object.keys(m.teams).length-1);
-  const them=!T?'':res.fair<-.5?'Pra eles é pior: você leva o jogador mais valioso. <b>Difícil aceitarem.</b>'
-    :res.dT<-.03?`Pra eles piora o encaixe nas categorias: <b>difícil aceitarem</b>.`
-    :res.fair>=0&&res.dT>=0?'Pra eles também é bom: <b>boa chance de aceitarem</b>.':'Pra eles fica quase igual: <b>dá pra propor</b>.';
-  const warn=T&&giveP.length!==getP.length?`<div class="mk-warn">${ic('alert')} ${giveP.length} por ${getP.length}: ${giveP.length>getP.length?'você abre vaga no elenco':'você precisa soltar alguém pra caber'}.</div>`:'';
+    return `<div class="mk-tile ${d>0&&hl.up.has(id)?'g':d<0&&hl.dn.has(id)?'r':d?'n':''}" title="Seu time (soma das médias por jogo${worst?`, antes já com ${esc(fm.inn[0].name)} no lugar de ${esc(worst.name)}`:''}): ${f(id,b1[id])} → ${f(id,a1[id])}"><b>${CAT[id]}</b>${ds}</div>`}).join('');
+  const wB=r.X.w0Me(fm),wA=r.X.win(res.nMe,T?T.id:null,res.nT);
+  const gain=mktGainTxt(wA,wB,Object.keys(m.teams).length-1);
+  // o outro time: a chance dele de vencer um confronto, antes → depois. Boa pros dois = sobe pra ele também,
+  // pelo menos metade do quanto sobe pra você (a mesma regra da lista)
+  const p0=x=>Math.round(x*100)+'%';let them='';
+  if(T){const t0=r.X.w0T(T.id,ft),t1=r.X.winOf(T.id,res.nT,m.my,res.nMe),gT=t1-t0,g=wA-wB;
+    them=gT<=0?`Pra eles piora: a chance deles cai de ${p0(t0)} para ${p0(t1)}. <b>Difícil aceitarem.</b>`
+      :g>0&&gT<.5*g?`Pra eles melhora pouco (${p0(t0)} → ${p0(t1)}), menos da metade do seu ganho: <b>difícil aceitarem</b>.`
+      :`Pra eles também é bom: a chance deles sobe de ${p0(t0)} para ${p0(t1)}. <b>Boa chance de aceitarem.</b>`}
+  // troca desigual: quem cada lado solta ou pega nos livres pra fechar o elenco (é assim que a conta acima foi feita)
+  const nms=l=>l.map(p=>`<b>${esc(mktShort(p.name))}</b>`).join(' e ');
+  const fill=[fm.out.length?`você solta ${nms(fm.out)} pra caber`:'',fm.inn.length?`você abre vaga e pega ${nms(fm.inn)} nos livres (o ganho conta como se você pegasse ele de qualquer jeito)`:'',
+    T&&ft.out.length?`eles soltam ${nms(ft.out)}`:'',T&&ft.inn.length?`eles abrem vaga e pegam ${nms(ft.inn)} nos livres`:''].filter(Boolean);
+  const warn=T&&giveP.length!==getP.length?`<div class="mk-warn">${ic('alert')} <span>${giveP.length} por ${getP.length}: ${fill.join('; ')||(giveP.length>getP.length?'você abre vaga no elenco':'você precisa soltar alguém pra caber')}.</span></div>`:'';
   const act=T?espnBtn('team',T.id,'Propor troca na ESPN'):espnBtn('add',getP[0].name,getP[0].status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN');
-  return cards+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
-    <p>${gain}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${warn}</div>${act}</div>`;
+  // troca com 2+ jogadores de um lado: médias somadas de quem sai contra as de quem chega (FG%/FT% pelos arremessos somados)
+  const cmp=multi?(()=>{const sg=sum(giveP),sr=sum(getP);
+    const cell=(id,v,o)=>{const d=dir(id,o,v);return `<td class="${d>0?'g':d<0?'r':''}">${f(id,v)}</td>`};
+    const nm=ps=>ps.map(p=>esc(mktShort(p.name))).join(' + ');
+    return `<div class="mk-cmp"><table><thead><tr><th><span class="mk-cmpl">Médias </span>somadas</th>${m.catIds.map(id=>`<th>${CAT[id]}</th>`).join('')}</tr></thead><tbody>`+
+      `<tr class="give"><th><span>saem</span> ${nm(giveP)}</th>${m.catIds.map(id=>cell(id,sg[id],sr[id])).join('')}</tr>`+
+      `<tr class="get"><th><span>chegam</span> ${nm(getP)}</th>${m.catIds.map(id=>cell(id,sr[id],sg[id])).join('')}</tr></tbody></table></div>`})():'';
+  return `<div class="mk-dw">`+cards+cmp+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
+    <p>${gain}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${warn}</div>${act}</div></div>`;
 }
 // cliques do Mercado (filtros, lista, escolher quem sai e quem chega)
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='jog'||!S.model)return;const m=S.model;
@@ -4630,7 +4889,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='
   const gv=t.closest('[data-mkgive]');if(gv){const id=+gv.dataset.mkgive;const s=mktSel(m);if(!s)return;const n={...s,give:s.give.slice(),get:s.get.slice()};
     if(n.kind==='fa')n.give=[id];else n.give=n.give.includes(id)?n.give.filter(x=>x!==id):n.give.concat(id);S.mkt.sel=n;repaint();return}
   const gt=t.closest('[data-mkget]');if(gt){const id=+gt.dataset.mkget;const s=mktSel(m);if(!s)return;const n={...s,give:s.give.slice(),get:s.get.includes(id)?s.get.filter(x=>x!==id):s.get.concat(id)};S.mkt.sel=n;repaint();return}
-  const pk=t.closest('[data-mkpick]');if(pk&&!t.closest('[data-pid]')){const [k,T,id,g]=pk.dataset.mkpick.split('|');S.mkt.sel={kind:k,T:T?+T:null,get:[+id],give:g?g.split(',').map(Number):[]};repaint();
+  const pk=t.closest('[data-mkpick]');if(pk&&!t.closest('[data-pid]')){const [k,T,id,g]=pk.dataset.mkpick.split('|');S.mkt.sel={kind:k,T:T?+T:null,get:id.split(',').map(Number),give:g?g.split(',').map(Number):[]};repaint();
     // celular: o painel fica embaixo da lista, então desce até ele (descontando o topo fixo)
     const det=document.querySelector('.mk-det');if(innerWidth<1200&&det)window.scrollTo(0,det.getBoundingClientRect().top+scrollY-(document.querySelector('.top')?.offsetHeight||0)-8)}
 });
