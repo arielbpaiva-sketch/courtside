@@ -318,7 +318,11 @@ html,body{height:100%;overflow:hidden}
 .mk-need button:hover{border-color:var(--mut)}
 .mk-need button.on{background:var(--ta-soft,var(--inset));border-color:var(--ta);color:var(--ta-ink,var(--tx))}
 /* Preciso de: as duas categorias em que seu time está pior na liga */
-.mk-need button.bad,.mk-need button.bad:hover{color:var(--bad);border-color:#dc262680;background:#dc26260f}.mk-need button.bad.on{background:#dc262624;border-color:var(--bad)}
+.mk-need button.bad,.mk-need button.bad:hover{color:var(--bad);border-color:#dc262680;background:#dc26260f}
+/* Preciso de: categoria marcada fica cheia (cor do seu time, ou vermelha se é uma das 2 piores) e com ✓ */
+.mk-need:not(.mk-punt) button.on,.mk-need:not(.mk-punt) button.on:hover{background:var(--ta);border-color:var(--ta);color:#fff;font-weight:800;box-shadow:0 1px 3px rgb(0 0 0 / .25)}
+.mk-need:not(.mk-punt) button.on::before{content:'✓';font-size:.9em;margin-right:-1px}
+.mk-need:not(.mk-punt) button.bad.on,.mk-need:not(.mk-punt) button.bad.on:hover{background:var(--bad);border-color:var(--bad);color:#fff}
 .mk-r{display:grid;grid-template-columns:52px minmax(0,1.15fr) minmax(0,1fr) 110px;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--hair);cursor:pointer}
 .mk-r:hover{background:var(--hov)}
 .mk-r.on{background:var(--ta-soft,var(--inset));box-shadow:inset 3px 0 0 var(--ta)}
