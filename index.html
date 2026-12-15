@@ -311,6 +311,10 @@ html,body{height:100%;overflow:hidden}
 .mk-seg button{border:0;background:none;font:inherit;font-size:14px;color:var(--mut);padding:4px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .mk-seg button small{font-size:12px;color:var(--dim);margin-left:2px}
 .mk-seg button.on{background:var(--panel);color:var(--tx);font-weight:600;box-shadow:0 1px 2px rgb(0 0 0 / .12)}
+/* seletores, filtros e abas sempre em maiúsculas (Mercado, Planejamento, Análise, ficha do jogador, Ajustes, dias, abas) */
+:is(.mk-seg,.pcseg,.sseg,.seg2,.plw,.rkm-c,.plcm-s,.mk-need) button,.tabs2 .tab,:is(.days,.dcnav) .day{text-transform:uppercase;letter-spacing:.03em}
+/* barra de abas do celular: em maiúsculas "MERCADO" não cabia no botão */
+.tabs2 .tab .tabsh{letter-spacing:0;font-size:10.5px}
 /* seletores em pílula no escuro (Mercado, ficha do jogador, Ajustes): o fundo do marcado quase não se distinguia do resto.
    Trilho mais escuro com contorno, texto mais claro e o marcado sólido e claro com texto escuro */
 html[data-theme="dark"] .mk-seg{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.16)}
@@ -474,7 +478,7 @@ html[data-theme="dark"] .mk-need button.bad:not(.on){background:rgba(248,113,113
   .mk-tm{max-width:130px}
   .mk-top{padding:8px 10px}.mk-seg button{padding:4px 9px}
   /* celular: visão e período lado a lado (rótulos mais curtos), o filtro na linha de baixo */
-  .mk-bar{gap:6px 4px}.mk-bar .mk-seg button{padding:4px 6px;font-size:12.5px}.mk-ult{display:none}
+  .mk-bar{gap:6px 4px}.mk-bar .mk-seg button{padding:4px 6px;font-size:12px;letter-spacing:.01em}.mk-ult{display:none}
   .pgh .mk-tms{float:none;margin:8px 0 0;flex-wrap:wrap}
   .mk-cards{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:4px;padding:12px 8px}
   .mk-card{width:100%;max-width:170px}.mk-cph{height:100px}.mk-card.none{height:240px}
@@ -4562,13 +4566,13 @@ function mktListHTML(m){
   const rk=leagueWeekly(m).rk[m.my]||{};
   // as 2 piores categorias do seu time (maior posição na liga) ficam em vermelho no "Preciso de"
   const worst2=new Set(m.catIds.filter(id=>rk[id]).sort((a,b)=>rk[b]-rk[a]).slice(0,2));
-  const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}">${l}</button>`).join('')}</span>`;
+  const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}" aria-label="${l.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}">${l}</button>`).join('')}</span>`;
   // só as 10 melhores: os 5 melhores livres (cada um com a dispensa que mais ajuda) e as 5 melhores trocas com outros times
   const MK_N=5,faTop=r.list.filter(x=>x.kind==='fa'&&x.wg>.001).slice(0,MK_N),trTop=r.list.filter(x=>x.kind==='tr').slice(0,MK_N);
   const nf=faTop.length,nt=trTop.length;
   // visão do ganho: contra a liga (temporada) ou contra o adversário desta semana (só livres, pela simulação da semana)
   const wk=faWeek(m),view=S.mkt.view==='week'&&wk?'week':'season';
-  const head=`<div class="mk-top"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','Nesta semana']]):''}${view==='season'?seg('per',[['season','Temporada'],['l15','<span class="mk-ult">Últimos </span>15 dias']])+seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]]):''}</div>
+  const head=`<div class="mk-top"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','<span class="mk-ult">Nesta </span>semana']]):''}${view==='season'?seg('per',[['season','Temporada'],['l15','<span class="mk-ult">Últimos </span>15 dias']])+seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]]):''}</div>
     ${view==='season'?`<div class="mk-need"><span title="As categorias marcadas pesam o dobro na ordem da lista. Em vermelho, as duas em que seu time está pior na liga.">Preciso de</span>${m.catIds.map(id=>`<button class="${S.mkt.need.has(id)?'on':''}${worst2.has(id)?' bad':''}${puntGet().has(id)?' pz':''}" data-need="${id}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${worst2.has(id)?' (uma das suas 2 piores)':''}${S.mkt.need.has(id)?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}</button>`).join('')}</div>
     <div class="mk-need mk-punt"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Em vermelho, as duas em que seu time está pior na liga. Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=puntGet().has(id);return `<button class="${on?'on':''}${worst2.has(id)?' bad':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
   const s=S.mkt.sel||S.mkt.auto;
