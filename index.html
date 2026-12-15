@@ -317,6 +317,8 @@ html,body{height:100%;overflow:hidden}
 .mk-need button small{font-size:12px;font-weight:500;color:var(--dim)}
 .mk-need button:hover{border-color:var(--mut)}
 .mk-need button.on{background:var(--ta-soft,var(--inset));border-color:var(--ta);color:var(--ta-ink,var(--tx))}
+/* Preciso de: as duas categorias em que seu time está pior na liga */
+.mk-need button.bad,.mk-need button.bad:hover{color:var(--bad);border-color:#dc262680;background:#dc26260f}.mk-need button.bad.on{background:#dc262624;border-color:var(--bad)}
 .mk-r{display:grid;grid-template-columns:52px minmax(0,1.15fr) minmax(0,1fr) 110px;gap:12px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--hair);cursor:pointer}
 .mk-r:hover{background:var(--hov)}
 .mk-r.on{background:var(--ta-soft,var(--inset));box-shadow:inset 3px 0 0 var(--ta)}
@@ -4540,6 +4542,8 @@ function mktListHTML(m){
   if(!Object.keys(S.avg).length)return '<div class="empty-feed">Precisa das médias da temporada (chegam pela extensão).</div>';
   const r=marketScan(m);if(!r)return '';
   const rk=leagueWeekly(m).rk[m.my]||{};
+  // as 2 piores categorias do seu time (maior posição na liga) ficam em vermelho no "Preciso de"
+  const worst2=new Set(m.catIds.filter(id=>rk[id]).sort((a,b)=>rk[b]-rk[a]).slice(0,2));
   const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}">${l}</button>`).join('')}</span>`;
   // só as 10 melhores: os 5 melhores livres (cada um com a dispensa que mais ajuda) e as 5 melhores trocas com outros times
   const MK_N=5,faTop=r.list.filter(x=>x.kind==='fa'&&x.wg>.001).slice(0,MK_N),trTop=r.list.filter(x=>x.kind==='tr').slice(0,MK_N);
@@ -4547,7 +4551,7 @@ function mktListHTML(m){
   // visão do ganho: contra a liga (temporada) ou contra o adversário desta semana (só livres, pela simulação da semana)
   const wk=faWeek(m),view=S.mkt.view==='week'&&wk?'week':'season';
   const head=`<div class="mk-top"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','Nesta semana']]):''}${view==='season'?seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]])+seg('per',[['season','Temporada'],['l15','Últimos 15 dias']]):''}</div>
-    ${view==='season'?`<div class="mk-need"><span title="As categorias marcadas pesam o dobro na ordem da lista. O número é a sua posição na liga em cada uma.">Preciso de</span>${m.catIds.map(id=>`<button class="${S.mkt.need.has(id)?'on':''}${puntGet().has(id)?' pz':''}" data-need="${id}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${S.mkt.need.has(id)?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}<small>${rk[id]?rk[id]+'º':''}</small></button>`).join('')}</div>
+    ${view==='season'?`<div class="mk-need"><span title="As categorias marcadas pesam o dobro na ordem da lista. Em vermelho, as duas em que seu time está pior na liga.">Preciso de</span>${m.catIds.map(id=>`<button class="${S.mkt.need.has(id)?'on':''}${worst2.has(id)?' bad':''}${puntGet().has(id)?' pz':''}" data-need="${id}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${worst2.has(id)?' (uma das suas 2 piores)':''}${S.mkt.need.has(id)?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}</button>`).join('')}</div>
     <div class="mk-need mk-punt"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=puntGet().has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
   const s=S.mkt.sel||S.mkt.auto;
   const w0=r.X.win(r.X.base[m.my]),nOpp=Object.keys(m.teams).length-1;
