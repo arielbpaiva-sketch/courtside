@@ -967,7 +967,8 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .apd{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--ta);transform:translate(-50%,-50%)}
 .apx{position:relative;height:22px;margin:0 10px}.apx span{position:absolute;top:4px;transform:translateX(-50%);font-size:12px;color:var(--dim)}
 /* Análise > Esta semana: seletor de visão e as visões Forças, Régua e Teia */
-.awv-bar{padding:10px 14px 2px}.awv-bar .plw button{font-size:12px;padding:4px 10px}
+.awv-bar{padding:10px 14px 2px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.awv-vs{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap;cursor:help}.awv-vs b{font-family:var(--num);font-size:18px;letter-spacing:0;margin-left:4px;color:var(--tx)}.awv-vs b.aw-g{color:var(--good)}.awv-vs b.aw-r{color:var(--bad)}.awv-bar .plw button{font-size:12px;padding:4px 10px}
 .aw-g{color:var(--good)}.aw-y{color:var(--warn)}.aw-r{color:var(--bad)}
 .awlg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);align-items:center}
 .awlg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:2px}
@@ -4038,8 +4039,11 @@ function anaWeekHTML(m){
   const table=`<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>${phone}`;
   // o usuário escolhe como ver a semana: forças e fraquezas, régua (distância pros outros), teia (formato do time) ou a tabela
   const aV=S.anaV||(S.anaV=['forcas','regua','teia','tabela'].includes(memGet('fc-anaV'))?memGet('fc-anaV'):'forcas');
-  const bar=`<div class="awv-bar"><span class="plw atg">${[['forcas','Forças'],['regua','Régua'],['teia','Teia'],['tabela','Tabela']].map(([v,l])=>`<button type="button" data-av="anaV:${v}" class="${aV===v?'on':''}" aria-pressed="${aV===v}">${l}</button>`).join('')}</span></div>`;
+  let bar=`<div class="awv-bar"><span class="plw atg">${[['forcas','Forças'],['regua','Régua'],['teia','Teia'],['tabela','Tabela']].map(([v,l])=>`<button type="button" data-av="anaV:${v}" class="${aV===v?'on':''}" aria-pressed="${aV===v}">${l}</button>`).join('')}</span></div>`;
   if(aV==='tabela'||!me)return bar+table;
+  // o placar "vs todos" da tabela também aparece nas outras visões, ao lado do seletor
+  {const v=VS[me.id];const tip=`Seu placar se você enfrentasse cada time da liga com os números desta semana: ${v.w} vitória${v.w===1?'':'s'}, ${v.l} derrota${v.l===1?'':'s'}${v.e?`, ${v.e} empate${v.e===1?'':'s'}`:''}`;
+    bar=bar.replace(/<\/div>$/,`<span class="awv-vs" title="${tip}">vs todos <b class="${v.w>v.l?'aw-g':v.w<v.l?'aw-r':''}">${v.w}-${v.l}${v.e?'-'+v.e:''}</b></span></div>`)}
   const mu=(m.matchups||[]).find(x=>x.home===m.my||x.away===m.my),oppId=mu?(mu.home===m.my?mu.away:mu.home):null;
   const op=wk.find(t=>t.id===oppId)||null,opT=op?m.teams[op.id]:null;
   const r0=id=>RK[me.id][id],tier=r=>r<=2?'g':r>n-3?'r':'y';
