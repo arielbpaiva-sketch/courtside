@@ -4497,7 +4497,9 @@ function mktListHTML(m){
   const r=marketScan(m);if(!r)return '';
   const rk=leagueWeekly(m).rk[m.my]||{};
   const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}">${l}</button>`).join('')}</span>`;
-  const nf=new Set(r.faPairs.map(x=>x.p.id)).size,nt=r.list.length-r.list.filter(x=>x.kind==='fa').length;
+  // só as 10 melhores: os 5 melhores livres (cada um com a dispensa que mais ajuda) e as 5 melhores trocas com outros times
+  const MK_N=5,faTop=r.list.filter(x=>x.kind==='fa'&&x.wg>.001).slice(0,MK_N),trTop=r.list.filter(x=>x.kind==='tr').slice(0,MK_N);
+  const nf=faTop.length,nt=trTop.length;
   // visão do ganho: contra a liga (temporada) ou contra o adversário desta semana (só livres, pela simulação da semana)
   const wk=faWeek(m),view=S.mkt.view==='week'&&wk?'week':'season';
   const head=`<div class="mk-top"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','Nesta semana']]):''}${view==='season'?seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]])+seg('per',[['season','Temporada'],['l15','Últimos 15 dias']]):''}</div>
@@ -4550,12 +4552,12 @@ function mktListHTML(m){
     return [...by.values()].filter(g=>gainOf(g.xs[0])>.001).slice(0,5).map(g=>{const a=avgOf(g.d);const ip=m.teams[m.my]?.roster?.find(p=>p.id===g.d.id)||g.d;
       return `<div class="mk-grp">${view==='week'?'soltando':'solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.slice(0,8).map(mk).join('')}).join('')};
   let rows='';
-  if(view==='week')rows=groups(wk.best.filter(x=>x.d>.003),x=>x.dr,x=>x.d,wkRow);
-  else{if(S.mkt.f!=='tr')rows+=groups(r.list.filter(x=>x.kind==='fa'),x=>x.give[0],x=>x.wg,x=>ssRow(x,1));
-    if(S.mkt.f!=='fa'){const tr=r.list.filter(x=>x.kind==='tr').slice(0,S.mkt.f==='tr'?40:15);if(tr.length)rows+=(S.mkt.f==='all'&&rows?'<div class="mk-grp">de outros times <small>troca 1 por 1</small></div>':'')+tr.map(x=>ssRow(x,0)).join('')}}
+  if(view==='week')rows=groups(wk.best.filter(x=>x.d>.003).slice(0,MK_N),x=>x.dr,x=>x.d,wkRow);
+  else{if(S.mkt.f!=='tr')rows+=groups(faTop,x=>x.give[0],x=>x.wg,x=>ssRow(x,1));
+    if(S.mkt.f!=='fa'){const tr=trTop;if(tr.length)rows+=(S.mkt.f==='all'&&rows?'<div class="mk-grp">de outros times <small>troca 1 por 1</small></div>':'')+tr.map(x=>ssRow(x,0)).join('')}}
   const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca 1 por 1 melhora você sem piorar muito o outro time.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
   const note=view==='week'?`O número é quanto sobe a sua chance de vencer o confronto desta semana (a mesma simulação da chance da Home, com os jogos que faltam) com o livre no lugar de quem sai. Quem está em waiver só joga a partir do dia em que a waiver dele processa (de madrugada; quem foi solto há menos de 24 h espera uma madrugada a mais). Testa os ${wk.drops.length} jogadores de menor valor do seu elenco como dispensa.`
-    :`O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; os livres ficam agrupados por quem sai e cada grupo vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. "Nesta semana" é o mesmo livre contra o seu adversário atual. Trocas só aparecem se o outro time não sai perdendo (no valor dos jogadores e nas categorias). Clique no nome pra ver a ficha.`;
+    :`Só as 10 melhores: 5 livres e 5 trocas com outros times. O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; os livres ficam agrupados por quem sai e cada grupo vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. "Nesta semana" é o mesmo livre contra o seu adversário atual. Trocas só aparecem se o outro time não sai perdendo (no valor dos jogadores e nas categorias). Clique no nome pra ver a ficha.`;
   return head+(acqNote&&S.mkt.f!=='tr'?`<small class="swnote mk-acq">${acqNote}</small>`:'')+(rows?`<div class="mk-list">${rows}</div><small class="swnote">${note}</small>`:`<div class="empty-feed">${empty}</div>`);
 }
 // seleção atual do painel da direita (se você não escolheu nada, é o 1º da lista)
