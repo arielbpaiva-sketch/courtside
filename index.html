@@ -321,6 +321,11 @@ html[data-theme="dark"] .mk-seg button.on small{color:#475569}
 /* os seletores em que o marcado já é sólido (Liga, Planejamento, Análise): só o texto dos outros, que era cinza, fica mais claro */
 html[data-theme="dark"] :is(.seg2,.plw,.rkm-c,.plcm-s) button:not(.on){color:#d6deea}
 html[data-theme="dark"] :is(.seg2,.plw){border-color:rgba(255,255,255,.16)}html[data-theme="dark"] :is(.rkm-c,.plcm-s) button:not(.on){border-color:rgba(255,255,255,.16)}
+/* Preciso de e Abro mão no escuro: mesmo trilho escuro e texto claro dos seletores; as 2 piores com o vermelho mais visível.
+   A marcada continua cheia (cor do seu time ou vermelha) */
+html[data-theme="dark"] .mk-need button:not(.on):not(.bad){color:#d6deea;border-color:rgba(255,255,255,.16);background:rgba(0,0,0,.3)}
+html[data-theme="dark"] .mk-need button:not(.on):not(.bad):hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}
+html[data-theme="dark"] .mk-need button.bad:not(.on){background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.55)}
 .mk-need{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .mk-need>span{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-right:4px;cursor:help}
 .mk-need button{font:inherit;font-size:14px;font-weight:600;color:var(--mut);background:none;border:1px solid var(--line);border-radius:5px;padding:2px 7px;cursor:pointer;display:inline-flex;align-items:baseline;gap:4px}
