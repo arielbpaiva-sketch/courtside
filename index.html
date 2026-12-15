@@ -391,6 +391,19 @@ html[data-theme="dark"] .mk-need button.bad:not(.on){background:rgba(248,113,113
 .mk-tile b{display:block;font-size:13px;font-family:inherit;color:var(--tx)}
 .mk-tile.g{background:#16a34a1f;color:var(--good)}.mk-tile.g b{color:var(--good)}
 .mk-tile.r{background:#dc26261a;color:var(--bad)}.mk-tile.r b{color:var(--bad)}
+/* comparativo de médias somadas (troca com 2+ de um lado): melhor valor de cada categoria em verde */
+.mk-cmp{padding:0 14px 12px;overflow-x:auto}
+.mk-cmp table{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:13px}
+.mk-cmp th,.mk-cmp td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--hair);white-space:nowrap}
+.mk-cmp thead th{font-size:12px;color:var(--dim);font-weight:700;letter-spacing:.03em}
+.mk-cmp thead th:first-child{text-align:left;text-transform:uppercase;letter-spacing:.06em}
+.mk-cmp tbody th{text-align:left;font-family:var(--font,inherit);font-weight:700;color:var(--tx);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.mk-cmp tbody th span{display:inline-block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#fff;border-radius:4px;padding:0 5px;margin-right:4px}
+.mk-cmp tr.give th span{background:var(--ta)}.mk-cmp tr.get th span{background:var(--tb)}
+.mk-cmp td{color:var(--mut)}.mk-cmp td.g{color:var(--good);font-weight:800}.mk-cmp td.r{color:var(--bad)}
+.mk-cmp tbody tr:last-child>*{border-bottom:0}
+@media (max-width:820px){.mk-cmp{padding:0 8px 10px}.mk-cmp th,.mk-cmp td{padding:5px 1px;font-size:12px}.mk-cmp .mk-cmpl{display:none}
+  .mk-cmp tbody th{font-size:0}.mk-cmp tbody th span{font-size:10px;margin:0;padding:0 4px}}
 .mk-avs{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:12px 14px;border-top:1px solid var(--line)}
 .mk-avs:has(>div:only-child){grid-template-columns:1fr}
 .mk-avs h6{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:6px}
@@ -490,25 +503,24 @@ html[data-theme="dark"] .mk-need button.bad:not(.on){background:rgba(248,113,113
     .mk-ph{grid-area:ph}.mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}
   }
   @container mkd (min-width:1250px){
-    /* os jogadores da troca são o destaque: em cima, a coluna das cartas bem mais larga, com quadradinhos e resultado
-       ao lado; embaixo, os elencos na largura toda, uma fileira por time */
-    .mk-dw{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr auto}
-    .mk-dw>.mk-cards{grid-area:1/1/5/2;--A:calc(100vh - 190px - 200*var(--u));align-self:stretch}
-    .mk-dw>.mk-tiles{grid-area:2/2;padding-top:calc(12*var(--u));grid-template-columns:repeat(9,minmax(0,1fr));gap:calc(4*var(--u))}
-    .mk-dw>.mk-tiles .mk-tile{padding:calc(10*var(--u)) 0;font-size:calc(14*var(--u))}.mk-dw>.mk-tiles .mk-tile b{font-size:calc(15*var(--u))}
-    .mk-dw>:is(.mk-res,.mk-res0){grid-area:3/2;margin-top:0;border-top:0}
-    .mk-dw>.mk-avs{grid-area:5/1/6/3;min-height:0}
+    /* os jogadores da troca são o destaque: cartas grandes em cima, na largura toda; embaixo delas o comparativo,
+       os quadradinhos e o resultado; os elencos no pé, uma fileira por time */
+    .mk-dw>.mk-cards{order:1;--A:calc(100vh - 145px - 330*var(--u))}
+    .mk-dw>.mk-cmp{order:2}.mk-dw>.mk-tiles{order:3}.mk-dw>:is(.mk-res,.mk-res0){order:4;margin-top:0}.mk-dw>.mk-avs{order:5;margin-top:auto;min-height:0}
+    .mk-dw>.mk-res p{max-width:none}.mk-dw>.mk-res>div:first-child{flex:1 1 0;min-width:0}
+    .mk-dw:has(.mk-cmp)>.mk-cards{--A:calc(100vh - 145px - 420*var(--u))}
+    .mk-dw .mk-cmp table{font-size:calc(15*var(--u))}.mk-dw .mk-cmp thead th{font-size:calc(13*var(--u))}
     /* 1 por 1: carta grande, limitada pela altura */
-    .mk-dw .mk-cards{--ph:clamp(110px,min(calc((var(--A) - 60px)/1.78),calc(var(--A) - 32px - 176*var(--u))),620px)}
+    .mk-dw .mk-cards{--ph:clamp(110px,calc((var(--A) - 40px)/1.9),640px)}
     .mk-dw .mk-cards:not(.multi) .mk-card{width:max(150px,min(calc(var(--ph)*1.25),44cqw))}
-    /* troca de 2 jogadores: cada lado do tamanho das próprias cartas, cartas maiores */
-    .mk-dw .mk-cards.multi{grid-template-columns:auto 36px auto;justify-content:center;column-gap:calc(16*var(--u))}
-    .mk-dw .mk-cards.multi .mk-side{--ph2:clamp(72px,min(calc(var(--A) - 380px),27cqw),440px)}
-    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.1),29cqw)}
-    .mk-dw .mk-side.two{grid-template-columns:repeat(2,min(calc(var(--ph2)*1.1),29cqw))}
+    /* troca de 2 jogadores: cada lado do tamanho das próprias cartas */
+    .mk-dw .mk-cards.multi{grid-template-columns:auto 36px auto;justify-content:center;column-gap:calc(24*var(--u))}
+    .mk-dw .mk-cards.multi .mk-side{--ph2:clamp(72px,min(calc(var(--A)/1.95),26cqw),440px)}
+    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.15),30cqw)}
+    .mk-dw .mk-side.two{grid-template-columns:repeat(2,min(calc(var(--ph2)*1.15),30cqw));gap:calc(12*var(--u))}
     .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-cph{height:var(--ph2)}
     .mk-dw .mk-side.two .mk-cn,.mk-dw .mk-side.two .mk-cs b{font-size:max(15px,calc(var(--k)*.075))}
-    /* elencos: fotos de apoio, menores que as cartas; até 13 por fileira, pra cada time caber numa fileira só */
+    /* elencos: fotos de apoio, lado a lado, até 13 por fileira */
     .mk-dw>.mk-avs .mk-av{width:min(calc(72*var(--u)),calc((100cqw - 20px)/13))}.mk-dw>.mk-avs .mk-av small{font-size:calc(13*var(--u))}
     .mk-dw>.mk-avs .mk-avi{width:min(calc(56*var(--u)),calc((100cqw - 20px)/13 - 8px))}
   }
@@ -4748,7 +4760,14 @@ function mktDetailHTML(m){
     T&&ft.out.length?`eles soltam ${nms(ft.out)}`:'',T&&ft.inn.length?`eles abrem vaga e pegam ${nms(ft.inn)} nos livres`:''].filter(Boolean);
   const warn=T&&giveP.length!==getP.length?`<div class="mk-warn">${ic('alert')} <span>${giveP.length} por ${getP.length}: ${fill.join('; ')||(giveP.length>getP.length?'você abre vaga no elenco':'você precisa soltar alguém pra caber')}.</span></div>`:'';
   const act=T?espnBtn('team',T.id,'Propor troca na ESPN'):espnBtn('add',getP[0].name,getP[0].status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN');
-  return `<div class="mk-dw">`+cards+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
+  // troca com 2+ jogadores de um lado: médias somadas de quem sai contra as de quem chega (FG%/FT% pelos arremessos somados)
+  const cmp=multi?(()=>{const sg=sum(giveP),sr=sum(getP);
+    const cell=(id,v,o)=>{const d=dir(id,o,v);return `<td class="${d>0?'g':d<0?'r':''}">${f(id,v)}</td>`};
+    const nm=ps=>ps.map(p=>esc(mktShort(p.name))).join(' + ');
+    return `<div class="mk-cmp"><table><thead><tr><th><span class="mk-cmpl">Médias </span>somadas</th>${m.catIds.map(id=>`<th>${CAT[id]}</th>`).join('')}</tr></thead><tbody>`+
+      `<tr class="give"><th><span>saem</span> ${nm(giveP)}</th>${m.catIds.map(id=>cell(id,sg[id],sr[id])).join('')}</tr>`+
+      `<tr class="get"><th><span>chegam</span> ${nm(getP)}</th>${m.catIds.map(id=>cell(id,sr[id],sg[id])).join('')}</tr></tbody></table></div>`})():'';
+  return `<div class="mk-dw">`+cards+cmp+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
     <p>${gain}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${warn}</div>${act}</div></div>`;
 }
 // cliques do Mercado (filtros, lista, escolher quem sai e quem chega)
