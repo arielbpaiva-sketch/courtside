@@ -324,7 +324,7 @@ html,body{height:100%;overflow:hidden}
 .mk-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .mk-i,.mk-d{min-width:0}
 .mk-i .nm{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
-.mk-i .nm b{overflow:hidden;text-overflow:ellipsis}
+.mk-i .nm b{overflow:hidden;text-overflow:ellipsis}.mk-plus{color:var(--dim);font-weight:400;flex:none}
 .mk-r .nm b:hover{text-decoration:underline;text-underline-offset:3px}
 .mk-i .mt{font-size:14px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px;white-space:nowrap;overflow:hidden;flex-wrap:nowrap}
 .mk-i .mt>span:last-child{flex:none}
@@ -4421,8 +4421,9 @@ function newsBlockHTML(items,done){
 
 /* ===== MERCADO: livres e jogadores dos outros times que melhorariam o seu time =====
    O ganho é medido em "categorias vencidas por semana" contra os outros times da liga (média de cada elenco × jogos típicos).
-   Livre: testa cada jogador seu como dispensa e fica com a melhor. Troca 1 por 1: só entra se não piorar muito o outro time
-   nas categorias e se ele não sai perdendo no valor geral dos jogadores (senão não aceitaria). Em "Preciso de", as categorias marcadas pesam o dobro. */
+   Livre: testa cada jogador seu como dispensa e fica com a melhor. Trocas de 1 ou 2 jogadores de cada lado (1 por 1, 2 por 1,
+   1 por 2, 2 por 2): só entram as boas pros dois, em que a chance do outro time também sobe e pelo menos metade do quanto sobe
+   a sua (senão ele não aceitaria). Em "Preciso de", as categorias marcadas pesam o dobro. */
 S.mkt={f:'all',per:'season',view:'season',need:new Set(),sel:null,auto:null};
 const mktInfo=p=>S.avg[p.id]||S.faMap?.[p.id]||null;
 // média no período escolhido (15 dias só com 3+ jogos; senão a da temporada)
@@ -4446,24 +4447,44 @@ function mktEngine(m){
   const iF=a=>(+a[13]||0)-lgF*(+a[14]||0),iT=a=>(+a[15]||0)-lgT*(+a[16]||0);
   const sF=Math.sqrt(pool.reduce((s,a)=>s+iF(a)**2,0)/pool.length)||1,sT=Math.sqrt(pool.reduce((s,a)=>s+iT(a)**2,0)/pool.length)||1;
   const val=p=>{const a=mktAvg(p,per);if(!a)return 0;let z=(P.has(19)?0:iF(a)/sF)+(P.has(20)?0:iT(a)/sT);for(const k of KS){if(P.has(k))continue;const q=((+a[k]||0)-mu[k])/sd[k];z+=k===11?-q:q}return z};
-  // sai (lista do seu time) e chega (lista); T = outro time, ou null quando quem chega é livre
-  const swap=(T,give,get)=>{let nMe=base[m.my];for(const p of give)nMe=add(nMe,vec(p),-1);for(const q of get)nMe=add(nMe,vec(q),1);
-    let nT=null;if(T!=null){nT=base[T];for(const q of get)nT=add(nT,vec(q),-1);for(const p of give)nT=add(nT,vec(p),1)}
-    const a=E0(m.my),b=T!=null?E(nMe,m.my,T,nT):E(nMe,m.my);const r={nMe,nT,d:b.w-a.w,dc:b.c-a.c};
-    // fair > 0: o outro time recebe mais valor do que entrega
-    if(T!=null){const t0=E0(T),t1=E(nT,T,m.my,nMe);r.dT=t1.c-t0.c;r.fair=give.reduce((s,p)=>s+val(p),0)-get.reduce((s,q)=>s+val(q),0)}
+  // troca desigual (2 por 1, 1 por 2): o elenco continua do mesmo tamanho. Quem recebe mais solta o de menor valor que
+  // não entrou na troca; quem recebe menos fica com a vaga e pega o melhor livre. Esse livre ele pegaria mesmo sem a troca
+  // (no lugar do pior do elenco), então o ganho desse lado é medido contra esse cenário (ref), e não contra o elenco de hoje:
+  // assim a troca não leva o crédito do livre
+  const rost={},rostOf=i=>rost[i]||(rost[i]=mktAct(m.teams[i],per).slice().sort((a,b)=>val(a)-val(b)));
+  let faTop1;const bestFa=()=>faTop1!==undefined?faTop1:(faTop1=(S.fa||[]).filter(p=>!isOutP(p)&&mktAvg(p,per)).sort((a,b)=>val(b)-val(a))[0]||null);
+  const fit=(i,out,inn)=>{const k=inn.length-out.length,r={out:[],inn:[]};
+    if(k>0){const ex=new Set(out.map(p=>p.id));for(const p of rostOf(i)){if(r.out.length>=k)break;if(!ex.has(p.id))r.out.push(p)}}
+    else if(k<0&&bestFa()&&val(bestFa())>val(rostOf(i)[0]))for(let j=0;j<-k;j++)r.inn.push(bestFa());  // livre só se ele vale mais que o pior do elenco
     return r};
+  const fb={},ref=(i,f)=>!f||!f.inn.length?base[i]:fb[i]||(fb[i]=add(add(base[i],vec(rostOf(i)[0]),-1),vec(bestFa()),1));
+  const eRef=(i,f)=>!f||!f.inn.length?E0(i):E(ref(i,f),i);
+  // sai (lista do seu time) e chega (lista); T = outro time, ou null quando quem chega é livre
+  // fm/ft: quem cada lado solta (out) ou pega nos livres (inn) pra fechar o elenco
+  // lite: só o seu lado (a varredura da lista confere o outro time depois, se a troca já passou pra você)
+  const swap=(T,give,get,lite)=>{const fm=T!=null?fit(m.my,give,get):{out:[],inn:[]};
+    let nMe=base[m.my];for(const p of give.concat(fm.out))nMe=add(nMe,vec(p),-1);for(const q of get.concat(fm.inn))nMe=add(nMe,vec(q),1);
+    let nT=null,ft=null;if(T!=null){ft=fit(T,get,give);nT=base[T];for(const q of get.concat(ft.out))nT=add(nT,vec(q),-1);for(const p of give.concat(ft.inn))nT=add(nT,vec(p),1)}
+    const a=eRef(m.my,fm),b=T!=null?E(nMe,m.my,T,nT):E(nMe,m.my);const r={nMe,nT,d:b.w-a.w,dc:b.c-a.c,fm,ft};
+    if(T!=null&&!lite)dTof(r,T);
+    return r};
+  const dTof=(r,T)=>r.dT=E(r.nT,T,m.my,r.nMe).c-eRef(T,r.ft).c;
   // chance média de vencer um confronto contra os outros times (com o seu vetor v; T/ov = o time da troca com o elenco novo)
   // punt: nas categorias de que você abre mão, a chance fica a de hoje (a troca não ganha nem perde nada nelas)
   const win=(v,T,ov)=>{let s=0,n=0;for(const o of ids){if(o===m.my)continue;const ob=o===T?ov:base[o],z=catZ(v,ob,m.catIds);
     if(P.size){const z0=catZ(base[m.my],ob,m.catIds);m.catIds.forEach((id,j)=>{if(P.has(id))z[j]=z0[j]})}s+=weekWinP(z.map(cdf));n++}return s/n};
+  // a mesma chance para qualquer time (o do outro lado da troca), sem o punt (o punt é só seu)
+  const winOf=(who,v,T,ov)=>{let s=0,n=0;for(const o of ids){if(o===who)continue;s+=weekWinP(catZ(v,o===T?ov:base[o],m.catIds).map(cdf));n++}return s/n};
   // quanto a chance de vencer cada categoria (média contra os outros times) muda com o seu vetor novo v1
   const catD=(v1,T,ov)=>{const out=m.catIds.map(()=>0);let n=0;for(const o of ids){if(o===m.my)continue;const z0=catZ(base[m.my],base[o],m.catIds);catZ(v1,o===T?ov:base[o],m.catIds).forEach((z,j)=>out[j]+=cdf(z)-cdf(z0[j]));n++}
     const r=out.map((x,j)=>[x/n,m.catIds[j]]).filter(x=>!P.has(x[1]));
     // ups: da que mais melhora pra menos; dns: da que menos piora pra que mais piora
     const ups=r.filter(x=>x[0]>.002).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]),dns=r.filter(x=>x[0]<-.002).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]).reverse();
     return {up:new Set(ups),dn:new Set(dns),ups,dns}};
-  return {base,swap,ids,val,win,catD};
+  // chance de referência (sem a troca) de cada lado: a de hoje, ou com o livre no lugar do pior quando a troca abre vaga
+  const wr={},w0Me=f=>{const k='m'+!!(f&&f.inn.length);return wr[k]??(wr[k]=win(ref(m.my,f)))},
+    w0T=(T,f)=>{const k=T+':'+!!(f&&f.inn.length);return wr[k]??(wr[k]=winOf(T,ref(T,f)))};
+  return {base,swap,dTof,ids,val,win,winOf,catD,w0Me,w0T};
 }
 function marketScan(m){
   if(!m||m.mode!=='cat'||!Object.keys(S.avg).length)return null;
@@ -4476,14 +4497,30 @@ function marketScan(m){
   for(const f of (S.fa||[])){if(isOutP(f)||!mktAvg(f,per))continue;let best=null;
     for(const p of mine){const r=X.swap(null,[p],[f]);const x={kind:'fa',T:null,p:f,...r,give:[p]};if(r.d>.01)faPairs.push(x);if(!best||r.d>best.d)best=x}
     if(best&&best.d>.01)list.push(best)}
+  // wg = quanto sobe a sua chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem é por ele
+  const w0=X.win(X.base[m.my]),need=S.mkt.need.size;
+  // trocas com outros times: 1 por 1, 2 por 1, 1 por 2 e 2 por 2. Só entram as boas pros dois: a chance do outro time
+  // também sobe, e pelo menos metade do quanto sobe a sua (gT ≥ 50% de wg). Cada jogador a mais na troca custa 10% na
+  // ordem: a troca maior só passa a frente quando ganha bem mais que a simples
+  const sets=a=>{const o=a.map(p=>[p]);for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)o.push([a[i],a[j]]);return o};
+  const myS=sets(mine),trBy=new Map();
   for(const T of X.ids){if(T===m.my)continue;
-    for(const q of mktAct(m.teams[T],per)){let best=null;
-      for(const p of mine){const r=X.swap(T,[p],[q]);if(r.d<.02||r.dT<-.03||r.fair<-.5)continue;if(!best||r.d>best.d)best={...r,give:[p]}}
-      if(best)list.push({kind:'tr',T,p:q,...best})}}
-  // wg = quanto sobe a chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem é por ele
-  const w0=X.win(X.base[m.my]);for(const x of [...list.filter(x=>x.kind==='tr'),...faPairs])x.wg=X.win(x.nMe,x.T,x.nT)-w0;
-  const ord=S.mkt.need.size?(a,b)=>b.d-a.d:(a,b)=>b.wg-a.wg;
-  list.sort(ord);faPairs.sort(ord);
+    for(const get of sets(mktAct(m.teams[T],per)))for(const give of myS){
+      const r=X.swap(T,give,get,1);if(r.d<.02||X.dTof(r,T)<=0)continue;
+      const wg=X.win(r.nMe,T,r.nT)-X.w0Me(r.fm);if(wg<=.001)continue;
+      const gT=X.winOf(T,r.nT,m.my,r.nMe)-X.w0T(T,r.ft);if(gT<.5*wg)continue;
+      const sc=(need?r.d:wg)*(1-.1*(give.length+get.length-2));
+      // por grupo de quem chega, fica a melhor forma de pagar
+      const k=T+':'+get.map(p=>p.id).sort().join(','),o=trBy.get(k);
+      if(!o||sc>o.sc)trBy.set(k,{kind:'tr',T,p:get.slice().sort((a,b)=>X.val(b)-X.val(a))[0],get,give,...r,wg,gT,sc})}}
+  for(const x of faPairs)x.wg=X.win(x.nMe,x.T,x.nT)-w0;
+  for(const x of list)x.sc=need?x.d:x.wg;
+  const ord=need?(a,b)=>b.d-a.d:(a,b)=>b.wg-a.wg;
+  faPairs.sort(ord);
+  // a lista mostra cada jogador que chega uma vez só (o Tatum não aparece em 1 por 1, 2 por 1 e 2 por 2)
+  const seen=new Set();
+  for(const x of [...trBy.values()].sort((a,b)=>b.sc-a.sc)){if(x.get.some(p=>seen.has(p.id)))continue;x.get.forEach(p=>seen.add(p.id));list.push(x);if(seen.size>=40)break}
+  list.sort((a,b)=>b.sc-a.sc);
   const res={list,faPairs,X};S.mktCache={key,fa:S.fa,res};return res;
 }
 // ganho em palavras: tamanho (pequeno/médio/grande) + chance de vencer um confronto antes → depois
@@ -4534,18 +4571,21 @@ function mktListHTML(m){
   const acqNote=!lim||used?''
     :`Você tem ${nMv(lim-usedN)} ${per} (a liga deixa ${nMv(lim)} por ${daily?'dia':'semana'} e não acumula). <b>Vale gastar</b> marca a melhor troca, quando ela paga a vaga${!daily&&left<=2?'; <b>vence domingo</b>, a que ajuda pouco mas é melhor que deixar a movimentação vencer':''}.`;
   const row=(x,o)=>{const p=x.p,inf=mktInfo(p)||{},t=x.kind==='tr'?m.teams[x.T]:null;
-    const on=s&&s.kind===x.kind&&(s.T??null)===(x.T??null)&&s.get.length===1&&s.get[0]===p.id&&(!o.grp||s.give[0]===x.give[0].id);
+    // quem chega: o principal primeiro (troca de 2 por 1 ou 2 por 2 traz dois)
+    const gets=x.get?[p,...x.get.filter(q=>q.id!==p.id)]:[p],two=gets.length>1,ids=gets.map(q=>q.id);
+    const on=s&&s.kind===x.kind&&(s.T??null)===(x.T??null)&&s.get.length===ids.length&&ids.every(id=>s.get.includes(id))&&(!o.grp||s.give[0]===x.give[0].id);
     const where=t?`<span class="mk-tm" title="${esc(t.name)}">${lgHTML(t,16)}<span>${esc(t.name)}</span></span>`:`<span class="mk-tag ${p.status==='WAIVERS'?'wv':''}">${p.status==='WAIVERS'?'waiver':'livre'}</span>`;
-    const own=inf.own!=null?` · ${(+inf.own).toFixed(0)}%`:'';
-    return `<div class="mk-r ${on?'on':''}" data-mkpick="${x.kind}|${x.T??''}|${p.id}|${x.give.map(g=>g.id).join(',')}">${mktPh(p.id)}
-      <div class="mk-i"><div class="nm"><b data-pid="${p.id}">${esc(p.name)}</b>${mktInj(p)}${trendChip(p.id)}</div><div class="mt">${where}<span>${esc(p.pro)}${inf.pos?' · '+esc(inf.pos):''}${own}</span></div></div>
+    const own=inf.own!=null&&!two?` · ${(+inf.own).toFixed(0)}%`:'';
+    const nm=gets.map(q=>`<b data-pid="${q.id}">${esc(two?mktShort(q.name):q.name)}</b>${mktInj(q)}`).join('<span class="mk-plus">+</span>');
+    return `<div class="mk-r ${on?'on':''}" data-mkpick="${x.kind}|${x.T??''}|${ids.join(',')}|${x.give.map(g=>g.id).join(',')}">${mktPh(p.id)}
+      <div class="mk-i"><div class="nm">${nm}${two?'':trendChip(p.id)}</div><div class="mt">${where}<span>${two?gets.map(q=>esc(q.pro)).join(' + '):esc(p.pro)+(inf.pos?' · '+esc(inf.pos):'')}${own}</span></div></div>
       <div class="mk-d"><div class="mk-gv">${o.sub}</div><div class="tfc">${o.tfc}</div></div>
       <div class="mk-g" title="${esc(o.tip)}"><b class="mk-gn">${pc(o.g)}</b><small>${o.lab}</small>${o.em?`<em>${o.em}</em>`:''}</div></div>`};
   // temporada: linha de livre (dentro do grupo de quem sai) e de troca
   const ssRow=(x,grp)=>{const w=x.kind==='fa'?wkOf[x.p.id+'|'+x.give[0].id]:null;
-    return row(x,{grp,g:x.wg,lab:'chance de vencer',tip:mktGainTxt(w0+x.wg,w0,nOpp,1),tfc:mktTop4(r.X.catD(x.nMe,x.T,x.nT)),
-      sub:x.kind==='tr'?`dê <b>${esc(mktShort(x.give[0].name))}</b>`:w?`nesta semana <b>${pc(w.d)}</b>`:x.p.status==='WAIVERS'?`chega ${faArrLab(faArrive(x.p,m),m)} (waiver)`:'',
-      em:x.kind==='tr'?(x.dT>=0&&x.fair>=0?'boa pros dois':''):worth(x.p,w?.d,x.wg,x.give[0])})};
+    return row(x,{grp,g:x.wg,lab:'chance de vencer',tip:mktGainTxt(w0+x.wg,w0,nOpp,1)+(x.kind==='tr'?` A chance do ${m.teams[x.T]?.name||'outro time'} sobe ${pc(x.gT)}.`:''),tfc:mktTop4(r.X.catD(x.nMe,x.T,x.nT)),
+      sub:x.kind==='tr'?`dê <b>${x.give.map(g=>esc(mktShort(g.name))).join(' + ')}</b>`:w?`nesta semana <b>${pc(w.d)}</b>`:x.p.status==='WAIVERS'?`chega ${faArrLab(faArrive(x.p,m),m)} (waiver)`:'',
+      em:x.kind==='tr'?`eles ${pc(x.gT)}`:worth(x.p,w?.d,x.wg,x.give[0])})};
   // semana: as categorias que mais mudam contra o adversário
   const wkTfc=x=>{const b=wk.base.prob,d=m.catIds.filter(id=>x.pj.prob[id]!=null&&b[id]!=null).map(id=>[x.pj.prob[id]-b[id],id]);
     return mktTop4({ups:d.filter(z=>z[0]>.02).sort((a,b2)=>b2[0]-a[0]).slice(0,2).map(z=>z[1]),dns:d.filter(z=>z[0]<-.02).sort((a,b2)=>a[0]-b2[0]).slice(0,2).map(z=>z[1]).reverse()})};
@@ -4561,10 +4601,10 @@ function mktListHTML(m){
   let rows='';
   if(view==='week')rows=groups(wk.best.filter(x=>x.d>.003).slice(0,MK_N),x=>x.dr,x=>x.d,wkRow);
   else{if(S.mkt.f!=='tr')rows+=groups(faTop,x=>x.give[0],x=>x.wg,x=>ssRow(x,1));
-    if(S.mkt.f!=='fa'){const tr=trTop;if(tr.length)rows+=(S.mkt.f==='all'&&rows?'<div class="mk-grp">de outros times <small>troca 1 por 1</small></div>':'')+tr.map(x=>ssRow(x,0)).join('')}}
-  const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca 1 por 1 melhora você sem piorar muito o outro time.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
+    if(S.mkt.f!=='fa'){const tr=trTop;if(tr.length)rows+=(S.mkt.f==='all'&&rows?'<div class="mk-grp">de outros times <small>trocas de 1 ou 2 jogadores, boas pros dois</small></div>':'')+tr.map(x=>ssRow(x,0)).join('')}}
+  const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca melhora você e o outro time ao mesmo tempo.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':'A lista de livres ainda não chegou.'):'Ninguém no mercado melhora o seu time agora.';
   const note=view==='week'?`O número é quanto sobe a sua chance de vencer o confronto desta semana (a mesma simulação da chance da Home, com os jogos que faltam) com o livre no lugar de quem sai. Quem está em waiver só joga a partir do dia em que a waiver dele processa (de madrugada; quem foi solto há menos de 24 h espera uma madrugada a mais). Testa os ${wk.drops.length} jogadores de menor valor do seu elenco como dispensa.`
-    :`Só as 10 melhores: 5 livres e 5 trocas com outros times. O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; os livres ficam agrupados por quem sai e cada grupo vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. "Nesta semana" é o mesmo livre contra o seu adversário atual. Trocas só aparecem se o outro time não sai perdendo (no valor dos jogadores e nas categorias). Clique no nome pra ver a ficha.`;
+    :`Só as 10 melhores: 5 livres e 5 trocas com outros times. O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; os livres ficam agrupados por quem sai e cada grupo vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. "Nesta semana" é o mesmo livre contra o seu adversário atual. Trocas (de 1 ou 2 jogadores de cada lado) só aparecem se forem boas pros dois: a chance do outro time também sobe, pelo menos metade do quanto sobe a sua (o "eles" embaixo do número). Em troca desigual, quem recebe mais solta o de menor valor e quem recebe menos pega o melhor livre. Clique no nome pra ver a ficha.`;
   return head+(acqNote&&S.mkt.f!=='tr'?`<small class="swnote mk-acq">${acqNote}</small>`:'')+(rows?`<div class="mk-list">${rows}</div><small class="swnote">${note}</small>`:`<div class="empty-feed">${empty}</div>`);
 }
 // seleção atual do painel da direita (se você não escolheu nada, é o 1º da lista)
@@ -4574,7 +4614,7 @@ function mktSel(m){
   const wk=S.mkt.view==='week'?faWeek(m):null,w=wk?.best.find(x=>x.d>.003);
   if(w)return S.mkt.auto={kind:'fa',T:null,get:[w.ad.id],give:[w.dr.id]};
   const r=marketScan(m);const x=r&&r.list.find(x=>S.mkt.f==='all'||x.kind===S.mkt.f);
-  S.mkt.auto=x?{kind:x.kind,T:x.T,get:[x.p.id],give:x.give.map(g=>g.id)}:null;return S.mkt.auto;
+  S.mkt.auto=x?{kind:x.kind,T:x.T,get:(x.get||[x.p]).map(q=>q.id),give:x.give.map(g=>g.id)}:null;return S.mkt.auto;
 }
 // escudos no título do painel: clicar monta uma troca do zero com aquele time
 function mktTeamsHTML(m){
@@ -4611,17 +4651,29 @@ function mktDetailHTML(m){
   // quadradinhos: soma das médias por jogo do elenco, antes → depois
   const sum=list=>{const v={};for(const k of PROJ_KEYS)v[k]=0;for(const p of list){const a=mktAvg(p,per);if(!a)continue;for(const k of PROJ_KEYS)v[k]+=+(a[k]||0)}v[19]=v[14]?v[13]/v[14]:null;v[20]=v[16]?v[15]/v[16]:null;return v};
   const dir=(id,b,a)=>{if(a==null||b==null)return 0;const d=a-b;if(Math.abs(d)<(pct(id)?.0005:.05))return 0;return (id===11?d<0:d>0)?1:-1};
-  const actMe=mktAct(me,per);const b1=sum(actMe),a1=sum(actMe.filter(p=>!s.give.includes(p.id)).concat(getP));
+  const fm=res.fm||{out:[],inn:[]},ft=res.ft||{out:[],inn:[]},cut=new Set(s.give.concat(fm.out.map(p=>p.id)));
+  // antes = o mesmo cenário de referência da conta: se a troca abre vaga pro livre, antes é você com esse livre no lugar do pior
+  const actMe=mktAct(me,per),worst=fm.inn.length?actMe.slice().sort((x,y)=>r.X.val(x)-r.X.val(y))[0]:null;
+  const b1=sum(worst?actMe.filter(p=>p.id!==worst.id).concat(fm.inn):actMe),a1=sum(actMe.filter(p=>!cut.has(p.id)).concat(getP,fm.inn));
   let up=0,dn=0;
   const hl=r.X.catD(res.nMe,T?T.id:null,res.nT);
   const tiles=m.catIds.map(id=>{const d=dir(id,b1[id],a1[id]);if(d>0)up++;if(d<0)dn++;
     const dv=a1[id]!=null&&b1[id]!=null?a1[id]-b1[id]:null;const ds=dv==null||!d?'=':(dv>0?'+':'−')+(pct(id)?f3(Math.abs(dv)):Math.abs(dv).toFixed(1));
-    return `<div class="mk-tile ${d>0&&hl.up.has(id)?'g':d<0&&hl.dn.has(id)?'r':d?'n':''}" title="Seu time (soma das médias por jogo): ${f(id,b1[id])} → ${f(id,a1[id])}"><b>${CAT[id]}</b>${ds}</div>`}).join('');
-  const gain=mktGainTxt(r.X.win(res.nMe,T?T.id:null,res.nT),r.X.win(r.X.base[m.my]),Object.keys(m.teams).length-1);
-  const them=!T?'':res.fair<-.5?'Pra eles é pior: você leva o jogador mais valioso. <b>Difícil aceitarem.</b>'
-    :res.dT<-.03?`Pra eles piora o encaixe nas categorias: <b>difícil aceitarem</b>.`
-    :res.fair>=0&&res.dT>=0?'Pra eles também é bom: <b>boa chance de aceitarem</b>.':'Pra eles fica quase igual: <b>dá pra propor</b>.';
-  const warn=T&&giveP.length!==getP.length?`<div class="mk-warn">${ic('alert')} ${giveP.length} por ${getP.length}: ${giveP.length>getP.length?'você abre vaga no elenco':'você precisa soltar alguém pra caber'}.</div>`:'';
+    return `<div class="mk-tile ${d>0&&hl.up.has(id)?'g':d<0&&hl.dn.has(id)?'r':d?'n':''}" title="Seu time (soma das médias por jogo${worst?`, antes já com ${esc(fm.inn[0].name)} no lugar de ${esc(worst.name)}`:''}): ${f(id,b1[id])} → ${f(id,a1[id])}"><b>${CAT[id]}</b>${ds}</div>`}).join('');
+  const wB=r.X.w0Me(fm),wA=r.X.win(res.nMe,T?T.id:null,res.nT);
+  const gain=mktGainTxt(wA,wB,Object.keys(m.teams).length-1);
+  // o outro time: a chance dele de vencer um confronto, antes → depois. Boa pros dois = sobe pra ele também,
+  // pelo menos metade do quanto sobe pra você (a mesma regra da lista)
+  const p0=x=>Math.round(x*100)+'%';let them='';
+  if(T){const t0=r.X.w0T(T.id,ft),t1=r.X.winOf(T.id,res.nT,m.my,res.nMe),gT=t1-t0,g=wA-wB;
+    them=gT<=0?`Pra eles piora: a chance deles cai de ${p0(t0)} para ${p0(t1)}. <b>Difícil aceitarem.</b>`
+      :g>0&&gT<.5*g?`Pra eles melhora pouco (${p0(t0)} → ${p0(t1)}), menos da metade do seu ganho: <b>difícil aceitarem</b>.`
+      :`Pra eles também é bom: a chance deles sobe de ${p0(t0)} para ${p0(t1)}. <b>Boa chance de aceitarem.</b>`}
+  // troca desigual: quem cada lado solta ou pega nos livres pra fechar o elenco (é assim que a conta acima foi feita)
+  const nms=l=>l.map(p=>`<b>${esc(mktShort(p.name))}</b>`).join(' e ');
+  const fill=[fm.out.length?`você solta ${nms(fm.out)} pra caber`:'',fm.inn.length?`você abre vaga e pega ${nms(fm.inn)} nos livres (o ganho conta como se você pegasse ele de qualquer jeito)`:'',
+    T&&ft.out.length?`eles soltam ${nms(ft.out)}`:'',T&&ft.inn.length?`eles abrem vaga e pegam ${nms(ft.inn)} nos livres`:''].filter(Boolean);
+  const warn=T&&giveP.length!==getP.length?`<div class="mk-warn">${ic('alert')} <span>${giveP.length} por ${getP.length}: ${fill.join('; ')||(giveP.length>getP.length?'você abre vaga no elenco':'você precisa soltar alguém pra caber')}.</span></div>`:'';
   const act=T?espnBtn('team',T.id,'Propor troca na ESPN'):espnBtn('add',getP[0].name,getP[0].status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN');
   return cards+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
     <p>${gain}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${warn}</div>${act}</div>`;
@@ -4639,7 +4691,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='
   const gv=t.closest('[data-mkgive]');if(gv){const id=+gv.dataset.mkgive;const s=mktSel(m);if(!s)return;const n={...s,give:s.give.slice(),get:s.get.slice()};
     if(n.kind==='fa')n.give=[id];else n.give=n.give.includes(id)?n.give.filter(x=>x!==id):n.give.concat(id);S.mkt.sel=n;repaint();return}
   const gt=t.closest('[data-mkget]');if(gt){const id=+gt.dataset.mkget;const s=mktSel(m);if(!s)return;const n={...s,give:s.give.slice(),get:s.get.includes(id)?s.get.filter(x=>x!==id):s.get.concat(id)};S.mkt.sel=n;repaint();return}
-  const pk=t.closest('[data-mkpick]');if(pk&&!t.closest('[data-pid]')){const [k,T,id,g]=pk.dataset.mkpick.split('|');S.mkt.sel={kind:k,T:T?+T:null,get:[+id],give:g?g.split(',').map(Number):[]};repaint();
+  const pk=t.closest('[data-mkpick]');if(pk&&!t.closest('[data-pid]')){const [k,T,id,g]=pk.dataset.mkpick.split('|');S.mkt.sel={kind:k,T:T?+T:null,get:id.split(',').map(Number),give:g?g.split(',').map(Number):[]};repaint();
     // celular: o painel fica embaixo da lista, então desce até ele (descontando o topo fixo)
     const det=document.querySelector('.mk-det');if(innerWidth<1200&&det)window.scrollTo(0,det.getBoundingClientRect().top+scrollY-(document.querySelector('.top')?.offsetHeight||0)-8)}
 });
