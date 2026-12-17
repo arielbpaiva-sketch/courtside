@@ -137,6 +137,8 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .d-ev.ping{animation:evping 1.2s ease-out}
 @keyframes evping{0%{box-shadow:0 0 0 3px var(--tx)}100%{box-shadow:0 0 0 0 transparent}}
 .evmore{display:none}
+@media (min-width:1200px){.d-ev .evh i{display:none}}
+.d-ev .evh i{font-style:normal;font-family:var(--ui)}
 /* no PC os confrontos da esquerda ficam compactos (times e placar) pra sobrar altura pros eventos */
 @media (min-width:1200px){.d-strip .lm .mlist{display:none}}
 @media (max-width:1199px){.lstrip .lm.on{display:none}} /* no celular o confronto aberto já está no topo: não repete na lista */
@@ -1713,9 +1715,16 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .dash{display:flex;flex-direction:column;height:auto;gap:10px}
   .d-left{display:contents}
   .d-band{order:1}.d-games{order:2}.d-ev{order:3}.d-mid{order:4}.d-strip{order:5}
-  /* eventos: os 5 últimos; "ver todos" abre o resto */
+  /* eventos: uma linha com o último; "ver todos" abre a lista. Sem evento, só o título com "nada ainda" */
   .d-ev{flex:none;min-height:0}
-  .d-ev:not(.all) .ev:nth-child(n+6){display:none}
+  .d-ev:not(.all) .ev:nth-child(n+2),.d-ev:not(.all) .evx,.d-ev:not(.all,.none) .evh,.d-ev.none .feed{display:none}
+  .d-ev.none .evh{border-bottom:0;padding:10px 14px}
+  .d-ev:not(.all,.none){flex-direction:row;align-items:center}
+  .d-ev:not(.all,.none) .feed{overflow:hidden}
+  .d-ev:not(.all) .ev>div:not(:empty){display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
+  .d-ev:not(.all) .ev b{flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+  .d-ev:not(.all) .ev .d{flex:1;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis}
+  .d-ev:not(.all) .evmore{width:auto;align-self:stretch;padding:0 14px;min-height:44px;font-size:13px;border-top:0;border-left:1px solid var(--hair)}
   .d-ev.all .feed{max-height:70vh;overflow:auto}
   .evmore{display:block;width:100%;padding:9px;font-size:14px;font-weight:600;color:var(--mut);border-top:1px solid var(--hair);flex:none}
   .band{grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);grid-template-areas:"ta sa sb tb" "mid mid mid mid";gap:8px 10px;padding:12px}
@@ -1819,8 +1828,8 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .novbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .netbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   #toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
-  /* Home, notícias: manchete e destaques com ilustração; da lista, 3 à vista e o resto no botão */
-  .hnw-list:not(.all) .hnw-sm:nth-child(n+4){display:none}
+  /* Home, notícias: manchete e 2 destaques à vista; a lista inteira fica no botão */
+  .hnw-list:not(.all),.hnw-sec:has(+.hnw-list:not(.all)){display:none}
   .nwmore{display:block;width:calc(100% - 24px);margin:2px 12px 12px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600;color:var(--mut);background:none}
   /* Home, placar: tudo centralizado, as duas logos dos lados do placar */
   .hh-t{justify-content:center;text-align:center}.hh-t>.lg{display:none}
@@ -2303,7 +2312,16 @@ html[data-theme="dark"] .hshr{background:#1f2937;border-color:rgba(255,255,255,.
 .shc-c .w{background:var(--ta-soft)}.shc-c .w b{color:var(--ta-ink)}.shc-c .l{background:var(--tb-soft)}
 .shc-p{margin-top:14px;text-align:center;font-size:15px;color:var(--mut)}.shc-p b{color:var(--tx)}
 .shc-f{margin-top:14px;text-align:center;font-weight:800;letter-spacing:-.02em;color:var(--dim)}
-/* placar fixo embaixo da barra de cima (celular e tablet, rolando a Home) */
+/* Home no celular: o que fazer agora (ícone, frase e seta; sem seta quando é só informação) */
+.h-todo .td{--hc:var(--mut);display:grid;grid-template-columns:36px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--hair);background:none;font:inherit;color:var(--tx);text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.h-todo .td.bad{--hc:var(--bad)}.h-todo .td.good{--hc:var(--good)}
+.h-todo .td.go{cursor:pointer}.h-todo .td.go:active{background:var(--hov)}
+.h-todo .td:not(.go){grid-template-columns:36px minmax(0,1fr)}
+.tdi{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--hc) 13%,transparent);color:color-mix(in srgb,var(--hc) 78%,var(--tx))}
+.tdi .ico{width:19px;height:19px}.tda{width:17px;height:17px;color:var(--dim)}
+.tdt b{display:block;font-size:15px;line-height:1.3;text-wrap:balance}
+.tdt small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--mut)}
+/* placar fixo embaixo da barra de cima (celular e tablet, rolando a Home ou o Ao vivo) */
 .minisc{display:none}
 @media (max-width:1199px){
   .minisc{display:flex;position:absolute;left:0;right:0;top:100%;align-items:center;justify-content:center;gap:8px;padding:6px 12px;
@@ -2622,6 +2640,7 @@ const ICONS={
   clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.4.4 1.2 1.3 2.4 2.5 2.9z"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
   x:'<path d="M18 6 6 18M6 6l12 12"/>',
   ball:'<circle cx="12" cy="12" r="9"/><path d="M5.65 5.65l12.7 12.7M5.65 18.35l12.7-12.7M12 3a9 9 0 0 0 9 9M3 12a9 9 0 0 1 9 9"/>',
   tv:'<rect width="20" height="15" x="2" y="7" rx="2"/><path d="m17 2-5 5-5-5"/>',
@@ -2705,9 +2724,10 @@ function evAdd(n){if(!evSeen()){S.unseen+=n;setUnseen()}}
 // raio da barra de cima e tecla E: vai pro Ao vivo e mostra a lista
 function goEvents(){
   if(S.view!=='cast')setView('cast');
+  if(innerWidth<1200&&!S.open.feed){S.open.feed=true;panelBody()}
   const box=document.querySelector('.d-ev');if(!box)return;
-  // celular/tela média: a página rola até a lista (descontando a barra de cima, que fica fixa)
-  if(innerWidth<1200)window.scrollTo(0,box.getBoundingClientRect().top+scrollY-(document.querySelector('.top')?.offsetHeight||0)-8);
+  // celular/tela média: abre a lista (fechada, só mostra o último) e a página rola até ela (descontando a barra de cima e o placar pequeno, que ficam fixos)
+  if(innerWidth<1200)window.scrollTo(0,box.getBoundingClientRect().top+scrollY-(document.querySelector('.top')?.offsetHeight||0)-($('#miniSc')?.offsetHeight||0)-8);
   box.classList.remove('ping');void box.offsetWidth;box.classList.add('ping');
 }
 function toggleHelp(force){const h=$('#help');h.classList.toggle('on',force??!h.classList.contains('on'))}
@@ -3799,7 +3819,7 @@ function acqUrg(m,today,bs){
   const t=acqTxt(q),T=t[0].toUpperCase()+t.slice(1);
   if(!q.left)return {c:'',e:'🔒',t:T,s:`o limite da liga (${q.lim}${q.perDay?' por dia':' por semana'}) já foi usado · a próxima libera ${q.perDay?'amanhã':'na semana que vem'}`};
   const r=bs?.top?.[0],g=r?Math.round((r.pj.pWeek-bs.base.pWeek)*100):0;
-  if(g>=2)return {c:'good',e:'✍️',img:r.ad.id,t:T,s:`melhor uso: ${r.ad.name} no lugar de ${r.dr.name} · chance ${Math.round(bs.base.pWeek*100)}% → ${Math.round(r.pj.pWeek*100)}%`,btn:espnBtn('add',r.ad.name)};
+  if(g>=2)return {c:'good',e:'✍️',img:r.ad.id,t:T,s:`melhor uso: ${r.ad.name} no lugar de ${r.dr.name} · chance ${Math.round(bs.base.pWeek*100)}% → ${Math.round(r.pj.pWeek*100)}%`,btn:espnBtn('add',r.ad.name),ic:'userPlus',go:{href:espnURL.fa(),copy:r.ad.name,lab:'Contratar na ESPN'}};
   return {c:'',e:'🔄',t:T,s:q.perDay?'não acumula: a de hoje se perde se não for usada · nenhum livre sobe sua chance agora':'nenhum livre sobe sua chance agora'};
 }
 function acqInfo(m){
@@ -3961,7 +3981,8 @@ function planOptHTML(m){
 // Home: resumo do plano de streaming nas pendências
 function streamUrg(m){
   const st=streamPlan(m);if(!st||!st.moves.length)return null;const k=st.moves.length,d=Math.round(st.pj.pWeek*100)-Math.round(st.base.pWeek*100);
-  return {c:'good',e:'📅',t:`Streaming até domingo: ${k} contrataç${k>1?'ões':'ão'}${d>0?` · +${d} na chance`:''}`,s:st.moves.map(x=>`${dayLabel(x.sp)}: ${x.ad.name} no lugar de ${x.dr.name}`).join(' · '),btn:'<button type="button" class="pill btn" data-goplan="1">Ver no Plano</button>'};
+  const n1=st.moves[0];
+  return {c:'good',e:'📅',p:`${dayLabel(n1.sp)}: ${n1.ad.name} no lugar de ${n1.dr.name}${k>1?` · mais ${k-1} até domingo`:''}`,t:`Streaming até domingo: ${k} contrataç${k>1?'ões':'ão'}${d>0?` · +${d} na chance`:''}`,s:st.moves.map(x=>`${dayLabel(x.sp)}: ${x.ad.name} no lugar de ${x.dr.name}`).join(' · '),btn:'<button type="button" class="pill btn" data-goplan="1">Ver no Plano</button>',ic:'calendar',go:{plan:1,lab:'Ver no Plano'}};
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-goplan]');if(!b)return;buzz();S.planWk='cur';setView('plano')});
 /* ---- análise: histórico por categoria, ranking da liga e relatório do adversário ---- */
@@ -5039,7 +5060,7 @@ function decisiveTxt(d){
   const need=d.gap&&!d.gap.ok&&/^faltam/.test(d.gap.t)?(pc?`${d.gap.t} em ${c}`:`${d.gap.t} ${c}`):d.gap?.ok?`a projeção vira ${c} contra você`:`${c} empatado`;
   const per=x=>pc?`${plAvgTxt(x.a,d.id)} em ${(+x.a[d.id===19?14:16]||0).toFixed(1)} tent.`:`${(+x.a[d.id]||0).toFixed(1)}/jogo`;
   const who=d.help.map(x=>`${x.p.name} (${per(x)}, joga ${x.g}x)`).join(' e ');
-  return {t:`${c} decide a semana`,s:`${need}${who?` · quem ajuda: ${who}`:''} · chance ${Math.round(d.p*100)}%, vale ~${Math.round(d.sw*100)} pontos na chance da semana`};
+  return {t:`${c} decide a semana`,p:`${need}${d.help.length?` · quem ajuda: ${d.help.map(x=>x.p.name).join(' e ')}`:''}`,s:`${need}${who?` · quem ajuda: ${who}`:''} · chance ${Math.round(d.p*100)}%, vale ~${Math.round(d.sw*100)} pontos na chance da semana`};
 }
 // aviso uma vez por situação (dia + categoria), como o momento decisivo
 function decisiveCheck(m){
@@ -5245,24 +5266,29 @@ function homeHTML(m){
   // --- pendências urgentes (escalação, titular fora): faixa no topo das notícias
   const iss=today?lineupIssue(H,m):null;
   const lr=today?lockReminder(m):null;const tip=lr&&lr.mins<=120?` · primeiro jogo em ${lr.mins} min`:'';
-  const urg=[];
-  if(iss)urg.push({c:'bad',e:'📋',img:iss.good[0]?.id,t:`Escalação: dá pra usar mais ${iss.gain} jogo${iss.gain>1?'s':''} hoje${tip}`,s:`coloque ${iss.good.map(p=>p.name+' ('+iss.slotOf[p.id]+')').join(', ')}${iss.bad.length?' · tire '+iss.bad.map(p=>p.name+' ('+whyOut(p)+')').join(', '):''}`,btn:espnBtn('lineup')});
+  const urg=[],goLineup={href:espnURL.team(m.my),lab:'Abrir a escalação na ESPN'};
+  if(iss)urg.push({c:'bad',e:'📋',img:iss.good[0]?.id,t:`Escalação: dá pra usar mais ${iss.gain} jogo${iss.gain>1?'s':''} hoje${tip}`,s:`coloque ${iss.good.map(p=>p.name+' ('+iss.slotOf[p.id]+')').join(', ')}${iss.bad.length?' · tire '+iss.bad.map(p=>p.name+' ('+whyOut(p)+')').join(', '):''}`,btn:espnBtn('lineup'),ic:'clipboard',go:goLineup});
   const outSt=today?H.starters.filter(isOutP):[];
-  if(outSt.length&&!iss)urg.push({c:'bad',e:'🤕',img:outSt[0].id,t:`${outSt.length} titular${outSt.length>1?'es':''} fora`,s:outSt.map(p=>`${p.name} (${injLab(p.inj)})`).join(', '),btn:espnBtn('lineup')});
-  {const d=today?decisiveCat(m):null;if(d){const x=decisiveTxt(d);urg.push({c:'',e:'⚖️',t:x.t,s:x.s})}}
+  if(outSt.length&&!iss)urg.push({c:'bad',e:'🤕',img:outSt[0].id,t:`${outSt.length} titular${outSt.length>1?'es':''} fora`,s:outSt.map(p=>`${p.name} (${injLab(p.inj)})`).join(', '),btn:espnBtn('lineup'),ic:'injury',go:goLineup});
+  {const d=today?decisiveCat(m):null;if(d){const x=decisiveTxt(d);urg.push({c:'',e:'⚖️',t:x.t,s:x.s,p:x.p,ic:'scale'})}}
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
   const bs=today?bestSwaps(m,null,3):null;
-  const news=leagueNews(m,{H,O,pj,rd,rdo,bs,today});S.nwFeed=news;
+  const news=leagueNews(m,{H,O,pj,rd,rdo,bs,today});
+  // o placar do confronto já está no topo da página: a notícia dele vira destaque e a manchete fica com outro assunto
+  if(news[0]?.k==='conf'&&news.length>2)news.splice(2,0,news.shift());
+  S.nwFeed=news;
   {const it=acqUrg(m,today,bs);if(it)urg.push(it)}
   {const it=today?streamUrg(m):null;if(it)urg.push(it)}
-  haPop(urg);
-  // hierarquia de revista: manchete (com ilustração grande), 3 destaques (com ilustração) e a lista com o resto
-  const [top,...rest0]=news;const dest=rest0.slice(0,3),rest=rest0.slice(3);
+  // celular: bloco fixo embaixo do placar; tablet e computador: bolinhas no canto
+  const todo=PHONE.matches?todoHTML(urg):'';if(!PHONE.matches)haPop(urg);
+  // hierarquia de revista: manchete (com ilustração grande), 3 destaques (com ilustração) e a lista com o resto.
+  // No celular são 2 destaques e o resto fica atrás do "ver mais"
+  const nDest=PHONE.matches?2:3,[top,...rest0]=news;const dest=rest0.slice(0,nDest),rest=rest0.slice(nDest);
   const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>semana ${m.mp}</span></h4>${bomDiaHTML(m)}
     ${top?nwCardHTML(top,'lead',news):sklRows(3)}
     ${dest.length?`<div class="hnw-dest">${dest.map(n=>nwCardHTML(n,'mid',news)).join('')}</div>`:''}
-    ${rest.length?`<h5 class="hnw-sec">Mais da liga</h5><div class="hnw-list ${S.open.news?'all':''}">${rest.map(n=>nwCardHTML(n,'sm',news)).join('')}</div>${rest.length>NW_PHONE?`<button class="nwmore">${nwMoreLab(rest.length)}</button>`:''}`:''}</div>`;
+    ${rest.length?`<h5 class="hnw-sec">Mais da liga</h5><div class="hnw-list ${S.open.news?'all':''}">${rest.map(n=>nwCardHTML(n,'sm',news)).join('')}</div><button type="button" class="nwmore" aria-expanded="${!!S.open.news}">${nwMoreLab(rest.length)}</button>`:''}</div>`;
   // --- seus jogadores hoje
   const mine=H.players.filter(p=>p.slotId!==13).slice().sort((a,b)=>figOrd(a,b)||a.slotId-b.slotId);
   // quem não joga hoje fica agrupado numa linha só, que abre ao tocar (a lista era quase toda "sem jogo hoje")
@@ -5283,8 +5309,21 @@ function homeHTML(m){
   const pairs=[];for(let i=0;i<ts.length;i+=2)pairs.push(hlr(ts[i],rec(ts[i]),false,cx(i))+hlr(ts[i+1],rec(ts[i+1]),false,cx(i+1)));
   const league=`<div class="h-league" style="--lc:1fr">${hlCard('Classificação','posição · vitórias-derrotas',pairs,'hl-st')}</div>`;
   miniPaint(m,H,O,pj);
-  return `<div class="home">${sinceHTML(m,H)}${hero}${homeBlocks({news:feed,mine:plist,moves,watch:watchHTML(m),league})}</div>`;
+  // noite em andamento pro seu time: do primeiro jogo começar até o último acabar (sem vaivém no intervalo entre jogos)
+  const st=s=>mine.some(p=>p.state===s),night=today&&(st('in')||st('post')&&st('pre'));
+  return `<div class="home">${sinceHTML(m,H)}${hero}${todo}${homeBlocks({news:feed,mine:plist,moves,watch:watchHTML(m),league},night)}</div>`;
 }
+// celular: o que fazer agora, embaixo do placar. Até 3 linhas, a mais urgente primeiro (vermelho, verde, o resto).
+// p = versão curta do texto (o completo fica na bolinha do computador e na aba pra onde a linha leva).
+// Só entra o que pede ação (tem ícone): "limite já usado" e "nenhum livre ajuda" ficam no Mercado
+function todoHTML(list){
+  const rk={bad:0,good:1},l=list.filter(a=>a.ic).sort((a,b)=>(rk[a.c]??2)-(rk[b.c]??2)).slice(0,3);if(!l.length)return '';
+  return `<section class="h-col frame37 h-todo"><h4 class="hh">O que fazer agora</h4>${l.map(a=>{
+    const g=a.go,s=a.p||a.s||'',tx=`<span class="tdi">${ic(a.ic)}</span><span class="tdt"><b>${esc(a.t)}</b>${s?`<small>${esc(s)}</small>`:''}</span>`;
+    if(!g)return `<div class="td ${a.c}">${tx}</div>`;
+    const at=`class="td go ${a.c}" title="${esc(g.lab)}" aria-label="${esc(`${a.t}. ${s}. ${g.lab}`)}"`;
+    return g.plan?`<button type="button" ${at} data-goplan="1">${tx}${ic('chev','tda')}</button>`
+      :`<a ${at} href="${g.href}" target="_blank" rel="noopener"${g.copy?` data-copy="${esc(g.copy)}"`:''}>${tx}${ic('external','tda')}</a>`}).join('')}</section>`}
 /* ===== Home · cartões de notícia no estilo revista =====
    lead = manchete (ilustração grande + título forte + linha fina), mid = destaque (ilustração + título + linha fina),
    sm = lista (escudo pequeno + chapéu + título + linha fina de uma ou duas linhas) */
@@ -5988,8 +6027,9 @@ function newsArticleHTML(n){
     ${n.verdict?`<div class="nart-v"><b>${n.k==='op'?'Veredito':'A opinião do Courtside'}</b><p>${n.verdict}</p></div>`:''}
     ${more.length?`<div class="nart-more"><h5>Leia também</h5>${more.map(x=>`<button class="nart-l" data-nw="${S.nwFeed.indexOf(x)}"><span class="hnw-tag t-${x.k}">${NW_TAG[x.k]}</span>${x.h}</button>`).join('')}</div>`:''}</article>`;
 }
-// celular: da lista de notícias (depois da manchete e dos destaques) a Home mostra só as 3 primeiras; o botão abre o resto
-const NW_PHONE=3;
+// celular: tarefas em bloco fixo, notícias recolhidas e jogadores em cima na noite de jogo; mudou de largura, a Home se refaz
+const PHONE=matchMedia('(max-width:820px)');
+PHONE.addEventListener('change',()=>{if(S.model&&S.view==='home')render(S.model)});
 const HA_MS=10000; // quanto tempo cada aviso da Home fica na tela (a barrinha .hap::after usa os mesmos 10s)
 // avisos da Home (escalação, titular fora, categoria que decide, movimentação): cada um aparece uma vez como bolinha no
 // canto, com a linha em volta contando o tempo, e some sozinho. A Home é redesenhada a toda hora, então o que já apareceu
@@ -6014,10 +6054,10 @@ function haPop(list){
     el.querySelector('.hapx').onclick=bye;el.querySelector('.hapa')?.addEventListener('click',bye);
     setTimeout(()=>{box.appendChild(el);tm=ntTimer(HA_MS,bye)},n++*250)}
 }
-const nwMoreLab=n=>S.open.news?'mostrar menos':`ver mais ${n-NW_PHONE} notícias`;
+const nwMoreLab=n=>S.open.news?'mostrar menos':`ver mais ${n} notícia${n>1?'s':''}`;
 function openNews(i){const n=S.nwFeed?.[i];if(!n)return;S.pc={news:n};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
-  const nm=t.closest('.nwmore');if(nm){S.open.news=!S.open.news;const g=nm.previousElementSibling;g?.classList.toggle('all',S.open.news);nm.textContent=nwMoreLab(g?g.children.length:0);if(!S.open.news)g?.scrollIntoView({block:'nearest'});return}
+  const nm=t.closest('.nwmore');if(nm){S.open.news=!S.open.news;const g=nm.previousElementSibling;g?.classList.toggle('all',S.open.news);nm.setAttribute('aria-expanded',S.open.news);nm.textContent=nwMoreLab(g?g.children.length:0);if(!S.open.news)nm.scrollIntoView({block:'center'});return}
   // dentro da matéria: jogador abre a ficha, time abre o raio-x
   if(t.closest('.nart')){const p=t.closest('[data-pid]');if(p){openPlayer(+p.dataset.pid);return}const tm=t.closest('[data-tid]');if(tm){openTeam(+tm.dataset.tid);return}}
   const el=t.closest('[data-nw]');if(!el||t.closest('[data-pid],[data-tid],a'))return;openNews(+el.dataset.nw)});
@@ -6383,7 +6423,7 @@ function feedHTML(){
     const t=new Date(e.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     const nw=e.t>last?' new':'';
     if(e.kind==='sys')return `<div class="ev sys${nw}"><i></i><div>${esc(e.txt)}<div class="d">${t}</div></div><div></div></div>`;
-    if(e.kind==='flip')return `<div class="ev flip ${e.cls||''}${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d">virada de categoria${e.by?' · puxado por '+esc(e.by):''} · ${t}</div></div><div></div></div>`;
+    if(e.kind==='flip')return `<div class="ev flip ${e.cls||''}${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d"><span class="evx">virada de categoria · </span>${e.by?'puxado por '+esc(e.by)+' · ':''}${t}</div></div><div></div></div>`;
     if(e.kind==='inj')return `<div class="ev flip ${e.cls||''}${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d">status de lesão · ${esc(e.sub||'')} · ${t}</div></div><div></div></div>`;
     if(e.kind==='clutch')return `<div class="ev flip${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d">${esc(e.sub||'')} · ${t}</div></div><div></div></div>`;
     return `<div class="ev${nw}" style="--c:${tcolor(e.side)}"><i></i><div><b>${esc(e.name)}</b><div class="d">${esc(e.txt||'ajuste de estatística')} · ${t}</div></div><div></div></div>`;
@@ -6391,9 +6431,9 @@ function feedHTML(){
 }
 // caixa dos eventos no Ao vivo (coluna da esquerda no PC; no celular, depois dos jogos do dia)
 function evBoxHTML(m){
-  const n=S.feed.length;
-  return `<div class="d-ev frame37 ${S.open.feed?'all':''}"><div class="evh"><b>Eventos do confronto</b><span>${n?n:''}</span></div>
-    <div class="feed" id="feed">${feedHTML()}</div>${n>5?`<button class="evmore">${S.open.feed?'mostrar só os últimos':'ver todos ('+n+')'}</button>`:''}</div>`;
+  const n=S.feed.length,past=m.sp!==m.spToday;
+  return `<div class="d-ev frame37 ${!n?'none':S.open.feed?'all':''}"><div class="evh"><b>Eventos do confronto</b><span>${n||`<i>${past?'só no dia de hoje':'nada ainda'}</i>`}</span></div>
+    <div class="feed" id="feed">${feedHTML()}</div>${n>1?`<button type="button" class="evmore" aria-expanded="${!!S.open.feed}">${S.open.feed?'mostrar só o último':'ver todos ('+n+')'}</button>`:''}</div>`;
 }
 function bindEvBox(){const b=document.querySelector('.d-ev .evmore');if(b)b.onclick=()=>{S.open.feed=!S.open.feed;panelBody()}}
 // dias da semana: no computador ficam na fileira dos jogos do dia (Ao vivo), pra barra de abas ser igual em todas as abas;
@@ -6614,6 +6654,8 @@ function renderCore(m){
       const pg=$('#app .page');if(pg&&pgY&&pg.className===pgC)pg.scrollTop=pgY}
     daysHTML(m);panelBody();freshTick();return}
   const head=matchHeadHTML(m);
+  // a chance só aparece no seu confronto: no dos outros não dá pra saber de quem ela é
+  miniPaint(m,m.home,m.away,m.home.teamId===m.my&&m.sp===m.spToday?projection(m):null);
   const gs=document.querySelector('.gstrip');const gsLeft=gs?gs.scrollLeft:0;
   const fdTop=$('#feed')?.scrollTop||0;
   const fresh=setApp(`<div class="dash">
@@ -7309,7 +7351,10 @@ function homeCfg(){let c=null;try{c=JSON.parse(memGet('fc-home')||'null')}catch(
   return {order,hide:(c.hide||[]).filter(k=>keys.includes(k))}}
 function homeSave(c){memSet('fc-home',JSON.stringify(c));if(S.model&&S.view==='home')render(S.model)}
 // monta os blocos da Home na ordem escolhida (a ordem vale no celular, no tablet e no computador)
-function homeBlocks(b){const c=homeCfg();return c.order.filter(k=>!c.hide.includes(k)&&b[k]).map((k,i)=>b[k].replace(/^(\s*<(?:div|section))/,`$1 data-o="${i+1}"`)).join('')}
+// noite de jogo no celular: "Seus jogadores" passa pra frente, a não ser que a pessoa tenha escolhido outra ordem em Ajustes
+function homeBlocks(b,night){const c=homeCfg();
+  if(night&&PHONE.matches&&c.order.join()===HOME_BLOCKS.map(x=>x[0]).join())c.order=['mine',...c.order.filter(k=>k!=='mine')];
+  return c.order.filter(k=>!c.hide.includes(k)&&b[k]).map((k,i)=>b[k].replace(/^(\s*<(?:div|section))/,`$1 data-o="${i+1}"`)).join('')}
 function setHTML(){const p=prefs(),dk=document.documentElement.dataset.theme==='dark',hc=homeCfg();
   const sw=(k,on,lab,sub)=>`<div class="setr"><span><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</span><button type="button" class="sw" role="switch" aria-checked="${on?'true':'false'}" aria-label="${lab}" data-sw="${k}"><i></i></button></div>`;
   const seg=(k,val,opts,lab)=>`<div class="setr"><span><b>${lab}</b></span><div class="sseg">${opts.map(([v,l])=>`<button type="button" data-seg="${k}" data-v="${v}" class="${String(v)===String(val)?'on':''}">${l}</button>`).join('')}</div></div>`;
@@ -7351,11 +7396,11 @@ $('#setOv').addEventListener('click',async e=>{if(e.target.id==='setOv')return s
   else if(t.dataset.act==='keys'){setClose();toggleHelp(true);return}
   const md=$('#setOv .modal'),sc=md.scrollTop;$('#setBody').innerHTML=setHTML();md.scrollTop=sc});
 
-// ---- placar fixo: rolando a Home pra baixo, o placar do seu confronto fica pequeno embaixo da barra de cima
+// ---- placar fixo: rolando a Home ou o Ao vivo pra baixo, o placar do confronto fica pequeno embaixo da barra de cima
 function miniPaint(m,H,O,pj){const el=$('#miniSc');if(!el)return;
   el.innerHTML=`${lgHTML(H.team,22)}<b>${H.wl.w}</b><i>×</i><b>${O.wl.w}</b>${lgHTML(O.team,22)}${pj?`<span>${Math.round(pj.pWeek*100)}% de chance</span>`:''}<em>↑</em>`}
-function miniTick(){const h=document.querySelector('#app .h-hero'),top=document.querySelector('.top');
-  const on=S.view==='home'&&!!h&&innerWidth<1200&&h.getBoundingClientRect().bottom<(top?top.getBoundingClientRect().bottom:0)+4;
+function miniTick(){const h=document.querySelector(S.view==='home'?'#app .h-hero':S.view==='cast'?'#app .d-band':'#none'),top=document.querySelector('.top');
+  const on=!!h&&innerWidth<1200&&h.getBoundingClientRect().bottom<(top?top.getBoundingClientRect().bottom:0)+4;
   document.body.classList.toggle('mini',on)}
 addEventListener('scroll',miniTick,{passive:true});addEventListener('resize',miniTick);
 $('#miniSc').onclick=()=>{buzz();window.scrollTo({top:0,behavior:RM()?'auto':'smooth'})};
