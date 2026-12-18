@@ -6131,6 +6131,28 @@ Object.assign(NWB,{
   rvNow:[
     v=>`Nesta semana, ${v.now?`o ${v.now} está na frente, ${Math.max(v.a,v.b)} a ${Math.min(v.a,v.b)}`:`está ${v.a} a ${v.b}`}.`,
     v=>`O placar de agora: ${v.AB} ${v.a} x ${v.b} ${v.ZB}.`],
+  rvLast:[
+    v=>v.lA&&v.lZ&&`Naquele jogo, o ${v.AB} levou ${v.lA}. O ${v.ZB} ficou com ${v.lZ}.`,
+    v=>v.lA&&v.lZ&&`O primeiro encontro foi decidido assim: ${v.lA} pro ${v.AB}; ${v.lZ} pro ${v.ZB}.`,
+    v=>v.lwin&&(v.lA||v.lZ)&&`Na semana ${v.lmp}, as categorias que fizeram a diferença foram ${v.lwin===v.AB?v.lA:v.lZ}, todas pro ${v.lwin}.`],
+  rvWeek:[
+    v=>v.nA&&v.nZ&&`Nesta semana, o ${v.AB} está na frente em ${v.nA}, e o ${v.ZB} em ${v.nZ}.`,
+    v=>v.nA&&v.nZ&&`Categoria por categoria, a semana está assim: ${v.nA} com o ${v.AB}; ${v.nZ} com o ${v.ZB}.`,
+    v=>v.cl&&`O que ainda está em aberto: ${v.cl}, com diferença pequena${v.left?` e ${v.left>1?`${v.left} dias`:'um dia'} de jogos pela frente`:''}.`],
+  rvTurn:[
+    v=>v.turned&&`Em relação ao último encontro, o jogo virou em ${v.turned}.`,
+    v=>v.turned&&`Tem categoria trocando de dono: ${v.turned} ${v.turned.includes(' e ')?'mudaram':'mudou'} de lado desde a semana ${v.lmp}.`],
+  rvStars:[
+    v=>v.sA&&v.sZ&&`Os destaques da semana: ${v.sA}, com ${v.sAl}, pelo ${v.AB}; ${v.sZ}, com ${v.sZl}, pelo ${v.ZB}.`,
+    v=>v.sA&&v.sZ&&`Quem carrega cada lado: ${v.sA} (${v.sAl}) e ${v.sZ} (${v.sZl}).`,
+    v=>v.sA&&`O nome da semana do ${v.AB} é ${v.sA}, que soma ${v.sAl}.${v.sZ?` Do outro lado, ${v.sZ} responde com ${v.sZl}.`:''}`],
+  rvTable:[
+    v=>`Na classificação, o ${v.AB} é ${v.pA}º (${v.rA}) e o ${v.ZB} é ${v.pZ}º (${v.rZ}).${v.ppA!=null?` As chances de playoff: ${v.ppA}% e ${v.ppZ}%.`:''}`,
+    v=>v.prA&&`No power ranking do Courtside, o ${v.AB} aparece em ${v.prA}º e o ${v.ZB} em ${v.prZ}º. Na tabela oficial, ${v.pA}º contra ${v.pZ}º.`,
+    v=>v.ppA!=null&&`O resultado mexe na briga por vaga: o ${v.AB}, ${v.pA}º, tem ${v.ppA}% de chance de playoff; o ${v.ZB}, ${v.pZ}º, ${v.ppZ}%.`],
+  rvChance:[
+    v=>v.pw!=null&&`Pelas simulações do Courtside, a chance do ${v.AB} vencer a semana está em ${v.pw}%.`,
+    v=>v.pw!=null&&`A conta do Courtside dá ${v.pw}% pro ${v.AB} e ${100-v.pw}% pro ${v.ZB} nesta semana.`],
   rvVerdict:[
     v=>v.lead&&v.now&&`Se o placar segue, ${v.now===v.lead?`o ${v.lead} aumenta a vantagem na rivalidade`:`a diferença na rivalidade diminui`}.`,
     v=>`Confronto repetido tem gosto diferente. Esse vale a tabela e o orgulho.`,
@@ -6388,9 +6410,23 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
         lwin:last.w>last.l?B(A):last.w<last.l?B(Z):null,a:x.hs,b:x.as,now:x.hs>x.as?B(A):x.hs<x.as?B(Z):null,mine:x.home===m.my||x.away===m.my,
         domA:dom.filter(d=>d.a).map(d=>CAT[d.id]),domZ:dom.filter(d=>!d.a).map(d=>CAT[d.id])},s='rv'+m.curMp+x.home+x.away;
       v.domA=v.domA.length?nwList(v.domA):null;v.domZ=v.domZ.length?nwList(v.domZ):null;
-      const box=tbl(['Semana',N(A),N(Z)],[...h.games.map(g=>[`Semana ${g.mp}`,g.w,g.l]),[`<b>Semana ${m.curMp}</b> (agora)`,`<b>${x.hs}</b>`,`<b>${x.as}</b>`]]);
+      // o que decidiu o último encontro, as categorias desta semana, os destaques, a tabela e a chance da semana
+      {const lr=last.res||{},lA=m.catIds.filter(id=>lr[id]==='WIN').map(id=>CAT[id]),lZ=m.catIds.filter(id=>lr[id]==='LOSS').map(id=>CAT[id]);
+        const wa=(m.wk||[]).find(z=>z.id===A.id),wz=(m.wk||[]).find(z=>z.id===Z.id),bt=(p1,p2,id)=>id===11?+p1<+p2:+p1>+p2;
+        const cs=wa&&wz?m.catIds.filter(id=>wa.sb[id]!=null&&wz.sb[id]!=null):[];
+        const nA=cs.filter(id=>bt(wa.sb[id],wz.sb[id],id)).map(id=>CAT[id]),nZ=cs.filter(id=>bt(wz.sb[id],wa.sb[id],id)).map(id=>CAT[id]);
+        const cl=cs.map(id=>{const u=+wa.sb[id],z=+wz.sb[id];return {id,c:id===19||id===20?Math.abs(u-z)*10:Math.abs(u-z)/Math.max(1,u,z)}}).filter(z=>z.c<.08).sort((q1,q2)=>q1.c-q2.c).slice(0,3).map(z=>CAT[z.id]);
+        const tA=wkTop(A.id),tZ=wkTop(Z.id),prk=powerRank(m,m.curMp-1);
+        const turned=m.catIds.filter(id=>lr[id]&&wa&&wz&&wa.sb[id]!=null&&wz.sb[id]!=null&&((lr[id]==='WIN'&&bt(wz.sb[id],wa.sb[id],id))||(lr[id]==='LOSS'&&bt(wa.sb[id],wz.sb[id],id)))).map(id=>CAT[id]);
+        let pw=null;if(v.mine&&pj)pw=pc(x.home===m.my?pj.pWeek:1-pj.pWeek);
+        Object.assign(v,{lA:lA.length?nwList(lA):null,lZ:lZ.length?nwList(lZ):null,nA:nA.length?nwList(nA):null,nZ:nZ.length?nwList(nZ):null,cl:cl.length?nwList(cl):null,
+          turned:turned.length?nwList(turned):null,sA:tA?P(tA.id,tA.name):null,sAl:tA?line(tA.st):'',sZ:tZ?P(tZ.id,tZ.name):null,sZl:tZ?line(tZ.st):'',
+          pA:pos(A.id),pZ:pos(Z.id),rA:rec(A),rZ:rec(Z),ppA:ppOf(A.id),ppZ:ppOf(Z.id),prA:prk?.pos[A.id],prZ:prk?.pos[Z.id],pw,left,live});
+        v.catRows=cs.map(id=>[`<b>${CAT[id]}</b>`,fv(id,wa.sb[id]),fv(id,wz.sb[id]),lr[id]==='WIN'?esc(A.abbrev||A.name):lr[id]==='LOSS'?esc(Z.abbrev||Z.name):'empate'])}
+      const box=tbl(['Semana',N(A),N(Z)],[...h.games.map(g=>[`Semana ${g.mp}`,g.w,g.l]),[`<b>Semana ${m.curMp}</b> (agora)`,`<b>${x.hs}</b>`,`<b>${x.as}</b>`]])+
+        (v.catRows.length?tbl(['Cat.',N(A),N(Z),`Semana ${last.mp}`],v.catRows):'');
       push({k:'riv',w:50+(v.mine?8:0)+(h.games.length>=2?4:0),teams:[A.id,Z.id],img:{vs:[A.id,Z.id],score:[x.hs,x.as],label:'revanche'},when:live?'esta semana':'',h:say('rvH',v,s),lede:say('rvLede',v,s),
-        body:[say('rvCats',v,s),say('rvNow',v,s)].filter(Boolean),box,verdict:say('rvVerdict',v,s)})}}
+        body:[say('rvLast',v,s),say('rvCats',v,s),say('rvNow',v,s),say('rvWeek',v,s),say('rvTurn',v,s),say('rvStars',v,s),say('rvTable',v,s),say('rvChance',v,s)].filter(Boolean),box,verdict:say('rvVerdict',v,s)})}}
   // rivalidade entre jogadores: hoje, num jogo da NBA, um jogador de cada lado de um confronto do fantasy (o seu primeiro)
   if(m.sp===m.spToday){let best=null;
     for(const x of m.matchups){const ta=T(x.home),tb=T(x.away);if(!ta||!tb)continue;const mine=x.home===m.my||x.away===m.my;
