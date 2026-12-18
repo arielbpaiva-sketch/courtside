@@ -78,8 +78,6 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .lm{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:12px 14px;text-align:left;transition:border-color .15s;min-width:0}
 .lm:hover{border-color:var(--mut)}
 .lm.on{border-color:var(--tx);background:var(--panel2)}
-.lm .tag2{font-size:var(--f3);font-weight:700;color:var(--dim);margin-bottom:4px}
-.lm.on .tag2{color:var(--tx)}
 .lm .r{display:flex;align-items:center;gap:10px;padding:4px 0}
 .lm .r b{flex:1;font-size:var(--f4);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lm .r .s{font-size:var(--f6);font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--num)}
@@ -215,7 +213,6 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
   .top{padding:3px 0}
 }
 .d-strip .lm{padding:7px 12px}
-.d-strip .lm .tag2{font-size:var(--f2);margin-bottom:2px}
 .d-strip .lm .r{padding:2px 0;gap:8px}
 .d-strip .lm .r b{font-size:var(--f4)}
 .d-strip .lm .r .s{font-size:var(--f6)}
@@ -1696,7 +1693,6 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 /* aba Liga: cartões dos confrontos no mesmo tamanho dos do Ao vivo */
 /* cartões com a altura do conteúdo; se não couberem todos, a coluna rola */
 .d-strip .lstrip{flex:none}
-.d-strip .lm .tag2:not(.me){display:none}
 .d-strip .lm{container-type:normal;padding:6px 12px}
 .d-strip .lstrip{grid-auto-rows:auto;align-content:start}
 .d-strip .lm .r{padding:1px 0}
@@ -6649,8 +6645,8 @@ function leagueStripHTML(m){
   const mlistH=x=>`<div class="mlist">${m.catIds.map(id=>{const c=x.cats[id]||{};const wa=c.res==='WIN',wb=c.res==='LOSS';
     return `<div class="mr"><b>${CAT[id]||id}</b><span class="${wa?'on':''}">${fv(id,c.a)}</span><span class="${wb?'on':''}">${fv(id,c.b)}</span></div>`}).join('')}</div>`;
   return `<div class="sth">Confrontos · semana ${m.mp}</div><div class="lstrip">${m.matchups.map(x=>{
-    const on=x.home===m.sel.home&&x.away===m.sel.away,mine=x.home===m.my||x.away===m.my;
-    return `<button class="lm ${on?'on':''}" data-h="${x.home}" data-a="${x.away}"><div class="tag2 ${mine?'me':''}">${mine?'Seu confronto':'Confronto'}</div>${row(m.teams[x.home],x.hs,x.hs<x.as)}${row(m.teams[x.away],x.as,x.as<x.hs)}${mlistH(x)}</button>`}).join('')}</div>`;
+    const on=x.home===m.sel.home&&x.away===m.sel.away;
+    return `<button class="lm ${on?'on':''}" data-h="${x.home}" data-a="${x.away}">${row(m.teams[x.home],x.hs,x.hs<x.as)}${row(m.teams[x.away],x.as,x.as<x.hs)}${mlistH(x)}</button>`}).join('')}</div>`;
 }
 function matchHeadHTML(m){
   const H=m.home,A=m.away;
