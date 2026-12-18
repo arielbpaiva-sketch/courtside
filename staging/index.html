@@ -78,8 +78,6 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .lm{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:12px 14px;text-align:left;transition:border-color .15s;min-width:0}
 .lm:hover{border-color:var(--mut)}
 .lm.on{border-color:var(--tx);background:var(--panel2)}
-.lm .tag2{font-size:var(--f3);font-weight:700;color:var(--dim);margin-bottom:4px}
-.lm.on .tag2{color:var(--tx)}
 .lm .r{display:flex;align-items:center;gap:10px;padding:4px 0}
 .lm .r b{flex:1;font-size:var(--f4);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lm .r .s{font-size:var(--f6);font-weight:700;font-variant-numeric:tabular-nums;font-family:var(--num)}
@@ -186,6 +184,7 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
 .band .bs{font-size:var(--f8);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;font-family:var(--num);min-width:44px;text-align:center}
 .bweek{text-align:center;font-size:var(--f2);color:var(--dim);font-weight:700;margin-bottom:4px}
 .bcats{display:flex;gap:3px}
+.band .bdtog{display:flex;width:max-content;margin:0 auto 6px}.band .bdtog button{font-size:var(--f2);padding:3px 12px}
 .cc{display:flex;flex-direction:column;align-items:stretch;min-width:clamp(56px,4.4vw,84px);border:1px solid transparent;border-radius:6px;padding:3px 2px;text-align:center}
 .cc b{font-size:var(--f2);letter-spacing:.06em;color:var(--mut);font-weight:700;height:24px;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.05}
 .cc b em{font-style:normal;font-size:var(--f2);letter-spacing:0;color:var(--dim);font-weight:600}
@@ -214,7 +213,6 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
   .top{padding:3px 0}
 }
 .d-strip .lm{padding:7px 12px}
-.d-strip .lm .tag2{font-size:var(--f2);margin-bottom:2px}
 .d-strip .lm .r{padding:2px 0;gap:8px}
 .d-strip .lm .r b{font-size:var(--f4)}
 .d-strip .lm .r .s{font-size:var(--f6)}
@@ -1625,8 +1623,6 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .d-mid .trow:nth-child(1)>h3 b{color:var(--ta-ink)}.d-mid .trow:nth-child(2)>h3 b{color:var(--tb-ink)}
 /* placar do FantasyCast */
 .band .bs.bsl{color:var(--ta-num)}.band .bs.bsr{color:var(--tb-num)}
-/* quem perde continua na cor do time e só afina (Home, Ao vivo, placar fixo e lista de confrontos) */
-.hh-s b.lo,.band .bs.lo,.minisc b.lo,.lm .r.lo .s{font-weight:400}
 .cc{background:transparent}
 .cc span{color:var(--dim)}
 .cc span.on{box-shadow:none;font-weight:700}
@@ -1697,7 +1693,6 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 /* aba Liga: cartões dos confrontos no mesmo tamanho dos do Ao vivo */
 /* cartões com a altura do conteúdo; se não couberem todos, a coluna rola */
 .d-strip .lstrip{flex:none}
-.d-strip .lm .tag2:not(.me){display:none}
 .d-strip .lm{container-type:normal;padding:6px 12px}
 .d-strip .lstrip{grid-auto-rows:auto;align-content:start}
 .d-strip .lm .r{padding:1px 0}
@@ -6650,8 +6645,8 @@ function leagueStripHTML(m){
   const mlistH=x=>`<div class="mlist">${m.catIds.map(id=>{const c=x.cats[id]||{};const wa=c.res==='WIN',wb=c.res==='LOSS';
     return `<div class="mr"><b>${CAT[id]||id}</b><span class="${wa?'on':''}">${fv(id,c.a)}</span><span class="${wb?'on':''}">${fv(id,c.b)}</span></div>`}).join('')}</div>`;
   return `<div class="sth">Confrontos · semana ${m.mp}</div><div class="lstrip">${m.matchups.map(x=>{
-    const on=x.home===m.sel.home&&x.away===m.sel.away,mine=x.home===m.my||x.away===m.my;
-    return `<button class="lm ${on?'on':''}" data-h="${x.home}" data-a="${x.away}"><div class="tag2 ${mine?'me':''}">${mine?'Seu confronto':'Confronto'}</div>${row(m.teams[x.home],x.hs,x.hs<x.as)}${row(m.teams[x.away],x.as,x.as<x.hs)}${mlistH(x)}</button>`}).join('')}</div>`;
+    const on=x.home===m.sel.home&&x.away===m.sel.away;
+    return `<button class="lm ${on?'on':''}" data-h="${x.home}" data-a="${x.away}">${row(m.teams[x.home],x.hs,x.hs<x.as)}${row(m.teams[x.away],x.as,x.as<x.hs)}${mlistH(x)}</button>`}).join('')}</div>`;
 }
 function matchHeadHTML(m){
   const H=m.home,A=m.away;
@@ -6669,6 +6664,15 @@ function matchHeadHTML(m){
   // placar enxuto: só a sigla e os 2 números; o resto (folga, chance, "menor vence") fica no texto ao passar o mouse
   const ccol=id=>{const w=win(id),tight=margin(id)<TIGHT||w==='t';
     return `<div class="cc ${tight?'tight':''} ${flipped(id)?'flip':''}" title="${ccTip(id,tight)}"><b>${CAT[id]||'#'+id}</b><span class="${w==='a'?'on':''}">${fmt(id,H.cats[id].v)}</span><span class="${w==='b'?'on':''}">${fmt(id,A.cats[id].v)}</span></div>`};
+  // "Hoje" (ou o dia aberto): a soma dos titulares só naquele dia, no lugar do acumulado da semana
+  const dayLab=m.sp===m.spToday?'Hoje':cap(dayLabel(m.sp));
+  const dA=dayTot(H),dB=dayTot(A);
+  const dval=(t,id)=>id===19?(t[14]?t[13]/t[14]:null):id===20?(t[16]?t[15]/t[16]:null):t[id];
+  const dfmt=(id,v)=>v==null?'–':[19,20].includes(id)?f3(v):v;
+  const dcol=id=>{const x=dval(dA,id),z=dval(dB,id);const w=x==null||z==null||x===z?'t':(id===11?x<z:x>z)?'a':'b';
+    return `<div class="cc" title="${esc(`${CAT[id]||id}${id===11?' (menor vence)':''} ${dayLab==='Hoje'?'hoje':'no dia'}: ${dfmt(id,x)} × ${dfmt(id,z)}`)}"><b>${CAT[id]||'#'+id}</b><span class="${w==='a'?'on':''}">${dfmt(id,x)}</span><span class="${w==='b'?'on':''}">${dfmt(id,z)}</span></div>`};
+  const bday=!!S.bday;
+  const btog=`<div class="plw bdtog" role="group" aria-label="Números por categoria"><button data-bd="0" class="${bday?'':'on'}" aria-pressed="${!bday}">Semana</button><button data-bd="1" class="${bday?'on':''}" aria-pressed="${bday}">${dayLab}</button></div>`;
   const ccTip=(id,tight)=>{
     const t=[`${CAT[id]||id}${id===11?' (menor vence)':''}: ${fmt(id,H.cats[id].v)} × ${fmt(id,A.cats[id].v)}`];
     if(tight)t.push('apertada');
@@ -6693,7 +6697,7 @@ function matchHeadHTML(m){
   return `<div class="band">
     <div class="bt btl" title="${esc(rec(H.team))}">${lgHTML(H.team,64)}<div><b>${esc(H.team.name)}</b></div></div>
     <div class="bs bsl ${lead==='b'?'lo':''}" data-k="ha" title="${esc(glT(H))}">${H.wl.w}</div>
-    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${pjTxt}</div><div class="bcats">${ids.map(ccol).join('')}</div>${ids.some(id=>win(id)==='t'||margin(id)<TIGHT)?lgdHTML('tr','Tracejado = categoria apertada'):''}</div>
+    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${pjTxt}</div>${btog}<div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${!bday&&ids.some(id=>win(id)==='t'||margin(id)<TIGHT)?lgdHTML('tr','Tracejado = categoria apertada'):''}</div>
     <div class="bs bsr ${lead==='a'?'lo':''}" data-k="aa" title="${esc(glT(A))}">${A.wl.w}</div>
     <div class="bt btr r" title="${esc(rec(A.team))}">${lgHTML(A.team,64)}<div><b>${esc(A.team.name)}</b></div></div>
   </div>`;
@@ -6817,6 +6821,7 @@ function renderCore(m){
     const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
     bindEvBox();fitNames($('#app'));
     $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
+    $('#app').querySelectorAll('.bdtog button').forEach(b=>b.onclick=()=>{S.bday=b.dataset.bd==='1';render(S.model)});
     $('#app').querySelectorAll('.lm').forEach(b=>b.onclick=()=>{loadStart(b);S.mid={home:+b.dataset.h,away:+b.dataset.a};S.flash.clear();refresh()})}
   if(S.unseen){S.unseen=0;setUnseen()}
   daysHTML(m);
