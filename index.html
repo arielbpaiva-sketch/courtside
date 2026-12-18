@@ -368,12 +368,6 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 .mk-g small{font-size:var(--f2);color:var(--mut);white-space:nowrap}
 .mk-d .tfc i.up{color:var(--good-ink2);background:#16a34a1a}.mk-d .tfc i.dn{color:var(--bad-ink);background:#dc26261a}.mk-d .tfc i.n{color:var(--mut)}
 .mk-g em{font-style:normal;font-size:var(--f2);font-weight:700;color:var(--good-ink);white-space:nowrap}
-/* o que é o número, numa frase; a conta inteira abre em "Como calculamos" */
-.mk-how{padding:8px 14px;font-size:var(--f3);line-height:1.5;color:var(--mut)}.mk-how p{margin:0}
-.mk-how summary{display:inline-flex;align-items:center;gap:5px;padding:5px 0;cursor:pointer;list-style:none;font-weight:600;color:var(--tx)}
-.mk-how summary::-webkit-details-marker{display:none}
-.mk-how summary .ico{width:12px;height:12px;color:var(--mut);transform:rotate(90deg)}.mk-how details[open] summary .ico{transform:rotate(-90deg)}
-.mk-how details p{padding-bottom:6px;max-width:75ch}
 .mk-grp{padding:10px 14px 6px;font-size:var(--f3);color:var(--mut);border-bottom:1px solid var(--hair);background:var(--inset)}.mk-grp b{color:var(--tx);cursor:pointer}.mk-grp small{display:block;font-size:var(--f2);color:var(--dim)}.mk-acq{display:block;padding:8px 14px 0}
 .pgh .mk-tms{float:right;display:flex;gap:3px;margin:-9px -6px -9px 0}
 .mk-tms button{background:none;border:1px solid transparent;border-radius:9px;padding:2px 0 1px;cursor:pointer;width:44px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;color:var(--mut)}
@@ -854,13 +848,12 @@ table.ana.rk td,table.ana.rk th{font-size:var(--f3)}
 .mvt .mvs b{font:700 var(--f3)/1.2 var(--num);color:var(--tx)}
 .stt.mvt td.tn2 .mvs small{font:600 var(--f1) var(--num);color:var(--mut);margin:0;letter-spacing:.03em}
 .mvt .mv3 .mvn{font-size:var(--f3)}
-/* o índice que define a ordem, na última coluna. Nome comprido vai com a inicial ("S. Gilgeous-Alexander") pra não cortar.
+/* Nome comprido vai com a inicial ("S. Gilgeous-Alexander") pra não cortar.
    No computador até 1699px, do 4º em diante ficam as 2 primeiras médias (as três estão no título da linha); até 1439px, em todos, e todo nome com a inicial */
-@media (max-width:1699px){.mvt .mvn .lgn{font-size:0}.mvt .mvn .lgn::after{content:attr(data-ab);font-size:var(--f3)}.mvt .mv3 .mvn .lgn::after{font-size:var(--f3)}.stt.mvt .mvi{padding-left:2px}}
+@media (max-width:1699px){.mvt .mvn .lgn{font-size:0}.mvt .mvn .lgn::after{content:attr(data-ab);font-size:var(--f3)}.mvt .mv3 .mvn .lgn::after{font-size:var(--f3)}}
 @media (min-width:1200px) and (max-width:1699px){.mvt tr:not(.mv3) .mvs span:nth-child(3){display:none}}
 @media (min-width:1200px) and (max-width:1439px){.mvt .mvs span:nth-child(3){display:none}.mvt .mvn span[data-ab]{font-size:0}.mvt .mvn span[data-ab]::after{content:attr(data-ab);font-size:var(--f3)}.mvt .mvn .lgn[data-ab]::after{font-size:var(--f2)}.mvt td .mvc{gap:4px}}
 @media (max-width:820px){.mvt .mvs{gap:5px}}
-.stt.mvt .mvi{text-align:right}.mvt td.mvi b{font:800 var(--f3)/1.2 var(--num);color:var(--tx)}
 .mvt .mv3 .mvs{gap:16px;margin-top:2px}
 .mvt .mv3 .mvs span{flex-direction:column;align-items:flex-start;gap:0}
 .mvt .mv3 .mvs b{font-size:var(--f5);line-height:1.05}
@@ -3387,8 +3380,6 @@ function calcCorridaGM(m,R,h,upto,maxMp){
 }
 const corrF1=x=>dc(x.toFixed(1)).replace(/^-0,0$/,'0,0');
 const chReady=()=>CH.h&&!CH.busy&&Object.keys(CH.h.days).length>=2;
-// Corrida MVP: a posição e o índice que define a ordem (valor, de 0 a 100, da conta acima)
-const MVP_TIP='Índice de 0 a 100: médias nas 9 categorias, jogos que ele fez e campanha do time na liga.';
 function corridaMVPHTML(m){
   const R=corridaRegua();if(!R)return waitHTML('avg');
   let now;
@@ -3397,10 +3388,9 @@ function corridaMVPHTML(m){
     now=CH.memoM.now}
   else now=calcCorridaMVP(m,R,corridaFator(m));
   if(!now.length)return '<div class="empty-feed">Ninguém elegível ainda (precisa ter jogado 60% dos jogos do time).</div>';
-  const fx=r=>r.valor.toFixed(1).replace('.',',');
   // foto em todos; os 3 primeiros com foto e números maiores. Embaixo do nome, as 3 melhores médias; o time fantasy ao lado do nome
-  return `<table class="stt mvt"><tr><th class="crh">#</th><th></th><th class="tn2">Jogador</th><th class="mvi" title="${MVP_TIP}">Índice</th></tr>`+
-    now.slice(0,10).map((r,i)=>{const t=m.teams[r.team]||{};return `<tr class="${r.team===m.my?'me ':''}${i<3?'mv3':''}" data-pid="${r.pid}" title="${esc(r.name)}${r.pro?' ('+esc(r.pro)+')':''} · ${esc(t.name||'')} · ${r.gp} de ${r.tg} jogos · ${r.cats.map(c=>c.v+' '+c.l).join(', ')} · índice ${fx(r)}"><td class="crc"><span class="crk"><b>${i+1}</b></span></td><td><span class="mvph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${r.pid}.png" alt="" loading="lazy" onerror="this.remove()"></span></td><td class="tn2"><div class="mvc"><div class="mvn">${lgHTML(t,16)}<span class="${r.name.length>17?'lgn':''}" data-ab="${esc(mktShort(r.name))}">${esc(r.name)}</span></div><div class="mvs">${r.cats.map(c=>`<span><b>${c.v}</b><small>${c.l}</small></span>`).join('')}</div></div></td><td class="mvi"><b>${fx(r)}</b></td></tr>`}).join('')+`</table><small class="swnote">${MVP_TIP}</small>`;
+  return `<table class="stt mvt"><tr><th class="crh">#</th><th></th><th class="tn2">Jogador</th></tr>`+
+    now.slice(0,10).map((r,i)=>{const t=m.teams[r.team]||{};return `<tr class="${r.team===m.my?'me ':''}${i<3?'mv3':''}" data-pid="${r.pid}" title="${esc(r.name)}${r.pro?' ('+esc(r.pro)+')':''} · ${esc(t.name||'')} · ${r.gp} de ${r.tg} jogos · ${r.cats.map(c=>c.v+' '+c.l).join(', ')}"><td class="crc"><span class="crk"><b>${i+1}</b></span></td><td><span class="mvph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${r.pid}.png" alt="" loading="lazy" onerror="this.remove()"></span></td><td class="tn2"><div class="mvc"><div class="mvn">${lgHTML(t,16)}<span class="${r.name.length>17?'lgn':''}" data-ab="${esc(mktShort(r.name))}">${esc(r.name)}</span></div><div class="mvs">${r.cats.map(c=>`<span><b>${c.v}</b><small>${c.l}</small></span>`).join('')}</div></div></td></tr>`}).join('')+`</table>`;
 }
 const GM_LBL={camp:'Campanha',tr:'Trocas',pk:'Pickups',esc:'Escalação',dr:'Draft'};
 // GM do ano: só a posição; a nota e as partes ficam no título da linha
@@ -4960,10 +4950,7 @@ function mktListHTML(m){
     if(S.mkt.f!=='fa'&&trTop.length)cols.push((both?'<div class="mk-grp mk-gh">De outros times <small>trocas de 1 ou 2 jogadores, boas pros dois</small></div>':'')+trTop.map(x=>ssRow(x,0)).join(''))}
   rows=cols.filter(Boolean).map(c=>`<div class="mk-col">${c}</div>`).join('');
   const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca melhora você e o outro time ao mesmo tempo.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':waitTxt('fa')):'Ninguém no mercado melhora o seu time agora.';
-  const note=view==='week'?`O número é quanto sobe a sua chance de vencer o confronto desta semana (a mesma simulação da chance da Home, com os jogos que faltam) com o livre no lugar de quem sai. Quem está em waiver só joga a partir do dia em que a waiver dele processa (de madrugada; quem foi solto há menos de 24 h espera uma madrugada a mais). Testa os ${wk.drops.length} jogadores de menor valor do seu elenco como dispensa.`
-    :`Só as 10 melhores: 5 livres e 5 trocas com outros times. O número é quanto sobe a sua chance de vencer um confronto (média contra a liga) com o jogador no lugar de quem ele substitui; os livres ficam agrupados por quem sai e cada grupo vai do maior pro menor${S.mkt.need.size?', com peso dobrado nas categorias marcadas em "Preciso de"':''}. "Nesta semana" é o mesmo livre contra o seu adversário atual. Trocas (de 1 ou 2 jogadores de cada lado) só aparecem se forem boas pros dois: a chance do outro time também sobe, pelo menos metade do quanto sobe a sua (o "eles" embaixo do número). Em troca desigual, quem recebe mais solta o de menor valor e quem recebe menos pega o melhor livre. Clique no nome pra ver a ficha.`;
-  const how=`<div class="mk-how"><p>${view==='week'?'O número é quantos pontos sobe a sua chance de vencer esta semana.':'O número é quantos pontos sobe a sua chance de vencer um confronto.'}</p><details ${S.open.mkh?'open':''} ontoggle="S.open.mkh=this.open"><summary>Como calculamos${ic('chev')}</summary><p>${note}</p></details></div>`;
-  return head+(acqNote&&S.mkt.f!=='tr'?`<small class="swnote mk-acq">${acqNote}</small>`:'')+(rows?`<div class="mk-list">${rows}</div>${how}`:`<div class="empty-feed">${empty}</div>`);
+  return head+(acqNote&&S.mkt.f!=='tr'?`<small class="swnote mk-acq">${acqNote}</small>`:'')+(rows?`<div class="mk-list">${rows}</div>`:`<div class="empty-feed">${empty}</div>`);
 }
 // seleção atual do painel da direita (se você não escolheu nada, é o 1º da lista)
 function mktSel(m){
