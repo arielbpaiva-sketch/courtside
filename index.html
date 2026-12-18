@@ -313,7 +313,8 @@ html,body{height:100%;overflow:hidden}
 .pnote b{color:var(--tx)}
 .fa-tl{width:15px;height:15px;object-fit:contain}
 /* ===== Mercado (aba jog) ===== */
-.mk-top{position:sticky;top:0;z-index:2;background:var(--panel2);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+/* fundo sólido por baixo do vidro: dentro de um painel que já é vidro o desfoque não pega, e no escuro a lista aparecia por trás */
+.mk-top{position:sticky;top:0;z-index:2;background:linear-gradient(var(--panel2),var(--panel2)),var(--bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 .mk-bar{display:flex;justify-content:flex-start;align-items:center;gap:8px 10px;flex-wrap:wrap}  /* os três seletores juntos à esquerda, não espalhados */
 /* seletor de visão: a mesma pílula no app inteiro (Mercado, Plano, Análise, ficha do jogador, Ajustes). Trilho apagado e o marcado branco.
    Pílula solta é só pra escolher categoria: .mk-need e .rkm-c */
