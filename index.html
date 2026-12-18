@@ -5468,6 +5468,14 @@ function homeHTML(m){
   // fora da Home: a matéria do seu confronto (repete o placar e a chance do topo) e a coluna (repete a contratação do
   // "O que fazer agora" e das bolinhas, que saem do mesmo plano de streaming)
   const news=leagueNews(m,{H,O,pj,rd,rdo,bs,today}).filter(n=>n.k!=='conf'&&n.k!=='op');
+  // manchete e destaques variados: no máximo uma notícia de cada assunto (lesão, retorno e departamento médico contam como
+  // um assunto só), senão uma noite de muitas lesões enchia o topo de lesão. O resto segue na ordem, na lista de baixo
+  {const fam=k=>k==='inj'||k==='ret'||k==='dm'?'inj':k,nTop=1+(PHONE.matches?2:3),top=[],rest=[],seen=new Set();
+    for(const n of news){if(top.length<nTop&&!seen.has(fam(n.k))){top.push(n);seen.add(fam(n.k))}else rest.push(n)}
+    while(top.length<nTop&&rest.length)top.push(rest.shift());
+    // e a manchete não é de lesão: ela desce pra um dos destaques
+    if(fam(top[0]?.k)==='inj'&&top.length>1)top.push(top.shift());
+    news.splice(0,news.length,...top,...rest)}
   S.nwFeed=news;
   {const it=acqUrg(m,today,bs);if(it)urg.push(it)}
   {const it=today?streamUrg(m):null;if(it)urg.push(it)}
