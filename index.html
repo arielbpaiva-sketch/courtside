@@ -5701,7 +5701,9 @@ const NWB={
     v=>`O ${v.WB} (${v.pW}º, ${v.rW}) ${v.d?'está na frente contra':'divide o placar com'} o ${v.LB} (${v.pL}º, ${v.rL}).`,
     v=>`${v.w} a ${v.l} é o placar entre ${v.WB} e ${v.LB} até aqui.${v.left?` ${v.left>1?`Faltam ${v.left} dias`:'Falta um dia'} de jogos.`:''}`,
     v=>`De um lado, o ${v.WB}, ${v.pW}º com ${v.rW}. Do outro, o ${v.LB}, ${v.pL}º com ${v.rL}. Por enquanto, ${v.d?`vantagem de ${v.w} a ${v.l} pro primeiro`:'empate'}.`,
-    v=>`O duelo entre ${v.WB} e ${v.LB} ${v.d>=5?'virou passeio':v.d<=2?'está pegando fogo':'tem dono, mas não está fechado'}.`],
+    v=>`O duelo entre ${v.WB} e ${v.LB} ${v.d>=5?'virou passeio':v.d<=2?'está pegando fogo':'tem dono, mas não está fechado'}.`,
+    v=>`${v.WB} contra ${v.LB}: ${v.w} a ${v.l} no placar${v.left?`, com ${v.left>1?`${v.left} dias`:'um dia'} de jogos pela frente`:''}.`,
+    v=>`O ${v.WB}, ${v.pW}º, e o ${v.LB}, ${v.pL}º, fazem um dos confrontos da semana. Placar até aqui: ${v.w} a ${v.l}.`],
   duelCats:[
     v=>v.cl&&`${v.clN>1?'As categorias mais disputadas':'A categoria mais disputada'}: ${v.cl}.`,
     v=>v.cl&&`É em ${v.cl} que esse confronto ainda pode virar.`,
@@ -5854,11 +5856,15 @@ const NWB={
   starLede:[
     v=>`${v.NP} soma ${v.line} na semana pelo ${v.TB}.`,
     v=>`Ninguém na liga produziu mais que ${v.NP} nesta semana: ${v.line}.`,
-    v=>`O ${v.TB} tem o melhor jogador da semana até aqui. ${v.NP} acumula ${v.line}.`],
+    v=>`O ${v.TB} tem o melhor jogador da semana até aqui. ${v.NP} acumula ${v.line}.`,
+    v=>`${v.NP} está jogando o fino: ${v.line} na semana, defendendo o ${v.TB}.`,
+    v=>`Nenhum jogador da liga rende mais nesta semana. ${v.NP}, do ${v.TB}, já tem ${v.line}.`],
   starVerdict:[
     v=>v.mine?`O ${v.TB} tem o jogador mais quente da liga. Que aproveite enquanto dura.`:v.opp?`É o principal nome do adversário do ${v.meB}, e ele sozinho explica parte do placar.`:`Se alguém oferecer troca por ele agora, vai pagar caro.`,
     v=>`Semana assim não se repete toda hora. Mas fica o sinal.`,
-    v=>`Está na fase. Quem tem, segura.`],
+    v=>`Está na fase. Quem tem, segura.`,
+    v=>v.opp&&`O ${v.meB} vai precisar de um plano pra frear ${v.NP} no resto da semana.`,
+    v=>`Jogador em fase assim muda semana sozinho. O ${v.TB} agradece.`],
   flop:[
     v=>`${v.N} decepciona o ${v.T} na semana`,
     v=>`Cadê o ${v.N}? Semana fraca pelo ${v.T}`,
@@ -5871,12 +5877,15 @@ const NWB={
   flopLede:[
     v=>`${v.NP} tem média de ${v.sPts} pontos na temporada, mas na semana está em ${v.pg} por jogo pelo ${v.TB}.`,
     v=>`Semana dura pra ${v.NP}: ${v.line} em ${v.gp} jogos, bem abaixo do que costuma entregar.`,
-    v=>`Quem escalou ${v.NP} esperando o de sempre se frustrou: ${v.pg} pontos por jogo, contra ${v.sPts} na temporada.`],
+    v=>`Quem escalou ${v.NP} esperando o de sempre se frustrou: ${v.pg} pontos por jogo, contra ${v.sPts} na temporada.`,
+    v=>`${v.NP} anda devendo pro ${v.TB}: ${v.pg} pontos por jogo na semana, quando a média da temporada é ${v.sPts}.`,
+    v=>`${v.gp} jogos, ${v.line}. A semana de ${v.NP} ficou bem abaixo do normal.`],
   flopVerdict:[
     v=>`Ainda é cedo pra desistir dele. Uma semana ruim não apaga uma temporada.`,
     v=>`Ainda não é hora de pânico. Mas é hora de prestar atenção.`,
     v=>`Se continuar assim mais uma semana, vira conversa de troca.`,
-    v=>`Quem tiver jogador sobrando talvez consiga ele barato agora.`],
+    v=>`Quem tiver jogador sobrando talvez consiga ele barato agora.`,
+    v=>`Fase ruim passa. A dúvida é quanto tempo o ${v.TB} aguenta esperar.`],
   num:[
     v=>`${v.val} ${v.lab}: o número do ${v.T} na semana`,
     v=>`Número da semana: ${v.val} ${v.lab} do ${v.T}`,
@@ -5889,7 +5898,9 @@ const NWB={
   numLede:[
     v=>`O ${v.TB} tem <b>${v.val}</b> ${v.lab} na semana, o melhor número da liga. O segundo é o ${v.T2B}, com ${v.val2}.`,
     v=>`Em ${v.cat}, o ${v.TB} está sozinho: ${v.val}, contra ${v.val2} do ${v.T2B}, o segundo colocado.`,
-    v=>`${v.val} ${v.lab} até aqui. É isso que o ${v.TB} produziu na semana, mais que qualquer outro time.`],
+    v=>`${v.val} ${v.lab} até aqui. É isso que o ${v.TB} produziu na semana, mais que qualquer outro time.`,
+    v=>`O número que mais chama atenção na semana é do ${v.TB}: <b>${v.val}</b> ${v.lab}. Logo atrás vem o ${v.T2B}, com ${v.val2}.`,
+    v=>`Em ${v.cat}, a liga tem dono nesta semana. O ${v.TB} soma ${v.val}, e o segundo colocado, o ${v.T2B}, fica em ${v.val2}.`],
   // ---- expectativa: playoffs e próxima semana
   po:[
     v=>`Corrida pelos playoffs: ${v.me} tem ${v.pp}% de chance`,
@@ -5909,7 +5920,9 @@ const NWB={
   poVerdict:[
     v=>v.pp>=70?`O ${v.meB} está bem. Uma vitória a mais e praticamente garante.`:v.pp>=40?`O ${v.meB} está na briga. Cada vitória daqui pra frente vale muito.`:`O ${v.meB} precisa de uma sequência boa pra entrar.`,
     v=>`Na lanterna, o ${v.LzB} (${v.rz}) precisa reagir logo.`,
-    v=>`Do jeito que está, a 4ª vaga vai ser decidida nas últimas semanas.`],
+    v=>`Do jeito que está, a 4ª vaga vai ser decidida nas últimas semanas.`,
+    v=>v.pp>=40&&v.pp<70&&`O ${v.meB} está no meio da briga. Cada semana vencida faz esse número subir.`,
+    v=>`O ${v.L1B} está confortável lá em cima. A disputa de verdade é pelas vagas de baixo.`],
   next:[
     v=>`Semana que vem: ${v.me} encara ${v.nx}`,
     v=>`Próximo desafio do ${v.me}: ${v.nx}`,
@@ -5924,11 +5937,14 @@ const NWB={
   nextLede:[
     v=>`O ${v.nxB} é ${v.pos}º, com ${v.rec}.${v.hw!=null?` No confronto direto desta temporada, ${v.h2}.`:' É o primeiro encontro dos dois na temporada.'}`,
     v=>`Na semana ${v.mp1}, o adversário é o ${v.nxB} (${v.pos}º, ${v.rec}).${v.st?` Pontos fortes deles: ${v.st}.`:''}`,
-    v=>`Depois deste fim de semana vem o ${v.nxB}.${v.hw!=null?` Os dois já se enfrentaram: ${v.h2}.`:''}`],
+    v=>`Depois deste fim de semana vem o ${v.nxB}.${v.hw!=null?` Os dois já se enfrentaram: ${v.h2}.`:''}`,
+    v=>`A próxima parada é o ${v.nxB}, ${v.pos}º colocado com ${v.rec}.${v.wk?` O ponto fraco deles: ${v.wk}.`:''}`],
   nextVerdict:[
     v=>v.wk&&`A waiver de domingo do ${v.me} deveria mirar ${v.wk}, que é onde o ${v.nx} sofre.`,
     v=>v.st&&`Brigar em ${v.st} é perda de tempo: é onde o ${v.nx} é mais forte.`,
-    v=>`O número de jogos de cada lado vai pesar na hora de mexer na waiver.`],
+    v=>`O número de jogos de cada lado vai pesar na hora de mexer na waiver.`,
+    v=>v.st&&v.wk&&`Contra o ${v.nx}, o plano é segurar ${v.wk} e não gastar contratação em ${v.st}.`,
+    v=>`A semana nova começa na segunda. Até lá, dá pra preparar o elenco pensando no ${v.nx}.`],
   inj:[
     v=>`${v.t}`,
     v=>`Lesão: ${v.t}`,
@@ -5994,7 +6010,8 @@ Object.assign(NWB,{
   retLede:[
     v=>`${v.NP} deixou o status ${v.from} e aparece como <b>ativo</b> na ESPN ${v.ago}.`,
     v=>`O ${v.TB} recebeu uma boa notícia ${v.ago}: ${v.NP} voltou a constar como ativo.`,
-    v=>v.line&&`Depois de um período como ${v.from}, ${v.NP} está liberado. Na temporada, ele soma ${v.line} por jogo.`],
+    v=>v.line&&`Depois de um período como ${v.from}, ${v.NP} está liberado. Na temporada, ele soma ${v.line} por jogo.`,
+    v=>`Volta importante pro ${v.TB}: ${v.NP} saiu da lista de ${v.from} ${v.ago} e está liberado pra jogar.`],
   retCtx:[
     v=>`${v.N} é o ${v.rk}º jogador mais produtivo do ${v.TB}.${v.cats?` Com ele, o time volta a ter força em ${v.cats}.`:''}`,
     v=>v.score&&`O ${v.TB} está ${v.score} e ganha uma peça importante pro resto da semana.`,
@@ -6016,7 +6033,9 @@ Object.assign(NWB,{
   dmLede:[
     v=>`Hoje, ${v.n} jogadores escalados nos times da liga aparecem como fora, IR ou dúvida na ESPN. O ${v.TwB} é o mais afetado, com ${v.nw}.`,
     v=>`A lista de desfalques da liga está grande: ${v.n} jogadores entre fora, IR e dúvida. Os principais: ${v.list}.`,
-    v=>`O departamento médico da liga tem ${v.n} nomes hoje. Quem mais sofre é o ${v.TwB}, com ${v.nw} jogador${v.nw>1?'es':''} fora ou em dúvida.`],
+    v=>`O departamento médico da liga tem ${v.n} nomes hoje. Quem mais sofre é o ${v.TwB}, com ${v.nw} jogador${v.nw>1?'es':''} fora ou em dúvida.`,
+    v=>`${v.n} jogadores da liga estão fora, no IR ou em dúvida hoje. Ninguém sofre mais que o ${v.TwB}, com ${v.nw}.`,
+    v=>v.list&&`Boletim do dia: ${v.n} desfalques na liga. Os nomes de mais peso são ${v.list}.`],
   dmMore:[
     v=>v.list&&`Os desfalques de mais peso: ${v.list}.`,
     v=>v.mineN!=null&&`O ${v.meB} tem ${v.mineN?v.mineN+' jogador'+(v.mineN>1?'es':'')+' na lista':'o elenco inteiro saudável'}${v.oppN!=null?`, e o adversário da semana tem ${v.oppN}`:''}.`,
@@ -6030,15 +6049,23 @@ Object.assign(NWB,{
     v=>`${v.T} sobe ${v.n} posições no power ranking do Courtside`,
     v=>`Power ranking: ${v.T} pula do ${v.from}º pro ${v.pos}º lugar`,
     v=>`O time da vez é o ${v.T}: ${v.n} degraus acima no power ranking`,
-    v=>v.pos===1&&`${v.T} assume o topo do power ranking`],
+    v=>v.pos===1&&`${v.T} assume o topo do power ranking`,
+    v=>`${v.T} ganha ${v.n} posições e chega ao ${v.pos}º no power ranking`,
+    v=>v.pos<v.real&&`O power ranking vê o ${v.T} melhor que a tabela: ${v.pos}º contra ${v.real}º`,
+    v=>`Embalo: o ${v.T} sobe pro ${v.pos}º lugar no power ranking`],
   prDown:[
     v=>`${v.T} despenca ${v.n} posições no power ranking`,
     v=>`Power ranking: ${v.T} cai do ${v.from}º pro ${v.pos}º lugar`,
-    v=>`Fase ruim: o ${v.T} perde ${v.n} posições no power ranking do Courtside`],
+    v=>`Fase ruim: o ${v.T} perde ${v.n} posições no power ranking do Courtside`,
+    v=>`${v.T} escorrega pro ${v.pos}º lugar no power ranking`,
+    v=>v.pos>v.real&&`A tabela diz ${v.real}º, o power ranking diz ${v.pos}º: alerta no ${v.T}`,
+    v=>`Semanas difíceis derrubam o ${v.T} ${v.n} posições no power ranking`],
   prLede:[
     v=>`Nas últimas três semanas, o ${v.TB} fez <b>${v.rec}</b> contra todos os times da liga, e isso o leva do ${v.from}º ao ${v.pos}º lugar no power ranking. Na classificação de verdade, ele é ${v.real}º.`,
     v=>`O ${v.TB} é ${v.pos}º no power ranking desta semana (era ${v.from}º). O placar contra todos nas três últimas semanas: ${v.rec}.`,
-    v=>`Se cada time enfrentasse todos os outros toda semana, o ${v.TB} teria feito ${v.rec} nas últimas três. É o que coloca ele em ${v.pos}º no power ranking, ${v.isUp?'subindo':'caindo'} ${v.n} posições.`],
+    v=>`Se cada time enfrentasse todos os outros toda semana, o ${v.TB} teria feito ${v.rec} nas últimas três. É o que coloca ele em ${v.pos}º no power ranking, ${v.isUp?'subindo':'caindo'} ${v.n} posições.`,
+    v=>`Três semanas, ${v.rec} contra a liga inteira. Com esse placar, o ${v.TB} ${v.isUp?'sobe':'desce'} do ${v.from}º pro ${v.pos}º no power ranking do Courtside.`,
+    v=>`O ${v.TB} ${v.isUp?'ganhou':'perdeu'} ${v.n} posições no power ranking desta semana e aparece em ${v.pos}º. Na classificação oficial, ocupa o ${v.real}º lugar.`],
   prOther:[
     v=>v.isUp&&v.Dn>=2&&`Na outra ponta, o ${v.D} caiu ${v.Dn} posições e está em ${v.Dpos}º.`,
     v=>!v.isUp&&v.Un>=2&&`Quem mais subiu foi o ${v.U}, que ganhou ${v.Un} posições e agora é ${v.Upos}º.`,
@@ -6053,18 +6080,25 @@ Object.assign(NWB,{
     v=>v.isUp&&v.pos<v.real&&`O ${v.T} joga melhor do que a tabela mostra. Quem pegar ele nas próximas semanas que se cuide.`,
     v=>v.isUp&&`Fase boa é isso: o ${v.T} chega embalado.`,
     v=>!v.isUp&&v.pos>v.real&&`A classificação ainda protege o ${v.T}, mas a fase acende o alerta.`,
-    v=>!v.isUp&&`Três semanas ruins já aparecem na conta. O ${v.T} precisa reagir.`],
+    v=>!v.isUp&&`Três semanas ruins já aparecem na conta. O ${v.T} precisa reagir.`,
+    v=>v.mine&&v.isUp&&`O elenco do ${v.T} está rendendo. Agora é manter o ritmo.`,
+    v=>`Power ranking não dá vitória, mas costuma antecipar quem vai brigar lá em cima.`],
   // ---- previsão: as próximas semanas
   pvH:[
     v=>`Tabela das próximas ${v.n} semanas: caminho livre pro ${v.EZ}, pedreira pro ${v.HD}`,
     v=>`Quem tem a sequência mais fácil até a semana ${v.k2}? O ${v.EZ}`,
     v=>`Previsão: o ${v.HD} encara a sequência mais dura da liga`,
     v=>v.meEz&&`O ${v.me} tem a tabela mais fácil das próximas ${v.n} semanas`,
-    v=>v.meHd&&`Pedreira à vista: o ${v.me} tem a pior sequência da liga`],
+    v=>v.meHd&&`Pedreira à vista: o ${v.me} tem a pior sequência da liga`,
+    v=>`Calendário das semanas ${v.k1} a ${v.k2}: quem tem vida fácil e quem vai sofrer`,
+    v=>`${v.EZ} lidera a projeção das próximas ${v.n} semanas, com ${v.ezE} vitórias esperadas`,
+    v=>!v.meEz&&!v.meHd&&`O ${v.me} tem a ${v.mePos}ª tabela mais fácil até a semana ${v.k2}`],
   pvLede:[
     v=>`Pelas contas do Courtside, o ${v.EZB} deve somar <b>${v.ezE}</b> vitórias nas semanas ${v.k1} a ${v.k2}, a melhor projeção da liga. O ${v.HDB} fica com ${v.hdE}, a pior.`,
     v=>`Das semanas ${v.k1} a ${v.k2}, a projeção vai de ${v.ezE} vitórias esperadas pro ${v.EZB} até ${v.hdE} pro ${v.HDB}.`,
-    v=>`A simulação dos confrontos que vêm aí aponta o ${v.EZB} com a sequência mais tranquila (${v.ezE} vitórias esperadas em ${v.n} semanas) e o ${v.HDB} com a mais difícil (${v.hdE}).`],
+    v=>`A simulação dos confrontos que vêm aí aponta o ${v.EZB} com a sequência mais tranquila (${v.ezE} vitórias esperadas em ${v.n} semanas) e o ${v.HDB} com a mais difícil (${v.hdE}).`,
+    v=>`Ninguém tem projeção melhor que o ${v.EZB} nas próximas ${v.n} semanas: ${v.ezE} vitórias esperadas. No outro extremo, o ${v.HDB} soma ${v.hdE}.`,
+    v=>`Somando a chance de cada confronto até a semana ${v.k2}, o ${v.EZB} aparece no topo (${v.ezE}) e o ${v.HDB} fecha a lista (${v.hdE}).`],
   pvMe:[
     v=>v.myL&&`O ${v.meB} tem pela frente ${v.myL}. São ${v.meE} vitórias esperadas, a ${v.mePos}ª melhor projeção entre ${v.nT}.`,
     v=>v.hard&&`Pro ${v.meB}, o jogo mais difícil é contra o ${v.hard}, com ${v.hardP}% de chance. No total, ${v.meE} vitórias esperadas.`],
@@ -6073,17 +6107,24 @@ Object.assign(NWB,{
     v=>`A conta usa os elencos atuais, a fase de cada jogador e quantos jogos cada um tem em cada semana. Uma troca muda tudo.`],
   pvVerdict:[
     v=>`Tabela fácil não ganha semana sozinha, mas ajuda. Vale planejar as contratações olhando pra ela.`,
-    v=>`Quem tem a sequência dura precisa somar agora. Quem tem a fácil não pode desperdiçar.`],
+    v=>`Quem tem a sequência dura precisa somar agora. Quem tem a fácil não pode desperdiçar.`,
+    v=>v.hard&&`O jogo contra o ${v.hard} é o que pede mais preparo. Vale guardar contratação pra essa semana.`,
+    v=>`Projeção muda com uma lesão ou uma troca. Vale conferir de novo na segunda.`],
   // ---- rivalidade
   rvH:[
     v=>`Revanche: ${v.A} e ${v.Z} se reencontram`,
     v=>v.n>=2&&`${v.A} x ${v.Z}, capítulo ${v.n+1}`,
     v=>v.lwin&&`${v.A} x ${v.Z} de novo, e quem perdeu da última vez quer o troco`,
     v=>v.even&&`${v.A} x ${v.Z}: rivalidade empatada em ${v.rec}`,
-    v=>v.mine&&`É revanche: ${v.A} x ${v.Z} valendo mais que a semana`],
+    v=>v.mine&&`É revanche: ${v.A} x ${v.Z} valendo mais que a semana`,
+    v=>`${v.A} e ${v.Z} de novo frente a frente`,
+    v=>v.n>=2&&`Já virou clássico: ${v.A} e ${v.Z} se enfrentam pela ${v.n+1}ª vez`,
+    v=>`Reencontro na liga: ${v.A} x ${v.Z} vale o placar da rivalidade`],
   rvLede:[
     v=>`É o ${v.n+1}º encontro dos dois na temporada. Até aqui, ${v.lead?`o ${v.lead} leva vantagem, ${v.rec}`:`está tudo igual, ${v.rec}`}. Da última vez, na semana ${v.lmp}, ${v.lwin?`deu o ${v.lwin} por ${v.lw} a ${v.ll}`:`foi empate em ${v.lw} a ${v.ll}`}.`,
-    v=>`${v.AB} e ${v.ZB} já se enfrentaram ${v.n===1?'uma vez':v.n+' vezes'} nesta temporada (${v.rec}). Na semana ${v.lmp}, ${v.lwin?`o ${v.lwin} venceu por ${v.lw} a ${v.ll}`:`ficou ${v.lw} a ${v.ll}`}.`],
+    v=>`${v.AB} e ${v.ZB} já se enfrentaram ${v.n===1?'uma vez':v.n+' vezes'} nesta temporada (${v.rec}). Na semana ${v.lmp}, ${v.lwin?`o ${v.lwin} venceu por ${v.lw} a ${v.ll}`:`ficou ${v.lw} a ${v.ll}`}.`,
+    v=>`${v.AB} x ${v.ZB} tem história nesta temporada: ${v.rec} no confronto direto. O último capítulo foi na semana ${v.lmp}, ${v.lw} a ${v.ll}.`,
+    v=>`Quando ${v.AB} e ${v.ZB} se cruzaram na semana ${v.lmp}, ${v.lwin?`o ${v.lwin} levou a melhor, ${v.lw} a ${v.ll}`:`ninguém saiu na frente, ${v.lw} a ${v.ll}`}. Agora tem mais um capítulo.`],
   rvCats:[
     v=>v.domA&&`O ${v.AB} venceu todas as vezes em ${v.domA}.${v.domZ?` O ${v.ZB} manda em ${v.domZ}.`:''}`,
     v=>v.domZ&&`Em ${v.domZ}, o ${v.ZB} nunca perdeu esse confronto.`],
@@ -6092,22 +6133,31 @@ Object.assign(NWB,{
     v=>`O placar de agora: ${v.AB} ${v.a} x ${v.b} ${v.ZB}.`],
   rvVerdict:[
     v=>v.lead&&v.now&&`Se o placar segue, ${v.now===v.lead?`o ${v.lead} aumenta a vantagem na rivalidade`:`a diferença na rivalidade diminui`}.`,
-    v=>`Confronto repetido tem gosto diferente. Esse vale a tabela e o orgulho.`],
+    v=>`Confronto repetido tem gosto diferente. Esse vale a tabela e o orgulho.`,
+    v=>`Ganhar do rival vale o mesmo na tabela, mas pesa mais na resenha do grupo.`,
+    v=>v.even&&`Rivalidade empatada pede desempate. Esta semana pode dar a primeira vantagem pra alguém.`],
   rjH:[
     v=>`Duelo na vida real: ${v.N1} x ${v.N2}${v.live?' agora':' hoje'}`,
     v=>`${v.N1} contra ${v.N2}: o jogo da NBA que mexe no confronto do fantasy`,
-    v=>v.mine&&`Hoje tem ${v.N1} x ${v.N2}, e o seu confronto passa por esse jogo`],
+    v=>v.mine&&`Hoje tem ${v.N1} x ${v.N2}, e o seu confronto passa por esse jogo`,
+    v=>`${v.N1} e ${v.N2} na mesma quadra, com dois times do fantasy de olho`,
+    v=>v.live&&`Ao vivo: ${v.N1} encara ${v.N2}, e o placar do fantasy mexe junto`,
+    v=>`${v.pro1} x ${v.pro2} vale mais do que parece: ${v.N1} contra ${v.N2}`],
   rjLede:[
     v=>`${v.live?'Está rolando':`Às ${v.hr}`}, ${v.P1} (${v.pro1}) encara ${v.P2} (${v.pro2}). O primeiro joga pelo ${v.T1}, o segundo pelo ${v.T2}, e os dois times se enfrentam nesta semana no fantasy.`,
-    v=>`O ${v.T1} conta com ${v.P1} e o ${v.T2} com ${v.P2}. ${v.live?'Agora':`Hoje, às ${v.hr}`}, os dois estão na mesma quadra, ${v.pro1} contra ${v.pro2}.`],
+    v=>`O ${v.T1} conta com ${v.P1} e o ${v.T2} com ${v.P2}. ${v.live?'Agora':`Hoje, às ${v.hr}`}, os dois estão na mesma quadra, ${v.pro1} contra ${v.pro2}.`,
+    v=>`Um jogo da NBA com torcida dupla no fantasy: ${v.P1}, do ${v.T1}, contra ${v.P2}, do ${v.T2}. ${v.live?'A bola já subiu.':`Começa às ${v.hr}.`}`],
   rjCtx:[
     v=>v.l1&&v.l2&&`Na fase recente, ${v.P1} tem ${v.l1}; ${v.P2}, ${v.l2}.`,
     v=>v.c1&&v.c2&&`${v.P1} se destaca em ${v.c1}. ${v.P2}, em ${v.c2}.`],
   rjScore:[
-    v=>`No fantasy, o ${v.T1} está ${v.a>v.b?'na frente':v.a<v.b?'atrás':'empatado'}, ${v.a} a ${v.b}.`],
+    v=>`No fantasy, o ${v.T1} está ${v.a>v.b?'na frente':v.a<v.b?'atrás':'empatado'}, ${v.a} a ${v.b}.`,
+    v=>`O placar entre ${v.T1} e ${v.T2} está ${v.a} a ${v.b}, e cada rebote dessa noite conta.`],
   rjVerdict:[
     v=>`Quem ganhar o duelo particular dá um empurrão no seu time do fantasy.`,
-    v=>`Um jogo da NBA, dois times do fantasy torcendo. Vale acompanhar.`],
+    v=>`Um jogo da NBA, dois times do fantasy torcendo. Vale acompanhar.`,
+    v=>v.mine&&`Esse é o jogo pra assistir hoje. O resultado do seu confronto passa por ali.`,
+    v=>`No fim da noite, a linha de estatística dos dois vale mais que o placar do jogo.`],
   // ---- parágrafos extras
   confStars:[
     v=>v.sA&&`Do lado do ${v.B}, o destaque da semana é ${v.sA} (${v.sAl}).${v.sB?` Pelo ${v.O}, quem puxa é ${v.sB} (${v.sBl}).`:''}`,
