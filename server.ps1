@@ -166,6 +166,21 @@ while ($listener.IsListening) {
         Send-Bytes $ctx ([Text.Encoding]::UTF8.GetBytes($body)) 'application/json; charset=utf-8'
       }
     }
+    elseif ($path -eq '/api/corr') {
+      # histórico da temporada dia a dia (GM do ano e dias que já foram no Plano), montado pela página e guardado no PC:
+      # assim qualquer navegador do PC já começa com ele, sem pedir dia por dia de novo
+      $l = "$($qs['l'])"; $s = "$($qs['s'])"
+      if ($l -notmatch '^\d{4,12}$' -or $s -notmatch '^\d{4}$') { Send-Json $ctx @{ error = 'liga ou temporada invalida' } 400; continue }
+      $f = Join-Path $histDir "corr-$l-$s.json"
+      if ($req.HttpMethod -eq 'POST') {
+        $raw = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd()
+        if ($raw.StartsWith('{"v":1') -and $raw.Length -lt 30000000) { [IO.File]::WriteAllText($f, $raw, (New-Object Text.UTF8Encoding($false))) }
+        Send-Json $ctx @{ ok = $true }
+      } else {
+        $body = 'null'; if (Test-Path $f) { $body = [IO.File]::ReadAllText($f) }
+        Send-Bytes $ctx ([Text.Encoding]::UTF8.GetBytes($body)) 'application/json; charset=utf-8'
+      }
+    }
     elseif ($path -eq '/api/logo') {
       $id = "$($qs['id'])"
       if ($id -notmatch '^[0-9a-f-]{36}$') { Send-Json $ctx @{ error = 'id invalido' } 400; continue }
