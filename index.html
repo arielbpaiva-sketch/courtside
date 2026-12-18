@@ -1677,6 +1677,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .st3f b{font:600 var(--f3) var(--num);font-variant-numeric:tabular-nums}
 .st3f .bar{height:6px;border-radius:4px;background:var(--xbar);overflow:hidden}
 .st3f .bar i{display:block;height:100%;border-radius:4px;background:var(--tc,var(--ta))}
+.st3f .bar.tx{position:relative;height:14px}.st3f .bar em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 var(--f1)/1 var(--num);font-style:normal;font-variant-numeric:tabular-nums;color:var(--tx);text-shadow:0 0 3px var(--bg),0 0 1px var(--bg)}
 /* média no lugar dos números do dia: mais clara que o número de verdade */
 .st3.avg b,.st3.avg .hot b{color:var(--mut)}.st3.avg small,.st3.avg .st3f span{color:var(--dim)}.st3.avg .bar{opacity:.62}
 .st3.avg .st3b b{font-size:var(--f5)}.st3.avg .st3s b{font-size:var(--f3)}
@@ -3890,7 +3891,7 @@ function bindPanel(root){
   f.querySelectorAll('.plw button[data-w]').forEach(b=>b.onclick=()=>{S.planWk=b.dataset.w;repaint()});
   f.querySelectorAll('.plw button[data-pos]').forEach(b=>b.onclick=()=>{S.poSide=b.dataset.pos;repaint()});
   // Análise: o título de alguns cartões é um seletor (Sua temporada / Adversário, Esta semana / Seu time por categoria)
-  f.querySelectorAll('.atg button').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.av.split(':');S[k]=v;memSet('fc-'+k,v);repaint()});
+  f.querySelectorAll('button[data-av]').forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.av.split(':');S[k]=v;memSet('fc-'+k,v);repaint()});
   // Análise > Esta semana > Forças: "Ver no Mercado" abre o Mercado com a pior categoria marcada em Preciso de
   f.querySelectorAll('[data-awneed]').forEach(b=>b.onclick=()=>{S.mkt.need=new Set([+b.dataset.awneed]);setView('jog')});
   // celular: os cartões dos dias rolam de lado; o app redesenha a cada atualização, então guarda onde a rolagem estava
@@ -6660,10 +6661,10 @@ function matchHeadHTML(m){
   const ids=m.catIds.filter(id=>H.cats[id]&&A.cats[id]);
   const win=id=>{const r=H.cats[id].res;return r==='WIN'?'a':r==='LOSS'?'b':'t'};
   const margin=id=>{const a=+H.cats[id].v,b=+A.cats[id].v;return Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),1e-9)};
-  const ties=H.wl.t?` · ${H.wl.t} empate${H.wl.t>1?'s':''}`:'';
+  const tieN=S.bday?0:H.wl.t,ties=tieN?` · ${tieN} empate${tieN>1?'s':''}`:'';
   const TIGHT=.08;
   // faixa de placar estilo TV: times nas pontas, categorias em colunas no meio
-  const lead=H.wl.w>A.wl.w?'a':A.wl.w>H.wl.w?'b':'';
+  let lead=H.wl.w>A.wl.w?'a':A.wl.w>H.wl.w?'b':'';
   const flipped=id=>S.flips[id]&&Date.now()-S.flips[id]<9000;
   // placar enxuto: só a sigla e os 2 números; o resto (folga, chance, "menor vence") fica no texto ao passar o mouse
   const ccol=id=>{const w=win(id),tight=margin(id)<TIGHT||w==='t';
@@ -6673,9 +6674,13 @@ function matchHeadHTML(m){
   const dA=dayTot(H),dB=dayTot(A);
   const dval=(t,id)=>id===19?(t[14]?t[13]/t[14]:null):id===20?(t[16]?t[15]/t[16]:null):t[id];
   const dfmt=(id,v)=>v==null?'–':[19,20].includes(id)?f3(v):v;
-  const dcol=id=>{const x=dval(dA,id),z=dval(dB,id);const w=x==null||z==null||x===z?'t':(id===11?x<z:x>z)?'a':'b';
+  const dwin=id=>{const x=dval(dA,id),z=dval(dB,id);return x==null||z==null||x===z?'t':(id===11?x<z:x>z)?'a':'b'};
+  const dcol=id=>{const x=dval(dA,id),z=dval(dB,id);const w=dwin(id);
     return `<div class="cc" title="${esc(`${CAT[id]||id}${id===11?' (menor vence)':''} ${dayLab==='Hoje'?'hoje':'no dia'}: ${dfmt(id,x)} × ${dfmt(id,z)}`)}"><b>${CAT[id]||'#'+id}</b><span class="${w==='a'?'on':''}">${dfmt(id,x)}</span><span class="${w==='b'?'on':''}">${dfmt(id,z)}</span></div>`};
   const bday=!!S.bday;
+  // com o dia ligado, os números grandes (e o placar pequeno do celular) viram o placar só daquele dia
+  const sA=bday?ids.filter(id=>dwin(id)==='a').length:H.wl.w,sB=bday?ids.filter(id=>dwin(id)==='b').length:A.wl.w;
+  m._bdW=bday?{a:sA,b:sB}:null;
   const btog=`<div class="plw bdtog" role="group" aria-label="Números por categoria"><button data-bd="0" class="${bday?'':'on'}" aria-pressed="${!bday}">Semana</button><button data-bd="1" class="${bday?'on':''}" aria-pressed="${bday}">${dayLab}</button></div>`;
   const ccTip=(id,tight)=>{
     const t=[`${CAT[id]||id}${id===11?' (menor vence)':''}: ${fmt(id,H.cats[id].v)} × ${fmt(id,A.cats[id].v)}`];
@@ -6697,12 +6702,13 @@ function matchHeadHTML(m){
     const tip=`Placar atual + média dos últimos 15 dias de cada jogador × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''} · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
     pjTxt=` · <span title="${esc(tip)}">projeção ${pj.wa} × ${pj.wb}</span>`}
   // número grande: os jogos que faltam ficam no texto ao passar o mouse
+  if(bday)lead=sA>sB?'a':sB>sA?'b':'';
   const glT=s=>{const n=gamesLeft(s,m);return n==null?'':`${n} jogos restantes até domingo (sem lesionados, até ${s.starters.length||7} por dia)${perDay?' · por dia: '+perDay:''}`};
   return `<div class="band">
     <div class="bt btl" title="${esc(rec(H.team))}">${lgHTML(H.team,64)}<div><b>${esc(H.team.name)}</b></div></div>
-    <div class="bs bsl ${lead==='b'?'lo':''}" data-k="ha" title="${esc(glT(H))}">${H.wl.w}</div>
+    <div class="bs bsl ${lead==='b'?'lo':''}" data-k="ha" title="${esc((bday?dayLab+': '+sA+' × '+sB+' nas categorias · ':'')+glT(H))}">${sA}</div>
     <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${pjTxt}</div><div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${btog}</div>
-    <div class="bs bsr ${lead==='a'?'lo':''}" data-k="aa" title="${esc(glT(A))}">${A.wl.w}</div>
+    <div class="bs bsr ${lead==='a'?'lo':''}" data-k="aa" title="${esc((bday?dayLab+': '+sA+' × '+sB+' nas categorias · ':'')+glT(A))}">${sB}</div>
     <div class="bt btr r" title="${esc(rec(A.team))}">${lgHTML(A.team,64)}<div><b>${esc(A.team.name)}</b></div></div>
   </div>`;
 }
@@ -6712,13 +6718,14 @@ function nineHTML(p){
   const s=p.stats,on=p.played||p.state==='in';const T=S.model?.tight||new Set();
   const a=!on&&avgShown(p)?avgOf(p):null;const r1=f1;
   let v;
-  if(on)v={pts:s.pts,reb:s.reb,ast:s.ast,stl:s.stl,blk:s.blk,tpm:s.tpm,to:s.to,fg:`${s.fgm}/${s.fga}`,ft:`${s.ftm}/${s.fta}`,fgp:s.fga?s.fgm/s.fga:0,ftp:s.fta?s.ftm/s.fta:0};
+  if(on)v={pts:s.pts,reb:s.reb,ast:s.ast,stl:s.stl,blk:s.blk,tpm:s.tpm,to:s.to,fg:s.fga?f3(s.fgm/s.fga):'–',ft:s.fta?f3(s.ftm/s.fta):'–',fgx:`${s.fgm}/${s.fga}`,ftx:`${s.ftm}/${s.fta}`,fgp:s.fga?s.fgm/s.fga:0,ftp:s.fta?s.ftm/s.fta:0};
   else if(a){const fgp=+a[14]?+a[13]/+a[14]:0,ftp=+a[16]?+a[15]/+a[16]:0;const pc=x=>x?f3(x):'–';
     v={pts:r1(a[0]),reb:r1(a[6]),ast:r1(a[3]),stl:r1(a[2]),blk:r1(a[1]),tpm:r1(a[17]),to:r1(a[11]),fg:pc(fgp),ft:pc(ftp),fgp,ftp}}
   else v={pts:'–',reb:'–',ast:'–',stl:'–',blk:'–',tpm:'–',to:'–',fg:'–',ft:'–',fgp:0,ftp:0};
   const h=id=>T.has(id)?' hot':'';
   const big=(id,k,l)=>`<div class="${h(id)}"><b>${v[k]}</b><small>${l}</small></div>`;
-  const sh=(id,k,pk,l)=>`<div class="st3f${h(id)}"><span>${l}</span><div class="bar"><i style="width:${Math.round(v[pk]*100)}%"></i></div><b>${v[k]}</b></div>`;
+  // em quadra: a % no canto (é o que conta na liga) e o feitos/tentados no meio da barra
+  const sh=(id,k,pk,l)=>`<div class="st3f${h(id)}"><span>${l}</span><div class="bar${v[k+'x']?' tx':''}"><i style="width:${Math.round(v[pk]*100)}%"></i>${v[k+'x']?`<em>${v[k+'x']}</em>`:''}</div><b>${v[k]}</b></div>`;
   return `<div class="st3b">${big(0,'pts','PTS')}${big(6,'reb','REB')}${big(3,'ast','AST')}</div>
     <div class="st3s">${big(2,'stl','STL')}${big(1,'blk','BLK')}${big(17,'tpm','3PM')}${big(11,'to','TO')}</div>
     ${sh(19,'fg','fgp','FG')}${sh(20,'ft','ftp','FT')}`;
@@ -6811,7 +6818,7 @@ function renderCore(m){
     daysHTML(m);panelBody();freshTick();return}
   const head=matchHeadHTML(m);
   // a chance só aparece no seu confronto: no dos outros não dá pra saber de quem ela é
-  miniPaint(m,m.home,m.away,m.home.teamId===m.my&&m.sp===m.spToday?projection(m):null);
+  miniPaint(m,m.home,m.away,m.home.teamId===m.my&&m.sp===m.spToday?projection(m):null,m._bdW);
   const gs=document.querySelector('.gstrip');const gsLeft=gs?gs.scrollLeft:0;
   const fdTop=$('#feed')?.scrollTop||0;
   const fresh=setApp(`<div class="dash">
@@ -7199,6 +7206,11 @@ $('#fSave').onclick=async()=>{
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-18',data:'18 de dezembro de 2026',itens:[
+    {ic:'placar',t:'Placar do dia',d:'No Ao vivo, com Hoje ligado (ou outro dia aberto), o placar grande e o placar pequeno do celular contam só as categorias daquele dia.'},
+    {ic:'estrela',t:'Arremessos com porcentagem',d:'Nas figurinhas do Ao vivo, FG e FT mostram a porcentagem no canto e os acertos/tentativas dentro da barra.'},
+    {ic:'tabela',t:'Ver como de volta',d:'Na Análise, os botões Forças, Régua, Teia e Tabela do cartão Esta semana voltaram a funcionar.'},
+  ]},
   {id:'2026-12-17',data:'17 de dezembro de 2026',itens:[
     {ic:'aviso',t:'O que fazer agora',d:'No celular, a Home ganhou um bloco logo abaixo do placar com até 3 tarefas do momento, a mais urgente primeiro: escalação, contratação, streaming e a categoria que decide a semana.'},
     {ic:'estrela',t:'Seus jogadores primeiro',d:'Na noite em que o seu time joga, "Seus jogadores" sobe pra cima das notícias no celular. As notícias ficaram mais curtas, com a manchete e 2 destaques.'},
@@ -7596,8 +7608,9 @@ $('#setOv').addEventListener('click',async e=>{if(e.target.id==='setOv')return s
   const md=$('#setOv .modal'),sc=md.scrollTop;$('#setBody').innerHTML=setHTML();md.scrollTop=sc});
 
 // ---- placar fixo: rolando a Home ou o Ao vivo pra baixo, o placar do confronto fica pequeno embaixo da barra de cima
-function miniPaint(m,H,O,pj){const el=$('#miniSc');if(!el)return;
-  el.innerHTML=`${lgHTML(H.team,22)}<b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,22)}${pj?`<span>${Math.round(pj.pWeek*100)}% de chance</span>`:''}<em>↑</em>`}
+function miniPaint(m,H,O,pj,dw){const el=$('#miniSc');if(!el)return;
+  const a=dw?dw.a:H.wl.w,b=dw?dw.b:O.wl.w;
+  el.innerHTML=`${lgHTML(H.team,22)}<b class="${a>=b?'':'lo'}">${a}</b><i>×</i><b class="${b>=a?'':'lo'}">${b}</b>${lgHTML(O.team,22)}${pj?`<span>${Math.round(pj.pWeek*100)}% de chance</span>`:''}<em>↑</em>`}
 function miniTick(){const h=document.querySelector(S.view==='home'?'#app .h-hero':S.view==='cast'?'#app .d-band':'#none'),top=document.querySelector('.top');
   const on=!!h&&innerWidth<1200&&h.getBoundingClientRect().bottom<(top?top.getBoundingClientRect().bottom:0)+4;
   document.body.classList.toggle('mini',on)}
