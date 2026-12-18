@@ -24,6 +24,10 @@ if(t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches){d
   --f1:11px;--f2:12px;--f3:14px;--f4:16px;--f5:20px;--f6:26px;--f7:40px;--f8:52px;
   --radius:4px;--photo:72px;--avr:3px;--pfilter:none;--lfilter:none;--rowpad:7px;--logo:46px;--score:46px;--shadow:none;--blur:none;
 }
+/* tela larga (ultrawide e monitor 1440p ou maior): os mesmos oito tamanhos, um degrau acima. A Análise já cresce inteira (zoom) e fica nos tamanhos de base */
+@media (min-width:2200px) and (min-height:1000px){:root{--f1:13px;--f2:14px;--f3:16px;--f4:18px;--f5:23px;--f6:30px;--f7:46px;--f8:60px}}
+@media (min-width:3000px) and (min-height:1150px){:root{--f1:14px;--f2:15px;--f3:17px;--f4:20px;--f5:25px;--f6:32px;--f7:50px;--f8:64px}}
+@media (min-width:2200px) and (min-height:1250px){.p-ana{--f1:11px;--f2:12px;--f3:14px;--f4:16px;--f5:20px;--f6:26px;--f7:40px;--f8:52px}}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:var(--f4)/1.4 var(--ui)}
 /* tipografia: só 3 pesos (400 · 600 · 700) e tamanhos fixos nos títulos */
@@ -184,13 +188,12 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
 .band .bs{font-size:var(--f8);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;font-family:var(--num);min-width:44px;text-align:center}
 .bweek{text-align:center;font-size:var(--f2);color:var(--dim);font-weight:700;margin-bottom:4px}
 .bcats{display:flex;gap:3px}
-.band .bdtog{display:flex;width:max-content;margin:0 auto 6px}.band .bdtog button{font-size:var(--f2);padding:3px 12px}
+.band .bdtog{display:flex;width:max-content;margin:6px auto 0}.band .bdtog button{font-size:var(--f2);padding:3px 12px}
 .cc{display:flex;flex-direction:column;align-items:stretch;min-width:clamp(56px,4.4vw,84px);border:1px solid transparent;border-radius:6px;padding:3px 2px;text-align:center}
 .cc b{font-size:var(--f2);letter-spacing:.06em;color:var(--mut);font-weight:700;height:24px;display:flex;flex-direction:column;justify-content:flex-end;line-height:1.05}
 .cc b em{font-style:normal;font-size:var(--f2);letter-spacing:0;color:var(--dim);font-weight:600}
 .cc span{font-size:var(--f5);font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums;font-family:var(--num);height:clamp(26px,1.7vw,32px);line-height:clamp(26px,1.7vw,32px);margin:1px 2px;border-radius:4px}
 .cc span.on{color:var(--tx);font-weight:700;background:rgb(var(--ink) / 0.078);box-shadow:inset 0 -2px 0 var(--tx)}
-.cc.tight{border:1px dashed #94a3b8}
 .cc.key{min-width:28px}
 .cc.key span{display:flex;align-items:center;justify-content:center}
 @media (max-width:1600px){.bt>div:last-child{display:none}.band{gap:14px}}
@@ -1628,7 +1631,6 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .cc span.on{box-shadow:none;font-weight:700}
 .cc span:first-of-type.on{color:var(--ta-ink2);background:var(--ta-soft)}
 .cc span:last-of-type.on{color:var(--tb-ink2);background:var(--tb-soft)}
-.cc.tight{border:1px dashed #94a3b8;background:rgba(255,255,255,.5)}
 /* Home: placar do seu confronto */
 .hh-s b{color:var(--ta-num)}.hh-s b+i+b,.hh-s b:last-of-type{color:var(--tb-num)}
 .hc{border:1px solid rgba(255,255,255,.9);box-shadow:0 1px 4px rgba(30,41,80,.05)}
@@ -2036,7 +2038,6 @@ html[data-theme="dark"] .d-mid .trow:nth-child(1) .fig{border-top-color:var(--ta
 html[data-theme="dark"] .d-mid .trow:nth-child(2) .fig{border-top-color:var(--tb)}
 html[data-theme="dark"] .fig .pic{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02))}
 html[data-theme="dark"] .fig .pic .mt .chip,html[data-theme="dark"] .fig .pic>.chip.sc,html[data-theme="dark"] .fig .slotb{background:rgba(10,15,28,.82);color:var(--tx)}
-html[data-theme="dark"] .cc.tight{background:rgba(255,255,255,.03);border-color:#64748b}
 html[data-theme="dark"] .ideal span,html[data-theme="dark"] .pill.btn.espn{background:var(--panel2)}
 html[data-theme="dark"] .pc{background:var(--inset)}
 html[data-theme="dark"] .day.on,html[data-theme="dark"] .pc.on{color:#0a0f1c}html[data-theme="dark"] .day.on small{color:#475569}
@@ -2598,6 +2599,9 @@ html.rm .hap,html.rm .hapr .run{animation:none}
 html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.rm body.loading::after{animation:ldbar 1.1s ease-in-out infinite!important}
 html.rm #btnRefresh.busy svg,html.rm .hshr.busy .ico,html.rm .ptr.vai svg,html.rm .empty-feed.load::before{animation:spin .8s linear infinite!important}
+/* títulos em maiúsculo (cartões, seções, cabeçalhos de tabela); botões e campos dentro deles ficam como estão */
+:is(.mid h3,.card>h4,.d-ev .evh b,.sth,.bweek,.mk-need>span,.mk-avs h6,.stt th,table.plan th,.swap h6,#feed h6,table.ana th,.hh-t small,.hh-p small,.hh,.h-col h6,.hnw-sec,.nart-t th,.nart-more h5,.pgh,.txd,.awh,.aw small,.pol small,.sea h5,.awf h6,.awr-hd,.awt th,.avt.hd,.avs.hd,.aop small,.aoh5,.pcs h5,.dc h4,.dcbh,.dcph,table.plc th,.awmv-i small,.prz-h small,.bomdia .bdh,.hpk small,.colm h5,.novbd h5,.pcd summary,.since b,.find-h,.shc-h,.setm h5,.tour-b small,.tcf-l,.mk-cmp thead th:first-child){text-transform:uppercase;letter-spacing:.05em}
+:is(.mid h3,.card>h4,.d-ev .evh b,.sth,.bweek,.mk-need>span,.mk-avs h6,.stt th,table.plan th,.swap h6,#feed h6,table.ana th,.hh-t small,.hh-p small,.hh,.h-col h6,.hnw-sec,.nart-t th,.nart-more h5,.pgh,.txd,.awh,.aw small,.pol small,.sea h5,.awf h6,.awr-hd,.awt th,.avt.hd,.avs.hd,.aop small,.aoh5,.pcs h5,.dc h4,.dcbh,.dcph,table.plc th,.awmv-i small,.prz-h small,.bomdia .bdh,.hpk small,.colm h5,.novbd h5,.pcd summary,.since b,.find-h,.shc-h,.setm h5,.tour-b small,.tcf-l,.mk-cmp thead th:first-child) :is(button,a,.pill,input,select,textarea){text-transform:none;letter-spacing:normal}
 </style>
 </head>
 <body>
@@ -5391,7 +5395,7 @@ function homeHTML(m){
   const hero=`<div class="h-hero frame37">
     <div class="hh-t">${lgHTML(H.team,72)}<div><small>Seu confronto · semana ${m.mp}<span class="age"></span></small><b>${esc(H.team.name)}</b><span>contra ${esc(O.team.name)}</span></div></div>
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}<button class="hshr" type="button" title="Compartilhar o placar como imagem" aria-label="Compartilhar o placar como imagem">${ic('share')}</button></div>
-    <div class="hh-cw"><div class="bcats hh-cats">${cats}</div>${/class="cc tight/.test(cats)?lgdHTML('tr','Tracejado = categoria apertada'):''}</div>
+    <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
     <div class="hh-p">${pj?`<div class="hpk hpw"><small>Chance<span class="lx"> de vencer a semana</span></small><b>${Math.round(pj.pWeek*100)}%</b>${wp.length>1?lineSVG(wp,140,30,true):''}</div><div class="hpk"><small>Projeção<span class="lx"> até domingo</span></small> <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></div>${rd&&rdo?`<div class="hpk"><small>Jogos restantes</small> <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></div>`:''}`:'<small>Projeção</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
   // --- pendências urgentes (escalação, titular fora): faixa no topo das notícias
@@ -6697,7 +6701,7 @@ function matchHeadHTML(m){
   return `<div class="band">
     <div class="bt btl" title="${esc(rec(H.team))}">${lgHTML(H.team,64)}<div><b>${esc(H.team.name)}</b></div></div>
     <div class="bs bsl ${lead==='b'?'lo':''}" data-k="ha" title="${esc(glT(H))}">${H.wl.w}</div>
-    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${pjTxt}</div>${btog}<div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${!bday&&ids.some(id=>win(id)==='t'||margin(id)<TIGHT)?lgdHTML('tr','Tracejado = categoria apertada'):''}</div>
+    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${pjTxt}</div><div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${btog}</div>
     <div class="bs bsr ${lead==='a'?'lo':''}" data-k="aa" title="${esc(glT(A))}">${A.wl.w}</div>
     <div class="bt btr r" title="${esc(rec(A.team))}">${lgHTML(A.team,64)}<div><b>${esc(A.team.name)}</b></div></div>
   </div>`;
