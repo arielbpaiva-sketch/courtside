@@ -566,8 +566,6 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 .stt td{padding:8px;border-bottom:1px solid var(--hair);color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
 .stt td.tn2{color:var(--tx);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .stt td.tn2 em{font-style:normal;font-size:var(--f1);color:var(--bg);background:var(--tx);border-radius:3px;padding:1px 4px;margin-left:3px}
-/* o selo "Você" não pode ser cortado: o nome encolhe com reticências e o selo fica inteiro */
-.stt td.tn2 .tnw{display:flex;align-items:center;min-width:0}.stt td.tn2 .tnn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.stt td.tn2 .tnw em{flex:none}
 .stt tr.me td{background:rgb(var(--ink) / 0.031)}
 .stt b.w{color:var(--tx)}
 /* tabelas da aba Liga (classificação, chance de playoff e corridas): cada coluna com a largura do conteúdo;
@@ -3172,7 +3170,7 @@ function standingsHTML(){
   const cut=m.po?.n||4;
   return `<table class="stt"><tr><th>#</th><th></th><th class="tn2">Time</th><th title="Vitórias, derrotas e empates">V-D-E</th><th class="c-sq" title="Sequência atual">Seq.</th><th title="Placar da semana ${m.mp}, em categorias">Semana</th><th class="c-nx" title="Adversário da próxima semana">Próx.</th></tr>`+
     ts.map((t,i)=>{const c=cur[t.id],nx=m.teams[m.next?.[t.id]];const stk=t.r.streakLength?`${t.r.streakType==='WIN'?'V':t.r.streakType==='LOSS'?'D':'E'}${t.r.streakLength}`:'–';
-      return `<tr class="${t.id===m.my?'me':''} ${i===cut-1?'cut':''}"><td>${i+1}</td><td>${lgHTML(t,22)}</td><td class="tn2" data-tid="${t.id}" title="${esc(t.name)}">${t.id===m.my?`<span class="tnw"><span class="tnn">${esc(t.name)}</span><em>Você</em></span>`:esc(t.name)}</td><td>${t.r.wins||0}-${t.r.losses||0}-${t.r.ties||0}</td><td class="c-sq">${stk}</td>
+      return `<tr class="${t.id===m.my?'me':''} ${i===cut-1?'cut':''}"><td>${i+1}</td><td>${lgHTML(t,22)}</td><td class="tn2" data-tid="${t.id}" title="${esc(t.name)}">${esc(t.name)}</td><td>${t.r.wins||0}-${t.r.losses||0}-${t.r.ties||0}</td><td class="c-sq">${stk}</td>
         <td>${c?`<b class="${c.me>c.op?'w':''}">${c.me}</b> × ${c.op}`:'–'}</td><td class="c-nx">${nx?`<span class="nx" data-tid="${nx.id}" title="Próxima semana: ${esc(nx.name)}">${lgHTML(nx,20)}</span>`:'–'}</td></tr>`}).join('')+'</table>';
 }
 // chance de playoff: um time por linha, do mais pro menos provável (simulação do resto da temporada regular)
@@ -3295,13 +3293,13 @@ async function chDay(h,m,sp){
 }
 // dias encerrados que ainda faltam no histórico (dia que a ESPN devolveu vazio fica em "skip" e não é pedido de novo)
 const chNeed=(h,m)=>{const need=[];for(let sp=1;sp<m.spToday;sp++)if(!h.days[sp]&&!h.skip?.[sp]&&(m.weeks||[]).some(w=>w.sps.includes(sp)))need.push(sp);return need};
-// primeira vez neste aparelho: antes de pedir dia por dia à ESPN, tenta um histórico pronto. No PC, o que o servidor guardou
-// em historico/ (vale pra qualquer navegador do PC); no site, o arquivo que a automação Histórico publica todo dia pra liga
-// padrão. Depois disso só faltam os dias novos
-async function chSeed(){const c=S.cfg;if(!c?.leagueId)return null;
-  try{const h=WEB?(c.leagueId===DEFAULT_LEAGUE?await fetchT(`historico/corr-${c.leagueId}-${c.season}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():null):null)
-    :await api(`/api/corr?l=${c.leagueId}&s=${c.season}`);return h&&h.v===1&&h.days?h:null}catch(e){return null}}
-function chPost(h){if(WEB)return;const c=S.cfg;fetchT(`/api/corr?l=${c.leagueId}&s=${c.season}`,{method:'POST',body:JSON.stringify(h)}).catch(()=>{})}
+// primeira vez neste aparelho: antes de pedir dia por dia à ESPN, tenta o histórico pronto que a automação Histórico publica
+// todo dia no site pra liga padrão. No site, do próprio site; no PC, do endereço do site (o GitHub Pages libera pra qualquer
+// página), sem precisar de nada novo no servidor. Depois disso só faltam os dias novos
+const SITE_URL='https://arielbpaiva-sketch.github.io/courtside/';
+async function chSeed(){const c=S.cfg;if(!c?.leagueId||c.leagueId!==DEFAULT_LEAGUE)return null;
+  try{const r=await fetchT(`${WEB?'':SITE_URL}historico/corr-${c.leagueId}-${c.season}.json`,{cache:'no-cache'});if(!r.ok)return null;
+    const h=await r.json();return h&&h.v===1&&h.days?h:null}catch(e){return null}}
 async function chRun(m){
   let h=CH.h||chLoad();if(!h){h=await chSeed();if(h)chSave(h)}
   h=h||{v:1,days:{},lines:{},elig:{},names:{},draft:null,kona:0};CH.h=h;
@@ -3324,7 +3322,7 @@ async function chRun(m){
         await chSleep(1200)}
       h.kona=m.spToday-1}}
   else h.kona=m.spToday-1;   // pela extensão não tem kona nem draft: segue sem eles
-  chSave(h);chPost(h);CH.ver++;CH.memo=null;CH.memoM=null;
+  chSave(h);CH.ver++;CH.memo=null;CH.memoM=null;
 }
 function chEnsure(m){
   if(CH.busy||!S.cfg?.leagueId||!m.slots||(CH.last&&Date.now()-CH.last<(CH.err?120000:30000)))return;
