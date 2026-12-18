@@ -1,0 +1,51 @@
+# Publica no site o histórico da temporada dia a dia da liga padrão (GM do ano e dias que já foram no Plano), em
+# courtside/historico/corr-<liga>-<temporada>.json. Quem abre o site pela primeira vez começa com ele, em vez de esperar
+# a página pedir dia por dia à ESPN. Roda todo dia de manhã (depois dos jogos da noite) e dá pra rodar à mão na aba Actions.
+# A permissão de escrita vem da mesma chave de deploy do Publicar no site (segredo COURTSIDE_DEPLOY_KEY).
+name: Histórico
+
+on:
+  schedule:
+    - cron: '0 10 * * *'   # 07:00 de Brasília
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-site
+  cancel-in-progress: false
+
+jobs:
+  historico:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Código do app
+        uses: actions/checkout@v4
+        with:
+          path: app
+
+      - name: Site (courtside)
+        uses: actions/checkout@v4
+        with:
+          repository: arielbpaiva-sketch/courtside
+          ssh-key: ${{ secrets.COURTSIDE_DEPLOY_KEY }}
+          path: site
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Montar e publicar
+        run: |
+          # liga padrão do site (DEFAULT_LEAGUE no index.html) e temporada atual (2026-27 = 2027), como o curSeason da página
+          liga=$(grep -oP "const DEFAULT_LEAGUE='\K\d+" app/index.html)
+          mes=$(date -u +%m); ano=$(date -u +%Y)
+          if [ "$mes" -ge 8 ]; then temp=$((ano+1)); else temp=$ano; fi
+          mkdir -p site/historico
+          arq="historico/corr-$liga-$temp.json"
+          node app/.github/scripts/historico-corr.mjs "$liga" "$temp" "site/$arq"
+          cd site
+          git add "$arq"
+          if git diff --cached --quiet; then echo "nada novo"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Histórico da temporada ($(date -u +%d/%m))"
+          git push
