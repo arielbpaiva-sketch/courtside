@@ -21,7 +21,7 @@ Quando sai uma versão nova, quem está com o Courtside aberto vê um aviso com 
 
 No endereço principal, todas as abas estão prontas: **Home**, **Ao vivo**, **Liga**, **Mercado**, **Planejamento** e **Análise**. As novidades ainda em desenvolvimento aparecem antes na versão de teste, em `…/courtside/staging/`, com o selo "teste" no topo.
 
-O código do app é desenvolvido no repositório [`fantasycast-plus`](https://github.com/arielbpaiva-sketch/fantasycast-plus). Aqui ficam só as cópias publicadas: `index.html` na raiz (versão divulgada), `staging/index.html` (versão de teste) e `escudos/` (escudos personalizados dos times).
+O código do app é desenvolvido no repositório [`fantasycast-plus`](https://github.com/arielbpaiva-sketch/fantasycast-plus). Aqui ficam só as cópias publicadas: `index.html` na raiz (versão divulgada), `staging/index.html` (versão de teste), `escudos/` (escudos personalizados dos times) e `historico/` (o histórico dia a dia da temporada, atualizado todo dia por uma automação, pra Corrida MVP e o Planejamento abrirem na hora).
 
 ## Requisito: liga visível ao público
 
