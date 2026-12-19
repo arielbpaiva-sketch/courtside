@@ -2610,6 +2610,28 @@ html.rm #btnRefresh.busy svg,html.rm .hshr.busy .ico,html.rm .ptr.vai svg,html.r
 /* títulos em maiúsculo (cartões, seções, cabeçalhos de tabela); botões e campos dentro deles ficam como estão */
 :is(.mid h3,.card>h4,.d-ev .evh b,.sth,.bweek,.mk-need>span,.mk-avs h6,.stt th,table.plan th,.swap h6,#feed h6,table.ana th,.hh-t small,.hh-p small,.hh,.h-col h6,.hnw-sec,.nart-t th,.nart-more h5,.pgh,.txd,.awh,.aw small,.pol small,.sea h5,.awf h6,.awr-hd,.awt th,.avt.hd,.avs.hd,.aop small,.aoh5,.pcs h5,.dc h4,.dcbh,.dcph,table.plc th,.awmv-i small,.prz-h small,.bomdia .bdh,.hpk small,.colm h5,.novbd h5,.pcd summary,.since b,.find-h,.shc-h,.setm h5,.tour-b small,.tcf-l,.mk-cmp thead th:first-child){text-transform:uppercase;letter-spacing:.05em}
 :is(.mid h3,.card>h4,.d-ev .evh b,.sth,.bweek,.mk-need>span,.mk-avs h6,.stt th,table.plan th,.swap h6,#feed h6,table.ana th,.hh-t small,.hh-p small,.hh,.h-col h6,.hnw-sec,.nart-t th,.nart-more h5,.pgh,.txd,.awh,.aw small,.pol small,.sea h5,.awf h6,.awr-hd,.awt th,.avt.hd,.avs.hd,.aop small,.aoh5,.pcs h5,.dc h4,.dcbh,.dcph,table.plc th,.awmv-i small,.prz-h small,.bomdia .bdh,.hpk small,.colm h5,.novbd h5,.pcd summary,.since b,.find-h,.shc-h,.setm h5,.tour-b small,.tcf-l,.mk-cmp thead th:first-child) :is(button,a,.pill,input,select,textarea){text-transform:none;letter-spacing:normal}
+/* Ao vivo: tarja de TV no pé da foto quando o jogo dele está rolando. Verde com o ponto piscando: em quadra agora
+   (pelo boxscore da ESPN). Neutra: no banco. Os chips do relógio e dos minutos sobem pra dar lugar */
+.fig .pic .tj{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 0;font-family:var(--num);font-size:var(--f1);font-weight:800;line-height:1.4;letter-spacing:.08em;text-transform:uppercase}
+.fig .pic .tj i{width:6px;height:6px;border-radius:50%}
+.fig.onc .pic .tj{background:linear-gradient(90deg,#15803d,#22c55e);color:#fff}
+.fig.onc .pic .tj i{background:#fff}
+.fig.ing .pic .tj{background:rgba(255,255,255,.9);color:#475569}
+.fig.ing .pic .tj i{background:#94a3b8}
+html[data-theme="dark"] .fig.ing .pic .tj{background:rgba(10,15,28,.85);color:#94a3b8}
+html[data-theme="dark"] .fig.ing .pic .tj i{background:#64748b}
+.fig .pic:has(.tj) .mt{bottom:24px}
+@media (prefers-reduced-motion:no-preference){.fig.onc .pic .tj i{animation:tjp 1.2s ease-in-out infinite alternate}}
+@keyframes tjp{from{opacity:.35}to{opacity:1}}
+/* quente e frio no jogo (vale no banco também, por isso o html:root): a tarja vira fogo ou gelo ("em quadra · 🔥 +55%") e cada número da figurinha ganha uma setinha
+   quando está acima (▲) ou abaixo (▼) do ritmo dele. No TO a seta diz se é bom ou ruim (TO demais = ▼) */
+html:root .fig.hot .pic .tj{background:linear-gradient(90deg,#dc2626,#f97316 60%,#facc15);color:#fff}
+html:root .fig.hot2 .pic .tj{background:linear-gradient(90deg,#b91c1c,#ef4444 35%,#f97316 70%,#fde047);box-shadow:0 -2px 10px rgb(249 115 22 / .55)}
+html:root .fig.cold .pic .tj{background:linear-gradient(90deg,#1d4ed8,#38bdf8);color:#fff}
+.fig:is(.hot,.cold) .pic .tj i{display:none}
+.st3 .ar{font-style:normal;font-size:9px;margin-left:2px;vertical-align:3px}
+.st3 .ar.up{color:#ea580c}.st3 .ar.dn{color:#0284c7}
+html[data-theme="dark"] .st3 .ar.up{color:#fb923c}html[data-theme="dark"] .st3 .ar.dn{color:#38bdf8}
 </style>
 </head>
 <body>
@@ -7050,15 +7072,16 @@ function matchHeadHTML(m){
 // figurinha "três grandes": PTS/REB/AST grandes, STL/BLK/3PM/TO numa linha, arremessos com barrinha.
 // Em quadra/encerrado = números do dia; antes do jogo = média da temporada (apagada); sem jogo = traços.
 function nineHTML(p){
-  const s=p.stats,on=p.played||p.state==='in';const T=S.model?.tight||new Set();
+  const s=p.stats,on=p.played||p.state==='in';
   const a=!on&&avgShown(p)?avgOf(p):null;const r1=f1;
   let v;
   if(on)v={pts:s.pts,reb:s.reb,ast:s.ast,stl:s.stl,blk:s.blk,tpm:s.tpm,to:s.to,fg:s.fga?f3(s.fgm/s.fga):'–',ft:s.fta?f3(s.ftm/s.fta):'–',fgx:`${s.fgm}/${s.fga}`,ftx:`${s.ftm}/${s.fta}`,fgp:s.fga?s.fgm/s.fga:0,ftp:s.fta?s.ftm/s.fta:0};
   else if(a){const fgp=+a[14]?+a[13]/+a[14]:0,ftp=+a[16]?+a[15]/+a[16]:0;const pc=x=>x?f3(x):'–';
     v={pts:r1(a[0]),reb:r1(a[6]),ast:r1(a[3]),stl:r1(a[2]),blk:r1(a[1]),tpm:r1(a[17]),to:r1(a[11]),fg:pc(fgp),ft:pc(ftp),fgp,ftp}}
   else v={pts:'–',reb:'–',ast:'–',stl:'–',blk:'–',tpm:'–',to:'–',fg:'–',ft:'–',fgp:0,ftp:0};
-  const h=id=>T.has(id)?' hot':'';
-  const big=(id,k,l)=>`<div class="${h(id)}"><b>${v[k]}</b><small>${l}</small></div>`;
+  // todos os números na mesma cor: a única marca neles é a setinha de acima/abaixo do ritmo (liveArrows)
+  const h=()=>'';const ar=liveArrows(p);
+  const big=(id,k,l)=>`<div><b>${v[k]}${ar[id]?`<i class="ar ${ar[id]}">${ar[id]==='up'?'▲':'▼'}</i>`:''}</b><small>${l}</small></div>`;
   // em quadra: a % no canto (é o que conta na liga) e o feitos/tentados no meio da barra
   const sh=(id,k,pk,l)=>`<div class="st3f${h(id)}"><span>${l}</span><div class="bar${v[k+'x']?' tx':''}"><i style="width:${Math.round(v[pk]*100)}%"></i>${v[k+'x']?`<em>${v[k+'x']}</em>`:''}</div><b>${v[k]}</b></div>`;
   return `<div class="st3b">${big(0,'pts','PTS')}${big(6,'reb','REB')}${big(3,'ast','AST')}</div>
@@ -7067,6 +7090,50 @@ function nineHTML(p){
 }
 // média da temporada no lugar dos números: antes do jogo, e (só no dia de hoje) pra quem não joga hoje
 const avgShown=p=>p.state==='pre'||(p.state==='off'&&S.model&&S.model.sp===S.model.spToday);
+// quem está em quadra agora: o boxscore da ESPN marca "active" só nos 5 de cada time que estão jogando.
+// Busca só os jogos rolando que têm jogador do confronto aberto, junto com cada atualização (S.court: jogo → ids)
+async function courtLoad(m){
+  if(m.sp!==m.spToday){S.court={};return}
+  const ids=new Set([...m.home.players,...m.away.players].filter(p=>p.state==='in'&&p.game?.id).map(p=>p.game.id));
+  const keep={};
+  await Promise.all([...ids].map(async id=>{
+    try{const j=await getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+id,null,8000);
+      const on=new Set();
+      for(const t of j.boxscore?.players||[])for(const a of t.statistics?.[0]?.athletes||[])if(a.active&&a.athlete?.id)on.add(String(a.athlete.id));
+      keep[id]=on.size?on:null}
+    catch(e){keep[id]=S.court?.[id]||null}   // rede falhou: fica a última leitura
+  }));
+  S.court=keep;
+}
+// setinhas por número no jogo de hoje: ▲ com 30% acima do que a média dele daria nos mesmos minutos (e pelo menos 1 a mais),
+// ▼ com 40% abaixo (e pelo menos 1 a menos). No TO é ao contrário: TO demais é ▼. Mesmo corte de 8 min do quente/frio
+const AR_K=[[0,'pts'],[6,'reb'],[3,'ast'],[2,'stl'],[1,'blk'],[17,'tpm'],[11,'to']];
+function liveArrows(p){
+  const out={};if(p.state!=='in'||!(+p.stats.min>=8)||!S.model||S.model.sp!==S.model.spToday)return out;
+  const a=avgOf(p);if(!a)return out;
+  const am=+a[40]||0,el=1-(p.game?.left??1),fr=am>=5?p.stats.min/am:el>0?el:0;if(!fr)return out;
+  for(const [id,k] of AR_K){const e=(+a[id]||0)*fr,v=+p.stats[k]||0;
+    let up=v>=e*1.3&&v-e>=1,dn=v<=e*.6&&e-v>=1;if(id===11)[up,dn]=[dn,up];
+    if(up||dn)out[id]=up?'up':'dn'}
+  return out;
+}
+// true em quadra, false no banco, null sem informação
+const onCourt=p=>{const s=S.court?.[p.game?.id];return s?s.has(String(p.id)):null};
+// quente/frio no jogo de hoje: produção até agora (PTS, REB, AST, STL, BLK, 3PM e TO, com os pesos do formIdx) contra o que
+// a média dele daria nos mesmos minutos. Só a partir de 8 min jogados, pra 2 lances não virarem fogo
+function liveForm(p){
+  if(p.state!=='in'||!(+p.stats.min>=8))return null;
+  const a=avgOf(p);if(!a)return null;
+  const am=+a[40]||0,el=1-(p.game?.left??1);
+  const fr=am>=5?p.stats.min/am:el>0?el:0;if(!fr)return null;
+  const exp=formIdx(a)*fr,act=formIdx(statIdx(p.stats)),d=act-exp;if(exp<=0)return null;
+  const lv=d>=Math.max(12,.8*exp)?2:d>=Math.max(6,.35*exp)?1:d<=-Math.max(6,.4*exp)?-1:0;
+  if(!lv)return null;
+  const c=x=>f1(x).replace('.',','),s=p.stats;
+  const tip=`${lv>0?'Acima':'Abaixo'} do esperado: ${s.pts} PTS · ${s.reb} REB · ${s.ast} AST em ${s.min} min. `+
+    `Pela média dele, nesses minutos daria ${c(a[0]*fr)} PTS · ${c(a[6]*fr)} REB · ${c(a[3]*fr)} AST`;
+  return {lv,pct:Math.round((act/exp-1)*100),tip};
+}
 function figHTML(p,tid){
   const key=tid+':'+p.id+':'+p.name;
   // ao vivo: minutos jogados; as faltas só aparecem (em vermelho) a partir de 5, quando a próxima tira ele do jogo
@@ -7085,7 +7152,15 @@ function figHTML(p,tid){
   const nog=today&&!p.played&&p.state!=='in'&&(p.state==='off'||isOutP(p));
   const on=p.played||p.state==='in',avg=!on&&avgShown(p)&&avgOf(p);
   const avgT=p.state==='pre'?'o jogo dele ainda não começou':'ele não joga hoje';
-  return `<div class="fig ${p.state==='in'?'live':''} ${dim?'dim':''} ${nog?'nog':''} ${S.flash.has(key)?'flash':''}" data-pid="${p.id||''}"><div class="pic">${p.id?`<img class="p" src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}${sc||proLogo(p.pro,'t')}<span class="slotb">${esc(p.slot)}</span><div class="mt">${st}</div></div>
+  // jogo rolando: tarja "em quadra" ou "no banco" (sem a informação da ESPN, fica sem tarja)
+  const oc=p.state==='in'&&today?onCourt(p):null;
+  const cc=oc===true?'onc':oc===false?'ing':'';
+  const fm=today?liveForm(p):null;
+  const fc=fm?(fm.lv>0?'hot'+(fm.lv>1?' hot2':''):'cold'):'';
+  // tarja: em quadra ou no banco e, se ele está quente ou frio, o emoji e quanto acima ou abaixo do esperado
+  const fmT=fm?`${fm.lv>1?'🔥🔥':fm.lv>0?'🔥':'🧊'} ${fm.pct>0?'+':''}${fm.pct}%`:'';
+  const tj=oc!=null||fm?`<div class="tj"${fm?` title="${esc(fm.tip)}"`:''}><i></i>${[oc==null?'':oc?'Em quadra':'No banco',fmT].filter(Boolean).join(' · ')}</div>`:'';
+  return `<div class="fig ${p.state==='in'?'live':''} ${cc} ${fc} ${dim?'dim':''} ${nog?'nog':''} ${S.flash.has(key)?'flash':''}" data-pid="${p.id||''}"><div class="pic">${p.id?`<img class="p" src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}${sc||proLogo(p.pro,'t')}<span class="slotb">${esc(p.slot)}</span><div class="mt">${st}</div>${tj}</div>
     <div class="bd"><div class="nm" title="${esc(p.name)}">${esc(p.name)}</div>${nog?`<div class="mt2">${st}</div>`:''}<div class="st3 ${avg?'avg':''} ${!on&&!avg?'off':''}" ${avg?`title="Média da temporada por jogo: ${avgT}"`:''}>${nineHTML(p)}</div></div></div>`;
 }
 // nome que não cabe na figurinha: abrevia o primeiro nome ("Karl-Anthony Towns" → "K. Towns")
@@ -7228,6 +7303,8 @@ async function refresh(){
       setAlert('');
       // no site cada pessoa busca direto na ESPN: 30 s com jogo rolando, 60 s sem (pra não ser bloqueado)
       delay=m.games.some(g=>g.state==='in')&&m.sp===m.spToday?(WEB?30000:15000):60000;
+      // quem está em quadra (figurinhas do Ao vivo): um pedido por jogo rolando com jogador do confronto
+      await courtLoad(m).catch(()=>{});
     }
     // chegou um clique no meio da busca: estes dados já são da escolha antiga, a busca nova vem logo em seguida
     // (ou esta busca ficou pendurada e outra já tomou o lugar dela)
