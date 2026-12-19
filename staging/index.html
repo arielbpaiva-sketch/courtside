@@ -7090,19 +7090,21 @@ function nineHTML(p){
 }
 // média da temporada no lugar dos números: antes do jogo, e (só no dia de hoje) pra quem não joga hoje
 const avgShown=p=>p.state==='pre'||(p.state==='off'&&S.model&&S.model.sp===S.model.spToday);
-// quem está em quadra agora: o boxscore da ESPN marca "active" só nos 5 de cada time que estão jogando.
-// Busca só os jogos rolando que têm jogador do confronto aberto, junto com cada atualização (S.court: jogo → ids)
+// quem está em quadra agora: a mesma fonte do Fantasycast da ESPN ("On The Court"). O endpoint de jogos do fantasy traz,
+// em cada time, a lista "active" com os 5 que estão em quadra; um pedido só pra todos os jogos do dia (S.court: jogo → ids).
+// Só busca com jogo rolando que tenha jogador do confronto aberto
 async function courtLoad(m){
   if(m.sp!==m.spToday){S.court={};return}
-  const ids=new Set([...m.home.players,...m.away.players].filter(p=>p.state==='in'&&p.game?.id).map(p=>p.game.id));
+  const ids=new Set([...m.home.players,...m.away.players].filter(p=>p.state==='in'&&p.game?.id).map(p=>String(p.game.id)));
+  const ds=(spDate(m.spToday)||'').replace(/-/g,'');
+  if(!ids.size||!ds){S.court={};return}
+  let j;
+  try{j=await getJ('https://site.api.espn.com/apis/fantasy/v2/games/fba/games?lang=en&region=us&dates='+ds,null,8000)}
+  catch(e){return}   // rede falhou: fica a última leitura
   const keep={};
-  await Promise.all([...ids].map(async id=>{
-    try{const j=await getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+id,null,8000);
-      const on=new Set();
-      for(const t of j.boxscore?.players||[])for(const a of t.statistics?.[0]?.athletes||[])if(a.active&&a.athlete?.id)on.add(String(a.athlete.id));
-      keep[id]=on.size?on:null}
-    catch(e){keep[id]=S.court?.[id]||null}   // rede falhou: fica a última leitura
-  }));
+  for(const ev of j.events||[]){const id=String(ev.id);if(!ids.has(id))continue;
+    const on=new Set();for(const c of ev.competitors||[])for(const a of c.active||[])if(a.playerId)on.add(String(a.playerId));
+    keep[id]=on.size?on:null}
   S.court=keep;
 }
 // setinhas por número no jogo de hoje: ▲ com 30% acima do que a média dele daria nos mesmos minutos (e pelo menos 1 a mais),
