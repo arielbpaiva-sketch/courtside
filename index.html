@@ -1190,9 +1190,9 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .sea{padding:6px 14px 4px}.sea h5{margin:10px 0 4px;font-size:var(--f3);color:var(--tx);font-weight:700}
 /* análise: gráficos da temporada em HTML (medidas em %, esticam com o espaço) */
 .ach{position:relative;display:flex;gap:6px;margin:2px 0 6px}
-.abars{height:170px}.apos{height:120px}
-.aby,.apy{position:relative;width:24px;flex:none}.aby{margin:18px 0 20px}.apy{margin:6px 0 22px}
-.aby span,.apy span{position:absolute;right:0;transform:translateY(-50%);font-size:var(--f2);color:var(--dim);font-variant-numeric:tabular-nums}
+.abars{height:170px}
+.aby{position:relative;width:24px;flex:none;margin:18px 0 20px}
+.aby span{position:absolute;right:0;transform:translateY(-50%);font-size:var(--f2);color:var(--dim);font-variant-numeric:tabular-nums}
 .aby span:nth-child(1){top:0}.aby span:nth-child(2){top:50%}.aby span:nth-child(3){top:100%}
 .abcols{position:relative;flex:1;display:flex;min-width:0}
 .abmid{position:absolute;left:0;right:0;top:calc(18px + (100% - 38px) / 2);border-top:1px dashed rgb(var(--ink) / .19)}
@@ -1202,14 +1202,7 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .abp i.w{background:var(--ta)}.abp i.l{background:var(--zero)}.abp i.cur{border:1.5px dashed var(--ta);border-bottom:0}
 .abp i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:3px;font-size:var(--f2);color:var(--tx);white-space:nowrap}
 .abc small{height:20px;line-height:20px;font-size:var(--f2);color:var(--dim)}
-.apw{flex:1;display:flex;flex-direction:column;min-width:0}
-.app{position:relative;flex:1;margin:6px 10px 0}
-.app svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--tx)}
-.apz{position:absolute;left:-10px;right:-10px;top:-6px;background:rgb(var(--ink) / .03);border-bottom:1px dashed rgb(var(--ink) / .33)}
 /* a legenda da zona de playoff fica no título do gráfico: dentro dele, o texto caía em cima da linha */
-.sea h5 .apzl{white-space:nowrap}.apzl i{display:inline-block;width:18px;margin:0 5px 0 8px;border-top:1px dashed rgb(var(--ink) / .55);vertical-align:middle}
-.apd{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--ta);transform:translate(-50%,-50%)}
-.apx{position:relative;height:22px;margin:0 10px}.apx span{position:absolute;top:4px;transform:translateX(-50%);font-size:var(--f2);color:var(--dim)}
 /* Análise > Esta semana: seletor de visão e as visões Forças, Régua e Teia */
 .awv-bar{padding:10px 14px 2px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .awv-vs{font-size:var(--f2);color:var(--mut);white-space:nowrap;cursor:help}.awv-vs b{font-family:var(--num);font-size:var(--f4);letter-spacing:0;margin-left:4px;color:var(--tx)}.awv-vs b.aw-g{color:var(--good-ink)}.awv-vs b.aw-r{color:var(--bad-ink)}
@@ -1272,7 +1265,7 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
   .p-ana .pgb{display:flex;flex-direction:column}.p-ana .pgb>*{flex:none}
   .p-ana .pgb>.arows{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(min-content,1fr)}.p-ana .pgb>.arows.apl{flex-grow:.7}
   .p-ana .pgb>.sea{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}.p-ana .sea>*{flex:none}
-  .p-ana .sea>.abars{height:auto;flex:4 1 0;min-height:120px}.p-ana .sea>.apos{height:auto;flex:2.5 1 0;min-height:90px}
+  .p-ana .sea>.abars{height:auto;flex:4 1 0;min-height:120px}
   .p-ana .sea>.afut{flex:1 0 auto;max-height:220px;grid-auto-rows:1fr}.p-ana .aft{justify-content:center}
   .p-ana{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}
   .p-ana>.ana-l{grid-column:1;grid-row:1/3}.p-ana>.ana-m{grid-column:2/4;grid-row:1}.p-ana>.ana-v{grid-column:2;grid-row:2}.p-ana>.ana-rk{grid-column:3;grid-row:2}
@@ -1618,7 +1611,7 @@ th.srt i{font-style:normal;margin-left:2px;font-size:var(--f1)}th.srt i:empty{di
 .ana-rk .pgb{container-type:inline-size}
 @media (min-width:1200px) and (max-height:900px){.ana-cat table.plc td{padding-top:2px;padding-bottom:2px}.ana-cat table.plc th{padding-top:2px;padding-bottom:2px}}
 @media (min-width:1200px) and (max-height:820px){.ana-cat .pln{display:none}.ana-cat table.plc td,.ana-cat table.plc th{padding-top:1px;padding-bottom:1px}
-  .p-ana .sea>.abars{min-height:80px}.p-ana .sea>.apos{min-height:60px}.p-ana .sea>.afut{flex-shrink:1;min-height:0;overflow:hidden}}
+  .p-ana .sea>.abars{min-height:80px}.p-ana .sea>.afut{flex-shrink:1;min-height:0;overflow:hidden}}
 /* "O que falta" em janela baixa: as casinhas eram cortadas embaixo. O fitFut() mede depois de desenhar e liga um aperto de
    cada vez, parando no primeiro em que tudo cabe: t1 = casinha mais justa e escudo menor; t2 = menos linhas (as colunas
    vêm do --fc, calculado pela largura); t3 = sem escudo (o nome do time continua na dica da casinha) */
@@ -5012,28 +5005,17 @@ function seasonHTML(m,po){
   const cx=(m.fut||[]).find(x=>x.mp===m.curMp&&(x.h===m.my||x.a===m.my));
   const curW=cx?(cx.h===m.my?{w:cx.hs,l:cx.as}:{w:cx.as,l:cx.hs}):null;
   const bars=mine.map(x=>({mp:x.mp,w:x.w,l:x.l,res:x.w>x.l?'W':x.w<x.l?'L':'T',opp:x.opp})).concat(curW?[{mp:m.curMp,w:curW.w,l:curW.l,res:'cur',opp:cx.h===m.my?cx.a:cx.h}]:[]);
-  // posição na classificação semana a semana (refeita com os resultados de cada semana)
-  const cum={};ids.forEach(i=>cum[i]={w:0,pf:0});const pos=[];
-  const done=[...new Set(Object.values(m.hist||{}).flat().map(x=>x.mp))].sort((a,b)=>a-b);
-  for(const k of done){for(const i of ids){const r=(m.hist[i]||[]).find(x=>x.mp===k);if(!r)continue;cum[i].w+=r.w>r.l?1:r.w===r.l?.5:0;cum[i].pf+=r.w}
-    const order=ids.slice().sort((a,b)=>cum[b].w-cum[a].w||cum[b].pf-cum[a].pf);pos.push({mp:k,p:order.indexOf(m.my)+1})}
-  // os dois gráficos são HTML com medidas em %: esticam pra ocupar o espaço que a tela der
+  // o gráfico é HTML com medidas em %: estica pra ocupar o espaço que a tela der
   const barH=bars.length?`<div class="ach abars"><div class="aby"><span>${nc}</span><span>${(nc/2).toString().replace('.',',')}</span><span>0</span></div>
     <div class="abcols"><i class="abmid"></i>${bars.map(b=>{const t=m.teams[b.opp];
       return `<div class="abc" title="Semana ${b.mp} contra ${esc(t?.name||'')}: ${b.w}-${b.l}${b.res==='cur'?' (em andamento)':''}"><div class="abp"><i class="${b.res==='W'?'w':b.res==='cur'?'cur':'l'}" style="height:${Math.max(1,b.w/nc*100).toFixed(1)}%"><b>${b.w}-${b.l}</b></i></div><small>${b.res==='cur'?'Agora':'S'+b.mp}</small></div>`}).join('')}</div></div>`
     :'<div class="empty-feed">Nenhuma semana encerrada ainda.</div>';
-  const cut=m.po?.n||4;const Y=p=>((p-1)/(Math.max(2,nt)-1)*100).toFixed(2),Xq=i=>(pos.length>1?i/(pos.length-1)*100:50).toFixed(2);
-  const posH=pos.length?`<div class="ach apos"><div class="apy">${[1,cut,nt].map(p=>`<span style="top:${Y(p)}%">${p}º</span>`).join('')}</div>
-    <div class="apw"><div class="app"><i class="apz" style="height:calc(${((cut-.5)/(Math.max(2,nt)-1)*100).toFixed(2)}% + 6px)"></i>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${pos.map((q,i)=>(i?'L':'M')+Xq(i)+' '+Y(q.p)).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
-      ${pos.map((q,i)=>`<i class="apd" style="left:${Xq(i)}%;top:${Y(q.p)}%" title="Semana ${q.mp}: ${q.p}º"></i>`).join('')}</div>
-      <div class="apx">${pos.map((q,i)=>`<span style="left:${Xq(i)}%">S${q.mp}</span>`).join('')}</div></div></div>`:'';
   const me=po?.teams[m.my];const rec=m.teams[m.my]?.record||{};
   // chance de vencer a semana: mais um número no topo, com a linhazinha quando já tem mais de 1h de histórico
   const wk=anaWeekP(m);const wp=wphLoad();
   const wkK=wk!=null?`<div><small>Esta semana</small><span class="polw"><b>${pct0(wk)}</b>${wp.length>1&&wp[wp.length-1].t-wp[0].t>3600*1000?`<span class="polsp">${lineSVG(wp,96,30,true)}</span>`:''}</span></div>`:'';
   const head=`<div class="pol"><div><small>Campanha</small><b>${rec.wins||0}-${rec.losses||0}${rec.ties?'-'+rec.ties:''}</b></div>${me?`<div><small>Chance de playoff</small><b>${pct0(me.p)}</b></div><div><small>Posição média no fim</small><b>${me.seed.toFixed(1).replace('.',',')}º</b></div><div><small>1º lugar</small><b>${pct0(me.top)}</b></div>`:'<div><small>Chance de playoff</small><span class="dimt">Carregando médias…</span></div>'}${wkK}</div>`;
-  return head+`<div class="sea"><h5>Categorias vencidas por semana</h5>${barH}${posH?`<h5>Sua posição na classificação <small class="apzl"><i></i>zona de playoff: até o ${cut}º</small></h5>${posH}`:''}${anaLeftHTML(m,po)}</div>`;
+  return head+`<div class="sea"><h5>Categorias vencidas por semana</h5>${barH}${anaLeftHTML(m,po)}</div>`;
 }
 
 /* ===== ficha do jogador e comparação ===== */
