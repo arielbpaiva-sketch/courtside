@@ -146,7 +146,7 @@ body[data-mode=cat] .info{flex:0 0 112px}
 /* linha do tempo da chance, em cima dos eventos */
 .wpt{flex:none;padding:8px 12px 6px;border-bottom:1px solid var(--hair)}
 svg.wptc{display:block;width:100%;height:auto;overflow:visible}
-svg.wptc .ax{fill:var(--dim);font:500 9px var(--num)}svg.wptc .lv{fill:var(--tx);font:700 11px var(--num)}
+svg.wptc .ax{fill:var(--dim);font:500 9px var(--ui)}svg.wptc .lv{fill:var(--tx);font:700 11px var(--ui)}
 svg.wptc .mid{stroke:var(--tx);stroke-opacity:.28;stroke-dasharray:3 3}svg.wptc .dayl{stroke:var(--tx);stroke-opacity:.08}
 svg.wptc .ln{fill:none;stroke:var(--ta);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 svg.wptc circle.up{fill:var(--good)}svg.wptc circle.dn{fill:var(--bad)}svg.wptc circle.now{fill:var(--ta)}
@@ -564,7 +564,7 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 .mk-cmp th,.mk-cmp td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--hair);white-space:nowrap}
 .mk-cmp thead th{font-size:var(--f2);color:var(--dim);font-weight:700;letter-spacing:.03em}
 .mk-cmp thead th:first-child{text-align:left;font-weight:600}
-.mk-cmp tbody th{text-align:left;font-family:var(--font,inherit);font-weight:700;color:var(--tx);max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.mk-cmp tbody th{text-align:left;font-family:var(--ui);font-weight:700;color:var(--tx);max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .mk-cmp tbody th span{display:inline-block;font-size:var(--f1);font-weight:800;color:var(--on-ink);border-radius:4px;padding:0 5px;margin-right:4px}
 .mk-cmp tr.give th span{background:var(--ta-ink)}.mk-cmp tr.get th span{background:var(--tb-ink)}
 .mk-cmp td{color:var(--mut)}.mk-cmp td.g{color:var(--good-ink);font-weight:800}.mk-cmp td.r{color:var(--bad-ink)}
@@ -2246,11 +2246,11 @@ html[data-theme="dark"] .novft{background:linear-gradient(transparent,rgba(17,24
 .novic svg{width:21px;height:21px}
 .novl b{display:block;font-size:var(--f4);margin:1px 0 3px;letter-spacing:-.005em}
 .novl span{display:block;font-size:var(--f3);line-height:1.5;color:var(--mut)}
-.novok{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;font:700 var(--f4) inherit;color:#fff;cursor:pointer;
+.novok{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;font:700 var(--f4)/1.4 var(--ui);color:#fff;cursor:pointer;
   background:linear-gradient(135deg,var(--ta-art),#c2410c);box-shadow:0 8px 20px rgb(var(--ta-rgb) / .3);transition:transform .15s,box-shadow .15s}
 .novok:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgb(var(--ta-rgb) / .38)}
 .novok:active{transform:none}
-.novall{display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;font:600 var(--f3) inherit;color:var(--mut);cursor:pointer;border-radius:8px}
+.novall{display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;font:600 var(--f3)/1.4 var(--ui);color:var(--mut);cursor:pointer;border-radius:8px}
 .novall:hover{color:var(--tx);text-decoration:underline}
 .novbar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:60;display:flex;align-items:center;gap:12px;
   width:max-content;max-width:calc(100vw - 32px);padding:10px 10px 10px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);
