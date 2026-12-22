@@ -35,7 +35,7 @@ jobs:
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - name: Versão divulgada (main)
         uses: actions/checkout@v4
@@ -56,6 +56,21 @@ jobs:
         with:
           path: _site
 
+      # O GitHub às vezes demora uns segundos pra listar o artefato que acabou de subir, e a publicação
+      # falhava com "No artifacts named github-pages were found". Por isso a espera e a segunda tentativa.
+      - name: Esperar o artefato aparecer
+        run: sleep 10
+
       - name: Publicar
         id: deploy
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Esperar antes de tentar de novo
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 30
+
+      - name: Publicar (segunda tentativa)
+        id: deploy2
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
