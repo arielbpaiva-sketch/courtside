@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Courtside · proposta de hierarquia da Home</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0a0f1c;color:#e9eef6;font:15px/1.5 Geist,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:20px 24px 8px;max-width:1100px}
+h1{margin:0 0 6px;font-size:22px;letter-spacing:-.01em}
+p{margin:0 0 10px;color:#c5cedb}
+b{color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 24px;position:sticky;top:0;background:#0a0f1cf2;border-bottom:1px solid #ffffff1a;z-index:2}
+.seg{display:inline-flex;border:1px solid #ffffff26;border-radius:999px;padding:3px;gap:2px}
+.seg button{font:inherit;font-size:13px;font-weight:600;color:#c5cedb;background:none;border:0;border-radius:999px;padding:5px 12px;cursor:pointer}
+.seg button.on{background:#e9eef6;color:#0a0f1c}
+.bar small{color:#aab6c7}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px 24px 8px}
+.cmp.um{grid-template-columns:1fr}
+.col h2{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;display:flex;gap:10px;align-items:baseline}
+.col h2 a{font-weight:500;letter-spacing:0;text-transform:none;color:#8fb4ff;font-size:13px}
+.col.a h2{color:#aab6c7}.col.d h2{color:#ffb469}
+.box{position:relative;border:1px solid #ffffff1f;border-radius:10px;overflow:hidden;background:#000}
+.box iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+.cmp.um .col.off{display:none}
+section{padding:8px 24px 40px;max-width:1100px}
+section h3{margin:22px 0 6px;font-size:16px}
+ul{margin:0 0 10px;padding-left:20px;color:#c5cedb}li{margin:4px 0}
+code{font:13px ui-monospace,Menlo,monospace;background:#ffffff14;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Proposta de hierarquia da Home</h1>
+  <p>Hoje todo cartão da Home usa o mesmo vidro, o mesmo degradê e o mesmo título em caixa alta, e nada diz por onde começar. A proposta elege <b>um protagonista, o cartão do confronto</b>, e deixa os outros quietos. Os dois lados abaixo são o app de verdade, com os dados de agora: à esquerda a <code>staging</code>, à direita a proposta.</p>
+</header>
+<div class="bar">
+  <span class="seg" id="modo"><button data-m="dois" class="on">Lado a lado</button><button data-m="a">Só o antes</button><button data-m="d">Só o depois</button></span>
+  <span class="seg" id="tam"><button data-w="1440" data-h="900" class="on">1440 × 900</button><button data-w="1280" data-h="760">1280 × 760</button><button data-w="1700" data-h="720">1700 × 720</button></span>
+  <small>Dá pra clicar e usar os dois. O tema (claro ou escuro) muda em Ajustes, dentro de cada lado. O lado direito já tem o PR 120: por isso aparece uma bolinha de aviso só, com o número.</small>
+</div>
+<div class="cmp" id="cmp">
+  <div class="col a"><h2>Antes · staging <a href="http://localhost:8790/?web=1&staging=1&v=home" target="_blank" rel="noopener">abrir sozinho</a></h2><div class="box"><iframe id="fa" title="Home hoje, na staging" src="http://localhost:8790/?web=1&staging=1&v=home"></iframe></div></div>
+  <div class="col d"><h2>Depois · proposta <a href="http://localhost:8797/?web=1&staging=1&v=home" target="_blank" rel="noopener">abrir sozinho</a></h2><div class="box"><iframe id="fd" title="Home com a proposta de hierarquia" src="http://localhost:8797/?web=1&staging=1&v=home"></iframe></div></div>
+</div>
+<section>
+  <h3>O que muda</h3>
+  <ul>
+    <li><b>O confronto vira o único cartão com cor.</b> Ele mantém o vidro, recebe o laranja do seu time de um lado e o azul do adversário do outro, e ganha um fio de 3 px no topo com as mesmas duas cores. Placar, categorias e chance de vencer continuam do mesmo tamanho.</li>
+    <li><b>Notícias, jogadores, movimentações e classificação ficam quietos.</b> Fundo neutro e mais fechado, sem brilho de borda e sem sombra. O degradê do fundo da página deixa de atravessar esses quatro cartões.</li>
+    <li><b>Os títulos desses cartões viram etiqueta.</b> Saem do branco em corpo grande para um cinza pequeno e espaçado. Quem chama o olho passa a ser o conteúdo: a manchete, o nome do jogador, o placar.</li>
+    <li><b>Um segundo plano que só acende na hora certa.</b> Com jogador seu em quadra, o título de "Seus jogadores hoje" volta ao branco. Fora da noite de jogo ele fica apagado como os outros.</li>
+  </ul>
+  <h3>O que não muda</h3>
+  <ul>
+    <li>Laranja para o seu time e azul para o adversário, a fonte Geist, as figurinhas, a ordem e o tamanho dos cartões.</li>
+    <li>Nenhum texto, nenhum número e nenhuma medida de conteúdo. Como os títulos ficaram menores, cada cartão ganhou uns 10 px de altura para o conteúdo.</li>
+    <li>Celular e tablet: a proposta vale só de 1200 px de largura para cima.</li>
+  </ul>
+  <h3>Conferido</h3>
+  <ul>
+    <li>Medição por script em 1440 × 900, 1280 × 760 e 1700 × 720: nenhum texto cortado, nenhum sobreposto, nenhuma rolagem nova em relação à staging.</li>
+    <li>Tema escuro e tema claro.</li>
+  </ul>
+  <h3>O que você decide</h3>
+  <ul>
+    <li>Aprova o confronto como protagonista, com os outros quietos desse jeito?</li>
+    <li>Se aprovar, a proposta é um bloco de CSS no fim do <code>index.html</code>, na branch <code>proposta-hierarquia-home</code>. Vira PR para a <code>staging</code> e depois dá para levar a mesma regra às outras abas.</li>
+    <li>Se achar os cartões apagados demais, dá para subir um degrau só os títulos ou só o fundo: diga qual dos dois incomodou.</li>
+  </ul>
+</section>
+<script>
+const cmp=document.getElementById('cmp');let W=1440,H=900;
+function fit(){document.querySelectorAll('.col:not(.off) .box').forEach(b=>{const f=b.querySelector('iframe'),k=b.clientWidth/W;f.style.width=W+'px';f.style.height=H+'px';f.style.transform='scale('+k+')';b.style.height=Math.round(H*k)+'px'})}
+document.getElementById('modo').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));const m=b.dataset.m;cmp.classList.toggle('um',m!=='dois');cmp.querySelector('.col.a').classList.toggle('off',m==='d');cmp.querySelector('.col.d').classList.toggle('off',m==='a');fit()};
+document.getElementById('tam').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));W=+b.dataset.w;H=+b.dataset.h;fit()};
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>

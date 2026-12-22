@@ -2858,6 +2858,21 @@ html:root .fig.cold .pic .tj{background:linear-gradient(90deg,#1d4ed8,#38bdf8);c
 .st3 .ar{font-style:normal;font-size:9px;margin-left:2px;vertical-align:3px}
 .st3 .ar.up{color:#ea580c}.st3 .ar.dn{color:#0284c7}
 html[data-theme="dark"] .st3 .ar.up{color:#fb923c}html[data-theme="dark"] .st3 .ar.dn{color:#38bdf8}
+/* ===== PROPOSTA de hierarquia da Home (branch proposta-hierarquia-home, não aplicada na staging) =====
+   Um protagonista: o cartão do confronto. Ele é o único que mantém o vidro com a cor dos dois times e ganha um fio no topo
+   (laranja do seu time, azul do adversário). Os outros cartões ficam quietos: fundo neutro e fechado, sem brilho de borda
+   nem sombra, e o título vira etiqueta pequena e apagada. Nenhum tamanho de conteúdo muda: é só peso */
+@media (min-width:1200px){
+  .home>.h-hero{position:relative;background:linear-gradient(100deg,color-mix(in srgb,var(--ta) 16%,transparent),rgba(255,255,255,.05) 42%,color-mix(in srgb,var(--tb) 16%,transparent));border-color:rgba(255,255,255,.2);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+  .home>.h-hero::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--ta),var(--ta) 46%,var(--tb) 54%,var(--tb));pointer-events:none}
+  .home>.h-col,.home>.h-league .hlx{background:rgba(9,13,24,.62);border-color:rgba(255,255,255,.06);box-shadow:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .home>.h-col>.hh,.home>.h-league .hlx>.hh{font-size:var(--f2);letter-spacing:.1em;color:var(--dim);font-weight:600;padding-top:10px;padding-bottom:6px}
+  .home>.h-col>.hh span,.home>.h-league .hlx>.hh span{font-size:var(--f2);color:var(--dim)}
+  /* segundo plano, só quando tem jogador seu em quadra: o título dos jogadores acende */
+  .home>.h-pl:has(.hp.live)>.hh{color:var(--tx)}
+  html:not([data-theme="dark"]) .home>.h-hero{background:linear-gradient(100deg,color-mix(in srgb,var(--ta) 14%,#fff),rgba(255,255,255,.92) 42%,color-mix(in srgb,var(--tb) 14%,#fff));border-color:#fff;box-shadow:0 16px 44px rgba(30,41,80,.16),inset 0 1px 0 #fff}
+  html:not([data-theme="dark"]) .home>.h-col,html:not([data-theme="dark"]) .home>.h-league .hlx{background:rgba(255,255,255,.42);border-color:rgba(15,23,42,.06);box-shadow:none}
+}
 </style>
 </head>
 <body>
