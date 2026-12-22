@@ -827,6 +827,8 @@ body.vhome #days{display:none}
 .tugb{position:relative;flex:1 1 auto;min-width:0;display:flex;gap:2px;height:12px}
 .tugb u{flex:0 0 0;min-width:0;border-radius:3px;text-decoration:none}
 .tugb u.ua{background:var(--ta);border-radius:6px 3px 3px 6px}.tugb u.ub{background:var(--tb);border-radius:3px 6px 6px 3px}.tugb u.ut{background:rgb(var(--ink) / .22)}
+/* bolinha vazada na barra: onde a sua chance estava no começo da semana (wkOpen) */
+.tugo{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--tx);background:var(--bg);text-decoration:none;box-sizing:border-box;z-index:1}
 .tugb::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--tx)}
 .tug.sm{gap:8px;margin:4px 0 6px}.tug.sm>b{font-size:var(--f3);min-width:3.4ch}.tug.sm .tugb{height:6px}.tug.sm .tugb::after{top:-3px;bottom:-3px}
 .hw-why{margin:0;font-size:var(--f3);line-height:1.4;color:var(--mut);white-space:nowrap;overflow:hidden;min-width:0}
@@ -6124,6 +6126,16 @@ function wphRecon_(m){
     // hora do ponto: meio-dia de Nova York no começo da semana; madrugada seguinte (jogos encerrados) no fim de cada dia
     r.push({t:t0+(i<0?16:31)*3600e3,p:+c.pWeek.toFixed(4),r:1})}
   S.wphR={k:key,r};return r}
+// chance no começo da semana, antes do primeiro jogo (Home e Ao vivo, ao lado da chance de agora). Vale o primeiro ponto
+// que o aparelho guardou, se ele é de antes do primeiro jogo da semana; senão, o ponto refeito do começo da semana (wphRecon:
+// placar zerado, elenco do primeiro dia, médias de hoje). Sem nenhum dos dois ainda (histórico carregando), não mostra
+function wkOpen(m){try{
+  if(!m||m.mp!==m.curMp||m.home.teamId!==m.my)return null;
+  const ds=dateForSp(m.days?.[0]);if(!ds)return null;
+  const tip=Date.UTC(+ds.slice(0,4),+ds.slice(4,6)-1,+ds.slice(6))+17*3600e3; // nenhum jogo da NBA começa antes do meio-dia de Nova York
+  const a=wphLoad();if(a.length&&a[0].t<tip)return {p:a[0].p,real:1};
+  const r=wphRecon(m).find(q=>q.t<tip);return r?{p:r.p}:null}catch(e){return null}}
+const wkOpenTip=o=>`Chance no começo da semana, antes do primeiro jogo: ${Math.round(o.p*100)}%${o.real?'':' (refeita com as médias de hoje)'}`;
 // histórico da chance pra desenhar: os dias refeitos na frente, depois os pontos reais do aparelho
 function wphAll(m){const a=wphLoad(),r=wphRecon(m).filter(q=>!a.length||q.t<a[0].t-30*60e3);return r.concat(a)}
 // "+4" ou "−2", em pontos de chance
@@ -6234,8 +6246,10 @@ function homeHTML(m){
   // linha de baixo da faixa: sempre numa linha só. Cada item tem o texto inteiro (.wl) e um curto (.ws); o fitWhy mostra o
   // inteiro se couber, senão o curto e, se nem assim couber, faz a linha passar como letreiro
   const lw=(l,s2)=>`<i class="wl">${l}</i><i class="ws">${s2}</i>`,ab=esc(O.team.abbrev||O.team.name);
+  const op0=pj?wkOpen(m):null;
   const why=!pj?'':[
     `<span>${lw('Projeção até domingo','Projeção')} <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></span>`,
+    op0?`<span title="${esc(wkOpenTip(op0))}">${lw('Começou a semana em','Começou em')} <b>${pc(op0.p)}%</b></span>`:'',
     rd&&rdo?`<span>${lw('Jogos restantes','Jogos')} <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></span>`:'',
     contra.length?`<span>${lw('A projeção vira contra você:','Vira contra:')} <b class="vb">${catL(contra)}</b></span>`:'',
     favor.length?`<span>${lw('A seu favor:','A favor:')} <b class="va">${catL(favor)}</b></span>`:'',
@@ -6247,7 +6261,7 @@ function homeHTML(m){
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}<button class="hshr" type="button" title="Compartilhar o placar como imagem" aria-label="Compartilhar o placar como imagem">${ic('share')}</button></div>
     <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
     <div class="hh-win">${pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1?lineSVG(wp,96,22,true):''}</small>
-        <div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u></i><b class="vb">${pc(pOpp)}%</b></div></div>
+        <div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u>${op0?`<s class="tugo" style="left:${pc(op0.p)}%" title="${esc(wkOpenTip(op0))}"></s>`:''}</i><b class="vb">${pc(pOpp)}%</b></div></div>
       <p class="hw-why"><span class="hwt">${why}</span></p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
   // --- pendências urgentes (escalação, titular fora): faixa no topo das notícias
@@ -7835,7 +7849,7 @@ function matchHeadHTML(m){
   return `<div class="band">
     <div class="bt btl" title="${esc(rec(H.team))}">${lgHTML(H.team,64)}<div><b>${esc(H.team.name)}</b></div></div>
     <div class="bs bsl ${lead==='b'?'lo':''}" data-k="ha" title="${esc((bday?dayLab+': '+sA+' × '+sB+' nas categorias · ':'')+glT(H))}">${sA}</div>
-    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${pjTxt}</div><div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${btog}</div>
+    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${(o=>o?` <span title="${esc(wkOpenTip(o))}">(começou em ${Math.round(o.p*100)}%)</span>`:'')(pj&&you&&m.sp===m.spToday?wkOpen(m):null)}${pjTxt}</div><div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${btog}</div>
     <div class="bs bsr ${lead==='a'?'lo':''}" data-k="aa" title="${esc((bday?dayLab+': '+sA+' × '+sB+' nas categorias · ':'')+glT(A))}">${sB}</div>
     <div class="bt btr r" title="${esc(rec(A.team))}">${lgHTML(A.team,64)}<div><b>${esc(A.team.name)}</b></div></div>
   </div>`;
