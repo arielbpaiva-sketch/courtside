@@ -258,6 +258,18 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
   .d-mid.fbc .trow .fig.live .pic .mt .chip{font-size:var(--f1);padding:0 4px}
   .d-mid.fbc .trow .fig.live .pic>.chip.sc{font-size:var(--f1);padding:0 3px;left:3px;top:3px;gap:2px}
   .d-mid.fbc .trow .fig.live .slotb{font-size:var(--f1);padding:0 4px;right:3px;top:3px}
+  /* fbt = janela mais baixa ainda (perto de 1280×720): espaços e linhas dos números no mínimo, os mesmos do formato redondo mais baixo,
+     pra foto grande continuar cabendo. O fitFigs() liga depois do fb1 e do fb2, e a foto pode ir até FIG_PICT.
+     O .fb1 no seletor é pra ganhar das regras do fb1, que vêm depois no arquivo */
+  .d-mid.fb1.fbt .trow{padding:5px 12px}.d-mid.fb1.fbt .trow h3{margin-bottom:3px}
+  .d-mid.fb1.fbt .trow .fig .bd{padding:2px 6px 3px}.d-mid.fb1.fbt .trow .fig .nm{line-height:1.15}
+  .d-mid.fb1.fbt .trow .st3{margin-top:2px;padding-top:2px}.d-mid.fb1.fbt .trow .st3s{margin:1px 0;padding:1px 0}
+  .d-mid.fb1.fbt .trow .st3 small,.d-mid.fb1.fbt .trow .st3b b,.d-mid.fb1.fbt .trow .st3s b{line-height:1}
+  /* e com jogo rolando nessa altura (foto perto de 67px): o relógio e os minutos sobem pro canto de cima, no lugar do placar do jogo
+     (que continua na faixa de jogos do topo), e embaixo fica só a tarja. Assim o rosto aparece inteiro */
+  .d-mid.fbc.fbt .trow .fig.live .pic>.chip.sc{display:none}
+  .d-mid.fbc.fbt .trow .fig.live .pic:has(.mt) .mt{top:3px;bottom:auto;max-width:calc(100% - 34px);overflow:hidden}
+  .d-mid.fbc.fbt .trow .fig.live .pic .mt .chip.foul .fx,.d-mid.fbc.fbt.fnw .trow .fig.live .pic .mt:has(.foul) .chip.pre{display:none}
   /* teto da foto: em monitor muito grande ela para de crescer (o arquivo da ESPN tem 436px de altura) */
   .d-mid .trow .fig .pic{max-height:320px}
 }
@@ -8093,10 +8105,10 @@ function fitMk(){
 // figurinhas do Ao vivo no computador: escolhe o formato medindo, depois de desenhar. Começa pelo de sempre (foto grande);
 // se a foto fica com menos de 110px ou alguma coisa é cortada, liga os formatos baixos um a um e para no primeiro em que
 // tudo cabe (as classes estão explicadas no CSS, em ".d-mid.fb"). Roda a cada desenho e quando a janela muda de tamanho
-const FIG_FB=['fb','fb1','fb2','fb3','fb4'],FIG_PIC=80,FIG_PICL=108;
+const FIG_FB=['fb','fb1','fb2','fb3','fb4'],FIG_PIC=80,FIG_PICL=108,FIG_PICT=60;
 function fitFigs(){
   const d=document.querySelector('.d-mid');if(!d||d.classList.contains('is-mesa'))return;
-  d.classList.remove('fnw','fbc',...FIG_FB);
+  d.classList.remove('fnw','fbc','fbt',...FIG_FB);
   const figs=[...d.querySelectorAll('.trow .fig')];if(!figs.length||!matchMedia('(min-width:1200px)').matches)return;
   d.classList.toggle('fnw',figs[0].clientWidth<165);
   const rows=[...d.querySelectorAll('.trow')],cut=()=>figs.some(f=>f.scrollHeight>f.clientHeight+1)||rows.some(t=>t.scrollHeight>t.clientHeight+1);
@@ -8109,7 +8121,9 @@ function fitFigs(){
   for(const c of ['fb1','fb2']){d.classList.add(c);if(pic()>=need&&!cut())return}
   // com jogo rolando e a foto entre os dois mínimos: selos compactos em cima dela (fbc) antes de desistir da foto grande
   if(need>FIG_PIC){d.classList.add('fbc');if(pic()>=FIG_PIC&&!cut())return}
-  d.classList.remove('fb1','fb2','fbc');
+  // janela mais baixa ainda: números no espaço mínimo (fbt). A foto grande fica enquanto tiver FIG_PICT ou mais
+  d.classList.add('fbt');if(pic()>=FIG_PICT&&!cut())return;
+  d.classList.remove('fb1','fb2','fbc','fbt');
   for(const c of FIG_FB){d.classList.add(c);if(!cut())break}
 }
 // formato mais baixo: a linha do relógio não quebra. Com o aviso de faltas ela passava da largura e os minutos eram cortados;
