@@ -238,46 +238,75 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
 .trow{min-height:0;padding:10px 12px;display:flex;flex-direction:column}
 .trow+.trow{border-top:1px solid var(--line)}
 .trow h3 .lvseg{margin-left:12px}.trow h3 .lvseg+.benchB{margin-left:0}
-/* Ao vivo no computador: um botão ao lado de Figurinhas / Mesa esconde a coluna da esquerda inteira (outros confrontos e eventos do
-   confronto) e as figurinhas ocupam a largura toda. No celular e no tablet (até 1199px) o botão não aparece e nada muda */
-.lvpanB{display:none}
+/* Ao vivo no computador (1200px ou mais). No celular e no tablet nada disto aparece e a tela fica como era.
+   - .lvcol: seta no topo da coluna da esquerda (outros confrontos e eventos) que recolhe a coluna. Recolhida, sobra um trilho fino
+     só com a seta, pra expandir de volta. A escolha fica salva no aparelho (fc-livepan)
+   - .benchA: seta no fim de cada fileira de figurinhas (e no fim da mesa) que vira a página pro banco e volta pros titulares
+   - nome do time: etiqueta de pé à esquerda da fileira, no lugar da linha de cima. A fileira inteira fica pras figurinhas
+   - Figurinhas / Mesa: sobe pra linha dos jogos do dia */
+.lvcol,.benchA,.d-games>.lvseg{display:none}
 @media (min-width:1200px){
-  .lvpanB{display:inline-block;font-size:var(--f3);font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:3px 9px;white-space:nowrap}
-  .lvpanB:hover{color:var(--tx);border-color:var(--mut)}
-  .trow h3 .lvpanB+.benchB{margin-left:0}
-  .dash.no-left .d-left{display:none}
-  .dash.no-left{grid-template-columns:minmax(0,1fr);grid-template-areas:"band" "games" "mid"}
-  /* fbc = foto grande e baixa com jogo rolando (janela perto de 1280×800): placar do jogo, vaga, relógio e tarja ficam menores e
-     mais nos cantos, pra não cobrir o rosto. Quem liga é o fitFigs(), só quando a foto fica entre FIG_PIC e FIG_PICL */
-  .d-mid.fbc .trow .fig.live .pic .tj{padding:0;line-height:1.25;white-space:nowrap;overflow:hidden}
+  .d-left{position:relative}
+  .d-strip:empty{min-height:24px}
+  .lvcol{display:grid;place-items:center;position:absolute;top:0;right:0;z-index:2;width:22px;height:22px;border-radius:6px;color:var(--mut)}
+  .lvcol:hover,.benchA:hover{color:var(--tx);background:var(--hov)}
+  .lvcol .ico{transform:scaleX(-1)}
+  .dash.no-left{grid-template-columns:22px minmax(0,1fr)}
+  .dash.no-left .d-left>:not(.lvcol){display:none}
+  .dash.no-left .lvcol{position:static}.dash.no-left .lvcol .ico{transform:none}
+  .d-games>.lvseg{display:inline-flex;flex:none;align-self:center;margin:0}
+  .d-games>.lvseg button{font-size:var(--f2);padding:3px 10px}
+  .d-mid .mbar,.trow>h3>:is(span,.benchB){display:none}
+  .trow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:6px}
+  /* !important: os formatos baixos (fb3, fbt, fbu) trocam o padding inteiro da fileira e devolveriam os 12px dos lados */
+  .d-mid .trow{padding-left:4px!important;padding-right:4px!important}
+  .d-mid .trow>h3{grid-column:1;grid-row:1/3;flex-direction:column;align-items:center;gap:6px;margin:0;min-height:0}
+  .d-mid .trow>h3 .lg{width:20px!important;height:20px!important}
+  .trow>h3 b{flex:1 1 0;min-height:0;writing-mode:vertical-rl;transform:rotate(180deg);text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--f2);letter-spacing:.02em}
+  .d-mid.is-bench .trow>h3 b::before{content:'Banco · ';color:var(--mut)}
+  .trow>.lalert{grid-column:2/4;grid-row:1}
+  .trow>.figs{grid-column:2;grid-row:2}
+  .benchA{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:18px;border-radius:6px;color:var(--mut)}
+  .trow>.benchA{grid-column:3;grid-row:2}
+  .benchA small{font:700 var(--f1)/1 var(--num)}
+  .d-mid.is-bench .benchA .ico{transform:scaleX(-1)}
+  /* a altura que sobra na figurinha vai pra foto, e não mais pra um vazio embaixo dos números: a caixa da foto cresce até quase um
+     quadrado (--picmax, que o fitFigs() calcula pela largura da figurinha) e a foto acompanha a altura, cortando só os ombros nos lados.
+     Faltando altura, continua encolhendo inteira, como antes. Em monitor muito grande ela para em 320px (o arquivo da ESPN tem 436px de altura). Os formatos de foto redonda (.fb) não entram aqui */
+  .d-mid:not(.fb) .trow .fig .pic{flex:1 1 auto;max-height:min(320px,var(--picmax,320px))}
+  .d-mid:not(.fb) .trow .fig .bd{flex:0 0 auto}
+  .d-mid:not(.fb) .trow .fig .pic img.p{inset:0 auto 0 50%;width:auto;height:100%;max-width:none;transform:translateX(-50%)}
+  .dash .d-mid.is-mesa{position:relative;padding-right:30px}
+  .d-mid.is-mesa>.benchA{position:absolute;top:10px;bottom:12px;right:6px}
+  .d-mid.is-mesa:not(.is-bench) .mhd .mnm small{display:none}
+  /* fbc = foto grande e baixa com jogo rolando: placar do jogo, vaga, relógio e tarja ficam menores e mais nos cantos, pra não
+     cobrir o rosto. Quem liga é o fitFigs(), por último, quando nem com os números todos apertados a foto chega a FIG_PICL */
+  .d-mid.fbc .trow .fig.live .pic .tj{padding:0;line-height:1.25}
+  .d-mid .trow .fig .pic .tj{white-space:nowrap;overflow:hidden}
   /* figurinha estreita: com fogo ou gelo a tarja fica só com o emoji e a porcentagem (a cor já diz que ele está em quadra) */
-  .d-mid.fbc.fnw .trow .fig.live:is(.hot,.cold) .pic .tj :is(.tl,i){display:none}
+  .d-mid.fnw .trow .fig.live:is(.hot,.cold) .pic .tj :is(.tl,i){display:none}
   .d-mid.fbc .trow .fig.live .pic .mt{left:3px;gap:2px;flex-wrap:nowrap}
   .d-mid.fbc .trow .fig.live .pic:has(.tj) .mt{bottom:16px}
   .d-mid.fbc .trow .fig.live .pic:not(:has(.tj)) .mt{bottom:3px}
   .d-mid.fbc .trow .fig.live .pic .mt .chip{font-size:var(--f1);padding:0 4px}
   .d-mid.fbc .trow .fig.live .pic>.chip.sc{font-size:var(--f1);padding:0 3px;left:3px;top:3px;gap:2px}
   .d-mid.fbc .trow .fig.live .slotb{font-size:var(--f1);padding:0 4px;right:3px;top:3px}
-  /* fbt = janela mais baixa ainda (perto de 1280×720): espaços e linhas dos números no mínimo, os mesmos do formato redondo mais baixo,
+  /* fbt = janela baixa (perto de 1280×720 ou menos): espaços e linhas dos números no mínimo, os mesmos do formato redondo mais baixo,
      pra foto grande continuar cabendo. O fitFigs() liga depois do fb1 e do fb2, e a foto pode ir até FIG_PICT.
      O .fb1 no seletor é pra ganhar das regras do fb1, que vêm depois no arquivo */
   .d-mid.fb1.fbt .trow{padding:5px 12px}.d-mid.fb1.fbt .trow h3{margin-bottom:3px}
   .d-mid.fb1.fbt .trow .fig .bd{padding:2px 6px 3px}.d-mid.fb1.fbt .trow .fig .nm{line-height:1.15}
   .d-mid.fb1.fbt .trow .st3{margin-top:2px;padding-top:2px}.d-mid.fb1.fbt .trow .st3s{margin:1px 0;padding:1px 0}
   .d-mid.fb1.fbt .trow .st3 small,.d-mid.fb1.fbt .trow .st3b b,.d-mid.fb1.fbt .trow .st3s b{line-height:1}
-  /* fbu = mais baixa ainda (perto de 1280×680): a linha do nome do time e dos botões fica com a altura do texto, e a foto pode
+  /* fbu = mais baixa ainda: a fileira perde mais um pouco de respiro em cima e embaixo, e a foto pode
      descer de 56px sem empurrar os números pra fora. Vem depois do fbt, com o mesmo mínimo de foto */
   .d-mid.fbt .trow .fig .pic{min-height:40px}
   .d-mid.fb1.fbt.fbu .trow{padding:3px 12px}
-  .d-mid.fbu .trow h3 .seg2{padding:0}
-  .d-mid.fbu .trow h3 :is(.seg2 button,.lvpanB,.benchB){padding-top:1px;padding-bottom:1px}
-  /* e com jogo rolando nessa altura (foto perto de 67px): o relógio e os minutos sobem pro canto de cima, no lugar do placar do jogo
+  /* e com jogo rolando nessa altura (o fbc chega sempre junto do fbt): o relógio e os minutos sobem pro canto de cima, no lugar do placar do jogo
      (que continua na faixa de jogos do topo), e embaixo fica só a tarja. Assim o rosto aparece inteiro */
   .d-mid.fbc.fbt .trow .fig.live .pic>.chip.sc{display:none}
   .d-mid.fbc.fbt .trow .fig.live .pic:has(.mt) .mt{top:3px;bottom:auto;max-width:calc(100% - 34px);overflow:hidden}
   .d-mid.fbc.fbt .trow .fig.live .pic .mt .chip.foul .fx,.d-mid.fbc.fbt.fnw .trow .fig.live .pic .mt:has(.foul) .chip.pre{display:none}
-  /* teto da foto: em monitor muito grande ela para de crescer (o arquivo da ESPN tem 436px de altura) */
-  .d-mid .trow .fig .pic{max-height:320px}
 }
 /* Ao vivo em mesa */
 /* contêiner com nome: as linhas da mesa também são contêineres (mrow) e uma regra sem nome pegaria o mais próximo */
@@ -8273,19 +8302,18 @@ function fitFigs(){
   d.classList.remove('fnw','fbc','fbt','fbu',...FIG_FB);
   const figs=[...d.querySelectorAll('.trow .fig')];if(!figs.length||!matchMedia('(min-width:1200px)').matches)return;
   d.classList.toggle('fnw',figs[0].clientWidth<165);
+  d.style.setProperty('--picmax',Math.round(figs[0].clientWidth/1.1)+'px');   // teto da altura da foto: quase um quadrado
   const rows=[...d.querySelectorAll('.trow')],cut=()=>figs.some(f=>f.scrollHeight>f.clientHeight+1)||rows.some(t=>t.scrollHeight>t.clientHeight+1);
   const pic=()=>Math.min(...figs.map(f=>f.querySelector('.pic')?.clientHeight||0));
   if(pic()>=110&&!cut())return;
-  // falta altura: antes de trocar a foto grande pela redonda (bem menor), aperta só os números (fb1, depois fb2).
-  // Se assim a foto fica com FIG_PIC ou mais e nada é cortado, para aí: a foto encolhe aos poucos em vez de saltar.
+  // falta altura: antes de trocar a foto grande pela redonda (bem menor), aperta só os números, um passo de cada vez
+  // (fb1, fb2, fbt, fbu). Se a foto fica com o mínimo ou mais e nada é cortado, para aí: ela encolhe aos poucos em vez de saltar.
   // Com jogo rolando o mínimo é maior (FIG_PICL): placar do jogo, relógio e tarja ficam em cima da foto e cobririam o rosto
   const need=d.querySelector('.trow .fig.live')?FIG_PICL:FIG_PIC;
-  for(const c of ['fb1','fb2']){d.classList.add(c);if(pic()>=need&&!cut())return}
-  // com jogo rolando e a foto entre os dois mínimos: selos compactos em cima dela (fbc) antes de desistir da foto grande
-  if(need>FIG_PIC){d.classList.add('fbc');if(pic()>=FIG_PIC&&!cut())return}
-  // janela mais baixa ainda: números no espaço mínimo (fbt). A foto grande fica enquanto tiver FIG_PICT ou mais
-  d.classList.add('fbt');if(pic()>=FIG_PICT&&!cut())return;
-  d.classList.add('fbu');if(pic()>=FIG_PICT&&!cut())return;   // e a linha dos botões na altura do texto
+  for(const c of ['fb1','fb2','fbt','fbu']){d.classList.add(c);if(pic()>=need&&!cut())return}
+  // tudo apertado e a foto ainda abaixo do mínimo: vale até FIG_PICT, e com jogo rolando os selos em cima dela ficam compactos (fbc)
+  if(need>FIG_PIC)d.classList.add('fbc');
+  if(pic()>=FIG_PICT&&!cut())return;
   d.classList.remove('fb1','fb2','fbc','fbt','fbu');
   for(const c of FIG_FB){d.classList.add(c);if(!cut())break}
 }
@@ -8320,7 +8348,9 @@ const liveSegHTML=()=>`<span class="seg2 lvseg" role="group" aria-label="Como ve
 // A escolha fica salva no aparelho (fc-livepan = '1' quando está escondida)
 const liveHide=()=>S.liveHide??(S.liveHide=memGet('fc-livepan')==='1');
 function liveHideSet(v){S.liveHide=!!v;memSet('fc-livepan',v?'1':'0')}
-const livePanHTML=()=>`<button type="button" class="lvpanB" aria-pressed="${liveHide()}" title="${liveHide()?'Mostrar':'Esconder'} os outros confrontos e os eventos do confronto">${liveHide()?'Mostrar painel':'Esconder painel'}</button>`;
+const liveColHTML=()=>`<button type="button" class="lvcol" aria-expanded="${!liveHide()}" title="${liveHide()?'Mostrar':'Recolher'} os outros confrontos e os eventos do confronto" aria-label="${liveHide()?'Mostrar':'Recolher'} a coluna dos outros confrontos e dos eventos">${ic('chev')}</button>`;
+// seta do banco (computador): no fim da fileira de figurinhas e no fim da mesa. Vira a página pro banco e, lá, volta pros titulares
+const benchAHTML=n=>n||S.open.bench?`<button type="button" class="benchA" title="${S.open.bench?'Voltar pros titulares':`Ver o banco (${n})`} (B)" aria-label="${S.open.bench?'Voltar pros titulares':`Ver o banco, ${n} jogadores`}">${ic('chev')}${S.open.bench?'':`<small>${n}</small>`}</button>`:'';
 const MS_COLS=[['pts','PTS',0],['reb','REB',6],['ast','AST',3],['stl','STL',2],['blk','BLK',1],['tpm','3PM',17],['to','TO',11]];
 function mesaRowHTML(p,tid){
   const s=p.stats,on=p.played||p.state==='in',today=S.model&&S.model.sp===S.model.spToday;
@@ -8352,7 +8382,7 @@ function mesaHTML(m){
   const iss=lineupIssue(m.home,m)||lineupIssue(m.away,m);const nm=p=>`<b>${esc(p.name)}</b>`;
   const alert=iss?`<div class="lalert" title="Já respeita as posições de cada jogador">${ic('alert')} Escalação: coloque ${iss.good.map(p=>nm(p)+` (→ ${iss.slotOf[p.id]}, joga ${esc(p.game?.detail||'hoje')})`).join(', ')}${iss.bad.length?' · tire: '+iss.bad.map(p=>nm(p)+` (${whyOut(p)})`).join(', '):''}</div>`:'';
   const nb=m.home.bench.length+m.away.bench.length;
-  return `<div class="mbar">${liveSegHTML()}${livePanHTML()}${nb?`<button class="benchB">${S.open.bench?'Ver titulares':'Ver banco ('+nb+')'}</button>`:''}</div>${alert}<div class="mesa">${mesaTeamHTML(m.home)}${mesaTeamHTML(m.away)}</div>`;
+  return `<div class="mbar">${liveSegHTML()}${nb?`<button class="benchB">${S.open.bench?'Ver titulares':'Ver banco ('+nb+')'}</button>`:''}</div>${alert}<div class="mesa">${mesaTeamHTML(m.home)}${mesaTeamHTML(m.away)}</div>${benchAHTML(nb)}`;
 }
 function teamRowHTML(s){
   const today=S.model&&S.model.sp===S.model.spToday;
@@ -8362,8 +8392,8 @@ function teamRowHTML(s){
   const iss=S.model?lineupIssue(s,S.model):null;
   const nm=p=>`<b>${esc(p.name)}</b>`;
   const alert=iss?`<div class="lalert" title="Já respeita as posições de cada jogador">${ic('alert')} Escalação: coloque ${iss.good.map(p=>nm(p)+` (→ ${iss.slotOf[p.id]}, joga ${esc(p.game?.detail||'hoje')})`).join(', ')}${iss.bad.length?' · tire: '+iss.bad.map(p=>nm(p)+` (${whyOut(p)})`).join(', '):''}</div>`:'';
-  return `<div class="trow"><h3>${lgHTML(s.team,30)}<b>${esc(s.team.name)}</b><span>${S.open.bench?'Banco e lesionados':`${live} em quadra · ${later} mais tarde`}</span>${s===S.model?.home?liveSegHTML()+livePanHTML():''}${s.bench.length?`<button class="benchB">${S.open.bench?'Ver titulares':'Ver banco ('+s.bench.length+')'}</button>`:''}</h3>${alert}
-    <div class="figs" style="grid-template-columns:repeat(${Math.max(list.length,7)},minmax(0,1fr))">${list.map(p=>figHTML(p,s.teamId)).join('')}</div></div>`;
+  return `<div class="trow"><h3>${lgHTML(s.team,30)}<b>${esc(s.team.name)}</b><span>${S.open.bench?'Banco e lesionados':`${live} em quadra · ${later} mais tarde`}</span>${s===S.model?.home?liveSegHTML():''}${s.bench.length?`<button class="benchB">${S.open.bench?'Ver titulares':'Ver banco ('+s.bench.length+')'}</button>`:''}</h3>${alert}
+    <div class="figs" style="grid-template-columns:repeat(${Math.max(list.length,7)},minmax(0,1fr))">${list.map(p=>figHTML(p,s.teamId)).join('')}</div>${benchAHTML(s.bench.length)}</div>`;
 }
 
 // só troca o HTML do #app quando ele mudou: sem nada novo, a atualização a cada 15–30 s não redesenha a página
@@ -8396,19 +8426,19 @@ function renderCore(m){
   const gs=document.querySelector('.gstrip');const gsLeft=gs?gs.scrollLeft:0;
   const fdTop=$('#feed')?.scrollTop||0;
   const fresh=setApp(`<div class="dash ${liveHide()?'no-left':''}">
-    <div class="d-left"><div class="d-strip">${leagueStripHTML(m)}</div>${evBoxHTML(m)}</div>
+    <div class="d-left">${liveColHTML()}<div class="d-strip">${leagueStripHTML(m)}</div>${evBoxHTML(m)}</div>
     <div class="d-band frame37">${head}</div>
-    <div class="d-games">${gamesStripHTML(m)}</div>
-    <div class="d-mid frame37 ${liveV()==='mesa'?'is-mesa':''}">${liveV()==='mesa'?mesaHTML(m):teamRowHTML(m.home)+teamRowHTML(m.away)}</div>
+    <div class="d-games">${gamesStripHTML(m)}${liveSegHTML()}</div>
+    <div class="d-mid frame37 ${liveV()==='mesa'?'is-mesa':''} ${S.open.bench?'is-bench':''}">${liveV()==='mesa'?mesaHTML(m):teamRowHTML(m.home)+teamRowHTML(m.away)}</div>
   </div>`);
   if(fresh){
     const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
     const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
     bindEvBox();fitFigs();fitMt();fitNames($('#app'));
-    $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
+    $('#app').querySelectorAll('.benchB,.benchA').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
     $('#app').querySelectorAll('.lvseg button').forEach(b=>b.onclick=()=>{S.liveV=b.dataset.lv;memSet('fc-livev',S.liveV);buzz();render(S.model)});
     $('#app').querySelectorAll('.bdtog button').forEach(b=>b.onclick=()=>{S.bday=b.dataset.bd==='1';render(S.model)});
-    $('#app').querySelectorAll('.lvpanB').forEach(b=>b.onclick=()=>{liveHideSet(!liveHide());buzz();render(S.model)});
+    $('#app').querySelectorAll('.lvcol').forEach(b=>b.onclick=()=>{liveHideSet(!liveHide());buzz();render(S.model)});
     $('#app').querySelectorAll('.lm').forEach(b=>b.onclick=()=>{loadStart(b);S.mid={home:+b.dataset.h,away:+b.dataset.a};S.flash.clear();refresh()})}
   if(S.unseen){S.unseen=0;setUnseen()}
   daysHTML(m);
