@@ -223,6 +223,46 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
 .d-mid{min-height:0;display:grid;grid-template-rows:1fr 1fr}
 .trow{min-height:0;padding:10px 12px;display:flex;flex-direction:column}
 .trow+.trow{border-top:1px solid var(--line)}
+.trow h3 .lvseg{margin-left:12px}.trow h3 .lvseg+.benchB{margin-left:0}
+/* Ao vivo em mesa */
+.d-mid.is-mesa{display:block;overflow:auto;scrollbar-width:thin;container-type:inline-size;padding:10px 12px 12px}
+.mbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:8px}
+.mesa{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@container (min-width:1040px){.mesa{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}}
+.mteam{min-width:0}
+.mrow{--mc:32px;--ms:46px;display:grid;grid-template-columns:minmax(0,1fr) repeat(7,var(--mc)) repeat(2,var(--ms));align-items:center;column-gap:2px;padding:5px 6px;border-bottom:1px solid var(--hair);cursor:pointer}
+.mrow.mhd,.mrow.mtot{cursor:default}
+.mrow .mpl{display:flex;align-items:center;gap:10px;min-width:0}
+.mrow .mph{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;background:rgb(var(--ink) / .08);border:2px solid transparent}
+.mrow .mph.onc{border-color:var(--good)}
+.mrow .mph img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.mrow .mnm{min-width:0;display:flex;flex-direction:column;gap:2px}
+.mrow .mnm b{font-size:var(--f3);font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mnm small{display:flex;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;align-items:center;gap:4px;font-size:var(--f2);line-height:1.3;color:var(--mut)}
+.mrow .mnm small em{font-style:normal;font-weight:700;color:var(--dim);margin-right:2px}
+.mrow .mc{text-align:right;font:600 var(--f3)/1.2 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.mrow .mc.ms{font-size:var(--f2);color:var(--mut)}
+.mrow .mc .ar{font-style:normal;font-size:.6em;margin-left:1px;vertical-align:.25em}
+.mrow .mc .ar.up{color:#ea580c}.mrow .mc .ar.dn{color:#0284c7}
+html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .mrow .mc .ar.dn{color:#38bdf8}
+.mrow.live{background:rgb(var(--ink) / .045)}
+.mrow.avg .mc{font-weight:400;color:var(--dim);font-size:var(--f2)}.mrow.off .mc{color:var(--dim)}
+.mrow.dim .mph,.mrow.dim .mnm b{opacity:.55}
+.mrow.mhd{padding-top:2px;border-bottom-color:var(--line)}
+.mrow.mhd .mc{font:700 var(--f1)/1.2 var(--ui);letter-spacing:.05em;color:var(--mut)}
+.mrow.mhd .mnm b{font-size:var(--f4)}
+.mteam:nth-child(1) .mhd .mnm b{color:var(--ta-ink)}.mteam:nth-child(2) .mhd .mnm b{color:var(--tb-ink)}
+.mrow.mtot{border-bottom:0;padding-top:8px}.mrow.mtot .mc{font-weight:700}
+.mrow.mtot .mpl{padding-left:44px}
+.chip.hot{background:#ea580c22;color:var(--warn-ink)}.chip.cold{background:#2563eb22;color:var(--tb-ink)}
+@media (hover:hover){.mrow:not(.mhd):not(.mtot):hover{background:rgb(var(--ink) / .07)}}
+/* mesa estreita (celular): o jogador numa linha e os 9 números na de baixo, em colunas iguais */
+@container (max-width:560px){
+  .mrow{grid-template-columns:repeat(7,minmax(0,1fr)) repeat(2,minmax(0,1.4fr));row-gap:4px;padding:7px 2px}
+  .mrow .mpl{grid-column:1/-1}
+  .mrow .mc{text-align:center}
+  .mrow.mtot .mpl{padding-left:0}
+}
 .trow h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:var(--f4);font-weight:700;flex:none}
 .trow h3 span{margin-left:auto;font-size:var(--f3);color:var(--mut);font-weight:600}
 .benchB{font-size:var(--f3);font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:3px 9px}
@@ -7275,6 +7315,43 @@ function gamesStripHTML(m){
     const pre=g.state==='pre';
     return `<div class="gp ${g.state} ${rel(g)?'mine':''}" title="${rel(g)?'Tem jogador deste confronto':''}">${proLogo(g.away,'')}<b class="${!pre&&g.as<g.hs?'lo':''}">${esc(g.away)}${pre?'':' '+g.as}</b><span>@</span>${proLogo(g.home,'')}<b class="${!pre&&g.hs<g.as?'lo':''}">${esc(g.home)}${pre?'':' '+g.hs}</b><em>${g.state==='in'?'● ':''}${esc(g.detail)}</em></div>`}).join('')+'</div>';
 }
+/* ---- Ao vivo em mesa: os dois elencos em linhas compactas, lado a lado na tela larga e um embaixo do outro na estreita.
+   Mesma ordem, mesmos números, mesmas setinhas e mesmo fogo/gelo das figurinhas; no fim, o total do dia dos titulares.
+   A escolha entre Figurinhas e Mesa fica salva no aparelho; na primeira vez, o celular abre em Mesa (14 figurinhas dão muita rolagem) ---- */
+const liveV=()=>S.liveV||(S.liveV=memGet('fc-livev')==='mesa'||memGet('fc-livev')==='fig'?memGet('fc-livev'):matchMedia('(max-width:820px)').matches?'mesa':'fig');
+const liveSegHTML=()=>`<span class="seg2 lvseg" role="group" aria-label="Como ver os jogadores"><button type="button" data-lv="fig" class="${liveV()==='fig'?'on':''}">Figurinhas</button><button type="button" data-lv="mesa" class="${liveV()==='mesa'?'on':''}">Mesa</button></span>`;
+const MS_COLS=[['pts','PTS',0],['reb','REB',6],['ast','AST',3],['stl','STL',2],['blk','BLK',1],['tpm','3PM',17],['to','TO',11]];
+function mesaRowHTML(p,tid){
+  const s=p.stats,on=p.played||p.state==='in',today=S.model&&S.model.sp===S.model.spToday;
+  const a=!on&&avgShown(p)?avgOf(p):null,ar=on?liveArrows(p):{};
+  const oc=p.state==='in'&&today?onCourt(p):null,fm=today&&oc!==false?liveForm(p):null;
+  const cell=([k,l,id])=>`<span class="mc" title="${l}">${on?s[k]:a?f1(a[id]):'–'}${ar[id]?`<i class="ar ${ar[id]}">${ar[id]==='up'?'▲':'▼'}</i>`:''}</span>`;
+  // arremessos: com jogo, feitos/tentados; antes do jogo, a porcentagem da média
+  const sh=(mk,at,im,ia,l)=>`<span class="mc ms" title="${l}">${on?(s[at]?`${s[mk]}/${s[at]}`:'–'):a&&+a[ia]?f3(+a[im]/+a[ia]):'–'}</span>`;
+  // uma linha só: relógio do jogo com os minutos dele, lesão e fogo/gelo. Em quadra = anel verde na foto
+  const g=p.game||{},inj=p.inj&&p.inj!=='ACTIVE'&&p.inj!=='NORMAL'?`<span class="chip ${isOutP(p)?'inj':'dtd'}">${esc(injLab(p.inj))}</span>`:'';
+  const st=(p.state==='in'?`<span class="chip in" title="Relógio do jogo e minutos que ele jogou">● ${esc(g.detail||'ao vivo')} · ${s.min}'</span>`:p.state==='pre'?`<span class="chip pre">${esc(g.detail||'hoje')}</span>`:p.state==='post'?'<span class="chip post">Final</span>':inj?'':'<span class="chip post">sem jogo</span>')+inj
+    +(fm?`<span class="chip ${fm.lv>0?'hot':'cold'}" title="${esc(fm.tip)}">${fm.lv>1?'🔥🔥':fm.lv>0?'🔥':'🧊'} ${fm.pct>0?'+':''}${fm.pct}%</span>`:'');
+  const dim=today&&(isOutP(p)||(p.state==='post'&&!p.played)||p.state==='off');
+  return `<div class="mrow ${p.state==='in'?'live':''} ${on?'':a?'avg':'off'} ${dim?'dim':''} ${S.flash.has(tid+':'+p.id+':'+p.name)?'flash':''}" data-pid="${p.id||''}"${a?` title="Média por jogo: ${p.state==='pre'?'o jogo dele ainda não começou':'ele não joga hoje'}"`:''}>
+    <span class="mpl"><span class="mph ${oc?'onc':''}" title="${oc==null?'':oc?'Em quadra agora':'No banco agora'}">${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="mnm"><b>${esc(p.name)}</b><small><em>${esc(p.slot)}</em>${st}</small></span></span>
+    ${MS_COLS.map(cell).join('')}${sh('fgm','fga',13,14,'FG')}${sh('ftm','fta',15,16,'FT')}</div>`;
+}
+function mesaTeamHTML(s){
+  const today=S.model&&S.model.sp===S.model.spToday;
+  const base=S.open.bench?s.bench:s.starters,list=today?base.slice().sort(figOrd):base;
+  const live=s.starters.filter(p=>p.state==='in').length,later=s.starters.filter(p=>p.state==='pre').length;
+  const t=dayTot(s),any=s.starters.some(p=>p.played||p.state==='in');
+  const tot=any&&!S.open.bench?`<div class="mrow mtot"><span class="mpl"><span class="mnm"><b>${today?'Hoje':cap(dayLabel(S.model.sp))}</b><small>soma dos titulares</small></span></span>${MS_COLS.map(([,l,id])=>`<span class="mc" title="${l}">${t[id]}</span>`).join('')}<span class="mc ms" title="FG">${t[14]?`${t[13]}/${t[14]}`:'–'}</span><span class="mc ms" title="FT">${t[16]?`${t[15]}/${t[16]}`:'–'}</span></div>`:'';
+  return `<section class="mteam"><div class="mrow mhd"><span class="mpl">${lgHTML(s.team,26)}<span class="mnm"><b>${esc(s.team.name)}</b><small>${S.open.bench?'Banco e lesionados':`${live} em quadra · ${later} mais tarde`}</small></span></span>${MS_COLS.map(([,l])=>`<span class="mc">${l}</span>`).join('')}<span class="mc ms">FG</span><span class="mc ms">FT</span></div>
+    ${list.map(p=>mesaRowHTML(p,s.teamId)).join('')||'<div class="mrow"><span class="mpl dimt">Ninguém aqui</span></div>'}${tot}</section>`;
+}
+function mesaHTML(m){
+  const iss=lineupIssue(m.home,m)||lineupIssue(m.away,m);const nm=p=>`<b>${esc(p.name)}</b>`;
+  const alert=iss?`<div class="lalert" title="Já respeita as posições de cada jogador">${ic('alert')} Escalação: coloque ${iss.good.map(p=>nm(p)+` (→ ${iss.slotOf[p.id]}, joga ${esc(p.game?.detail||'hoje')})`).join(', ')}${iss.bad.length?' · tire: '+iss.bad.map(p=>nm(p)+` (${whyOut(p)})`).join(', '):''}</div>`:'';
+  const nb=m.home.bench.length+m.away.bench.length;
+  return `<div class="mbar">${liveSegHTML()}${nb?`<button class="benchB">${S.open.bench?'Ver titulares':'Ver banco ('+nb+')'}</button>`:''}</div>${alert}<div class="mesa">${mesaTeamHTML(m.home)}${mesaTeamHTML(m.away)}</div>`;
+}
 function teamRowHTML(s){
   const today=S.model&&S.model.sp===S.model.spToday;
   const base=S.open.bench?s.bench:s.starters;
@@ -7283,7 +7360,7 @@ function teamRowHTML(s){
   const iss=S.model?lineupIssue(s,S.model):null;
   const nm=p=>`<b>${esc(p.name)}</b>`;
   const alert=iss?`<div class="lalert" title="Já respeita as posições de cada jogador">${ic('alert')} Escalação: coloque ${iss.good.map(p=>nm(p)+` (→ ${iss.slotOf[p.id]}, joga ${esc(p.game?.detail||'hoje')})`).join(', ')}${iss.bad.length?' · tire: '+iss.bad.map(p=>nm(p)+` (${whyOut(p)})`).join(', '):''}</div>`:'';
-  return `<div class="trow"><h3>${lgHTML(s.team,30)}<b>${esc(s.team.name)}</b><span>${S.open.bench?'Banco e lesionados':`${live} em quadra · ${later} mais tarde`}</span>${s.bench.length?`<button class="benchB">${S.open.bench?'Ver titulares':'Ver banco ('+s.bench.length+')'}</button>`:''}</h3>${alert}
+  return `<div class="trow"><h3>${lgHTML(s.team,30)}<b>${esc(s.team.name)}</b><span>${S.open.bench?'Banco e lesionados':`${live} em quadra · ${later} mais tarde`}</span>${s===S.model?.home?liveSegHTML():''}${s.bench.length?`<button class="benchB">${S.open.bench?'Ver titulares':'Ver banco ('+s.bench.length+')'}</button>`:''}</h3>${alert}
     <div class="figs" style="grid-template-columns:repeat(${Math.max(list.length,7)},minmax(0,1fr))">${list.map(p=>figHTML(p,s.teamId)).join('')}</div></div>`;
 }
 
@@ -7320,13 +7397,14 @@ function renderCore(m){
     <div class="d-left"><div class="d-strip">${leagueStripHTML(m)}</div>${evBoxHTML(m)}</div>
     <div class="d-band frame37">${head}</div>
     <div class="d-games">${gamesStripHTML(m)}</div>
-    <div class="d-mid frame37">${teamRowHTML(m.home)}${teamRowHTML(m.away)}</div>
+    <div class="d-mid frame37 ${liveV()==='mesa'?'is-mesa':''}">${liveV()==='mesa'?mesaHTML(m):teamRowHTML(m.home)+teamRowHTML(m.away)}</div>
   </div>`);
   if(fresh){
     const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
     const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
     bindEvBox();fitNames($('#app'));
     $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
+    $('#app').querySelectorAll('.lvseg button').forEach(b=>b.onclick=()=>{S.liveV=b.dataset.lv;memSet('fc-livev',S.liveV);buzz();render(S.model)});
     $('#app').querySelectorAll('.bdtog button').forEach(b=>b.onclick=()=>{S.bday=b.dataset.bd==='1';render(S.model)});
     $('#app').querySelectorAll('.lm').forEach(b=>b.onclick=()=>{loadStart(b);S.mid={home:+b.dataset.h,away:+b.dataset.a};S.flash.clear();refresh()})}
   if(S.unseen){S.unseen=0;setUnseen()}
