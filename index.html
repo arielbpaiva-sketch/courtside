@@ -1174,7 +1174,6 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .awlg{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--f2);color:var(--mut);align-items:center}
 .awlg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:2px}
 .awlg i.me{background:var(--ta)}.awlg i.op{box-shadow:inset 0 0 0 2.5px var(--tb)}
-.awv-ps{font-size:var(--f2);white-space:nowrap}.awv-ps b{color:var(--warn-ink)}
 .awps :is(.aw-g,.aw-y,.aw-r){color:var(--mut)}.awps .awt-r:is(.aw-g,.aw-y,.aw-r){fill:var(--mut)}
 .awf{padding:4px 14px 6px;display:grid;gap:4px 16px}
 .awf-lg{display:none}.awf-h{display:flex;margin:10px 14px 2px;font-size:var(--f3);color:var(--tx);font-weight:700}
@@ -4542,11 +4541,9 @@ function anaWeekHTML(m){
   // o usuário escolhe como ver a semana: forças e fraquezas, régua (distância pros outros), teia (formato do time) ou a tabela
   const aV=S.anaV||(S.anaV=['forcas','regua','teia','tabela'].includes(memGet('fc-anaV'))?memGet('fc-anaV'):'forcas');
   let bar=`<div class="awv-bar"><span class="sgl"><span>Ver<span class="sglx"> como</span></span><span class="plw">${[['forcas','Forças'],['regua','Régua'],['teia','Teia'],['tabela','Tabela']].map(([v,l])=>`<button type="button" data-av="anaV:${v}" class="${aV===v?'on':''}" aria-pressed="${aV===v}">${l}</button>`).join('')}</span></span></div>`;
-  // semana no começo: o rótulo fica ao lado do seletor, em todas as visões, no lugar do placar "vs todos"; a explicação
-  // vai na dica (i) do título (anaWeekTip)
-  if(small)bar=bar.replace(/<\/div>$/,`<span class="awv-ps"><b>Semana no começo</b></span></div>`);
   if(aV==='tabela'||!me)return bar+table;
-  // o placar "vs todos" da tabela também aparece nas outras visões, ao lado do seletor
+  // o placar "vs todos" da tabela também aparece nas outras visões, ao lado do seletor. Com a semana no começo ele
+  // some, e a explicação fica na dica (i) do título (anaWeekTip)
   if(!small){const v=VS[me.id];const tip=`Seu placar se você enfrentasse cada time da liga com os números desta semana: ${v.w} vitória${v.w===1?'':'s'}, ${v.l} derrota${v.l===1?'':'s'}${v.e?`, ${v.e} empate${v.e===1?'':'s'}`:''}`;
     bar=bar.replace(/<\/div>$/,`<span class="awv-vs" title="${tip}">Vs todos <b class="${v.w>v.l?'aw-g':v.w<v.l?'aw-r':''}">${v.w}-${v.l}${v.e?'-'+v.e:''}</b></span></div>`)}
   const mu=(m.matchups||[]).find(x=>x.home===m.my||x.away===m.my),oppId=mu?(mu.home===m.my?mu.away:mu.home):null;
