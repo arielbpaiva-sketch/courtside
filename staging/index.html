@@ -2228,10 +2228,12 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .novtag i{width:6px;height:6px;border-radius:50%;background:#fff}
 .novhd h2{margin:12px 0 2px;font-size:var(--f6);letter-spacing:-.02em;line-height:1.1;color:#fff}
 .novhd .novdt{font-size:var(--f3)}
+.novvid{padding:16px 24px 4px}
+.novvid video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#0b1020;border:1px solid var(--line);cursor:pointer}
 .novbd{padding:8px 24px 0}
 .novft{position:sticky;bottom:0;padding:6px 24px 20px;background:linear-gradient(transparent,rgba(255,255,255,.96) 14px)}
 html[data-theme="dark"] .novft{background:linear-gradient(transparent,rgba(17,24,39,.97) 14px)}
-@media (max-width:520px){.novhd{padding:22px 20px 18px}.novhd h2{font-size:var(--f5)}.novbd{padding:4px 20px 0}.novft{padding:6px 20px 16px}.novl li{padding:12px 0}}
+@media (max-width:520px){.novvid{padding:14px 20px 2px}.novhd{padding:22px 20px 18px}.novhd h2{font-size:var(--f5)}.novbd{padding:4px 20px 0}.novft{padding:6px 20px 16px}.novl li{padding:12px 0}}
 .novbd h5{margin:18px 0 2px;font-size:var(--f3);color:var(--tx);font-weight:700}
 .novl{list-style:none;margin:0;padding:0}
 .novl li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);animation:novli .4s ease-out backwards}  /* visível por padrão: sem animação, a lista aparece do mesmo jeito */
@@ -8555,10 +8557,23 @@ $('#fSave').onclick=async()=>{
 /* ===================== NOVIDADES =====================
    A cada PR staging → main, acrescente uma entrada NO TOPO da lista, com um id maior que o anterior
    (data do merge, AAAA-MM-DD; se sair mais de uma no mesmo dia, AAAA-MM-DD.2). O texto é confirmado antes de subir.
+   Uma entrada pode levar um vídeo (video: caminho do MP4 a partir da raiz do site; poster: a capa em JPG), que toca mudo e
+   em repetição em cima da lista. Os arquivos ficam na pasta novidades/ do repositório courtside.
    - quem abre ou recarrega o site vê, uma vez, a janela com o que mudou desde a última versão que viu;
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-22',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.mp4',poster:'novidades/2026-12-22.jpg',itens:[
+    {ic:'placar',t:'Chances mais honestas',d:'A chance de vencer a semana foi conferida contra as semanas já jogadas e refeita. Os números ficaram menos extremos e acertam mais. Antes dos primeiros jogos da semana, ela fica mais perto de 50%.'},
+    {ic:'estrela',t:'O costume de cada time',d:'A conta agora sabe quem contrata muito e quem deixa vaga vazia, e projeta os jogos de cada time por isso.'},
+    {ic:'placar',t:'Chance de cada categoria',d:'Embaixo de cada categoria, uma barrinha mostra a chance de levar. Na Home, a chance da semana virou um cabo de guerra entre você e o adversário, com o motivo da projeção numa linha.'},
+    {ic:'ordem',t:'Ao vivo em mesa',d:'O botão Figurinhas / Mesa mostra os dois elencos lado a lado, em linhas compactas. As figurinhas se ajustam à janela sem cortar nada.'},
+    {ic:'placar',t:'A semana em gráfico',d:'No Ao vivo, a chance aparece ao longo da semana, desde segunda, e cada evento do confronto mostra quanto mexeu nela. Os outros confrontos também ganharam a chance.'},
+    {ic:'aviso',t:'O adversário contratou',d:'Quando o adversário da semana contrata alguém, chega um aviso com quem entrou, quem saiu e quanto isso mexeu na sua chance.'},
+    {ic:'tabela',t:'Chance de título',d:'A Liga ganhou a coluna Campeão. A chance de playoff passou a levar em conta o que cada time já fez na temporada.'},
+    {ic:'estrela',t:'Recap da semana',d:'Na segunda, a Home abre com a matéria do confronto que acabou: onde você ganhou, onde perdeu, quem carregou o time e quem ficou devendo.'},
+    {ic:'tabela',t:'Sorte e tabela',d:'Na Análise, veja quem é o mais sortudo e o mais azarado da liga e a dificuldade dos adversários que faltam. Na ficha e no Mercado, um aviso mostra quem ganhou ou perdeu minutos.'},
+  ]},
   {id:'2026-12-18.3',data:'18 de dezembro de 2026',itens:[
     {ic:'placar',t:'Em quadra ou no banco',d:'No Ao vivo, quem está com jogo rolando ganha uma tarja na foto, verde quando está em quadra e neutra quando está no banco. A informação é a mesma do Fantasycast da ESPN.'},
     {ic:'estrela',t:'Quente e frio no jogo',d:'Depois de 8 minutos jogados, a tarja vira fogo 🔥 quando o jogador rende acima da média dele nos mesmos minutos, e gelo 🧊 quando rende abaixo, com a porcentagem.'},
@@ -8682,14 +8697,19 @@ function novShow(){
   const rels=novRels();
   let n=0;
   const lista=r=>`<ul class="novl">${r.itens.map(x=>`<li style="animation-delay:${.15+.07*n++}s"><div class="novic">${novIco(x.ic)}</div><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></li>`).join('')}</ul>`;
+  // vídeo da versão mais nova que tiver um: mudo, sozinho e em repetição (com "reduzir animações", parado e com os controles).
+  // Tocar nele pausa ou retoma; se o arquivo não carregar, o espaço some
+  const v=rels.find(r=>r.video),rm=document.documentElement.classList.contains('rm');
+  const vid=v?`<div class="novvid"><video src="${esc(v.video)}"${v.poster?` poster="${esc(v.poster)}"`:''} ${rm?'controls':'autoplay loop'} muted playsinline preload="metadata" aria-label="Vídeo de 30 segundos com as novidades desta versão"></video></div>`:'';
   $('#novBody').innerHTML=`<div class="novhd"><span class="novtag"><i></i>Nova versão</span><h2>O que mudou no Courtside</h2>`+
-    `<div class="novdt">${esc(rels.length>1?'Tudo desde a sua última visita':rels[0].data)}</div></div>`+
+    `<div class="novdt">${esc(rels.length>1?'Tudo desde a sua última visita':rels[0].data)}</div></div>`+vid+
     `<div class="novbd">${rels.length>1?rels.map(r=>`<h5>${esc(r.data)}</h5>${lista(r)}`).join(''):lista(rels[0])}`+
     `</div><div class="novft"><button class="novok" id="novOk">Entendi</button></div>`;
   $('#novOv').classList.add('on');
   $('#novOk').onclick=novClose;
+  const ve=$('#novBody video');if(ve){ve.onerror=()=>ve.parentNode.remove();if(!rm)ve.onclick=()=>ve.paused?ve.play():ve.pause()}
 }
-function novClose(){if(!$('#novOv').classList.contains('on'))return;$('#novOv').classList.remove('on');novMark();S.novDone=true;haFlush()}
+function novClose(){if(!$('#novOv').classList.contains('on'))return;$('#novBody video')?.pause();$('#novOv').classList.remove('on');novMark();S.novDone=true;haFlush()}
 $('#novOv').addEventListener('click',e=>{if(e.target.id==='novOv')novClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')novClose()});
 // primeira vez no app (escolhendo liga/time): não mostra novidades, só guarda que já está na versão atual
