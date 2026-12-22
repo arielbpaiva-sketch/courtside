@@ -3159,7 +3159,7 @@ function planMix(x,rec){
   if(a[14])a[19]=a[13]/a[14];if(a[16])a[20]=a[15]/a[16];
   PLAN_MIX.set(x,a);return a;
 }
-function planAvg(p){const x=S.avg[p.id]||S.faMap?.[p.id];if(!x)return null;
+function planAvg(p){const x=S.avg[p.id]||S.faMap?.[p.id]||S.txP?.[p.id];if(!x)return null;   // S.txP: dispensados que vieram junto das movimentações
   const rec=['l30','l15'].filter(k=>x[k]&&x[k].gp>0&&x[k].avg);
   if(rec.length&&x.src==='temporada'&&x.gp>0&&x.avg)return {a:planMix(x,rec),src:'mistura',gp:x.gp};
   for(const k of ['l15','l30'])if(rec.includes(k))return {a:x[k].avg,src:k,gp:x[k].gp};
@@ -4926,6 +4926,44 @@ async function loadTx(force){
   try{const j=await api('/api/extra?k=tx');S.txP=parseKonaAvg({players:j.players||[]});S.tx=txClean(j.tx).sort((a,b)=>b.date-a.date);checkDrops();if(S.model)watchAlerts(S.model);if(S.model&&S.view==='home')render(S.model)}catch(e){}
 }
 const txName=id=>S.txP[id]?.name||pInfo(id)?.name||('#'+id);
+/* ---- o adversário da semana contratou ----
+   Junta as contratações que o adversário do seu confronto fez desde o primeiro dia da semana e mede quanto elas mexeram na
+   sua chance: a chance de agora menos a chance com o elenco dele desfeito (sem quem chegou, com quem saiu de volta).
+   Serve pro aviso na hora (oppAddCheck), pro evento no Ao vivo e pra frase da Home */
+function oppAdds(m){return withPlanAvg(()=>oppAdds_(m))}
+function oppAdds_(m){
+  if(!m||m.mode!=='cat'||m.sp!==m.spToday||m.mp!==m.curMp||!S.tx||!m.days)return null;
+  const H=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;if(!H)return null;const O=H===m.home?m.away:m.home;
+  const ds=dateForSp(m.days[0]);if(!ds)return null;
+  const t0=Date.UTC(+ds.slice(0,4),+ds.slice(4,6)-1,+ds.slice(6))+5*3600e3;   // começo do primeiro dia da semana (meia-noite em Nova York)
+  const txs=S.tx.filter(t=>t.teamId===O.teamId&&t.date>=t0&&t.items.some(i=>i.type==='ADD')).sort((a,b)=>a.date-b.date);
+  if(!txs.length)return {O,txs:[],moves:[]};
+  const key=[m.curMp,O.teamId,S.extraAt,txs.map(t=>t.date).join(','),H.players.length,O.players.map(p=>p.id).join(',')].join('|');
+  if(S.oppA&&S.oppA.k===key)return S.oppA.r;
+  const gs=pro=>{const g=m.games.find(x=>x.home===pro||x.away===pro);return g?g.state:'off'};
+  // elenco dele sem as contratações dadas: tira quem chegou (se ainda está lá) e devolve quem saiu (se não voltou)
+  const undo=list=>{let ps=O.players.slice();
+    for(const t of list){for(const i of t.items)if(i.type==='ADD')ps=ps.filter(p=>p.id!==i.pid);
+      for(const i of t.items)if(i.type==='DROP'&&!ps.some(p=>p.id===i.pid)){const k=S.txP[i.pid]||S.faMap?.[i.pid];if(k)ps.push({id:i.pid,name:k.name,pro:k.pro,pos:k.pos,inj:k.inj,elig:k.elig||[],slotId:12,state:gs(k.pro),game:{},stats:{}})}}
+    return {...O,players:ps}};
+  const now=projectionFor(H,O,m);if(!now)return null;
+  const moves=txs.map(t=>{const b=projectionFor(H,undo([t]),m);return {t,add:t.items.filter(i=>i.type==='ADD').map(i=>i.pid),drop:t.items.filter(i=>i.type==='DROP').map(i=>i.pid),p0:b?b.pWeek:null,dp:b?now.pWeek-b.pWeek:null}});
+  const all=projectionFor(H,undo(txs),m);
+  const r={O,txs,moves,p:now.pWeek,p0:all?all.pWeek:null,dp:all?now.pWeek-all.pWeek:null};
+  S.oppA={k:key,r};return r}
+// avisa uma vez por contratação nova (a primeira leitura da semana só marca o que já existia, sem avisar)
+function oppAddCheck(m){
+  const r=oppAdds(m);if(!r)return;let st;try{st=JSON.parse(memGet('fc-oppadd')||'{}')||{}}catch(e){st={}}
+  const k=m.curMp+'-'+r.O.teamId,seen=st.k===k?st.d:null;let mx=seen||0,nw=0;
+  for(const x of r.moves){if(x.t.date<=mx)continue;mx=Math.max(mx,x.t.date);if(seen==null)continue;nw++;
+    const pts=x.dp!=null?Math.round(x.dp*100):0;
+    const tit=`${r.O.team.name} contratou ${x.add.map(txName).join(' e ')}`;
+    const sub=`${x.drop.length?'no lugar de '+x.drop.map(txName).join(' e ')+' · ':''}${x.dp==null?'':pts?`sua chance ${pct0(x.p0)} → ${pct0(x.p0+x.dp)}`:'sem mexer na sua chance'}`;
+    alertW(tit,sub,pts<0?'bad':pts>0?'good':'');
+    const e={t:Date.now(),kind:'clutch',txt:tit,sub,cls:pts<0?'bad':pts>0?'good':''};if(x.dp!=null){e.dp=x.dp;e.p0=x.p0}
+    S.feed.unshift(e);evAdd(1)}
+  if(mx!==seen||st.k!==k)memSet('fc-oppadd',JSON.stringify({k,d:mx||Date.now()}));
+  if(nw)panelBody()}
 // jogador bom que foi solto e está disponível (livre ou waiver)
 function goodDrops(){
   if(!S.tx)return [];const out=[],seen=new Set();
@@ -5821,6 +5859,7 @@ function homeHTML(m){
   const vira=pj?catIdsOk.filter(id=>pj.res[id]&&pj.res[id]!==curW(id)):[];
   const contra=vira.filter(id=>pj.res[id]==='b'||(pj.res[id]==='t'&&curW(id)==='a')),favor=vira.filter(id=>!contra.includes(id));
   const catL=a=>a.map(id=>CAT[id]).join(', ');
+  const oa=pj?oppAdds(m):null;   // contratações do adversário na semana e o efeito na sua chance
   const winTip=pj?`Chance de vencer a semana: você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%${pj.pTie>.005?`, empate ${pc(pj.pTie)}%`:''}. Sai de ${SIM_N} semanas simuladas com a média de cada jogador e os jogos que faltam.${pj.freio?' Começo de semana: com quase nada jogado, a chance fica mais perto de 50%.':''}`:'';
   const rd=today?remainingDays(H,m):null,rdo=today?remainingDays(O,m):null;
   const hero=`<div class="h-hero frame37">
@@ -5829,7 +5868,7 @@ function homeHTML(m){
     <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
     <div class="hh-win">${pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1?lineSVG(wp,96,22,true):''}</small>
         <div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u></i><b class="vb">${pc(pOpp)}%</b></div></div>
-      <p class="hw-why"><span>Projeção até domingo <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></span>${rd&&rdo?`<span>Jogos restantes <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></span>`:''}${contra.length?`<span>A projeção vira contra você: <b class="vb">${catL(contra)}</b></span>`:''}${favor.length?`<span>A seu favor: <b class="va">${catL(favor)}</b></span>`:''}${Math.abs((pj.b.uso||1)-1)>=.05&&(S.usoC?.u?.[O.teamId]?.n||0)>=3?`<span title="Jogos que os titulares dele fizeram nas semanas encerradas, sobre os jogos possíveis com o elenco de segunda, comparado com a média da liga. A chance já conta com isso.">${esc(O.team.name)} costuma jogar <b class="vb">${Math.round(Math.abs(pj.b.uso-1)*100)}% ${pj.b.uso>1?'mais':'menos'}</b> que a liga</span>`:''}${pj.freio?`<span class="dimt">Começo de semana: a chance ainda fica perto de 50%</span>`:''}</p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
+      <p class="hw-why"><span>Projeção até domingo <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></span>${rd&&rdo?`<span>Jogos restantes <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></span>`:''}${contra.length?`<span>A projeção vira contra você: <b class="vb">${catL(contra)}</b></span>`:''}${favor.length?`<span>A seu favor: <b class="va">${catL(favor)}</b></span>`:''}${oa&&oa.txs.length?`<span title="${esc('Contratações dele desde segunda: '+oa.moves.map(x=>x.add.map(txName).join(' e ')+(x.drop.length?' no lugar de '+x.drop.map(txName).join(' e '):'')+(x.dp!=null?` (${dpTxt(x.dp)})`:'')).join('; ')+'. O número é a diferença entre a sua chance de agora e a chance com o elenco dele como estava na segunda.')}">${esc(O.team.name)} contratou ${oa.txs.length} nesta semana${oa.dp!=null&&Math.round(oa.dp*100)?`: <b class="${oa.dp<0?'vb':'va'}">${dpTxt(oa.dp)}</b> na sua chance`:''}</span>`:''}${Math.abs((pj.b.uso||1)-1)>=.05&&(S.usoC?.u?.[O.teamId]?.n||0)>=3?`<span title="Jogos que os titulares dele fizeram nas semanas encerradas, sobre os jogos possíveis com o elenco de segunda, comparado com a média da liga. A chance já conta com isso.">${esc(O.team.name)} costuma jogar <b class="vb">${Math.round(Math.abs(pj.b.uso-1)*100)}% ${pj.b.uso>1?'mais':'menos'}</b> que a liga</span>`:''}${pj.freio?`<span class="dimt">Começo de semana: a chance ainda fica perto de 50%</span>`:''}</p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
   // --- pendências urgentes (escalação, titular fora): faixa no topo das notícias
   const iss=today?lineupIssue(H,m):null;
@@ -7270,7 +7309,7 @@ function feedHTML(){
     if(e.kind==='sys')return `<div class="ev sys${nw}"><i></i><div>${esc(e.txt)}<div class="d">${t}</div></div><div></div></div>`;
     if(e.kind==='flip')return `<div class="ev flip ${e.cls||''}${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d"><span class="evx">virada de categoria · </span>${e.by?'puxado por '+esc(e.by)+' · ':''}${t}</div></div>${dpH(e)}</div>`;
     if(e.kind==='inj')return `<div class="ev flip ${e.cls||''}${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d">status de lesão · ${esc(e.sub||'')} · ${t}</div></div>${dpH(e)}</div>`;
-    if(e.kind==='clutch')return `<div class="ev flip${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d">${esc(e.sub||'')} · ${t}</div></div><div></div></div>`;
+    if(e.kind==='clutch')return `<div class="ev flip ${e.cls||''}${nw}"><i></i><div><b>${esc(e.txt)}</b><div class="d">${esc(e.sub||'')} · ${t}</div></div>${dpH(e)}</div>`;
     return `<div class="ev${nw}" style="--c:${tcolor(e.side)}"><i></i><div><b>${esc(e.name)}</b><div class="d">${esc(e.txt||'ajuste de estatística')} · ${t}</div></div>${dpH(e)}</div>`;
   }).join('');
 }
@@ -7778,7 +7817,7 @@ async function refresh(){
     try{sinceCalc(m);render(m)}catch(err){console.error(err);err.data=true;throw err}
     S.okAt=Date.now();freshTick();netTick();visitSave(m);lsPrune(m);weekWinCheck(m);watchAlerts(m);tourMaybe();
     if(m.mode==='cat'){loadSched(m);loadExtra();loadTx();refreshMyNews(m);
-      wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);decisiveCheck(m);
+      wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);decisiveCheck(m);oppAddCheck(m);
       // guarda a chance de vencer do seu confronto pra o gráfico da semana
       if(m.sp===m.spToday&&m.home.teamId===m.my){const pj=projection(m);if(pj){const e=wphTag(pj.pWeek);wphPush(pj.pWeek,e);if(S.view==='cast')panelBody()}}
       calibLog(m)}
