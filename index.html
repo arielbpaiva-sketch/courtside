@@ -1366,6 +1366,30 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
   .awr-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
   .awtw{display:flex;align-items:center;justify-content:center;gap:32px}.awtw svg{margin:0;flex:0 1 380px}.awtw-s{flex:0 1 340px}.awtw-s .awlg{justify-content:flex-start}
 }
+/* PC, Análise > Esta semana: Forças e Régua ocupam a altura toda do cartão, em qualquer resolução. O corpo do cartão vira
+   contêiner de tamanho: as linhas dividem a altura que houver e a letra, as caixinhas e a trilha crescem com ela (cqh e
+   cqw), com piso no tamanho normal e teto pra não exagerar em monitor grande */
+@media (min-width:1200px){
+  .ana-wk>.pgb{display:flex;flex-direction:column;container-type:size}
+  .p-ana .ana-wk>.pgb>.awf{flex:1 1 auto;min-height:0;grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(5px,1.8cqh,16px) clamp(16px,1.6cqw,28px);padding-top:6px;padding-bottom:8px}
+  .ana-wk .awf-i{grid-template-columns:clamp(48px,6cqw,96px) minmax(0,1fr) auto;gap:clamp(10px,1.2cqw,20px);padding:clamp(8px,2cqh,22px) clamp(10px,1.4cqw,24px);border-radius:12px}
+  .ana-wk .awf.awp .awf-i{grid-template-columns:clamp(48px,6cqw,96px) minmax(0,1fr)}
+  .ana-wk .awf-i>b{font-size:clamp(var(--f3),4.4cqh,24px)}
+  .ana-wk .awf-v{font-size:clamp(var(--f3),min(4.8cqh,2.1cqw),26px);white-space:nowrap}.ana-wk .awf-v small{font-size:clamp(var(--f1),min(3.2cqh,1.4cqw),17px)}
+  .ana-wk .awf-g{font-size:clamp(var(--f2),3.2cqh,17px)}.ana-wk .awf-r{font-size:clamp(var(--f5),7.5cqh,40px)}
+  .ana-wk .awf-h,.ana-wk .awf-lg,.ana-wk .awf-go{flex:none}
+  .p-ana .ana-wk>.pgb>.awr{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+  .ana-wk .awr-hd,.ana-wk .awr>.awlg{flex:none}
+  .ana-wk .awr-rows{flex:1 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);column-gap:clamp(32px,3cqw,56px);margin-bottom:6px}
+  .ana-wk .awr-i{grid-template-columns:clamp(40px,4.5cqw,70px) minmax(0,1fr) clamp(56px,5.5cqw,90px);padding:4px 0}
+  .ana-wk .awr-i>b{font-size:clamp(var(--f3),4cqh,22px)}
+  .ana-wk .awr-t{height:clamp(18px,5cqh,34px)}
+  .ana-wk .awr-mm{font-size:clamp(var(--f1),2.6cqh,15px)}
+  .ana-wk .awr-v b{font-size:clamp(var(--f4),5cqh,28px)}.ana-wk .awr-v small{font-size:clamp(var(--f1),2.6cqh,15px)}
+}
+/* PC, Liga: a linha de títulos das tabelas (# Time, # Jogador) tem a mesma altura em todos os cartões. A tabela estica
+   pra ocupar o cartão, e sem altura fixa a linha de títulos esticava junto, cada uma de um tamanho */
+@media (min-width:1200px){.p-liga .pgb table tr:first-child>th{height:34px;padding-top:0;padding-bottom:0}}
 /* PC: a teia acompanha a altura da janela pra caber inteira no cartão (o cartão ganha metade de cada ponto de altura).
    Em janela baixa a régua vai pra 3 colunas e a letra do desenho da teia cresce, pra continuar legível */
 @media (min-width:1200px){.awtw svg{max-width:min(380px,calc(262px + (100vh - 760px)*.5))}}
@@ -1447,6 +1471,15 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
   .avl-m{display:block;grid-column:1/-1;font-size:var(--f2);color:var(--mut);line-height:1.35}.avl-l{font-size:var(--f4)}.avl-s{padding:10px 12px 4px}}
 /* análise: adversário */
 .aotg{display:flex;padding:10px 16px 0}
+.aotg-h{display:none}
+@media (min-width:821px){.ana-op .aotg{display:none}
+  .ana-op>.pgh{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.ana-op>.pgh .atg{margin-right:0}
+  .aotg-h{display:inline-flex;margin:-4px 0 -4px auto;font-weight:400}
+  /* cartão estreito (notebook): sai o rótulo "Contra quem" e os botões apertam, pra caber na linha do título */
+  .ana-op{container-type:inline-size}
+  @container (max-width:480px){.ana-op>.pgh{flex-wrap:nowrap;gap:6px}.aotg-h .sgl{font-size:0;gap:0}}
+  /* mais estreito que isso não cabe numa linha: o "Contra quem" desce pra segunda, como era */
+  @container (max-width:400px){.ana-op>.pgh{flex-wrap:wrap}.aotg-h{margin-left:0}}}
 .aoh{display:flex;align-items:center;gap:12px;padding:10px 16px 4px}
 .aon{flex:1;min-width:0}.aon b{display:block;font-size:var(--f4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aon small{color:var(--mut);font-size:var(--f3)}
 .aop{display:flex;flex-direction:column;align-items:flex-end}.aop small{font-size:var(--f2);color:var(--dim)}.aop b{font-size:var(--f6);line-height:1.1}
@@ -3207,6 +3240,9 @@ table.tct tr.tcsp td{border-top:2px solid var(--line)}
      ESPN pausou) quebram em linhas dentro da barra em vez de vazar */
   .wrap>.top #upd{flex:none;align-self:center;box-sizing:border-box;max-width:100%;padding:4px 8px;font-size:var(--f2);white-space:normal;flex-wrap:wrap;justify-content:center;text-align:center;gap:2px 5px;border-radius:12px;line-height:1.25}
   html:not(.sbx) .wrap>.top #upd .updl{display:none}
+  /* o relógio fica logo embaixo do logo, antes das abas (no HTML ele vem depois: a ordem é trocada aqui) */
+  .wrap>.top>.sbtog{order:0}.wrap>.top>.brand{order:1;margin-bottom:4px}.wrap>.top>#upd{order:2;margin-bottom:10px}
+  .wrap>.top>.tabs2{order:3}.wrap>.top>.sp{order:4}.wrap>.top>.tools{order:5}
   .wrap>.top .tools{flex:none;flex-direction:column;align-items:center;align-self:center;gap:2px;padding:4px}
   .wrap>.top .tools .pill.ic{padding:8px}
   /* o raio dos eventos leva um contador ao lado: vazio, ele ainda empurrava o ícone pro lado. Na barra o contador some
@@ -3217,7 +3253,7 @@ table.tct tr.tcsp td{border-top:2px solid var(--line)}
   .wrap>.top .tsep{width:18px;height:1px;margin:2px 0}
   /* janela baixa: a barra aperta e, se ainda assim não couber, rola por dentro sem mostrar a barra de rolagem */
   .wrap>.top{overflow-y:auto;scrollbar-width:none}.wrap>.top::-webkit-scrollbar{display:none}
-  @media (max-height:760px){.wrap>.top{gap:3px}.wrap>.top .tabs2{gap:2px}.wrap>.top .tabs2 .tab{padding:7px 2px 6px;gap:3px}.wrap>.top .tools .pill.ic{padding:6px}.wrap>.top .brand{margin-bottom:4px}}
+  @media (max-height:760px){.wrap>.top>#upd{margin-bottom:4px}.wrap>.top{gap:3px}.wrap>.top .tabs2{gap:2px}.wrap>.top .tabs2 .tab{padding:7px 2px 6px;gap:3px}.wrap>.top .tools .pill.ic{padding:6px}.wrap>.top .brand{margin-bottom:4px}}
   /* com a barra o cartão do ranking fica mais estreito no notebook: o título desce um degrau pra o menu caber ao lado */
   @container (max-width:400px){.ana-rk>.pgh{font-size:var(--f3);letter-spacing:0}}
   /* tela grande: a barra cresce junto com as páginas, que lá já são ampliadas em 25% */
@@ -3225,12 +3261,12 @@ table.tct tr.tcsp td{border-top:2px solid var(--line)}
   /* barra aberta: nome inteiro ao lado do ícone, logo ao lado do botão e as ferramentas numa linha */
   html.sbx .wrap>.top{padding:8px 12px 12px}
   html.sbx .sbtog{position:absolute;left:10px;top:8px;margin:0}
-  html.sbx .wrap>.top .brand{justify-content:flex-start;align-items:center;min-height:40px;padding-left:46px;font-size:var(--f5);margin-bottom:8px}
+  html.sbx .wrap>.top .brand{justify-content:flex-start;align-items:center;min-height:40px;padding-left:46px;font-size:var(--f5);margin-bottom:2px}
   html.sbx .wrap>.top .tabs2 .tab{flex-direction:row;gap:14px;padding:10px 12px;font-size:var(--f3);text-align:left}
   html.sbx .wrap>.top .tab .tabl{display:inline}html.sbx .wrap>.top .tab .tabsh{display:none}
   html.sbx .wrap>.top .tools{flex-direction:row;align-self:stretch;justify-content:space-between}
   html.sbx .wrap>.top .tsep{width:1px;height:18px;margin:0 2px}
-  html.sbx .wrap>.top #upd{align-self:flex-start;margin-left:2px;justify-content:flex-start;text-align:left}
+  html.sbx .wrap>.top #upd{align-self:flex-start;margin-left:10px;justify-content:flex-start;text-align:left}
 }
 </style>
 </head>
@@ -5001,7 +5037,10 @@ function anaPageHTML(m,sec){
   const pl=planViewHTML(m);
   const aT=S.anaT||(S.anaT=memGet('fc-anaT')==='opp'?'opp':'sea'),aW=S.anaW||(S.anaW=memGet('fc-anaW')==='cat'?'cat':'wk');
   const tg=(k,o)=>`<span class="plw atg">${o.map(([v,l])=>`<button type="button" data-av="${k}:${v}" class="${S[k]===v?'on':''}" aria-pressed="${S[k]===v}">${l}</button>`).join('')}</span>`;
-  const left=sec(tg('anaT',[['sea','Sua temporada'],['opp','Adversário']]),aT==='opp'?anaOppHTML(m,po):seasonHTML(m,po),'ana-l');
+  // Adversário: o "Contra quem" fica no título, ao lado do seletor do cartão (no celular segue dentro do cartão)
+  const oppCard=()=>{const h=anaOppHTML(m,po),pre='<div class="aotg">',e=h.startsWith(pre)?h.indexOf('</div>'):-1;
+    return sec(tg('anaT',[['sea','Sua temporada'],['opp','Adversário']])+(e>0?`<span class="aotg-h">${h.slice(pre.length,e)}</span>`:''),h,'ana-l'+(e>0?' ana-op':''))};
+  const left=aT==='opp'?oppCard():sec(tg('anaT',[['sea','Sua temporada'],['opp','Adversário']]),seasonHTML(m,po),'ana-l');
   const wT=tg('anaW',[['wk',m.mp===m.curMp?'Esta semana':'Semana '+m.mp],['cat','Seu time por categoria']]);
   // Esta semana: o "Ver como" e o "Vs todos" ficam no título, ao lado do seletor do cartão (no celular seguem dentro do cartão)
   const wkCard=()=>{const h=anaWeekHTML(m),i=h.indexOf(AWV);if(i<0)return sec(`${wT}${anaWeekTip(m)} ${anaWeekNote(m)}`,h,'ana-m');
