@@ -357,6 +357,13 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
   .mrow.mhd{padding-bottom:6px}
   .mrow.mtot .mpl{padding-left:0}
 }
+/* celular: ao rolar a Mesa, o nome do time e as siglas (PTS, REB, AST...) ficam presos embaixo do topo; sem isso sobravam
+   7 números soltos por jogador. O topo (barra + placar pequeno) tem altura variável: o mesaTop() mede e guarda em --mesa-top */
+@media (max-width:820px){
+  .d-mid.is-mesa{overflow:clip}
+  .d-mid.is-mesa .mrow.mhd{position:sticky;top:var(--mesa-top,0px);z-index:3;margin:0 -12px;padding-left:14px;padding-right:14px;background:#f5f7fb;box-shadow:0 8px 10px -9px rgb(30 41 80 / .3)}
+  html[data-theme="dark"] .d-mid.is-mesa .mrow.mhd{background:#0f1626;box-shadow:0 8px 10px -9px rgb(0 0 0 / .7)}
+}
 .trow h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:var(--f4);font-weight:700;flex:none}
 .trow h3 span{margin-left:auto;font-size:var(--f3);color:var(--mut);font-weight:600}
 .benchB{font-size:var(--f3);font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:4px;padding:3px 9px}
@@ -2221,6 +2228,8 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .tabs2 .tab .tabsh{display:block;font-size:var(--f1);font-weight:600;line-height:1;white-space:nowrap}
   .tabs2 .tab .tabi{display:block;width:21px;height:21px}
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* ficha do time: nome longo quebra em duas linhas em vez de entrar embaixo do ✕ */
+  .pch.tch h2{white-space:normal;overflow:visible;padding-right:30px;line-height:1.12;text-wrap:balance}
   .novbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .netbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   #toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -8392,6 +8401,7 @@ function mesaTeamHTML(s){
   return `<section class="mteam"><div class="mrow mhd"><span class="mpl">${lgHTML(s.team,26)}<span class="mnm"><b>${esc(s.team.name)}</b><small>${S.open.bench?'Banco e lesionados':`${live} em quadra · ${later} mais tarde`}</small></span></span>${MS_COLS.map(([,l])=>`<span class="mc">${l}</span>`).join('')}<span class="mc ms">FG</span><span class="mc ms">FT</span></div>
     ${list.map(p=>mesaRowHTML(p,s.teamId)).join('')||'<div class="mrow"><span class="mpl dimt">Ninguém aqui</span></div>'}${tot}</section>`;
 }
+function mesaTop(){document.documentElement.style.setProperty('--mesa-top',(($('.top')?.offsetHeight||0)+($('#miniSc')?.offsetHeight||0)-1)+'px')}
 function mesaHTML(m){
   const iss=lineupIssue(m.home,m)||lineupIssue(m.away,m);const nm=p=>`<b>${esc(p.name)}</b>`;
   const alert=iss?`<div class="lalert" title="Já respeita as posições de cada jogador">${ic('alert')} Escalação: coloque ${iss.good.map(p=>nm(p)+` (→ ${iss.slotOf[p.id]}, joga ${esc(p.game?.detail||'hoje')})`).join(', ')}${iss.bad.length?' · tire: '+iss.bad.map(p=>nm(p)+` (${whyOut(p)})`).join(', '):''}</div>`:'';
@@ -8412,7 +8422,14 @@ function teamRowHTML(s){
 
 // só troca o HTML do #app quando ele mudou: sem nada novo, a atualização a cada 15–30 s não redesenha a página
 // nem religa os eventos (e o que estiver rolado, aberto ou com foco fica como está)
-function setApp(html){const ap=$('#app');if(ap._h===html)return false;daysToTop();ap.innerHTML=html;ap._h=html;return true}
+// No Safari do iPhone, trocar o conteúdo com a página rolada fazia a rolagem pular pra cima: por um instante a página
+// fica mais curta e o Safari encosta a rolagem no novo fim. Na mesma aba, a altura fica segura meio segundo e a rolagem volta
+function setApp(html){const ap=$('#app');if(ap._h===html)return false;daysToTop();
+  const y=scrollY,keep=ap._v===S.view&&y>0;
+  if(keep){ap.style.minHeight=ap.offsetHeight+'px';clearTimeout(ap._mh);ap._mh=setTimeout(()=>{ap.style.minHeight=''},500)}
+  ap.innerHTML=html;ap._h=html;ap._v=S.view;
+  if(keep&&scrollY!==y)window.scrollTo(0,y);
+  return true}
 function renderCore(m){
   S.model=m;
   if(!viewOk(S.view))S.view='home';
@@ -8448,7 +8465,7 @@ function renderCore(m){
   if(fresh){
     const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
     const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
-    bindEvBox();fitFigs();fitMt();fitNames($('#app'));
+    bindEvBox();fitFigs();fitMt();fitNames($('#app'));requestAnimationFrame(mesaTop);
     $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
     $('#app').querySelectorAll('.lvseg button').forEach(b=>b.onclick=()=>{S.liveV=b.dataset.lv;memSet('fc-livev',S.liveV);buzz();render(S.model)});
     $('#app').querySelectorAll('.bdtog button').forEach(b=>b.onclick=()=>{S.bday=b.dataset.bd==='1';render(S.model)});
@@ -9289,7 +9306,7 @@ function miniPaint(m,H,O,pj,dw){const el=$('#miniSc');if(!el)return;
 function miniTick(){const h=document.querySelector(S.view==='home'?'#app .h-hero':S.view==='cast'?'#app .d-band':'#none'),top=document.querySelector('.top');
   const on=!!h&&innerWidth<1200&&h.getBoundingClientRect().bottom<(top?top.getBoundingClientRect().bottom:0)+4;
   document.body.classList.toggle('mini',on)}
-addEventListener('scroll',miniTick,{passive:true});addEventListener('resize',miniTick);
+addEventListener('scroll',miniTick,{passive:true});addEventListener('resize',miniTick);addEventListener('resize',mesaTop);
 $('#miniSc').onclick=()=>{buzz();window.scrollTo({top:0,behavior:RM()?'auto':'smooth'})};
 
 // ---- jogadores de olho: ★ na ficha; bloco na Home e avisos (dispensado, voltou de lesão, se machucou, em alta)
