@@ -5823,7 +5823,7 @@ function decisiveCheck(m){
   const quiet=decOpen;decOpen=false;
   const d=decisiveCat(m);if(!d)return;
   const k=`fc-dec-${m.sp}-${d.id}`;if(memGet(k))return;memSet(k,'1');
-  const {t,s}=decisiveTxt(d);if(S.view!=='home'&&!quiet)toast(t,'',s);notify(t,s); // na Home do celular está no "O que fazer agora"
+  const {t,s}=decisiveTxt(d);if(S.view!=='home'&&!quiet)toast(t,'',s);notify(t,s); // na Home, as vermelhas saem na bolinha
 }
 
 /* ===== bom dia: resumo da noite anterior ===== */
@@ -6315,8 +6315,8 @@ function homeHTML(m){
   {const it=acqUrg(m,today,bs);if(it)urg.push(it)}
   {const it=today?streamUrg(m):null;if(it)urg.push(it)}
   {const it=today?weakDayUrg(m,rd):null;if(it)urg.push(it)}
-  // celular: bloco fixo embaixo do placar; tablet e computador: só as vermelhas, na bolinha do canto
-  const todo=PHONE.matches?todoHTML(urg):'';if(!PHONE.matches)haPop(urg);
+  // só as vermelhas pulam, na bolinha do canto, em todas as telas (o bloco "O que fazer agora" do celular saiu da Home)
+  const todo='';haPop(urg);
   // hierarquia de revista: manchete (com ilustração grande), 3 destaques (com ilustração) e a lista com o resto.
   // No celular são 2 destaques e o resto fica atrás do "ver mais"
   const nDest=PHONE.matches?2:3,[top,...rest0]=news;const dest=rest0.slice(0,nDest),rest=rest0.slice(nDest);
@@ -7332,7 +7332,7 @@ function haPop(list){
   const box=document.getElementById('toasts');if(!box||document.hidden)return;
   S.haList=list;
   if(S.visit!=='hap'&&(TOUR||(S.visit==='nov'?!S.novDone:memGet('fc-tour')!=='1')))return;
-  // só pula o que pede ação hoje (vermelhas: escalação, titular fora); o resto fica no Planejamento, no Mercado e, no celular, no bloco "O que fazer agora"
+  // só pula o que pede ação hoje (vermelhas: escalação, titular fora); o resto fica no Planejamento e no Mercado
   list=list.filter(a=>a.c==='bad');
   // uma bolinha só na tela: os avisos novos saem juntos nela (o mais urgente dá a cara e o número diz quantos são).
   // Com uma bolinha na tela, o que chegou depois espera a próxima vez que a Home for desenhada
@@ -7357,7 +7357,7 @@ function haPop(list){
   box.appendChild(el);tm=ntTimer(HA_MS,bye);
 }
 // fechou as Novidades ou o tour: as vermelhas que estavam esperando aparecem (só na Home, e só onde existe bolinha)
-function haFlush(){if(S.haList&&S.view==='home'&&!PHONE.matches)haPop(S.haList)}
+function haFlush(){if(S.haList&&S.view==='home')haPop(S.haList)}
 const nwGo=n=>`<button type="button" class="kgo" aria-label="Abrir a notícia: ${esc(String(n.h).replace(/<[^>]+>/g,''))}"></button>`;
 const nwMoreLab=n=>S.open.news?'Mostrar menos':`Ver mais ${n} notícia${n>1?'s':''}`;
 function openNews(i){const n=S.nwFeed?.[i];if(!n)return;S.pc={news:n};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0}
