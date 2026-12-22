@@ -374,12 +374,17 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 :is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic .slotb{grid-row:1;grid-column:3}
 :is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic .mt{grid-row:2;grid-column:1/4;flex-wrap:nowrap;overflow:hidden}
 .d-mid.fb4 .trow .fig .pic .mt .chip.foul{order:-1}   /* no formato mais baixo a linha não quebra: o aviso vem primeiro */
+.d-mid.fb4 .trow .fig .pic .mt.tight .chip.foul .fx{display:none}   /* e, se a linha não cabe, o aviso fica só com o número (fitMt) */
 .d-mid.fb4 .trow .fig .pic{padding:3px 5px}
 .d-mid.fb4 .trow .fig .nm{line-height:1.15}
 .d-mid.fb4 .trow .st3 small{line-height:1}
 .d-mid.fb4 .trow .st3b b{font-size:var(--f3)!important;line-height:1}.d-mid.fb4 .trow .st3s b{line-height:1}
-.d-mid.fb4.fnw .trow .fig .pic>.chip.sc{font-size:var(--f1);padding:1px 4px}
-.d-mid.fb4.fnw .trow .fig .pic .slotb{font-size:var(--f1);padding:1px 4px}
+.d-mid.fb4.fnw .trow .fig .pic>.chip.sc{font-size:var(--f1);padding:1px 2px;gap:1px}
+.d-mid.fb4.fnw .trow .fig .pic .slotb{font-size:var(--f1);padding:1px 3px}
+/* figurinha estreita no formato mais baixo: com os dois placares em três dígitos (106 @ 109) o segundo era cortado.
+   Foto, espaços e selos um pouco mais justos dão os pixels que faltavam */
+.d-mid.fb4.fnw .trow .fig .pic{column-gap:3px;padding-left:3px;padding-right:3px}.d-mid.fb4.fnw .trow .fig .pic img.p{width:26px;height:26px}
+.d-mid.fb4.fnw .trow .fig .pic>.chip.sc i{margin:0}
 
 .fig .pic .mt{position:absolute;left:6px;bottom:6px;margin:0;min-height:0;display:flex;gap:4px;flex-wrap:wrap}
 .fig .pic .mt .chip{background:#000c;backdrop-filter:blur(2px)}
@@ -1578,6 +1583,14 @@ th.srt i{font-style:normal;margin-left:2px;font-size:var(--f1)}th.srt i:empty{di
 @media (min-width:1200px) and (max-height:900px){.ana-cat table.plc td{padding-top:2px;padding-bottom:2px}.ana-cat table.plc th{padding-top:2px;padding-bottom:2px}}
 @media (min-width:1200px) and (max-height:820px){.ana-cat .pln{display:none}.ana-cat table.plc td,.ana-cat table.plc th{padding-top:1px;padding-bottom:1px}
   .p-ana .sea>.abars{min-height:80px}.p-ana .sea>.apos{min-height:60px}.p-ana .sea>.afut{flex-shrink:1;min-height:0;overflow:hidden}}
+/* "O que falta" em janela baixa: as casinhas eram cortadas embaixo. O fitFut() mede depois de desenhar e liga um aperto de
+   cada vez, parando no primeiro em que tudo cabe: t1 = casinha mais justa e escudo menor; t2 = menos linhas (as colunas
+   vêm do --fc, calculado pela largura); t3 = sem escudo (o nome do time continua na dica da casinha) */
+@media (min-width:1200px){
+  .p-ana .afut.t1{gap:4px}.p-ana .afut.t1 .aft{padding:3px 2px;gap:1px}.p-ana .afut.t1 .aft .lg{width:20px!important;height:20px!important}
+  .p-ana .afut.t2{grid-template-columns:repeat(var(--fc,7),minmax(0,1fr))}
+  .p-ana .afut.t3 .aft .lg{display:none}
+}
 /* tela baixa (ex.: navegador em 1366×768, com as barras do navegador): a Análise encolhe um pouco pra caber inteira, sem rolagem */
 @media (min-width:1200px) and (max-height:730px){.p-ana,.p-plano{zoom:.9}}
 @media (min-width:1200px) and (max-height:680px){.p-ana,.p-plano{zoom:.85}}
@@ -2797,6 +2810,14 @@ html[data-theme="dark"] .hapc.wimg .hape{background:#1f2937}
 .hapl{position:absolute;right:calc(100% + 8px);bottom:10px;width:min(440px,calc(100vw - 164px));padding:18px 48px 18px 20px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.97);box-shadow:0 10px 30px rgba(30,41,80,.2);color:var(--tx);opacity:0;visibility:hidden;transform:translateX(8px);transition:opacity .18s,transform .18s,visibility 0s .18s}
 html[data-theme="dark"] .hapl{background:rgba(17,24,39,.97);box-shadow:0 10px 30px rgba(0,0,0,.55)}
 .hap.open .hapl{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
+/* balão aberto: a caixa de aviso que estiver na tela dá lugar (o tempo dela fica parado, ntOpen) */
+#toasts:has(.hap.open)>.toast{opacity:0;pointer-events:none}
+/* cada aviso da bolinha tem a própria cor na barrinha do título; com mais de um, uma linha separa */
+.hapi{--hc:var(--mut)}.hapi.bad{--hc:var(--bad)}.hapi.good{--hc:var(--good)}
+.hapi+.hapi{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+/* quantos avisos a bolinha traz */
+.hap:not(.bad):not(.good) .hapn{background:var(--tx);color:var(--bg)}
+.hapn{position:absolute;top:4px;right:4px;display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:var(--hc);color:#fff;font:700 var(--f3)/1 var(--num);box-shadow:0 3px 10px rgba(0,0,0,.3)}
 .hapl b{display:block;font-size:var(--f5);line-height:1.25;border-left:4px solid var(--hc);padding-left:12px;margin-left:-16px}
 .hapl small{display:block;font-size:var(--f4);line-height:1.45;color:var(--mut);margin-top:6px}
 .hapa{margin-top:14px}.hapa .pill.btn{font-size:var(--f4);padding:8px 14px;gap:8px}.hapa .pill.btn .ico{width:16px;height:16px}
@@ -3032,31 +3053,48 @@ const cdf=z=>.5*(1+erf(z/Math.SQRT2));
 
 /* ============ avisos, eventos, indicador de dados ============ */
 // relógio dos avisos (os comuns e as bolinhas da Home): todos param enquanto o mouse está em cima de qualquer aviso.
-// pin = o próprio aviso pediu pra parar (bolinha aberta com um toque)
-const NTS=new Set();let ntHover=false;
+// pin = o próprio aviso pediu pra parar (bolinha aberta com um toque). ntOpen = tem bolinha aberta: o balão dela abre por
+// cima da caixa, então a caixa some e o tempo dela para até o balão fechar (ntOpenSet)
+const NTS=new Set();let ntHover=false,ntOpen=false;
 function ntTimer(ms,fire){
-  const t={left:ms,t0:0,to:0,pin:false,
+  const t={left:ms,all:ms,t0:0,to:0,pin:false,
     run(){t.t0=Date.now();clearTimeout(t.to);t.to=setTimeout(()=>{t.to=0;NTS.delete(t);fire()},t.left)},
     stop(){if(!t.to)return;clearTimeout(t.to);t.to=0;t.left=Math.max(0,t.left-(Date.now()-t.t0))},
-    sync(){if(ntHover||t.pin)t.stop();else if(!t.to&&NTS.has(t))t.run()},
+    sync(){if(ntHover||ntOpen||t.pin)t.stop();else if(!t.to&&NTS.has(t))t.run()},
+    // tem outro aviso esperando: este sai assim que completar min de tela (o tempo parado com o mouse em cima não conta)
+    cap(min){const left=t.to?Math.max(0,t.left-(Date.now()-t.t0)):t.left,used=t.all-left;t.stop();t.left=Math.min(left,Math.max(0,min-used));t.all=used+t.left;t.sync()},
     kill(){clearTimeout(t.to);t.to=0;NTS.delete(t)}};
   NTS.add(t);t.sync();return t;
 }
+function ntOpenSet(v){if(v===ntOpen)return;ntOpen=v;NTS.forEach(t=>t.sync())}
 function ntHoverSet(v){if(v===ntHover)return;ntHover=v;document.getElementById('toasts')?.classList.toggle('hold',v);NTS.forEach(t=>t.sync())}
 // quando um aviso some debaixo do mouse, o navegador nem sempre avisa que o mouse saiu: confere de novo
 const ntHoverCheck=()=>ntHoverSet(!!document.querySelector('#toasts :is(.toast,.hap):hover'));
 document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')ntHoverSet(!!e.target.closest?.('#toasts .toast,#toasts .hap'))});
 document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!e.relatedTarget)ntHoverSet(false)});
+// Regra dos avisos: eles ficam por cima da tela, então aparece um de cada vez. No máximo uma caixa (toast) e uma bolinha
+// da Home (haPop) ao mesmo tempo, no canto de baixo à direita. A caixa que chega com outra na tela espera a vez: a que
+// está na tela sai assim que completar T_MIN, e a fila guarda só as 3 mais novas. Aviso igual a um que está na tela ou na
+// fila não entra de novo. Todos somem sozinhos; quem junta vários do mesmo tipo num só é quem chama (ex.: checkDrops).
 // act = {label, fn}: botão no aviso (ex.: Desfazer); com botão o aviso fica um pouco mais na tela
+const TQ=[],T_MIN=2500;let tCur=null;
 function toast(txt,cls,sub,act){
-  const box=document.getElementById('toasts');if(!box)return;
-  const el=document.createElement('div');el.className='toast '+(cls||'')+(act?' act':'');
+  if(!document.getElementById('toasts'))return;
+  const same=q=>q.txt===txt&&(q.sub||'')===(sub||'')&&!q.act&&!act;
+  if((tCur&&same(tCur.it))||TQ.some(same))return;
+  TQ.push({txt,cls,sub,act});while(TQ.length>3)TQ.shift();
+  if(tCur)tCur.tm.cap(tCur.it.act?T_MIN*2:T_MIN);else toastNext();
+}
+function toastNext(){
+  const box=document.getElementById('toasts'),it=TQ.shift();tCur=null;if(!box||!it)return;
+  const {txt,cls,sub,act}=it,el=document.createElement('div');el.className='toast '+(cls||'')+(act?' act':'');
   el.innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:'')+(act?`<button type="button" class="tact">${esc(act.label)}</button>`:'');
-  if(act)el.querySelector('.tact').onclick=()=>{buzz();el.remove();act.fn()};
-  box.appendChild(el);
-  while(box.children.length>4)box.firstChild.remove();
-  const tm=ntTimer(act?9000:6500,()=>{el.classList.add('out');setTimeout(()=>{el.remove();ntHoverCheck()},500)});
-  if(act)el.querySelector('.tact').addEventListener('click',()=>{tm.kill();setTimeout(ntHoverCheck)});
+  // a caixa entra em cima da bolinha da Home, que assim não sai do lugar
+  box.insertBefore(el,box.querySelector('.hap'));
+  const cur=tCur={it,el},bye=ms=>setTimeout(()=>{el.remove();ntHoverCheck();if(tCur===cur)toastNext()},ms);
+  cur.tm=ntTimer(act?9000:6500,()=>{el.classList.add('out');bye(400)});
+  if(act)el.querySelector('.tact').onclick=()=>{buzz();cur.tm.kill();el.remove();bye(0);act.fn()};
+  if(TQ.length)cur.tm.cap(act?T_MIN*2:T_MIN);
 }
 function setUnseen(){const n=document.getElementById('evN');if(n)n.textContent=S.unseen?String(S.unseen):''}
 // os eventos ficam na coluna da esquerda do Ao vivo: com ele aberto, ninguém fica "sem ver"
@@ -4193,8 +4231,12 @@ function planDragInit(){
 // PC: se o banco de algum dia crescer (muita gente com jogo fora da escalação), o Planejamento encolhe um pouco tudo (--kf) pra continuar sem rolagem
 function planFit(){const dc=document.querySelector('.p-plano .dcards');if(!dc)return;const b=dc.closest('.pgb');dc.style.removeProperty('--kf');dc.style.zoom='';if(!b||innerWidth<1200)return;
   let f=1;for(let i=0;i<4;i++){const over=b.scrollHeight-b.clientHeight;if(over<=0)break;f*=Math.max(.7,(dc.clientHeight-over-4)/dc.clientHeight);dc.style.setProperty('--kf',f.toFixed(3))}
-  // os tamanhos mínimos (letra, foto) travam o --kf: se ainda sobrar, um zoom leve nos cartões resolve
-  const over=b.scrollHeight-b.clientHeight;if(over>0)dc.style.zoom=Math.max(.85,(dc.clientHeight-over-2)/dc.clientHeight).toFixed(3)}
+  // os tamanhos mínimos (letra, foto) travam o --kf: se ainda sobrar, um zoom leve nos cartões resolve. Mede de novo a cada
+  // passo, porque o zoom muda a largura do cartão e, com ela, o --k: com uma conta só, faltavam uns pixels e a legenda de
+  // baixo ficava cortada. Vai até .8 quando isso faz caber; se nem assim couber, fica em .85 (encolher mais e continuar
+  // com rolagem só piorava a leitura)
+  let z=1;for(let i=0;i<6;i++){const over=b.scrollHeight-b.clientHeight;if(over<=0)break;z=Math.max(.8,z-(over+2)/dc.clientHeight);dc.style.zoom=z.toFixed(3);if(z<=.8)break}
+  if(z<.85&&b.scrollHeight>b.clientHeight)dc.style.zoom='0.85'}
 let planFitT=0;addEventListener('resize',()=>{clearTimeout(planFitT);planFitT=setTimeout(planFit,120)});
 function bindPanel(root){
   const f=root||$('#feed');if(!f)return;planFit();
@@ -5141,8 +5183,12 @@ function waiverTxt(pid,short){
 const dropTag=pid=>{const k=S.txP[pid];return k?.status==='WAIVERS'?`<em class="wv" title="Jogador bom na waiver · ${esc(waiverTxt(pid))}">Waiver ${waiverTxt(pid,1)}</em>`:'<em title="Jogador bom e disponível agora">Disponível</em>'};
 function checkDrops(){
   let seen={};try{seen=JSON.parse(localStorage.getItem('fc-dropseen')||'{}')}catch(e){}
-  for(const d of goodDrops()){if(seen[d.pid])continue;seen[d.pid]=Date.now();
+  // vários de uma vez (ex.: abrir o app depois de um dia de dispensas) saem num aviso só, com os nomes
+  const nw=goodDrops().filter(d=>!seen[d.pid]);nw.forEach(d=>seen[d.pid]=Date.now());
+  if(nw.length===1){const d=nw[0];
     const t=`Jogador bom disponível: ${d.k.name}`,b=`${(+d.k.own).toFixed(0)}% escalado na ESPN · solto por ${d.team?.name||'outro time'} · ${d.k.status==='WAIVERS'?'na waiver, '+waiverTxt(d.pid):'livre'}`;
+    toast(t,'good',b);notify(t,b)}
+  else if(nw.length){const nm=nw.map(d=>d.k.name),t=`${nw.length} jogadores bons disponíveis`,b=`${nm.length>3?nm.slice(0,3).join(', ')+' e mais '+(nm.length-3):nm.slice(0,-1).join(', ')+' e '+nm[nm.length-1]} · veja em Liga, nas movimentações`;
     toast(t,'good',b);notify(t,b)}
   for(const k in seen)if(Date.now()-seen[k]>7*24*3600*1000)delete seen[k];
   try{localStorage.setItem('fc-dropseen',JSON.stringify(seen))}catch(e){}
@@ -7194,8 +7240,8 @@ function newsArticleHTML(n){
 // celular: tarefas em bloco fixo, notícias recolhidas e jogadores em cima na noite de jogo; mudou de largura, a Home se refaz
 const PHONE=matchMedia('(max-width:820px)');
 PHONE.addEventListener('change',()=>{if(S.model&&S.view==='home')render(S.model)});
-const HA_MS=10000; // quanto tempo cada aviso da Home fica na tela (a barrinha .hap::after usa os mesmos 10s)
-// avisos da Home (escalação, titular fora, categoria que decide, movimentação): cada um aparece uma vez como bolinha no
+const HA_MS=10000,HA_PIN=20000; // quanto tempo a bolinha da Home fica na tela (a linha em volta usa os mesmos 10s) e o máximo aberta com um toque
+// avisos da Home (escalação, titular fora, categoria que decide, movimentação): cada um aparece uma vez, na bolinha do
 // canto, com a linha em volta contando o tempo, e some sozinho. A Home é redesenhada a toda hora, então o que já apareceu
 // fica guardado pelo título sem os números. Volta ao abrir o app de novo. Com a aba escondida espera: sairia sem ninguém ver.
 // Tocar na bolinha (ou passar o mouse) abre o texto e pausa o cronômetro; tocar de novo fecha e o tempo continua
@@ -7205,22 +7251,27 @@ function haPop(list){
   const box=document.getElementById('toasts');if(!box||document.hidden)return;
   S.haList=list;
   if(S.visit!=='hap'){if(TOUR||(S.visit==='nov'?!S.novDone:memGet('fc-tour')!=='1'))return;list=list.filter(a=>a.c==='bad')}
-  const seen=S.haSeen||(S.haSeen={});let n=0; // uma depois da outra, não todas de uma vez
-  for(const a of list){const k=a.t.replace(/[\d.,]+/g,'#');if(seen[k])continue;seen[k]=Date.now();
-    const el=document.createElement('div');el.className='hap '+(a.c||'');el.setAttribute('role','status');
-    const img=a.img?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${a.img}.png" alt="" onerror="this.parentNode.classList.remove('wimg');this.remove()">`:'';
-    el.innerHTML=`<div class="hapl"><button type="button" class="hapx" aria-label="Fechar aviso" title="Fechar">${ic('x')}</button><b>${esc(a.t)}</b>${a.s?`<small>${esc(a.s)}</small>`:''}${a.btn?`<div class="hapa">${a.btn}</div>`:''}</div>
-      <button type="button" class="hapc ${img?'wimg':''}" aria-label="${esc(a.t)}" aria-expanded="false"><svg class="hapr" viewBox="0 0 60 60" aria-hidden="true"><circle class="trk" cx="30" cy="30" r="28"/><circle class="run" cx="30" cy="30" r="28" pathLength="100"/></svg>${img}<span class="hape" aria-hidden="true">${a.e||'🔔'}</span></button>`;
-    // cronômetro: o relógio comum dos avisos (para com o mouse em cima de qualquer aviso) e também com a bolinha aberta
-    let tm=null,pin=false,hov=false,gone=false;
-    const bye=()=>{if(gone)return;gone=true;tm?.kill();el.classList.add('out');setTimeout(()=>{el.remove();ntHoverCheck()},350)};
-    const sync=()=>{const open=pin||hov;el.classList.toggle('open',open);el.classList.toggle('hold',open);
-      el.querySelector('.hapc').setAttribute('aria-expanded',open);if(tm){tm.pin=open;tm.sync()}};
-    el.querySelector('.hapc').onclick=()=>{pin=!pin;sync()};
-    el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hov=true;sync()}});
-    el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hov=false;sync()}});
-    el.querySelector('.hapx').onclick=bye;el.querySelector('.hapa')?.addEventListener('click',bye);
-    setTimeout(()=>{box.appendChild(el);tm=ntTimer(HA_MS,bye)},n++*250)}
+  // uma bolinha só na tela: os avisos novos saem juntos nela (o mais urgente dá a cara e o número diz quantos são).
+  // Com uma bolinha na tela, o que chegou depois espera a próxima vez que a Home for desenhada
+  if(box.querySelector('.hap'))return;
+  const seen=S.haSeen||(S.haSeen={}),key=a=>a.t.replace(/[\d.,]+/g,'#'),rk={bad:0,good:1};
+  const nw=list.filter(a=>!seen[key(a)]).sort((a,b)=>(rk[a.c]??2)-(rk[b.c]??2));if(!nw.length)return;
+  nw.forEach(a=>seen[key(a)]=Date.now());
+  const a=nw[0],n=nw.length,el=document.createElement('div');el.className='hap '+(a.c||'');el.setAttribute('role','status');
+  const img=a.img?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${a.img}.png" alt="" onerror="this.parentNode.classList.remove('wimg');this.remove()">`:'';
+  el.innerHTML=`<div class="hapl"><button type="button" class="hapx" aria-label="Fechar aviso" title="Fechar">${ic('x')}</button>${nw.map(x=>`<div class="hapi ${x.c||''}"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${x.btn?`<div class="hapa">${x.btn}</div>`:''}</div>`).join('')}</div>
+    <button type="button" class="hapc ${img?'wimg':''}" aria-label="${esc(n>1?`${n} avisos: ${nw.map(x=>x.t).join('. ')}`:a.t)}" aria-expanded="false"><svg class="hapr" viewBox="0 0 60 60" aria-hidden="true"><circle class="trk" cx="30" cy="30" r="28"/><circle class="run" cx="30" cy="30" r="28" pathLength="100"/></svg>${img}<span class="hape" aria-hidden="true">${a.e||'🔔'}</span>${n>1?`<span class="hapn" aria-hidden="true">${n}</span>`:''}</button>`;
+  // cronômetro: o relógio comum dos avisos (para com o mouse em cima de qualquer aviso) e também com a bolinha aberta.
+  // Aberta com um toque ela fica no máximo HA_PIN: depois fecha e o tempo volta a contar, pra nenhuma ficar esquecida na tela
+  let tm=null,pin=false,hov=false,gone=false,pinTo=0;
+  const bye=()=>{if(gone)return;gone=true;clearTimeout(pinTo);tm?.kill();ntOpenSet(false);el.classList.add('out');setTimeout(()=>{el.remove();ntHoverCheck()},350)};
+  const sync=()=>{const open=pin||hov;el.classList.toggle('open',open);el.classList.toggle('hold',open);
+    el.querySelector('.hapc').setAttribute('aria-expanded',open);if(tm)tm.pin=open;ntOpenSet(open)};
+  el.querySelector('.hapc').onclick=()=>{pin=!pin;clearTimeout(pinTo);if(pin)pinTo=setTimeout(()=>{pin=false;sync()},HA_PIN);sync()};
+  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hov=true;sync()}});
+  el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hov=false;sync()}});
+  el.querySelector('.hapx').onclick=bye;el.querySelectorAll('.hapa').forEach(x=>x.addEventListener('click',bye));
+  box.appendChild(el);tm=ntTimer(HA_MS,bye);
 }
 // fechou as Novidades ou o tour: as vermelhas que estavam esperando aparecem (só na Home, e só onde existe bolinha)
 function haFlush(){if(S.haList&&S.view==='home'&&!PHONE.matches)haPop(S.haList)}
@@ -7587,7 +7638,7 @@ function feedHTML(){
   if(!S.feed.length){
     const m=S.model,past=m&&m.sp!==m.spToday;
     return past?'<div class="empty-feed">Os eventos aparecem no dia de hoje, enquanto os jogos rolam.</div>'
-      :'<div class="empty-feed">Nada ainda.<br>Viradas de categoria, jogos começando ou acabando e cada estatística nova do confronto aparecem aqui.</div>';
+      :'<div class="empty-feed">Viradas de categoria, jogos começando ou acabando e cada estatística nova do confronto aparecem aqui.</div>'; // sem o "Nada ainda." na frente: em janela baixa o texto não cabia inteiro no cartão
   }
   // só os eventos que chegaram desde o último desenho entram com animação
   const last=S.evDrawn||0;S.evDrawn=Math.max(last,...S.feed.map(e=>e.t));
@@ -7865,6 +7916,27 @@ function fitWhy(){
   const d=Math.max(12,w/45);S.tk0=S.tk0||Date.now();
   t.style.setProperty('--tkd',d.toFixed(1)+'s');t.style.setProperty('--tk0',(-(((Date.now()-S.tk0)/1000)%d)).toFixed(2)+'s');
 }
+// casinhas de "O que falta" (Análise, cartão Sua temporada) no computador: em janela baixa elas não cabiam e eram cortadas.
+// Mede depois de desenhar e aperta só o necessário (as classes estão explicadas no CSS, em ".afut.t1")
+function fitFut(){
+  const g=document.querySelector('.p-ana .sea>.afut');if(!g)return;
+  g.classList.remove('t1','t2','t3');g.style.removeProperty('--fc');
+  if(!matchMedia('(min-width:1200px)').matches)return;
+  const cut=()=>g.scrollHeight>g.clientHeight+1;if(!cut())return;
+  g.classList.add('t1');if(!cut())return;
+  // menos linhas: quantas colunas cabem com a casinha ainda legível (34px)
+  const n=g.children.length,max=Math.max(7,Math.floor((g.clientWidth+4)/38));
+  for(let r=Math.ceil(n/7)-1;r>=1;r--){const c=Math.ceil(n/r);if(c>max)break;g.classList.add('t2');g.style.setProperty('--fc',c);if(!cut())return}
+  g.classList.add('t3');
+}
+// Mercado no computador, "Montar a troca": a fileira de fotos do elenco guarda altura pra 2 fileiras. Em janela baixa essa
+// reserva empurrava o resultado e o botão de contratar pra fora do cartão. Mede depois de desenhar e devolve só o que falta
+function fitMk(){
+  const b=document.querySelector('.mk-det .pgb'),a=b&&b.querySelector('.mk-avs');if(!a)return;
+  a.style.minHeight='';if(!matchMedia('(min-width:1200px)').matches)return;
+  const over=b.scrollHeight-b.clientHeight;if(over<=0)return;
+  const h0=a.offsetHeight;a.style.minHeight='0';a.style.minHeight=Math.max(a.offsetHeight,h0-over)+'px';
+}
 // figurinhas do Ao vivo no computador: escolhe o formato medindo, depois de desenhar. Começa pelo de sempre (foto grande);
 // se a foto fica com menos de 110px ou alguma coisa é cortada, liga os formatos baixos um a um e para no primeiro em que
 // tudo cabe (as classes estão explicadas no CSS, em ".d-mid.fb"). Roda a cada desenho e quando a janela muda de tamanho
@@ -7878,8 +7950,11 @@ function fitFigs(){
   if(Math.min(...figs.map(f=>f.querySelector('.pic')?.clientHeight||0))>=110&&!cut())return;
   for(const c of FIG_FB){d.classList.add(c);if(!cut())break}
 }
+// formato mais baixo: a linha do relógio não quebra. Com o aviso de faltas ela passava da largura e os minutos eram cortados;
+// quando não cabe, o aviso fica só com o número
+function fitMt(){document.querySelectorAll('.d-mid.fb4 .trow .fig .pic .mt').forEach(t=>{t.classList.remove('tight');if(t.scrollWidth>t.clientWidth+1)t.classList.add('tight')})}
 // a janela mudou de tamanho: refaz (o nome pode voltar a caber inteiro, e a figurinha pode mudar de formato)
-new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitWhy();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
+new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitMt();fitWhy();fitFut();fitMk();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
 // ordem das figurinhas: em quadra → mais tarde → encerrado → sem jogo → lesionado (OUT)
 const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
 const ST_ORD={in:0,pre:1,post:2,off:3};
@@ -7967,7 +8042,7 @@ function renderCore(m){
   if(['liga','jog','plano','ana'].includes(S.view)){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop),opg=$('#app .page'),pgY=opg?.scrollTop||0,pgC=opg?.className;
-    if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));
+    if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));fitFut();fitMk();
       [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i])x.scrollTop=sc[i]});
       const pg=$('#app .page');if(pg&&pgY&&pg.className===pgC)pg.scrollTop=pgY}
     daysHTML(m);panelBody();freshTick();return}
@@ -7985,7 +8060,7 @@ function renderCore(m){
   if(fresh){
     const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
     const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
-    bindEvBox();fitFigs();fitNames($('#app'));
+    bindEvBox();fitFigs();fitMt();fitNames($('#app'));
     $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
     $('#app').querySelectorAll('.lvseg button').forEach(b=>b.onclick=()=>{S.liveV=b.dataset.lv;memSet('fc-livev',S.liveV);buzz();render(S.model)});
     $('#app').querySelectorAll('.bdtog button').forEach(b=>b.onclick=()=>{S.bday=b.dataset.bd==='1';render(S.model)});
