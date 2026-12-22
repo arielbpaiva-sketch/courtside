@@ -48,12 +48,13 @@ const code = [
   'var puntGet=()=>new Set();',
   grab(/^const PROJ_KEYS=/), grab(/^const varOf=/), grab(/^const PLAYQ=/), grab(/^const playQ=/),
   grab(/^const SIM_N=/), grab(/^const SIM_C=/), grab(/^const gaussR=/),
+  grab(/^const USO_M=/), grab(/^function usoJogos\(/), grab(/^function usoFator\(/), grab(/^function repEnt\(/),
   grab(/^function simRun\(/), grab(/^function simMean\(/), grab(/^function simCompare\(/), grab(/^const FREIO_G=/), grab(/^function freioSemana\(/),
   grab(/^function nwHash\(|^const nwHash=/), grab(/^function nwRng\(/),
   grab(/^function slotList\(/), grab(/^const pval=/), grab(/^function fitLineup\(/),
   grab(/^const formIdx=/), grab(/^function v9Ref\(/), grab(/^const val9=/),
   // ganchos do backtest: VS multiplica a variação de jogo pra jogo (1 = igual ao app) e FS é o fator do time
-  'var __api={freioSemana,simRun,simMean,simCompare,fitLineup,playQ,SIM_C,SIM_N,S,set:f=>{AVGF=f},tune:(v,f)=>{VS=v;FS=f}};',
+  'var __api={usoJogos,usoFator,repEnt,freioSemana,simRun,simMean,simCompare,fitLineup,playQ,SIM_C,SIM_N,S,slots:0,set:f=>{AVGF=f},tune:(v,f)=>{VS=v;FS=f}};',
 ].join('\n').replace(/^const /gm, 'var ')
   .replace(/(var varOf=.*\(k===0\?[\d.]+:[\d.]+\));/, '$1*VS;').replace(/1\+([\d.]+)\*gaussR\(rT\)/, (_, f) => { FS0 = +f; return '1+FS*gaussR(rT)' });
 if (!/\*VS;/.test(code) || !FS0) throw new Error('o varOf ou o fator do time mudou de formato no index.html: acerte os ganchos do backtest');
@@ -65,6 +66,7 @@ const A = ctx.__api;
 const CH = [0, 1, 2, 3, 6, 11, 13, 14, 15, 16, 17, 40];           // ordem das linhas do histórico
 const CATS = [19, 20, 17, 6, 3, 2, 1, 11, 0], CN = { 19: 'FG%', 20: 'FT%', 17: '3PM', 6: 'REB', 3: 'AST', 2: 'STL', 1: 'BLK', 11: 'TO', 0: 'PTS' };
 const m = { slots: L.settings.rosterSettings.lineupSlotCounts };
+A.slots = Object.entries(m.slots).reduce((t, [k, n]) => t + (+k < 12 ? n : 0), 0);   // vagas de titular
 const teams = Object.fromEntries(L.teams.map(t => [t.id, t.name]));
 const spToday = L.scoringPeriodId;
 const weeks = [];
@@ -120,6 +122,10 @@ function totals(tid, sps) { // soma dos titulares nos dias dados
 }
 const catRes = (x, y, id) => Math.abs(x - y) < 1e-9 ? .5 : (id === 11 ? x < y : x > y) ? 1 : 0;
 
+// uso de jogos de cada time pras previsões da semana w: só com as semanas anteriores, pelas funções do app (usoJogos, usoFator)
+const usoC = {};
+function usoDe(tid, w) { const u = usoC[w.mp] || (usoC[w.mp] = A.usoJogos(H, weeks.filter(v => v.mp < w.mp), proOf, (pro, sp) => proDays[pro].has(sp), A.slots)); return A.usoFator(u, tid) }
+
 /* ---------- 3. uma previsão: time tid, no começo do dia d da semana w ---------- */
 function side(tid, w, d, opt) {
   const roster = rosterAt(d, tid).filter(([, slot]) => slot !== 13).map(([pid]) => {
@@ -128,11 +134,15 @@ function side(tid, w, d, opt) {
   const pool = roster.filter(p => p.pro && p.inj !== 'OUT' && opt.avg(p.id));
   const done = totals(tid, w.sps.filter(sp => sp < d));
   const cur = {}; for (const k of [0, 6, 3, 2, 1, 17, 11, 13, 14, 15, 16]) cur[k] = done[k];
+  // uso de jogos, como no projectSide do app: 'os dois' = fator inteiro; 'menos' = só quando o time costuma jogar menos (o "seu time" no app)
+  const uso = opt.uso ? usoDe(tid, w) : 1, kq = uso < 1 ? uso : 1; let fut = 0;
   const ent = new Map(); let games = 0;
   for (const sp of w.sps) { if (sp < d) continue;
     for (const p of A.fitLineup(pool.filter(p => proDays[p.pro].has(sp)), m).players) {
-      let e = ent.get(p.id); if (!e) ent.set(p.id, e = { p, g: [] }); e.g.push(1, A.playQ(p, sp === d)); games++ } }
+      const q = A.playQ(p, sp === d) * (sp === d ? 1 : kq); if (sp > d) fut += q;
+      let e = ent.get(p.id); if (!e) ent.set(p.id, e = { p, g: [] }); e.g.push(1, q); games++ } }
   const E = [...ent.values()];
+  if (uso > 1 && opt.uso !== 'menos') { const r = A.repEnt(tid, pool, (uso - 1) * fut); if (r) E.push(r) }
   A.SIM_C.clear();
   const expG = E.reduce((t, e) => { for (let i = 0; i < e.g.length; i += 2) t += e.g[i + 1]; return t }, 0);
   let realG = 0; for (const sp of w.sps) if (sp >= d) for (const [pid, slot] of H.days[sp]?.[tid] || []) if (slot < 12 && played(pid, sp)) realG++;
@@ -152,9 +162,12 @@ function run(name, opt) {
         // médias e referência de valor (val9) do dia: só o que já tinha acontecido até a véspera
         const avgC = {}; const avg = pid => pid in avgC ? avgC[pid] : (avgC[pid] = opt.mean(pid, d));
         A.S.avg = {}; A.S.fa = []; for (const pid in H.lines) { const s = avgWin(pid, d, 400); if (s) A.S.avg[pid] = { avg: s.avg } }
-        A.set(p => avg(p.id));
-        const o = { avg, inj: opt.inj };
-        const a = side(g.h, w, d, o), b = side(g.a, w, d, o);
+        A.set(p => p.rep || avg(p.id));
+        // 'app' = como o app: o fator de jogos entra inteiro no adversário e, no "seu time", só pra menos. Cada confronto é
+        // visto duas vezes, uma com cada time no papel de "seu time". Nas outras variantes as duas linhas saem iguais
+        for (const eu of ['h', 'a']) {
+        const o = { avg, inj: opt.inj, uso: opt.uso === 'app' ? 'os dois' : opt.uso }, oEu = { ...o, uso: opt.uso === 'app' ? 'menos' : o.uso };
+        const a = side(g.h, w, d, eu === 'h' ? oEu : o), b = side(g.a, w, d, eu === 'a' ? oEu : o);
         // parte da semana já jogada, como no projectionFor_ do app: pontos feitos sobre os projetados, ou os dias que já passaram
         const done = a.cur[0] + b.cur[0], tot = a.mean[0] + b.mean[0], jogado = Math.max(tot > 0 ? done / tot : 0, di / w.sps.length);
         const c0 = A.simCompare(a.sim, b.sim, CATS, A.SIM_N), c = opt.semFreio ? c0 : A.freioSemana(c0, jogado);
@@ -162,6 +175,7 @@ function run(name, opt) {
         const z = {}; for (const [s, f, t] of [[a, fa, 'h'], [b, fb, 'a']]) for (const id of CATS) { const xs = s.sim[id]; let mu = 0; for (const x of xs) mu += x; mu /= xs.length; let v = 0; for (const x of xs) v += (x - mu) ** 2; const sd = Math.sqrt(v / xs.length); let lo = 0; for (const x of xs) if (x < f[id]) lo++;
           z[t + id] = { z: sd ? (f[id] - mu) / sd : 0, pit: lo / xs.length, mu, sd, real: f[id] } }
         rows.push({ expG: a.expG + b.expG, realG: a.realG + b.realG, mp: w.mp, di, left: w.sps.length - di, h: g.h, a: g.a, p: c.pWeek + c.pTie / 2, pTie: c.pTie, y, prob: c.prob, real, z, miss: a.semMedia + b.semMedia, score: [cw, cl] });
+        }
       });
     } }
   return rows;
@@ -179,18 +193,18 @@ function report(name, rows) {
 }
 
 // 'app' = as contas que estão no index.html. As outras trocam uma coisa de cada vez, pra ver o que cada escolha vale
-const base = { mean: MEAN.mistura, inj: 'proxy', fromMp: 2 };
+const base = { mean: MEAN.mistura, inj: 'proxy', fromMp: 2, uso: 'app' };
 const variantes = {
   app: base,
   'sem o freio do começo da semana': { ...base, semFreio: 1 },
+  'sem o uso de jogos de cada time': { ...base, uso: null },
+  'uso de jogos inteiro nos dois lados': { ...base, uso: 'os dois' },
   'sem info de lesão': { ...base, inj: 'semlesao' },
   'média: só a temporada': { ...base, mean: MEAN.temporada },
   'média: últimos 15 dias': { ...base, mean: MEAN.d15 },
-  'variação de jogo x0.75': { ...base, vs: .75 },
   'variação de jogo x1.5': { ...base, vs: 1.5 },
   'fator do time 10%': { ...base, fs: .10 },
-  'fator do time 20%': { ...base, fs: .20 },
-  'contas de antes (15 dias, 2.7/1.3, 5%, sem freio)': { mean: MEAN.d15, inj: 'proxy', fromMp: 2, vs: 1 / 1.3, fs: .05, semFreio: 1 },
+  'contas de antes de tudo (15 dias, 2.7/1.3, 5%, sem freio, sem uso)': { mean: MEAN.d15, inj: 'proxy', fromMp: 2, vs: 1 / 1.3, fs: .05, semFreio: 1 },
 };
 const out = { geradoEm: new Date().toISOString(), semanas: weeks.map(w => w.mp), resumo: [], detalhe: {} };
 
