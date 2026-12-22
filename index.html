@@ -957,6 +957,12 @@ html.rm .hw-why.tk{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;
 @media (min-width:1200px){
   .home>.h-col{overflow:hidden}
   .home .fh-x{display:none!important}
+  /* a sobra de altura (menor que uma linha) não fica vazia embaixo: as linhas esticam um pouco e o botão vai pro pé */
+  .home>.h-news,.home>.h-pl,.home>.h-mv{display:flex;flex-direction:column}.home>.h-news>*,.home>.h-pl>*,.home>.h-mv>*{flex:none}
+  .home:not(.fh-m)>.h-pl>.hp{flex:1 0 auto;align-content:center;max-height:76px}
+  .home:not(.fh-m)>.h-mv>.h-txc{flex:1 0 auto;display:flex;flex-direction:column}
+  .home:not(.fh-m)>.h-mv .txr{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;max-height:130px}
+  .home:not(.fh-m)>.h-news>.hnw-lead{flex:1 0 auto}.home:not(.fh-m)>.h-news>.hnw-list{flex:2 0 auto;align-content:space-around}
   .fh-more{display:block;width:calc(100% - 28px);margin:8px 14px 4px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:none;font:inherit;font-size:var(--f3);color:var(--mut);cursor:pointer;text-align:center}
   .fh-more:hover{color:var(--tx);border-color:rgb(var(--ink) / .3)}
   .fh-more b{font-weight:600}.fh-more small{display:block;font-size:var(--f2);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -964,6 +970,8 @@ html.rm .hw-why.tk{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;
   .h-pl.c1 .hp{grid-template-columns:44px minmax(0,1fr);gap:1px 10px;padding:5px 14px}.h-pl.c1 .hph{width:44px;height:32px}
   .h-pl.c1 .hps{line-height:1.3}.h-pl.c1 .hpi small{margin-top:0}
   .h-pl.c1 .hh span{flex-basis:auto;margin-left:auto}
+  /* linha apertada fica também mais leve: só pontos, rebotes e assistências (o resto está na ficha e no Ao vivo) e sem o selo de tendência */
+  .h-pl.c1 .hpx,.h-pl.c1 .hpi .chip.tr{display:none}
   /* c2: nome e selos (Final, ao vivo, tendência) na mesma linha; time e posição ficam na ficha do jogador */
   .h-pl.c2 .hp{padding:2px 14px;row-gap:0}.h-pl.c2 .hpi{display:flex;align-items:center;gap:8px}.h-pl.c2 .hpi b{flex:0 1 auto}
   .h-pl.c2 .hpi small{flex:0 0 auto;flex-wrap:nowrap;font-size:0;gap:4px}.h-pl.c2 .hpi small .fa-tl{display:none}
@@ -6250,7 +6258,7 @@ function homeHTML(m){
   const outSt=today?H.starters.filter(isOutP):[];
   if(outSt.length&&!iss)urg.push({c:'bad',e:'🤕',img:outSt[0].id,t:`${outSt.length} titular${outSt.length>1?'es':''} fora`,s:outSt.map(p=>`${p.name} (${injLab(p.inj)})`).join(', '),btn:espnBtn('lineup'),ic:'injury',go:goLineup});
   {const d=today?decisiveCat(m):null;if(d){const x=decisiveTxt(d);urg.push({c:'',e:'⚖️',t:x.t,s:x.s,p:x.p,ic:'scale'})}}
-  const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
+  const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST<span class="hpx">${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}</span>`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
   const bs=today?planSwaps(m):null;
   // fora da Home: a matéria do seu confronto (repete o placar e a chance do topo) e a coluna (repete a contratação do
@@ -7980,6 +7988,10 @@ function fitFut(){
 // O resto abre no botão.
 function fitHome(){
   const hm=document.querySelector('#app .home');if(!hm)return;
+  // fh-m = medindo: as linhas ficam na altura natural. Depois de escolher o que cabe, elas esticam pra ocupar a sobra
+  hm.classList.add('fh-m');try{fitHomeIn(hm)}finally{hm.classList.remove('fh-m')}
+}
+function fitHomeIn(hm){
   hm.querySelectorAll('.fh-add').forEach(e=>e.remove());hm.querySelectorAll('.fh-x').forEach(e=>e.classList.remove('fh-x'));
   const pl=hm.querySelector('.h-pl'),mv=hm.querySelector('.h-mv'),nw=hm.querySelector('.h-news');
   pl?.classList.remove('c1','c2');nw?.classList.remove('l1','n1','n2','n3');mv?.classList.remove('m1');
@@ -8003,15 +8015,17 @@ function fitHome(){
       list.insertAdjacentHTML('afterbegin',html);[...list.children].slice(0,dest.children.length).forEach(a=>a.classList.add('fh-add'))}
     lab();
     // formatos, do mais cheio pro mais justo (l1 = chamadas da lista só com o título). Em cada um a lista volta inteira e
-    // encolhe pelo fim. Fica o primeiro em que tudo cabe com pelo menos 2 chamadas na lista; se nenhum chega lá, o primeiro que cabe
+    // encolhe pelo fim
     const its=list?[...list.children]:[],ALL=['l1','n1','n2','n3'];
     const put=cfg=>{nw.classList.remove(...ALL);if(cfg.length)nw.classList.add(...cfg);its.forEach(a=>a.classList.remove('fh-x'));sec?.classList.remove('fh-x');
       let n=its.length;while(n>0&&over(nw)){its[--n].classList.add('fh-x');if(!n)sec?.classList.add('fh-x')}
       lab();return {ok:!over(nw),n}};
-    let fb=null,done=false;
-    for(const cfg of [[],['l1'],['n1'],['n1','l1']]){const r=put(cfg);if(!r.ok)continue;fb=fb||cfg;if(r.n>=Math.min(2,its.length)){done=true;break}}
-    // a manchete com ilustração vale mais que a lista: os formatos sem ela só entram quando nenhum dos de cima cabe
-    if(!done){if(fb)put(fb);else for(const cfg of [['n1','n2','l1'],['n1','n2','n3','l1']])if(put(cfg).ok)break}
+    // entre os formatos com ilustração que cabem, fica o que deixa menos espaço vazio embaixo (empate: o mais cheio).
+    // Os formatos sem ilustração só entram quando nenhum desses cabe
+    const gap=()=>{const r=nw.getBoundingClientRect();let bt=r.top;for(const c of nw.children){const q=c.getBoundingClientRect();if(q.height)bt=Math.max(bt,q.bottom)}return r.bottom-bt};
+    let best=null;
+    for(const cfg of [[],['l1'],['n1'],['n1','l1']]){const r=put(cfg);if(!r.ok)continue;const g=gap();if(!best||g<best.g-4)best={cfg,g}}
+    if(best)put(best.cfg);else for(const cfg of [['n1','n2','l1'],['n1','n2','n3','l1']])if(put(cfg).ok)break;
   }
 }
 document.addEventListener('click',e=>{const t=e.target.closest?.('.hp-rest,.nw-rest');if(!t)return;buzz();
