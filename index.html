@@ -3203,9 +3203,17 @@ table.tct tr.tcsp td{border-top:2px solid var(--line)}
   .wrap>.top .tab:not(.on):hover{background:var(--hov);color:var(--tx)}
   .wrap>.top>.sp{display:block;flex:1 1 auto}
   .wrap>.top>#days{display:none}
-  .wrap>.top #upd{flex:none;align-self:center;padding:4px 8px;font-size:var(--f2)}
+  /* relógio dos dados: na barra recolhida vai só o ponto e o tempo. Os avisos compridos (carregando, dados parados,
+     ESPN pausou) quebram em linhas dentro da barra em vez de vazar */
+  .wrap>.top #upd{flex:none;align-self:center;box-sizing:border-box;max-width:100%;padding:4px 8px;font-size:var(--f2);white-space:normal;flex-wrap:wrap;justify-content:center;text-align:center;gap:2px 5px;border-radius:12px;line-height:1.25}
+  html:not(.sbx) .wrap>.top #upd .updl{display:none}
   .wrap>.top .tools{flex:none;flex-direction:column;align-items:center;align-self:center;gap:2px;padding:4px}
   .wrap>.top .tools .pill.ic{padding:8px}
+  /* o raio dos eventos leva um contador ao lado: vazio, ele ainda empurrava o ícone pro lado. Na barra o contador some
+     quando não tem número e, quando tem, vira um selinho no canto do botão */
+  .wrap>.top .tools #btnEv{position:relative}
+  .wrap>.top .tools #evN:empty{display:none}
+  .wrap>.top .tools #evN:not(:empty){position:absolute;top:1px;right:0;margin:0;min-width:15px;padding:0 3px;border-radius:999px;font:700 10px/15px var(--ui);text-align:center}
   .wrap>.top .tsep{width:18px;height:1px;margin:2px 0}
   /* janela baixa: a barra aperta e, se ainda assim não couber, rola por dentro sem mostrar a barra de rolagem */
   .wrap>.top{overflow-y:auto;scrollbar-width:none}.wrap>.top::-webkit-scrollbar{display:none}
@@ -3222,7 +3230,7 @@ table.tct tr.tcsp td{border-top:2px solid var(--line)}
   html.sbx .wrap>.top .tab .tabl{display:inline}html.sbx .wrap>.top .tab .tabsh{display:none}
   html.sbx .wrap>.top .tools{flex-direction:row;align-self:stretch;justify-content:space-between}
   html.sbx .wrap>.top .tsep{width:1px;height:18px;margin:0 2px}
-  html.sbx .wrap>.top #upd{align-self:flex-start;margin-left:2px}
+  html.sbx .wrap>.top #upd{align-self:flex-start;margin-left:2px;justify-content:flex-start;text-align:left}
 }
 </style>
 </head>
