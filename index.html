@@ -868,7 +868,7 @@ html.rm .hw-why.tk{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;
 .hnw-k{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-width:0}
 .hnw-lg{display:flex;flex:none;cursor:pointer}
 .hnw-tag{font-size:var(--f1);font-weight:800;color:var(--mut);white-space:nowrap}
-.hnw-tag.t-conf,.hnw-tag.t-op{color:var(--ta-ink)}.hnw-tag.t-trade,.hnw-tag.t-add{color:var(--good-ink)}.hnw-tag.t-drop,.hnw-tag.t-inj,.hnw-tag.t-dm{color:var(--bad-ink)}.hnw-tag.t-ret{color:var(--good-ink)}.hnw-tag.t-pr,.hnw-tag.t-prev{color:var(--ta-ink)}.nwa-x{font-size:22px;line-height:1;font-weight:900}.hnw-tag.t-riv{color:var(--warn-ink)}.hnw-tag.t-star{color:var(--tb-ink)}
+.hnw-tag.t-conf,.hnw-tag.t-op{color:var(--ta-ink)}.hnw-tag.t-trade,.hnw-tag.t-add{color:var(--good-ink)}.hnw-tag.t-drop,.hnw-tag.t-inj,.hnw-tag.t-dm{color:var(--bad-ink)}.hnw-tag.t-ret{color:var(--good-ink)}.hnw-tag.t-pr,.hnw-tag.t-prev,.hnw-tag.t-rec{color:var(--ta-ink)}.nwa-x{font-size:22px;line-height:1;font-weight:900}.hnw-tag.t-riv{color:var(--warn-ink)}.hnw-tag.t-star{color:var(--tb-ink)}
 .hnw-k small{margin-left:auto;color:var(--dim);font-size:var(--f2);white-space:nowrap}
 .h-news .hnw-k small{margin-left:0}.h-news .hnw-k small::before{content:"·";margin-right:6px}
 .hnw-fina{margin:6px 0 0;font-size:var(--f3);line-height:1.5;color:var(--mut);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
@@ -969,6 +969,10 @@ table.ana.rk td .rkv{display:block;font-size:var(--f1);line-height:1.2;color:var
 .nart-more{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
 .nart-more h5{margin:0 0 6px;font-size:var(--f3);color:var(--tx);font-weight:700}
 .nart-l{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--hair);padding:9px 0;font:inherit;font-size:var(--f4);font-weight:600;color:var(--tx);cursor:pointer}
+.nwnb{white-space:nowrap}
+.nart-wk{display:flex;justify-content:space-between;gap:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:6px}
+.nart-wkb{background:none;border:0;padding:12px 0;font:inherit;font-size:var(--f3);font-weight:700;color:var(--ta-ink);cursor:pointer}.nart-wkb:hover{text-decoration:underline;text-underline-offset:3px}
+.nart-wk+.nart-more{margin-top:6px}
 .nart-l:hover{text-decoration:underline;text-underline-offset:3px}.nart-l .hnw-tag{display:block;margin:0 0 2px}
 @media (max-width:700px){.nart{padding:18px 16px}.nart h2{font-size:var(--f6)}.nart p.nart-lede{font-size:var(--f4)}}
 /* Home · outros confrontos e classificação: o mesmo cartão, o mesmo cabeçalho e o mesmo bloco de 2 linhas
@@ -5757,6 +5761,137 @@ function bomDiaHTML(m){
     ${worst?`<p data-pid="${worst.p.id}">Abaixo do normal: <b>${esc(worst.p.name)}</b> — ${line(worst.p)} em ${worst.p.stats.min} min</p>`:''}</div>`;
 }
 
+/* ===== recap da semana encerrada =====
+   Uma matéria das Notícias da liga escrita com os números do seu confronto que acabou: o placar, as categorias decididas
+   por pouco, as levadas e as perdidas com folga, quem jogou acima e abaixo da própria média e o que ficou no banco.
+   O placar e as categorias saem de m.hist. O resto precisa do histórico dia a dia (CH.h, o mesmo da Corrida MVP) e só entra
+   quando a soma dos titulares, dia por dia, dá os totais da ESPN. Sem isso, a matéria para nas categorias. */
+// "por pouco": diferença que uma noite boa de um titular cobre. A partir de 3 vezes isso, a categoria foi decidida com folga.
+// Categoria fora da lista (liga com outras categorias): 8% do maior dos dois números
+const RC_PERTO={0:25,6:10,3:8,2:4,1:3,17:5,11:5,19:.01,20:.02};
+const RC_NOME={0:'pontos',6:'rebotes',3:'assistências',2:'roubos de bola',1:'tocos',17:'bolas de 3',11:'turnovers'};
+const RC_UM={0:'ponto',6:'rebote',3:'assistência',2:'roubo de bola',1:'toco',17:'bola de 3',11:'turnover'};
+const RC_PESO={0:1,6:1.2,3:1.5,2:3,1:3,17:1,11:-1};   // os pesos do formIdx, pra escolher os números que mais pesaram
+const RC_DIA={dom:'no domingo',seg:'na segunda',ter:'na terça',qua:'na quarta',qui:'na quinta',sex:'na sexta','sáb':'no sábado'};
+// média do jogador pelos jogos guardados no histórico, pra quando as médias da temporada ainda não chegaram
+function rcAvg(h,pid){const ls=Object.values(h.lines?.[pid]||{}).filter(a=>a[11]>0);if(ls.length<5)return null;
+  const o={};for(const k of PROJ_KEYS)o[k]=0;for(const a of ls){const s=chObj(a);for(const k of PROJ_KEYS)o[k]+=s[k]/ls.length}return o}
+// reservas que cabiam na escalação do dia sem tirar ninguém que jogou. st = titulares que jogaram (ficam escalados, podendo
+// mudar de vaga), be = reservas que jogaram, do melhor pro pior. Cada reserva entra se sobrar vaga em que ele possa jogar
+function rcCabem(slots,st,be,elig){
+  const own=new Array(slots.length).fill(null),was={};
+  for(const p of st){const j=slots.findIndex((sl,i)=>sl===p.slot&&own[i]==null);if(j<0)return [];own[j]=p.pid;was[p.pid]=p.slot}
+  const can=(pid,j)=>was[pid]===slots[j]||(elig[pid]||[]).includes(slots[j]);
+  const put=(pid,seen)=>{for(let j=0;j<slots.length;j++){if(seen[j]||!can(pid,j))continue;seen[j]=1;if(own[j]==null||put(own[j],seen)){own[j]=pid;return true}}return false};
+  return be.filter(b=>put(b.pid,[]));
+}
+// os números do recap da semana k (matchup period encerrado) do seu time; null se a semana não tem placar por categoria
+function recapData(m,k){
+  const me=m.my,r=(m.hist?.[me]||[]).find(x=>x.mp===k),o=r&&(m.hist?.[r.opp]||[]).find(x=>x.mp===k);if(!r||!o||!r.sc||!o.sc)return null;
+  const res=id=>r.res?.[id]==='WIN'?'w':r.res?.[id]==='LOSS'?'l':'t';
+  const cats=CAT_ORDER.filter(id=>m.catIds.includes(id)&&r.sc[id]!=null&&o.sc[id]!=null).map(id=>{const a=+r.sc[id],b=+o.sc[id],d=Math.abs(a-b),p=RC_PERTO[id]??.08*Math.max(Math.abs(a),Math.abs(b),1);
+    return {id,a,b,d,res:res(id),perto:res(id)==='t'||d<=p+1e-9,folga:res(id)!=='t'&&d>=3*p-1e-9}});
+  if(!cats.length)return null;
+  const out={k,me,opp:r.opp,w:r.w,l:r.l,t:r.t,cats,dd:null};
+  const h=CH.h,sps=m.weeks?.find(w=>w.mp===k)?.sps;if(!h||!sps?.length)return out;
+  // um lado, dia por dia: total dos titulares, jogos de titular, os jogos de cada jogador e quem jogou no banco (IR não conta)
+  const side=(tid,sc)=>{const tot={};for(const x of PROJ_KEYS)tot[x]=0;let g=0;const pl={},days=[];
+    for(const sp of sps){const ros=h.days?.[sp]?.[tid];if(!ros){if(h.skip?.[sp])continue;return null}
+      const st=[],be=[];
+      for(const [pid,slot] of ros){const a=h.lines?.[pid]?.[sp];if(!a||!a.some(x=>x>0))continue;const s=chObj(a);
+        if(slot<12){g++;for(const x of PROJ_KEYS)tot[x]+=s[x];(pl[pid]=pl[pid]||[]).push(s);st.push({pid,slot})}else if(slot===12)be.push({pid,s})}
+      days.push({sp,st,be})}
+    // só vale se bater com o total da ESPN em tudo que ela informa
+    return PROJ_KEYS.every(x=>sc[x]==null||Math.round(tot[x])===Math.round(+sc[x]))?{tot,g,pl,days}:null};
+  const A=side(me,r.sc);if(!A)return out;const B=side(r.opp,o.sc);
+  // cada titular contra a própria média, pelo mesmo índice do MVP da semana (formIdx), só nos jogos como titular
+  const who=Object.entries(A.pl).map(([pid,ls])=>{const av=S.avg[pid]?.avg||rcAvg(h,pid);if(!av||ls.length<2)return null;const n=ls.length,sum={};
+    for(const x of PROJ_KEYS)sum[x]=ls.reduce((t,s)=>t+s[x],0);const f=formIdx(sum),e=formIdx(av)*n;if(!(e>0))return null;
+    const dif=Object.keys(RC_PESO).map(x=>({x:+x,a:sum[x]/n,v:+av[x]||0,d:RC_PESO[x]*(sum[x]/n-(+av[x]||0))}));
+    return {pid:+pid,n,f,e,d:f-e,dif}}).filter(Boolean);
+  const up=who.filter(z=>z.f>=1.15*z.e).sort((a,b)=>b.d-a.d)[0]||null,down=who.filter(z=>z.f<=.85*z.e).sort((a,b)=>a.d-b.d)[0]||null;
+  // banco: jogos de reserva que cabiam na escalação do dia, e o que eles mudavam em cada categoria
+  const slots=slotList(m),fit=[];let benchN=0;
+  for(const d of A.days){benchN+=d.be.length;const be=d.be.slice().sort((x,y)=>formIdx(y.s)-formIdx(x.s));for(const b of rcCabem(slots,d.st,be,h.elig||{}))fit.push({pid:b.pid,sp:d.sp,s:b.s})}
+  const add={};for(const x of PROJ_KEYS)add[x]=fit.reduce((t,z)=>t+z.s[x],0);
+  const pct={19:[13,14],20:[15,16]},has=(sc,ks)=>ks.every(x=>sc[x]!=null);
+  const novo=c=>{const id=c.id;let a,b;
+    if(pct[id]){const [mk,at]=pct[id];if(!has(r.sc,pct[id])||!has(o.sc,pct[id]))return null;const A2=+r.sc[at]+add[at];a=A2?(+r.sc[mk]+add[mk])/A2:0;b=+o.sc[at]?+o.sc[mk]/+o.sc[at]:0}
+    else if(PROJ_KEYS.includes(id)){a=c.a+add[id];b=c.b}else return null;
+    return {a,res:Math.abs(a-b)<1e-9?'t':(id===11?a<b:a>b)?'w':'l'}};
+  const nv=fit.length?cats.map(c=>({c,n:novo(c)})):[],sabe=nv.length&&nv.every(z=>z.n);
+  const flips=nv.filter(z=>z.n&&z.n.res!==z.c.res).map(z=>({id:z.c.id,de:z.c.res,para:z.n.res,a0:z.c.a,a1:z.n.a,b:z.c.b}));
+  const cnt=x=>nv.filter(z=>z.n.res===x).length;
+  const bench={};for(const d of A.days)for(const b of d.be)(bench[b.pid]=bench[b.pid]||[]).push(d.sp);
+  out.dd={g:A.g,gOpp:B?B.g:null,up,down,fit,benchN,bench:Object.entries(bench),add,flips,nw:sabe?{w:cnt('w'),l:cnt('l'),t:cnt('t')}:null};
+  return out;
+}
+// a matéria do recap da semana k, no formato das notícias (título, abertura e parágrafos). lead = manchete da Home
+function recapNews(m,k,lead){
+  const key=[k,CH.ver,!!CH.h,Object.keys(S.avg||{}).length,!!lead,m.curMp].join('|');if(S.rcC?.key===key&&S.rcC.m===m.hist)return S.rcC.n;
+  const d=recapData(m,k);if(!d){S.rcC={key,m:m.hist,n:null};return null}
+  const T=m.teams[d.me],O=m.teams[d.opp],nO=esc(O?.name||'adversário'),P=pid=>`<b data-pid="${pid}">${esc(CH.h?.names?.[pid]||pInfo(pid)?.name||'Jogador')}</b>`;
+  const sc=(w,l,t)=>`${w}-${l}${t?'-'+t:''}`,placar=sc(d.w,d.l,d.t),win=d.w>d.l,tie=d.w===d.l;
+  const pc=id=>id===19||id===20,fv=(id,x)=>pc(id)?f3(x)+'%':String(Math.round(x)),fd=c=>pc(c.id)?f3(c.d)+(f3(c.d)==='1.0'?' ponto percentual':' pontos percentuais'):String(Math.round(c.d));
+  const ab=c=>`(${fv(c.id,c.a)} a ${fv(c.id,c.b)}${c.id===11?', menos é melhor':''})`,por=c=>`<b>${CAT[c.id]}</b> por ${fd(c)} ${ab(c)}`,so=c=>`<b>${CAT[c.id]}</b> ${ab(c)}`;
+  const pl=(n,s,p)=>`${n} ${n===1?s:p}`,body=[];
+  const sps=m.weeks?.find(w=>w.mp===k)?.sps||[],longa=sps.length>7;
+  const h=`${win?'Vitória por':tie?'Empate em':'Derrota por'} <span class="nwnb">${placar}</span> ${win?'sobre':tie?'com':'para'} o ${nO}`;   // a semana já vem no selo e na ilustração
+  // abertura: o placar por extenso e, de saída, se o resultado foi apertado (nas derrotas de quem perdeu, nas vitórias de quem venceu)
+  const lado=d.cats.filter(c=>c.res===(win?'w':'l')),ap=lado.filter(c=>c.perto),oQ=win?'vitórias':'derrotas';
+  const gist=tie||!lado.length?'':!ap.length?(lado.length>1?` Nenhuma das ${lado.length} ${oQ} foi por pouco.`:''):lado.length===1?` A única ${win?'vitória':'derrota'} foi por pouco.`
+    :` Das ${lado.length} ${oQ}, ${ap.length} ${ap.length>1?'foram':'foi'} por pouco: ${nwList(ap.map(c=>CAT[c.id]))}.`;
+  const lede=`Contra o <b>${nO}</b>${longa?', num confronto de duas semanas':''}, o <b>${esc(T?.name||'seu time')}</b> levou ${pl(d.w,'categoria','categorias')}, perdeu ${d.l}${d.t?` e empatou ${d.t}`:''}.${gist}`;
+  // categorias: por pouco, com folga e o resto
+  {const pw=d.cats.filter(c=>c.perto&&c.res==='w'),pL=d.cats.filter(c=>c.perto&&c.res==='l'),pt=d.cats.filter(c=>c.res==='t');
+    const lado=[pw.length?`levou ${nwList(pw.map(por))}`:'',pL.length?`perdeu ${nwList(pL.map(por))}`:''].filter(Boolean).join(' e ');
+    const emp=pt.length?`Deu empate em ${nwList(pt.map(c=>`<b>${CAT[c.id]}</b> (${fv(c.id,c.a)} a ${fv(c.id,c.b)})`))}.`:'';
+    if(lado)body.push(`Por pouco, você ${lado}.${emp?' '+emp:''}`);
+    else if(emp)body.push(emp);
+    else{const c=d.cats.slice().sort((x,y)=>x.d/(RC_PERTO[x.id]||1)-y.d/(RC_PERTO[y.id]||1))[0];body.push(`Nenhuma categoria foi decidida por pouco. A mais apertada foi ${CAT[c.id]}, ${c.res==='w'?'levada':'perdida'} por ${fd(c)} ${ab(c)}.`)}
+    const fw=d.cats.filter(c=>c.folga&&c.res==='w'),fl=d.cats.filter(c=>c.folga&&c.res==='l');
+    const f=[fw.length?`levou ${nwList(fw.map(so))}`:'',fl.length?`perdeu ${nwList(fl.map(so))}`:''].filter(Boolean).join(' e ');
+    const mw=d.cats.filter(c=>!c.folga&&!c.perto&&c.res==='w'),ml=d.cats.filter(c=>!c.folga&&!c.perto&&c.res==='l');
+    const nome=c=>`<b>${CAT[c.id]}</b>`,mid=[mw.length?`levou ${nwList(mw.map(nome))}`:'',ml.length?`perdeu ${nwList(ml.map(nome))}`:''].filter(Boolean).join(' e ');
+    if(f||mid)body.push(`${f?`Com folga, você ${f}.`:''}${f&&mid?' Nas outras, ':mid?'Sem folga nem aperto, você ':''}${mid?mid+'.':''}`)}
+  const dd=d.dd;
+  if(dd){
+    // quem carregou e quem ficou devendo: os até 3 números que mais pesaram, por jogo, e a média dele nos mesmos números
+    const nums=(z,dir)=>{const xs=z.dif.filter(q=>dir*q.d>0.2).sort((a,b)=>dir*(b.d-a.d)).slice(0,3);if(!xs.length)return null;
+      return {a:nwList(xs.map(q=>`${nwF1(q.a)} ${RC_NOME[q.x]}`)),v:nwList(xs.map(q=>nwF1(q.v))),n:xs.length}};
+    const u=dd.up&&nums(dd.up,1),w=dd.down&&nums(dd.down,-1);
+    if(u)body.push(`${P(dd.up.pid)} carregou o time. Em ${dd.up.n} jogos como titular, fez ${u.a} por jogo, contra ${u.v} da média dele na temporada.`);
+    if(w)body.push(`${P(dd.down.pid)} ficou devendo: ${w.a} por jogo em ${dd.down.n} jogos como titular. A média dele na temporada é ${w.v}.`);
+    if(!u&&!w)body.push('Nenhum titular fugiu muito da própria média: ninguém ficou 15% acima nem 15% abaixo do que costuma fazer.');
+    // banco
+    const dia=sp=>{const l=dayLabel(sp);return (RC_DIA[l]||l)+(longa?` (${ddmm(dateForSp(sp))})`:'')};
+    if(!dd.benchN)body.push('Nada ficou no banco: nenhum reserva seu jogou enquanto estava fora da escalação.');
+    else if(!dd.fit.length){const um=dd.benchN===1;
+      body.push(`No banco ${um?'ficou 1 jogo':`ficaram ${dd.benchN} jogos`} de reserva (${nwList(dd.bench.map(([pid,ds])=>`${P(pid)} ${nwList(ds.map(dia))}`))}), e ${um?'ele não':'nenhum'} cabia na escalação do dia: para escalar ${um?'o reserva':'um deles'}, você teria de tirar um titular que jogou.`)}
+    else{const by={};for(const z of dd.fit)(by[z.pid]=by[z.pid]||[]).push(z.sp);const ids=Object.keys(by),um=dd.fit.length===1,sozinho=ids.length===1;
+      const prod=nwList([0,6,3,2,1,17,11].filter(id=>m.catIds.includes(id)&&dd.add[id]>0).map(id=>`${Math.round(dd.add[id])} ${dd.add[id]===1?RC_UM[id]:RC_NOME[id]}`));
+      const quem=sozinho?`${P(ids[0])} jogou como reserva ${nwList(by[ids[0]].map(dia))}, ${um?'dia':'dias'} em que sobrava vaga de titular${prod?`, e ${um?'fez':'somou'} ${prod}`:''}.`
+        :`${nwList(ids.map(pid=>`${P(pid)} (${nwList(by[pid].map(dia))})`))} jogaram como reservas em dias em que sobrava vaga de titular${prod?` e somaram ${prod}`:''}.`;
+      const rn={w:'vitória',l:'derrota',t:'empate'},com=`Com ${sozinho?'ele escalado':'eles escalados'}${um?'':' nesses dias'}`;
+      const fl=dd.flips.map(f=>`<b>${CAT[f.id]}</b> passava de ${rn[f.de]} (${fv(f.id,f.a0)} a ${fv(f.id,f.b)}) para ${rn[f.para]} (${fv(f.id,f.a1)} a ${fv(f.id,f.b)})`);
+      const resto=dd.benchN-dd.fit.length;
+      body.push(`Ficou produção no banco. ${quem} `+
+        (fl.length?`${com}, ${nwList(fl)}${!dd.nw?'':sc(dd.nw.w,dd.nw.l,dd.nw.t)===placar?`, e o placar da semana continuava ${placar}`:`, e o placar da semana ia de ${placar} para ${sc(dd.nw.w,dd.nw.l,dd.nw.t)}`}.`:`${com}, nenhuma categoria mudava de lado.`)+
+        (resto>0?` ${resto>1?`Outros ${resto} jogos de reserva não cabiam`:'Outro jogo de reserva não cabia'} na escalação do dia.`:''))}
+    // jogos usados
+    if(dd.gOpp!=null)body.push(`Os seus titulares fizeram ${pl(dd.g,'jogo','jogos')} na semana${dd.g===dd.gOpp?`, o mesmo número dos do ${nO}`:`, e os do ${nO}, ${dd.gOpp}`}.`);
+  }else body.push(CH.busy?'Os destaques do elenco e a conta do banco entram aqui quando o histórico dia a dia terminar de baixar.':'Este recap fica no placar e nas categorias. Os destaques do elenco e a conta do banco ficaram de fora porque o histórico dia a dia dessa semana não está completo neste aparelho.');
+  // navegação entre as semanas encerradas do seu time
+  const ks=(m.hist?.[d.me]||[]).filter(x=>x.mp<m.curMp&&x.sc&&Object.keys(x.sc).length).map(x=>x.mp).sort((a,b)=>a-b),i=ks.indexOf(k);
+  const nb=(kk,t)=>kk!=null?`<button type="button" class="nart-wkb" data-rcw="${kk}">${t}</button>`:'<span></span>';
+  const nav=ks.length>1?`<nav class="nart-wk" aria-label="Recap de outras semanas">${nb(ks[i-1],`‹ Recap da semana ${ks[i-1]}`)}${nb(ks[i+1],`Recap da semana ${ks[i+1]} ›`)}</nav>`:'';
+  const n={k:'rec',wk:k,w:lead?200:44,teams:[d.me,d.opp],img:{vs:[d.me,d.opp],score:[d.w,d.l],label:`semana ${k} · final`},when:'semana '+k,h,lede,p:lede,body,nav};
+  S.rcC={key,m:m.hist,n};return n;
+}
+// abre o recap de uma semana na janela das matérias (padrão: a última encerrada)
+function openRecap(k){const m=S.model;if(!m)return;k=k??m.curMp-1;const n=(S.nwFeed||[]).find(x=>x.k==='rec'&&x.wk===k)||recapNews(m,k,false);if(!n){toast('Sem recap pra essa semana');return}
+  S.pc={news:n};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0}
+
 /* ===== confronto direto ===== */
 // power ranking do Courtside: em cada semana encerrada, cada time contra os outros em todas as categorias (placar "contra
 // todos"), somado nas 3 semanas até "upto". Mede a fase do time sem depender de quem ele pegou na tabela. Empate: classificação
@@ -6146,7 +6281,7 @@ document.addEventListener('click',e=>{if(!e.target.closest)return;const b=e.targ
 /* ===== notícias da liga: matérias montadas a partir do que aconteceu, no tom das colunas de fantasy da ESPN =====
    Cada tipo tem vários jeitos de escrever título, abertura, corpo e opinião. A escolha muda a cada dia (e quando a
    situação muda) e nunca repete o mesmo modelo na mesma página. Clicar numa notícia abre a matéria completa. */
-const NW_TAG={pr:'Power ranking',prev:'Previsão',riv:'Rivalidade',conf:'Em foco',duel:'Confronto',trade:'Troca',add:'Contratação',drop:'Dispensa',op:'Coluna',exp:'Expectativa',star:'Destaque',flop:'Em baixa',num:'Número da semana',inj:'Lesão',next:'Próxima semana',ret:'Retorno',dm:'Departamento médico'};
+const NW_TAG={pr:'Power ranking',prev:'Previsão',riv:'Rivalidade',conf:'Em foco',duel:'Confronto',trade:'Troca',add:'Contratação',drop:'Dispensa',op:'Coluna',exp:'Expectativa',star:'Destaque',flop:'Em baixa',num:'Número da semana',inj:'Lesão',next:'Próxima semana',ret:'Retorno',dm:'Departamento médico',rec:'Recap da semana'};
 const nwHash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 function nwRng(seed){let a=nwHash(seed);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
 const nwList=a=>a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
@@ -7039,6 +7174,8 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       const st6=a=>a?[0,6,3,2,1,17].map(k=>nwF1(a[k])):['–','–','–','–','–','–'];
       const box=tbl(['','PTS','REB','AST','STL','BLK','3PM'],[[`${P(p.id,p.name)} (${N(ta)})`,...st6(ap)],[`${P(q.id,q.name)} (${N(tb)})`,...st6(aq)]]);
       push({k:'riv',w:49+(v.mine?8:0),teams:[ta.id,tb.id],img:{pids:[p.id,q.id],teams:[ta.id,tb.id],duel:1},when:v.live?'Agora':'hoje',h:say('rjH',v,s),lede:say('rjLede',v,s),body:[say('rjCtx',v,s),say('rjScore',v,s)].filter(Boolean),box,verdict:say('rjVerdict',v,s)})}}
+  // recap do seu confronto que acabou: manchete na segunda e na terça (os 2 primeiros dias do confronto novo); depois segue na lista
+  if(m.curMp>1){const d0=m.weeks?.find(w=>w.mp===m.curMp)?.sps?.[0];const n=recapNews(m,m.curMp-1,d0!=null&&m.spToday-d0<=1);if(n)out.push(n)}
   return out.sort((a2,b2)=>b2.w-a2.w);
 }
 // matéria completa (abre na mesma janela da ficha do jogador)
@@ -7051,6 +7188,7 @@ function newsArticleHTML(n){
     <p class="nart-lede">${n.lede||''}</p>${(n.body||[]).map(p=>`<p>${p}</p>`).join('')}
     ${n.box?`<div class="nart-box">${n.box}</div>`:''}
     ${n.verdict?`<div class="nart-v"><b>${n.k==='op'?'Veredito':'A opinião do Courtside'}</b><p>${n.verdict}</p></div>`:''}
+    ${n.nav||''}
     ${more.length?`<div class="nart-more"><h5>Leia também</h5>${more.map(x=>`<button class="nart-l" data-nw="${S.nwFeed.indexOf(x)}"><span class="hnw-tag t-${x.k}">${NW_TAG[x.k]}</span>${x.h}</button>`).join('')}</div>`:''}</article>`;
 }
 // celular: tarefas em bloco fixo, notícias recolhidas e jogadores em cima na noite de jogo; mudou de largura, a Home se refaz
@@ -7092,6 +7230,7 @@ function openNews(i){const n=S.nwFeed?.[i];if(!n)return;S.pc={news:n};pcRender()
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const nm=t.closest('.nwmore');if(nm){S.open.news=!S.open.news;const g=nm.previousElementSibling;g?.classList.toggle('all',S.open.news);nm.setAttribute('aria-expanded',S.open.news);nm.textContent=nwMoreLab(g?g.children.length:0);if(!S.open.news)nm.scrollIntoView({block:'center'});return}
   // dentro da matéria: jogador abre a ficha, time abre o raio-x
+  {const w=t.closest('[data-rcw]');if(w){buzz();openRecap(+w.dataset.rcw);return}}
   if(t.closest('.nart')){const p=t.closest('[data-pid]');if(p){openPlayer(+p.dataset.pid);return}const tm=t.closest('[data-tid]');if(tm){openTeam(+tm.dataset.tid);return}}
   const el=t.closest('[data-nw]');if(!el||t.closest('[data-pid],[data-tid],a'))return;openNews(+el.dataset.nw)});
 
@@ -8543,6 +8682,7 @@ function findCmds(){const m=S.model,c=[];if(!m)return c;
   if('Notification' in window&&!WEB&&!matchMedia('(max-width:820px)').matches)add('ação','Avisos do Windows','ligar ou desligar','bell',setOpen,'notificacao alerta som');
   add('ação','Rever o tour','o que tem de novo e onde fica','info',tourStart,'ajuda tutorial novidades');
   if(matchMedia('(hover:hover)').matches)add('ação','Atalhos de teclado','lista de teclas','info',()=>toggleHelp(true),'teclas');
+  if((m.hist?.[m.my]||[]).some(x=>x.mp===m.curMp-1))add('ação','Recap da semana '+(m.curMp-1),'por que você ganhou ou perdeu o último confronto','news',()=>openRecap(),'resumo semana passada resultado placar confronto anterior');
   if(m.sp!==m.spToday)add('dia','Voltar pra hoje','','calendar',()=>{loadStart();S.sp=S.spToday;clearTimeout(S.timer);refresh()},'hoje agora');
   for(const w of m.weeks||[])if(w.mp<=m.curMp)add('semana','Semana '+w.mp,w.mp===m.curMp?'atual':'encerrada','calendar',()=>weekGo(w.mp),'rodada');
   for(const t of Object.values(m.teams))add('time',t.name,`${t.record?t.record.wins+'-'+t.record.losses:''}${t.id===m.my?' · seu time':''}`,null,()=>openTeam(t.id),(t.abbrev||'')+' time',t.id);
