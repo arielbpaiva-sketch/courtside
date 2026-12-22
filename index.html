@@ -4509,11 +4509,7 @@ function anaWeekHTML(m){
     :sk==='avg'?byAvg:(a,b)=>RK[a.id][+sk]-RK[b.id][+sk]||byAvg(a,b);
   const rows=wk.slice().sort((a,b)=>so.d*cmp(a,b));
   const fv=(id,v)=>v==null?'–':id===19||id===20?f3(v):Math.round(+v);
-  // semana no começo: FG% e FT% aparecem como acertos/tentativas, porque porcentagem de poucos arremessos engana
-  const ps=weekSample(m),small=!!ps?.small,WKT={};for(const t of wk)WKT[t.id]=t;
-  const mk=(tid,id)=>{const sb=WKT[tid].sb,[a,b]=id===19?[13,14]:[15,16];return sb[b]?`${Math.round(sb[a])}/${Math.round(sb[b])}`:null};
-  const fvT=(tid,id)=>small&&(id===19||id===20)&&mk(tid,id)||fv(id,V[tid][id]);
-  const pcT=(tid,id)=>small&&(id===19||id===20)&&mk(tid,id)?` (${fv(id,V[tid][id])})`:'';
+  const small=!!weekSample(m)?.small;
   // posição média do time nas categorias da semana
   const AVG={};for(const t of wk)AVG[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0)/cats.length;
   const me=wk.find(t=>t.id===m.my);
@@ -4524,17 +4520,16 @@ function anaWeekHTML(m){
   const mine=me?`<tr class="awme"><td class="awn" title="Sua posição na liga em cada categoria nesta semana (1º é o melhor; em TO, menos é melhor)">Você</td>${cats.map(id=>{const r=RK[me.id][id];return `<td title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" title="Sua posição média nas categorias desta semana">${dc(f1(AVG[me.id]))}º</td><td class="awv"></td></tr>`:'';
   const body=rows.map(t=>{const tm=m.teams[t.id];const vs=VS[t.id];
     return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn" title="${esc(tm.name)}"><span class="dtn">${lgHTML(tm,18)}<span>${ab(tm)}</span></span></td>`+
-      cats.map(id=>{const r=RK[t.id][id];return `<td title="${esc(tm.name)} · ${CAT[id]}: ${fvT(t.id,id)}${pcT(t.id,id)} (${r}º de ${n})" class="${r===1?'aw1':''}">${fvT(t.id,id)}</td>`}).join('')+
+      cats.map(id=>{const r=RK[t.id][id];return `<td title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[t.id][id])} (${r}º de ${n})" class="${r===1?'aw1':''}">${fv(id,V[t.id][id])}</td>`}).join('')+
       `<td class="awa" title="${esc(tm.name)}: posição média de ${dc(f1(AVG[t.id]))} nas categorias desta semana">${dc(f1(AVG[t.id]))}º</td>`+
       `<td class="awv">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td></tr>`}).join('');
   // larguras fixas (não mudam com a ordenação): a coluna do time tem largura certa e as de números dividem o resto por igual
   const cols=`<colgroup><col class="cwn">${'<col>'.repeat(cats.length+2)}</colgroup>`;
   // "sua posição" vai no corpo da tabela (sempre em cima, fora da ordenação) pra ter a mesma altura das outras linhas
-  // celular: tabela deitada (categorias nas linhas, times nas colunas, na mesma ordem da tabela). Aqui FG% e FT% ficam
-  // sempre em porcentagem: com 8 times lado a lado, acertos/tentativas não cabem na coluna
+  // celular: tabela deitada (categorias nas linhas, times nas colunas, na mesma ordem da tabela)
   const tcols=rows.map(t=>m.teams[t.id]);
   const phone=`<div class="awm"><table class="awtt"><tr><th></th>${tcols.map(tm=>`<th class="${tm.id===m.my?'awmy':''}" title="${esc(tm.name)}">${ab(tm)}</th>`).join('')}</tr>`+
-    cats.map(id=>`<tr><td class="awtc">${CAT[id]}</td>${tcols.map(tm=>{const r=RK[tm.id][id];return `<td class="${r===1?'aw1':''} ${tm.id===m.my?'awmy':''}" title="${esc(tm.name)} · ${CAT[id]}: ${fvT(tm.id,id)}${pcT(tm.id,id)} (${r}º de ${n})">${fv(id,V[tm.id][id])}</td>`}).join('')}</tr>`).join('')+
+    cats.map(id=>`<tr><td class="awtc">${CAT[id]}</td>${tcols.map(tm=>{const r=RK[tm.id][id];return `<td class="${r===1?'aw1':''} ${tm.id===m.my?'awmy':''}" title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[tm.id][id])} (${r}º de ${n})">${fv(id,V[tm.id][id])}</td>`}).join('')}</tr>`).join('')+
     `<tr class="awtf awtf1"><td class="awtc">Média</td>${tcols.map(tm=>`<td class="${tm.id===m.my?'awmy':''}">${dc(f1(AVG[tm.id]))}º</td>`).join('')}</tr>`+
     `<tr class="awtf awtv"><td class="awtc">Vs todos</td>${tcols.map(tm=>{const vs=VS[tm.id];return `<td class="${tm.id===m.my?'awmy':''}">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td>`}).join('')}</tr></table></div>`;
   const table=`<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>${phone}`;
@@ -4559,8 +4554,7 @@ function anaWeekHTML(m){
   const lg=`<div class="awlg"><span><i class="me"></i> Você</span>${op?`<span><i class="op"></i> ${esc(opT.name)}, seu adversário</span>`:''}</div>`;
   if(aV==='forcas'){
     // semana no começo: sem grupos nem distância pro próximo, só o parcial de cada categoria, seu e do adversário
-    if(small)return bar+`<h6 class="awf-h">Parcial da semana${op?`, você e o ${esc(opT.name)}`:''}</h6><div class="awf awp">${cats.map(id=>{const pc=(id===19||id===20)&&mk(me.id,id);
-      return `<div class="awf-i"${pc?` title="${CAT[id]}: você acertou ${pc.replace('/',' de ')} (${fv(id,V[me.id][id])})"`:''}><b>${CAT[id]}</b><div class="awf-v">Você ${fvT(me.id,id)}${op?` <small>· ${ab(opT)} ${fvT(op.id,id)}</small>`:''}</div></div>`}).join('')}</div>`+
+    if(small)return bar+`<h6 class="awf-h">Parcial da semana${op?`, você e o ${esc(opT.name)}`:''}</h6><div class="awf awp">${cats.map(id=>`<div class="awf-i"><b>${CAT[id]}</b><div class="awf-v">Você ${vs(id)}</div></div>`).join('')}</div>`+
       `<div class="awf-go"><span>As forças e fraquezas do seu time aparecem aqui quando um terço dos jogos da semana tiver sido disputado.</span></div>`;
     const grp=[['Onde você manda',r=>r<=2,'g'],['Na briga',r=>r>2&&r<=n-3,'y'],['Ficando pra trás',r=>r>n-3,'r']].map(([t,fn,c])=>({t,c,its:cats.filter(id=>fn(r0(id))).sort((a,b)=>r0(a)-r0(b))})).filter(x=>x.its.length);
     const worst=cats.slice().sort((a,b)=>r0(b)-r0(a))[0];
