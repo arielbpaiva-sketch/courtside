@@ -1164,8 +1164,7 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .awlg{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--f2);color:var(--mut);align-items:center}
 .awlg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:2px}
 .awlg i.me{background:var(--ta)}.awlg i.op{box-shadow:inset 0 0 0 2.5px var(--tb)}
-.awv-ps{flex:1 1 280px;font-size:var(--f2);line-height:1.2;color:var(--mut);text-align:right;text-wrap:balance}.awv-ps b{color:var(--warn-ink)}
-@media (max-width:820px){.awv-ps{flex-basis:100%;text-align:left}}
+.awv-ps{font-size:var(--f2);white-space:nowrap}.awv-ps b{color:var(--warn-ink)}
 .awps :is(.aw-g,.aw-y,.aw-r){color:var(--mut)}.awps .awt-r:is(.aw-g,.aw-y,.aw-r){fill:var(--mut)}
 .awf{padding:4px 14px 6px;display:grid;gap:4px 16px}
 .awf-lg{display:none}.awf-h{display:flex;margin:10px 14px 2px;font-size:var(--f3);color:var(--tx);font-weight:700}
@@ -4448,7 +4447,7 @@ function anaPageHTML(m,sec){
   const tg=(k,o)=>`<span class="plw atg">${o.map(([v,l])=>`<button type="button" data-av="${k}:${v}" class="${S[k]===v?'on':''}" aria-pressed="${S[k]===v}">${l}</button>`).join('')}</span>`;
   const left=sec(tg('anaT',[['sea','Sua temporada'],['opp','Adversário']]),aT==='opp'?anaOppHTML(m,po):seasonHTML(m,po),'ana-l');
   const wT=tg('anaW',[['wk',m.mp===m.curMp?'Esta semana':'Semana '+m.mp],['cat','Seu time por categoria']]);
-  const mid=aW==='cat'?sec(`${wT} ${pl.catTip}`,pl.cats,'ana-m ana-cat'):sec(`${wT} ${anaWeekNote(m)}`,anaWeekHTML(m),'ana-m');
+  const mid=aW==='cat'?sec(`${wT} ${pl.catTip}`,pl.cats,'ana-m ana-cat'):sec(`${wT}${anaWeekTip(m)} ${anaWeekNote(m)}`,anaWeekHTML(m),'ana-m');
   // PC: o cartão da semana ocupa a largura das colunas 2 e 3; embaixo dele, contra cada time e o ranking da liga
   // o cartão de baixo também tem seletor: o confronto com cada time ou a sorte e a tabela que falta de toda a liga
   const aL=S.anaL||(S.anaL=memGet('fc-anaL')==='luck'?'luck':'vs');const lk=aL==='luck'?anaLuck(m):null;
@@ -4468,6 +4467,11 @@ function weekSample(m){
   for(const t of wk){g+=(t.pl||[]).reduce((s,p)=>s+(+p.st?.[42]||0),0);const sd=m.sides?.[t.id],x=sd?gamesLeft(sd,m):null;if(x==null)ok=false;else l+=x}
   if(ok&&g+l>0)return {g,tot:g+l,small:g<(g+l)*WK_MIN};
   const d=m.days.filter(x=>x<m.spToday).length;return {d,nd:m.days.length,small:d<m.days.length*WK_MIN};
+}
+// dica (i) ao lado do seletor do título, só com a semana no começo: quantos jogos a liga já disputou e o que isso quer dizer
+function anaWeekTip(m){
+  const ps=weekSample(m);if(!ps?.small)return '';
+  return ' '+tipI(`Semana no começo: ${ps.tot?`os times da liga disputaram ${ps.g} dos ${ps.tot} jogos da semana`:ps.d?`${ps.d===1?'só 1 dia foi jogado':`só ${ps.d} dias foram jogados`}, de ${ps.nd}`:'o primeiro dia ainda está em andamento'}. Com tão pouco, a posição em cada categoria ainda muda muito de um dia pro outro.`);
 }
 // esta semana: todos os times × todas as categorias, com os números da semana (cor = posição na liga na categoria)
 function anaWeekNote(m){
@@ -4529,8 +4533,9 @@ function anaWeekHTML(m){
   // o usuário escolhe como ver a semana: forças e fraquezas, régua (distância pros outros), teia (formato do time) ou a tabela
   const aV=S.anaV||(S.anaV=['forcas','regua','teia','tabela'].includes(memGet('fc-anaV'))?memGet('fc-anaV'):'forcas');
   let bar=`<div class="awv-bar"><span class="sgl"><span>Ver<span class="sglx"> como</span></span><span class="plw">${[['forcas','Forças'],['regua','Régua'],['teia','Teia'],['tabela','Tabela']].map(([v,l])=>`<button type="button" data-av="anaV:${v}" class="${aV===v?'on':''}" aria-pressed="${aV===v}">${l}</button>`).join('')}</span></span></div>`;
-  // semana no começo: o aviso fica ao lado do seletor, em todas as visões, no lugar do placar "vs todos"
-  if(small)bar=bar.replace(/<\/div>$/,`<span class="awv-ps"><b>Semana no começo:</b> ${ps.tot?`os times da liga disputaram ${ps.g} dos ${ps.tot} jogos da semana`:ps.d?`${ps.d===1?'só 1 dia foi jogado':`só ${ps.d} dias foram jogados`}, de ${ps.nd}`:'o primeiro dia ainda está em andamento'}. Com tão pouco, a posição em cada categoria ainda muda muito de um dia pro outro.</span></div>`);
+  // semana no começo: o rótulo fica ao lado do seletor, em todas as visões, no lugar do placar "vs todos"; a explicação
+  // vai na dica (i) do título (anaWeekTip)
+  if(small)bar=bar.replace(/<\/div>$/,`<span class="awv-ps"><b>Semana no começo</b></span></div>`);
   if(aV==='tabela'||!me)return bar+table;
   // o placar "vs todos" da tabela também aparece nas outras visões, ao lado do seletor
   if(!small){const v=VS[me.id];const tip=`Seu placar se você enfrentasse cada time da liga com os números desta semana: ${v.w} vitória${v.w===1?'':'s'}, ${v.l} derrota${v.l===1?'':'s'}${v.e?`, ${v.e} empate${v.e===1?'':'s'}`:''}`;
