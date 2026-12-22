@@ -343,7 +343,11 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 .d-mid.fb.fnw .trow .fig .pic{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(34px,1fr) auto auto;gap:3px}
 .d-mid.fb.fnw .trow .fig .pic>.chip.sc,.d-mid.fb.fnw .trow .fig .pic img.t,.d-mid.fb.fnw .trow .fig .pic .slotb,.d-mid.fb.fnw .trow .fig .pic .tj{grid-column:1}
 .d-mid.fb.fnw .trow .fig .pic img.p{justify-self:center}
-.d-mid.fb.fnw .trow .fig .pic .mt{grid-row:3;grid-column:1;justify-content:center;flex-wrap:nowrap}
+.d-mid.fb.fnw .trow .fig .pic .mt{grid-row:3;grid-column:1;justify-content:center;flex-wrap:wrap}
+/* aviso de faltas na figurinha estreita: só o número ("⚠ 6"), e os minutos saem pra ele caber ao lado do relógio.
+   Se mesmo assim não couber, a linha quebra em duas em vez de cortar */
+.d-mid.fnw .trow .fig .pic .mt .chip.foul .fx{display:none}
+.d-mid.fb.fnw .trow .fig .pic .mt:has(.foul) .chip.pre{display:none}
 .d-mid.fb.fnw .trow .fig .pic .tj{grid-row:4}
 .d-mid.fb1 .trow h3{margin-bottom:5px}
 .d-mid.fb1 .trow .fig .bd{padding:3px 7px 4px}
@@ -374,6 +378,7 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 :is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic>.chip.sc,:is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic img.t{grid-row:1;grid-column:2;max-width:100%}
 :is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic .slotb{grid-row:1;grid-column:3}
 :is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic .mt{grid-row:2;grid-column:1/4;flex-wrap:nowrap;overflow:hidden}
+.d-mid.fb4 .trow .fig .pic .mt .chip.foul{order:-1}   /* no formato mais baixo a linha não quebra: o aviso vem primeiro */
 .d-mid.fb4 .trow .fig .pic{padding:3px 5px}
 .d-mid.fb4 .trow .fig .nm{line-height:1.15}
 .d-mid.fb4 .trow .st3 small{line-height:1}
@@ -7455,7 +7460,7 @@ function figHTML(p,tid){
   const key=tid+':'+p.id+':'+p.name;
   // ao vivo: minutos jogados; as faltas só aparecem (em vermelho) a partir de 5, quando a próxima tira ele do jogo
   const pf=+p.stats.pf||0;
-  const foul=pf>=5?`<span class="chip foul" title="${pf>=6?'Chegou a 6 faltas: está fora do jogo':'5 faltas: a próxima tira ele do jogo'}">⚠ ${pf} faltas</span>`:'';
+  const foul=pf>=5?`<span class="chip foul" title="${pf>=6?'Chegou a 6 faltas: está fora do jogo':'5 faltas: a próxima tira ele do jogo'}">⚠ ${pf}<span class="fx"> faltas</span></span>`:'';
   // ao vivo: placar do jogo no canto de cima, no lugar do logo do time (vem da mesma busca da faixa de jogos, nenhuma a mais).
   // embaixo não cabe: nas telas baixas a foto tem uns 60px e duas linhas de chips cobrem o jogador
   const g=p.game||{};
