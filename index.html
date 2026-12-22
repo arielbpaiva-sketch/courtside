@@ -8567,16 +8567,15 @@ $('#fSave').onclick=async()=>{
    (data do merge, AAAA-MM-DD; se sair mais de uma no mesmo dia, AAAA-MM-DD.2). O texto é confirmado antes de subir.
    Toda entrada leva número (v) e nome. O número segue a regra: muda o do meio quando entra recurso novo, o último quando é
    só ajuste, e o primeiro numa virada grande (1.0.0 foi o site com todas as abas, 2.0.0 foi a conta das chances refeita).
+   Pra subir um ajuste dentro da versão que já saiu, troque só o id dela por um maior e mantenha o número e o nome:
+   quem já viu a versão vê a janela dela mais uma vez.
    Uma entrada pode levar um vídeo (video: caminho do MP4 a partir da raiz do site; poster: a capa em JPG), que toca mudo e
    em repetição em cima da lista. Os arquivos ficam na pasta novidades/ do repositório courtside.
    - quem abre ou recarrega o site vê, uma vez, a janela com o que mudou desde a última versão que viu;
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
-  {id:'2026-12-22.2',v:'2.1.0',nome:'Súmula',data:'22 de dezembro de 2026',itens:[
-    {ic:'ordem',t:'Todas as novidades num lugar',d:'O megafone na barra de cima abre o histórico do Courtside. Cada versão agora tem número e nome, da 0.1.0 Bola ao alto até esta.'},
-  ]},
-  {id:'2026-12-22',v:'2.0.0',nome:'Jogo honesto',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.mp4',poster:'novidades/2026-12-22.jpg',itens:[
+  {id:'2026-12-22.3',v:'2.0.0',nome:'Jogo honesto',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.mp4',poster:'novidades/2026-12-22.jpg',itens:[
     {ic:'placar',t:'Chances mais honestas',d:'A chance de vencer a semana foi conferida contra as semanas já jogadas e refeita. Os números ficaram menos extremos e acertam mais. Antes dos primeiros jogos da semana, ela fica mais perto de 50%.'},
     {ic:'estrela',t:'O costume de cada time',d:'A conta agora sabe quem contrata muito e quem deixa vaga vazia, e projeta os jogos de cada time por isso.'},
     {ic:'placar',t:'Chance de cada categoria',d:'Embaixo de cada categoria, uma barrinha mostra a chance de levar. Na Home, a chance da semana virou um cabo de guerra entre você e o adversário, com o motivo da projeção numa linha.'},
@@ -8586,6 +8585,7 @@ const RELEASES=[
     {ic:'tabela',t:'Chance de título',d:'A Liga ganhou a coluna Campeão. A chance de playoff passou a levar em conta o que cada time já fez na temporada.'},
     {ic:'estrela',t:'Recap da semana',d:'Na segunda, a Home abre com a matéria do confronto que acabou: onde você ganhou, onde perdeu, quem carregou o time e quem ficou devendo.'},
     {ic:'tabela',t:'Sorte e tabela',d:'Na Análise, veja quem é o mais sortudo e o mais azarado da liga e a dificuldade dos adversários que faltam. Na ficha e no Mercado, um aviso mostra quem ganhou ou perdeu minutos.'},
+    {ic:'ordem',t:'Todas as novidades num lugar',d:'O megafone na barra de cima abre o histórico do Courtside. Cada versão agora tem número e nome, da 0.1.0 Bola ao alto até esta.'},
   ]},
   {id:'2026-12-18.3',v:'1.5.1',nome:'Mão quente',data:'18 de dezembro de 2026',itens:[
     {ic:'placar',t:'Em quadra ou no banco',d:'No Ao vivo, quem está com jogo rolando ganha uma tarja na foto, verde quando está em quadra e neutra quando está no banco. A informação é a mesma do Fantasycast da ESPN.'},
