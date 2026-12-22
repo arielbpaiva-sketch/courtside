@@ -237,7 +237,8 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
 .mrow .mph.onc{border-color:var(--good)}
 .mrow .mph img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
 .mrow .mnm{min-width:0;display:flex;flex-direction:column;gap:2px}
-.mrow .mnm b{font-size:var(--f3);font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .mn1{display:flex;align-items:center;gap:6px;min-width:0}.mrow .mn1 .chip{flex:none}
+.mrow .mnm b{min-width:0;font-size:var(--f3);font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mrow .mnm small{display:flex;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;align-items:center;gap:4px;font-size:var(--f2);line-height:1.3;color:var(--mut)}
 .mrow .mnm small em{font-style:normal;font-weight:700;color:var(--dim);margin-right:2px}
 .mrow .mc{text-align:right;font:600 var(--f3)/1.2 var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -271,6 +272,15 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 .trow .fig{display:flex;flex-direction:column;min-height:0}
 .trow .fig .pic{flex:0 1 auto;aspect-ratio:1.37;height:auto;min-height:56px;max-height:none}
 .trow .fig .nm{flex:none;line-height:1.3}
+/* computador com a janela baixa: a foto encolhia até 56px e o placar do jogo, a vaga, o relógio e a tarja se amontoavam em cima
+   dela. Agora ela nunca fica abaixo de 88px (cresce até a proporção de sempre quando sobra altura); se os dois times não
+   couberem, o cartão dos jogadores rola */
+@media (min-width:1200px){
+  .d-mid:not(.is-mesa){grid-template-rows:repeat(2,minmax(min-content,1fr));overflow-y:auto;scrollbar-width:thin}
+  .trow .figs{min-height:min-content}
+  .trow .fig{container-type:inline-size}
+  .trow .fig .pic{aspect-ratio:auto;flex:1 1 88px;min-height:88px;max-height:73cqw}
+}
 .fig .pic .mt{position:absolute;left:6px;bottom:6px;margin:0;min-height:0;display:flex;gap:4px;flex-wrap:wrap}
 .fig .pic .mt .chip{background:#000c;backdrop-filter:blur(2px)}
 .fig .pic .mt .chip.in{background:#ffffffd9}
@@ -7291,7 +7301,7 @@ function figHTML(p,tid){
 // nome que não cabe na figurinha: abrevia o primeiro nome ("Karl-Anthony Towns" → "K. Towns")
 // escreve todos, mede todos e só então abrevia: um reflow só, em vez de um por figurinha
 function fitNames(root){
-  const els=[...root.querySelectorAll('.fig .nm')];
+  const els=[...root.querySelectorAll('.fig .nm,.mrow .mn1>b')];   // figurinhas e linhas da mesa
   for(const el of els)el.textContent=el.title||el.textContent;
   const over=els.filter(el=>el.scrollWidth>el.clientWidth+1);
   for(const el of over){const w=el.textContent.split(' ');if(w.length>1)el.textContent=w[0][0]+'. '+w.slice(1).join(' ')}
@@ -7330,11 +7340,12 @@ function mesaRowHTML(p,tid){
   const sh=(mk,at,im,ia,l)=>`<span class="mc ms" title="${l}">${on?(s[at]?`${s[mk]}/${s[at]}`:'–'):a&&+a[ia]?f3(+a[im]/+a[ia]):'–'}</span>`;
   // uma linha só: relógio do jogo com os minutos dele, lesão e fogo/gelo. Em quadra = anel verde na foto
   const g=p.game||{},inj=p.inj&&p.inj!=='ACTIVE'&&p.inj!=='NORMAL'?`<span class="chip ${isOutP(p)?'inj':'dtd'}">${esc(injLab(p.inj))}</span>`:'';
-  const st=(p.state==='in'?`<span class="chip in" title="Relógio do jogo e minutos que ele jogou">● ${esc(g.detail||'ao vivo')} · ${s.min}'</span>`:p.state==='pre'?`<span class="chip pre">${esc(g.detail||'hoje')}</span>`:p.state==='post'?'<span class="chip post">Final</span>':inj?'':'<span class="chip post">sem jogo</span>')+inj
-    +(fm?`<span class="chip ${fm.lv>0?'hot':'cold'}" title="${esc(fm.tip)}">${fm.lv>1?'🔥🔥':fm.lv>0?'🔥':'🧊'} ${fm.pct>0?'+':''}${fm.pct}%</span>`:'');
+  const st=(p.state==='in'?`<span class="chip in" title="Relógio do jogo e minutos que ele jogou">● ${esc(g.detail||'ao vivo')} · ${s.min}'</span>`:p.state==='pre'?`<span class="chip pre">${esc(g.detail||'hoje')}</span>`:p.state==='post'?'<span class="chip post">Final</span>':inj?'':'<span class="chip post">sem jogo</span>')+inj;
+  // fogo ou gelo ao lado do nome: se faltar espaço, quem encurta é o nome, nunca o aviso
+  const fmH=fm?`<span class="chip ${fm.lv>0?'hot':'cold'}" title="${esc(fm.tip)}">${fm.lv>1?'🔥🔥':fm.lv>0?'🔥':'🧊'} ${fm.pct>0?'+':''}${fm.pct}%</span>`:'';
   const dim=today&&(isOutP(p)||(p.state==='post'&&!p.played)||p.state==='off');
   return `<div class="mrow ${p.state==='in'?'live':''} ${on?'':a?'avg':'off'} ${dim?'dim':''} ${S.flash.has(tid+':'+p.id+':'+p.name)?'flash':''}" data-pid="${p.id||''}"${a?` title="Média por jogo: ${p.state==='pre'?'o jogo dele ainda não começou':'ele não joga hoje'}"`:''}>
-    <span class="mpl"><span class="mph ${oc?'onc':''}" title="${oc==null?'':oc?'Em quadra agora':'No banco agora'}">${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="mnm"><b>${esc(p.name)}</b><small><em>${esc(p.slot)}</em>${st}</small></span></span>
+    <span class="mpl"><span class="mph ${oc?'onc':''}" title="${oc==null?'':oc?'Em quadra agora':'No banco agora'}">${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" loading="lazy" onerror="this.remove()">`:''}</span><span class="mnm"><span class="mn1"><b title="${esc(p.name)}">${esc(p.name)}</b>${fmH}</span><small><em>${esc(p.slot)}</em>${st}</small></span></span>
     ${MS_COLS.map(cell).join('')}${sh('fgm','fga',13,14,'FG')}${sh('ftm','fta',15,16,'FT')}</div>`;
 }
 function mesaTeamHTML(s){
