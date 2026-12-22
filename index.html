@@ -822,7 +822,17 @@ body.vhome #days{display:none}
 .tugb u.ua{background:var(--ta);border-radius:6px 3px 3px 6px}.tugb u.ub{background:var(--tb);border-radius:3px 6px 6px 3px}.tugb u.ut{background:rgb(var(--ink) / .22)}
 .tugb::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--tx)}
 .tug.sm{gap:8px;margin:4px 0 6px}.tug.sm>b{font-size:var(--f3);min-width:3.4ch}.tug.sm .tugb{height:6px}.tug.sm .tugb::after{top:-3px;bottom:-3px}
-.hw-why{margin:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:var(--f3);line-height:1.4;color:var(--mut)}
+.hw-why{margin:0;font-size:var(--f3);line-height:1.4;color:var(--mut);white-space:nowrap;overflow:hidden;min-width:0}
+.hw-why .hwt{display:inline-flex;gap:18px;white-space:nowrap}
+.hw-why i{font-style:normal}.hw-why .ws{display:none}
+.hw-why.sm .wl{display:none}.hw-why.sm .ws{display:inline}.hw-why.sm .hwt{gap:14px}
+/* letreiro: a linha anda sozinha, com o conteúdo repetido pra emendar a volta; some de leve nas bordas e para com o mouse
+   ou o dedo em cima. Com "reduzir animações", fica parada e dá pra arrastar de lado */
+.hw-why.tk{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.hw-why.tk .hwt{padding-right:40px;animation:hwtk var(--tkd,40s) linear infinite;animation-delay:var(--tk0,0s)}
+.hw-why.tk:hover .hwt,.hw-why.tk:active .hwt{animation-play-state:paused}
+@keyframes hwtk{to{transform:translateX(-50%)}}
+html.rm .hw-why.tk{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}html.rm .hw-why.tk::-webkit-scrollbar{display:none}
 .hw-why b{font-weight:700;color:var(--tx)}
 .hh-win .dimt{font-size:var(--f3);color:var(--dim)}
 /* chance de levar cada categoria (ccProb): barra dividida e a % */
@@ -2057,7 +2067,6 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hw-top{flex-direction:column;align-items:stretch;gap:6px}
   .hh-win small svg.spark{display:none}
   .tug{gap:10px}.tug>b{font-size:var(--f5)}
-  .hw-why{flex-direction:column;gap:2px}
   /* Planejamento: um cartão de dia por vez, rolando de lado (o próximo aparece na beirada); os dias que já foram somem */
   .p-plano .pl-days .pgb{overflow:visible}
   .dcards{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;transition:height .2s ease;scroll-snap-type:x mandatory;scroll-padding:0 14px;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -5929,13 +5938,24 @@ function homeHTML(m){
   const oa=pj?oppAdds(m):null;   // contratações do adversário na semana e o efeito na sua chance
   const winTip=pj?`Chance de vencer a semana: você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%${pj.pTie>.005?`, empate ${pc(pj.pTie)}%`:''}. Sai de ${SIM_N} semanas simuladas com a média de cada jogador e os jogos que faltam.${pj.freio?' Começo de semana: com quase nada jogado, a chance fica mais perto de 50%.':''}`:'';
   const rd=today?remainingDays(H,m):null,rdo=today?remainingDays(O,m):null;
+  // linha de baixo da faixa: sempre numa linha só. Cada item tem o texto inteiro (.wl) e um curto (.ws); o fitWhy mostra o
+  // inteiro se couber, senão o curto e, se nem assim couber, faz a linha passar como letreiro
+  const lw=(l,s2)=>`<i class="wl">${l}</i><i class="ws">${s2}</i>`,ab=esc(O.team.abbrev||O.team.name);
+  const why=!pj?'':[
+    `<span>${lw('Projeção até domingo','Projeção')} <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></span>`,
+    rd&&rdo?`<span>${lw('Jogos restantes','Jogos')} <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></span>`:'',
+    contra.length?`<span>${lw('A projeção vira contra você:','Vira contra:')} <b class="vb">${catL(contra)}</b></span>`:'',
+    favor.length?`<span>${lw('A seu favor:','A favor:')} <b class="va">${catL(favor)}</b></span>`:'',
+    oa&&oa.txs.length?`<span title="${esc('Contratações dele desde segunda: '+oa.moves.map(x=>x.add.map(txName).join(' e ')+(x.drop.length?' no lugar de '+x.drop.map(txName).join(' e '):'')+(x.dp!=null?` (${dpTxt(x.dp)})`:'')).join('; ')+'. O número é a diferença entre a sua chance de agora e a chance com o elenco dele como estava na segunda.')}">${lw(`${esc(O.team.name)} contratou ${oa.txs.length} nesta semana`,`${ab} contratou ${oa.txs.length}`)}${oa.dp!=null&&Math.round(oa.dp*100)?`: <b class="${oa.dp<0?'vb':'va'}">${dpTxt(oa.dp)}</b><i class="wl"> na sua chance</i>`:''}</span>`:'',
+    Math.abs((pj.b.uso||1)-1)>=.05&&(S.usoC?.u?.[O.teamId]?.n||0)>=3?`<span title="Jogos que os titulares dele fizeram nas semanas encerradas, sobre os jogos possíveis com o elenco de segunda, comparado com a média da liga. A chance já conta com isso.">${lw(`${esc(O.team.name)} costuma jogar`,`${ab} joga`)} <b class="vb">${Math.round(Math.abs(pj.b.uso-1)*100)}% ${pj.b.uso>1?'mais':'menos'}</b><i class="wl"> que a liga</i></span>`:'',
+    pj.freio?`<span class="dimt">${lw('Começo de semana: a chance ainda fica perto de 50%','Começo de semana: perto de 50%')}</span>`:''].join('');
   const hero=`<div class="h-hero frame37">
     <div class="hh-t">${lgHTML(H.team,72)}<div><small>Seu confronto · semana ${m.mp}<span class="age"></span></small><b>${esc(H.team.name)}</b><span>contra ${esc(O.team.name)}</span></div></div>
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}<button class="hshr" type="button" title="Compartilhar o placar como imagem" aria-label="Compartilhar o placar como imagem">${ic('share')}</button></div>
     <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
     <div class="hh-win">${pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1?lineSVG(wp,96,22,true):''}</small>
         <div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u></i><b class="vb">${pc(pOpp)}%</b></div></div>
-      <p class="hw-why"><span>Projeção até domingo <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></span>${rd&&rdo?`<span>Jogos restantes <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></span>`:''}${contra.length?`<span>A projeção vira contra você: <b class="vb">${catL(contra)}</b></span>`:''}${favor.length?`<span>A seu favor: <b class="va">${catL(favor)}</b></span>`:''}${oa&&oa.txs.length?`<span title="${esc('Contratações dele desde segunda: '+oa.moves.map(x=>x.add.map(txName).join(' e ')+(x.drop.length?' no lugar de '+x.drop.map(txName).join(' e '):'')+(x.dp!=null?` (${dpTxt(x.dp)})`:'')).join('; ')+'. O número é a diferença entre a sua chance de agora e a chance com o elenco dele como estava na segunda.')}">${esc(O.team.name)} contratou ${oa.txs.length} nesta semana${oa.dp!=null&&Math.round(oa.dp*100)?`: <b class="${oa.dp<0?'vb':'va'}">${dpTxt(oa.dp)}</b> na sua chance`:''}</span>`:''}${Math.abs((pj.b.uso||1)-1)>=.05&&(S.usoC?.u?.[O.teamId]?.n||0)>=3?`<span title="Jogos que os titulares dele fizeram nas semanas encerradas, sobre os jogos possíveis com o elenco de segunda, comparado com a média da liga. A chance já conta com isso.">${esc(O.team.name)} costuma jogar <b class="vb">${Math.round(Math.abs(pj.b.uso-1)*100)}% ${pj.b.uso>1?'mais':'menos'}</b> que a liga</span>`:''}${pj.freio?`<span class="dimt">Começo de semana: a chance ainda fica perto de 50%</span>`:''}</p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
+      <p class="hw-why"><span class="hwt">${why}</span></p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
   // --- pendências urgentes (escalação, titular fora): faixa no topo das notícias
   const iss=today?lineupIssue(H,m):null;
@@ -7630,6 +7650,18 @@ function fitNames(root){
   const over=els.filter(el=>el.scrollWidth>el.clientWidth+1);
   for(const el of over){const w=el.textContent.split(' ');if(w.length>1)el.textContent=w[0][0]+'. '+w.slice(1).join(' ')}
 }
+// linha de baixo da faixa da chance (Home): sempre uma linha só. Mede depois de desenhar: texto inteiro se couber, senão o
+// curto e, se nem o curto couber, letreiro. O letreiro segue de onde estava quando a página é redesenhada (S.tk0)
+function fitWhy(){
+  const p=document.querySelector('.hw-why'),t=p&&p.querySelector('.hwt');if(!t)return;
+  if(p.dataset.o==null)p.dataset.o=t.innerHTML;else t.innerHTML=p.dataset.o;
+  p.classList.remove('sm','tk');t.style.cssText='';
+  if(t.scrollWidth<=p.clientWidth+1)return;
+  p.classList.add('sm');if(t.scrollWidth<=p.clientWidth+1)return;
+  p.classList.add('tk');const w=t.scrollWidth+40;t.innerHTML=p.dataset.o+`<span aria-hidden="true" style="width:40px;flex:none;margin:0 -18px"></span>`+p.dataset.o.replace(/ title="[^"]*"/g,'');
+  const d=Math.max(12,w/45);S.tk0=S.tk0||Date.now();
+  t.style.setProperty('--tkd',d.toFixed(1)+'s');t.style.setProperty('--tk0',(-(((Date.now()-S.tk0)/1000)%d)).toFixed(2)+'s');
+}
 // figurinhas do Ao vivo no computador: escolhe o formato medindo, depois de desenhar. Começa pelo de sempre (foto grande);
 // se a foto fica com menos de 110px ou alguma coisa é cortada, liga os formatos baixos um a um e para no primeiro em que
 // tudo cabe (as classes estão explicadas no CSS, em ".d-mid.fb"). Roda a cada desenho e quando a janela muda de tamanho
@@ -7644,7 +7676,7 @@ function fitFigs(){
   for(const c of FIG_FB){d.classList.add(c);if(!cut())break}
 }
 // a janela mudou de tamanho: refaz (o nome pode voltar a caber inteiro, e a figurinha pode mudar de formato)
-new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
+new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitWhy();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
 // ordem das figurinhas: em quadra → mais tarde → encerrado → sem jogo → lesionado (OUT)
 const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
 const ST_ORD={in:0,pre:1,post:2,off:3};
@@ -7728,7 +7760,7 @@ function renderCore(m){
   document.body.classList.toggle('vhome',S.view!=='cast');
   // liga por pontos: o Courtside só entende liga por categorias
   if(m.mode!=='cat'){setApp('<div class="empty-feed">O Courtside funciona só com ligas por categorias (H2H Each Category ou Most Categories). Esta liga é por pontos.</div>');freshTick();return}
-  if(S.view==='home'){setApp(homeHTML(m));daysHTML(m);panelBody();freshTick();return}
+  if(S.view==='home'){if(setApp(homeHTML(m)))fitWhy();daysHTML(m);panelBody();freshTick();return}
   if(['liga','jog','plano','ana'].includes(S.view)){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop),opg=$('#app .page'),pgY=opg?.scrollTop||0,pgC=opg?.className;
