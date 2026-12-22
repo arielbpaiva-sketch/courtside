@@ -6296,18 +6296,11 @@ function homeHTML(m){
   const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':`· ${dayLabel(m.sp)} ${ddmm(dateForSp(m.sp))}`.trim()}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${(fold?mine.filter(p=>!noG(p)):mine).map(hpRow).join('')}${fold?`<details class="hp-more" ${S.open.hpm?'open':''} ontoggle="S.open.hpm=this.open;fitHome()"><summary><b>${off.length} sem jogo hoje</b><small>${off.map(p=>esc(p.name.split(' ').filter(w=>!/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).slice(-1)[0]||p.name)).join(' · ')}</small></summary>${off.map(hpRow).join('')}</details>`:''}</div>`;
   // --- últimas movimentações da liga (do lado dos seus jogadores)
   const moves=`<div class="h-col frame37 h-mv"><h4 class="hh">Últimas movimentações<span>Da liga · 7 dias</span></h4>${homeTxHTML(m)}</div>`;
-  // --- liga num relance: a classificação em blocos de 2 times (os outros confrontos ficam na faixa do Ao vivo)
-  const ts=standingsOrder(m);const posOf=id=>ts.findIndex(t=>t.id===id)+1;
-  const hlr=(t,val,lo,cx='')=>t?`<div class="hlr ${lo?'lo':''} ${t.id===m.my?'me':''} ${cx}" data-tid="${t.id}"><i>${posOf(t.id)||''}</i>${lgHTML(t,22)}<span data-ab="${esc(t.abbrev||t.name)}">${esc(t.name)}</span><b>${val}</b></div>`:'';
-  const rec=t=>`${t.record?.wins||0}-${t.record?.losses||0}`;
-  const hlCard=(title,sub,tiles,cls)=>tiles.length?`<section class="hlx frame37 ${cls}" style="--n:${tiles.length}"><h4 class="hh">${title}<span>${sub}</span></h4><div class="hlx-g">${tiles.map(r=>`<div class="hlt">${r}</div>`).join('')}</div></section>`:'';
-  const cut=m.po?.n||4,cx=i=>i===cut-1?'cut':'';
-  const pairs=[];for(let i=0;i<ts.length;i+=2)pairs.push(hlr(ts[i],rec(ts[i]),false,cx(i))+hlr(ts[i+1],rec(ts[i+1]),false,cx(i+1)));
-  const league=`<div class="h-league" style="--lc:1fr">${hlCard('Classificação','Posição · vitórias-derrotas',pairs,'hl-st')}</div>`;
+  // (a classificação saiu da Home: ela fica na aba Liga, e a altura dela foi pros três cartões do meio)
   miniPaint(m,H,O,pj);
   // noite em andamento pro seu time: do primeiro jogo começar até o último acabar (sem vaivém no intervalo entre jogos)
   const st=s=>mine.some(p=>p.state===s),night=today&&(st('in')||st('post')&&st('pre'));
-  return `<div class="home">${sinceHTML(m,H)}${hero}${todo}${homeBlocks({news:feed,mine:plist,moves,watch:watchHTML(m),league},night)}</div>`;
+  return `<div class="home">${sinceHTML(m,H)}${hero}${todo}${homeBlocks({news:feed,mine:plist,moves,watch:watchHTML(m)},night)}</div>`;
 }
 // celular: o que fazer agora, embaixo do placar. Até 3 linhas, a mais urgente primeiro (vermelho, verde, o resto).
 // p = versão curta do texto (o completo fica na bolinha do computador e na aba pra onde a linha leva).
@@ -8908,7 +8901,7 @@ async function setNotif(m){
   if(m>0&&'Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();
     if(p!=='granted'){toast('O navegador bloqueou os avisos','','Libere as notificações deste site no cadeado da barra de endereço');m=0}}
   memSet('fc-notif',m);setNotifBtn();if(m===2)beep()}
-const HOME_BLOCKS=[['news','Notícias da liga'],['mine','Seus jogadores'],['moves','Últimas movimentações'],['watch','De olho'],['league','Classificação']];
+const HOME_BLOCKS=[['news','Notícias da liga'],['mine','Seus jogadores'],['moves','Últimas movimentações'],['watch','De olho']];
 function homeCfg(){let c=null;try{c=JSON.parse(memGet('fc-home')||'null')}catch(e){}c=c||{};const keys=HOME_BLOCKS.map(b=>b[0]);
   const order=(c.order||[]).filter(k=>keys.includes(k));for(const k of keys)if(!order.includes(k))order.push(k);
   return {order,hide:(c.hide||[]).filter(k=>keys.includes(k)),mvP:!!c.mvP}}
