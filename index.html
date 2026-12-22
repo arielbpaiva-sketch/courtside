@@ -177,6 +177,7 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
 .d-band{grid-area:band}
 .d-mid{grid-area:mid}
 .sth{font-size:var(--f3);color:var(--tx);font-weight:700;margin:2px 2px 8px}
+button.sthb{display:block;width:auto;padding:0;border:0;background:none;font-family:inherit;text-align:left;cursor:default}.sthb .ico{display:none}
 .d-strip .lstrip{padding:0;background:none;border:0;gap:8px;grid-template-columns:1fr;align-content:start}
 /* coluna dos confrontos ocupa a altura inteira; cada card com mini tabela das categorias */
 .d-strip{display:flex;flex-direction:column}
@@ -254,8 +255,24 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
   .dash.no-left{grid-template-columns:22px minmax(0,1fr)}
   .dash.no-left .d-left>:not(.lvcol){display:none}
   .dash.no-left .lvcol{position:static}.dash.no-left .lvcol .ico{transform:none}
-  /* Figurinhas / Mesa fica no fim da linha, depois dos dias, encostado na borda direita das figurinhas */
   .d-games>.lvseg{display:inline-flex;flex:none;align-self:center;margin:0;order:3}.d-games>#days{order:2}
+  /* jogos do dia, semana, dias e Figurinhas / Mesa moram no pé da coluna da esquerda, num cartão só; a linha que era
+     deles vai pras figurinhas. Com a coluna recolhida eles voltam pra linha de cima, senão ficariam sem lugar */
+  .dash:not(.no-left){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"strip band" "strip mid" "games mid"}
+  .dash:not(.no-left)>.d-games{flex-direction:column;align-items:stretch;gap:8px;min-width:0;padding:10px;border-radius:16px;background:var(--panel);border:var(--gborder);box-shadow:var(--gshadow);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+  .dash:not(.no-left)>.d-games>.gstrip{order:1;flex:none;flex-direction:column;gap:4px;padding:0;max-height:clamp(64px,19vh,230px);overflow:hidden auto;scrollbar-width:thin}
+  .dash:not(.no-left)>.d-games>.gstrip .gp{padding:4px 8px}.dash:not(.no-left)>.d-games>.gstrip .gp em{margin-left:auto}
+  .dash:not(.no-left)>.d-games>#days{order:2;margin:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;overflow:visible}
+  .dash:not(.no-left)>.d-games>#days .day{min-width:0;padding:5px 0;line-height:1.2;font-size:min(var(--f3),calc((clamp(260px,15vw,320px) - 40px)/19))}
+  .dash:not(.no-left)>.d-games>#days .day small{display:block}
+  .dash:not(.no-left)>.d-games>#days #wkPrev{grid-column:1}.dash:not(.no-left)>.d-games>#days #wkNext{grid-column:7}
+  .dash:not(.no-left)>.d-games>#days .wkl{display:block;grid-column:2/7;text-align:center;padding:0}
+  .dash:not(.no-left)>.d-games>.lvseg{order:3;display:flex;align-self:stretch}
+  .dash:not(.no-left)>.d-games>.lvseg button{flex:1 1 0;font-size:var(--f3);padding:5px 10px}
+  /* Outros confrontos: o título é um botão que recolhe a seção */
+  .sthb .ico{display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-2px;transform:rotate(90deg);transition:transform .15s;color:var(--dim)}
+  .sthb{cursor:pointer}.sthb:hover{color:var(--tx)}.sthb:hover .ico{color:var(--tx)}
+  .d-strip.shut{flex:none}.d-strip.shut .lstrip{display:none}.d-strip.shut .sthb{margin-bottom:2px}.d-strip.shut .sthb .ico{transform:none}
   .d-games>.lvseg button{font-size:var(--f2);padding:3px 10px}
   .d-mid .mbar,.trow>h3>:is(span,.benchB){display:none}
   .trow{display:grid;grid-template-columns:22px minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:6px}
@@ -343,21 +360,35 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 .mrow.mtot .mpl{padding-left:44px}
 .chip.hot{background:#ea580c22;color:var(--warn-ink)}.chip.cold{background:#2563eb22;color:var(--tb-ink)}
 @media (hover:hover){.mrow:not(.mhd):not(.mtot):hover{background:rgb(var(--ink) / .07)}}
+/* --mc e --ms são registradas como medida: assim a largura calculada na linha (em cqw do painel) chega pronta nas
+   células, que usam ela pra dimensionar a letra */
+@property --mc{syntax:'<length>';inherits:true;initial-value:32px}
+@property --ms{syntax:'<length>';inherits:true;initial-value:46px}
 /* mesa no computador (painel de altura fixa, nada rola por dentro): sempre os dois times lado a lado, e as linhas dividem
-   a altura que houver, de 30px até 68px cada. Com altura sobrando, a linha e a foto crescem; faltando, encolhem */
+   a altura toda do painel. Com altura sobrando, a linha, a foto, o nome e os números crescem juntos; faltando,
+   encolhem. As colunas dos números alargam com o painel, e a letra deles segue a largura da coluna */
 @media (min-width:1200px){
   .d-mid.is-mesa{display:flex;flex-direction:column;overflow:hidden}
   .d-mid.is-mesa .mbar,.d-mid.is-mesa .lalert{flex:none}
   .d-mid.is-mesa .mesa{flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
-  .d-mid.is-mesa .mteam{min-height:0;display:grid;grid-template-rows:auto;grid-auto-rows:minmax(0,68px);align-content:start}
+  .d-mid.is-mesa .mteam{min-height:0;max-height:1160px;display:grid;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);align-content:stretch}
+  .d-mid.is-mesa .mrow{--mc:clamp(32px,2.6cqw,60px);--ms:clamp(46px,3.7cqw,86px)}
   .d-mid.is-mesa .mrow{min-height:0;padding-top:0;padding-bottom:0;overflow:hidden}
   .d-mid.is-mesa .mrow.mhd{padding-bottom:5px}
   .d-mid.is-mesa .mrow .mpl{align-self:stretch;padding:4px 0}
   /* cada linha é um contêiner: a foto usa a altura da linha (até 56px) e, se a linha fica baixa, o texto aperta */
   .d-mid.is-mesa .mrow:not(.mhd){container:mrow / size}
-  .d-mid.is-mesa .mrow .mph{width:min(56px,calc(100cqh - 8px));height:min(56px,calc(100cqh - 8px))}
-  .d-mid.is-mesa .mrow.mtot .mpl{padding-left:calc(min(56px,100cqh - 8px) + 10px)}
+  .d-mid.is-mesa .mrow .mph{width:min(clamp(56px,13cqw,92px),calc(100cqh - 10px));height:min(clamp(56px,13cqw,92px),calc(100cqh - 10px))}
+  .d-mid.is-mesa .mrow.mtot .mpl{padding-left:calc(min(clamp(56px,13cqw,92px),100cqh - 10px) + 10px)}
+  .d-mid.is-mesa .mrow:not(.mhd) .mpl{gap:clamp(10px,12cqh,16px)}
+  .d-mid.is-mesa .mrow:not(.mhd) .mnm b{font-size:clamp(var(--f3),min(17cqh,3.4cqw),19px)}
+  .d-mid.is-mesa .mrow:not(.mhd) .mnm small{font-size:clamp(var(--f2),15cqh,14px)}
+  .d-mid.is-mesa .mrow:not(.mhd) .mc{font-size:clamp(var(--f3),calc(var(--mc)*.44),22px)}
+  .d-mid.is-mesa .mrow:not(.mhd) .mc.ms{font-size:clamp(var(--f2),calc(var(--ms)*.27),18px)}
+  .d-mid.is-mesa .mrow.avg .mc{font-size:clamp(var(--f2),calc(var(--mc)*.4),19px)}
 }
+/* linha alta: o nome pode ocupar duas linhas (nome em cima, sobrenome embaixo) em vez de ser cortado */
+@container mrow (min-height:70px){.d-mid.is-mesa .mrow:not(.mhd) .mnm b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}}
 @container mrow (max-height:46px){
   .d-mid.is-mesa .mrow .mpl{padding:1px 0}
   .d-mid.is-mesa .mrow .mnm{gap:0}
@@ -8308,6 +8339,8 @@ function lgHTML(t,s,clean=true){
     img=`<img src="${esc(src)}" alt="" onerror="this.remove()"${clean?` data-cl="${esc(t.logo)}"`:''}${hide?' style="opacity:0"':''}>`}
   return `<div class="lg" style="width:${s}px;height:${s}px;font-size:var(--f${s>=60?5:s>=42?3:1})"><span>${esc(s<=30?ini[0]:ini)}</span>${img}</div>`;
 }
+// computador: a seção Outros confrontos recolhe na vertical (sobra só o título) e a altura vai pros eventos. Fica salvo em fc-livestrip
+const stripShut=()=>S.stripShut??(S.stripShut=memGet('fc-livestrip')==='1');
 function leagueStripHTML(m){
   if(m.matchups.length<2)return '';
   const row=(t,s,lo)=>`<div class="r ${lo?'lo':''}">${lgHTML(t,38)}<b>${esc(t.name)}</b><span class="s">${s}</span></div>`;
@@ -8320,7 +8353,7 @@ function leagueStripHTML(m){
   const tugH=x=>{const a=m.sp===m.spToday&&m.mp===m.curMp?m.sides?.[x.home]:null,b=a?m.sides?.[x.away]:null,pj=a&&b?projectionFor(a,b,m):null;if(!pj)return '';
     const po=Math.max(0,1-pj.pWeek-pj.pTie);
     return `<div class="tug sm" title="${esc(`Chance de vencer a semana: ${m.teams[x.home].name} ${pc(pj.pWeek)}%, ${m.teams[x.away].name} ${pc(po)}%${pj.pTie>.005?`, empate ${pc(pj.pTie)}%`:''}`)}"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(po)}"></u></i><b class="vb">${pc(po)}%</b></div>`};
-  return `<div class="sth">Outros confrontos</div><div class="lstrip">${m.matchups.map(x=>{
+  return `<button type="button" class="sth sthb" data-lvstrip aria-expanded="${!stripShut()}" title="${stripShut()?'Mostrar':'Recolher'} os outros confrontos">Outros confrontos${ic('chev')}</button><div class="lstrip">${m.matchups.map(x=>{
     const on=x.home===m.sel.home&&x.away===m.sel.away;
     return `<button class="lm ${on?'on':''}" data-h="${x.home}" data-a="${x.away}">${row(m.teams[x.home],x.hs,x.hs<x.as)}${row(m.teams[x.away],x.as,x.as<x.hs)}${tugH(x)}${mlistH(x)}</button>`}).join('')}</div>`;
 }
@@ -8717,7 +8750,7 @@ function renderCore(m){
   const gs=document.querySelector('.gstrip');const gsLeft=gs?gs.scrollLeft:0;
   const fdTop=$('#feed')?.scrollTop||0;
   const fresh=setApp(`<div class="dash ${liveHide()?'no-left':''}">
-    <div class="d-left">${liveColHTML()}<div class="d-strip">${leagueStripHTML(m)}</div>${evBoxHTML(m)}</div>
+    <div class="d-left">${liveColHTML()}<div class="d-strip ${stripShut()?'shut':''}">${leagueStripHTML(m)}</div>${evBoxHTML(m)}</div>
     <div class="d-band frame37">${head}</div>
     <div class="d-games">${gamesStripHTML(m)}${liveSegHTML()}</div>
     <div class="d-mid frame37 ${liveV()==='mesa'?'is-mesa':''} ${S.open.bench?'is-bench':''}">${liveV()==='mesa'?mesaHTML(m):teamRowHTML(m.home)+teamRowHTML(m.away)}</div>
@@ -8730,6 +8763,7 @@ function renderCore(m){
     $('#app').querySelectorAll('.lvseg button').forEach(b=>b.onclick=()=>{S.liveV=b.dataset.lv;memSet('fc-livev',S.liveV);buzz();render(S.model)});
     $('#app').querySelectorAll('.bdtog button').forEach(b=>b.onclick=()=>{S.bday=b.dataset.bd==='1';render(S.model)});
     $('#app').querySelectorAll('.lvcol').forEach(b=>b.onclick=()=>{liveHideSet(!liveHide());buzz();render(S.model)});
+    $('#app').querySelectorAll('[data-lvstrip]').forEach(b=>b.onclick=()=>{if(!DESK.matches)return;S.stripShut=!stripShut();memSet('fc-livestrip',S.stripShut?'1':'0');buzz();render(S.model)});
     $('#app').querySelectorAll('.lm').forEach(b=>b.onclick=()=>{loadStart(b);S.mid={home:+b.dataset.h,away:+b.dataset.a};S.flash.clear();refresh()})}
   if(S.unseen){S.unseen=0;setUnseen()}
   daysHTML(m);
