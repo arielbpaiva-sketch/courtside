@@ -225,10 +225,11 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
 .trow+.trow{border-top:1px solid var(--line)}
 .trow h3 .lvseg{margin-left:12px}.trow h3 .lvseg+.benchB{margin-left:0}
 /* Ao vivo em mesa */
-.d-mid.is-mesa{display:block;overflow:auto;scrollbar-width:thin;container-type:inline-size;padding:10px 12px 12px}
+/* contêiner com nome: as linhas da mesa também são contêineres (mrow) e uma regra sem nome pegaria o mais próximo */
+.d-mid.is-mesa{display:block;container:dmesa / inline-size;padding:10px 12px 12px}
 .mbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:8px}
 .mesa{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-@container (min-width:1040px){.mesa{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}}
+@container dmesa (min-width:1040px){.mesa{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}}
 .mteam{min-width:0}
 .mrow{--mc:32px;--ms:46px;display:grid;grid-template-columns:minmax(0,1fr) repeat(7,var(--mc)) repeat(2,var(--ms));align-items:center;column-gap:2px;padding:5px 6px;border-bottom:1px solid var(--hair);cursor:pointer}
 .mrow.mhd,.mrow.mtot{cursor:default}
@@ -257,8 +258,33 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 .mrow.mtot .mpl{padding-left:44px}
 .chip.hot{background:#ea580c22;color:var(--warn-ink)}.chip.cold{background:#2563eb22;color:var(--tb-ink)}
 @media (hover:hover){.mrow:not(.mhd):not(.mtot):hover{background:rgb(var(--ink) / .07)}}
+/* mesa no computador (painel de altura fixa, nada rola por dentro): sempre os dois times lado a lado, e as linhas dividem
+   a altura que houver, de 30px até 68px cada. Com altura sobrando, a linha e a foto crescem; faltando, encolhem */
+@media (min-width:1200px){
+  .d-mid.is-mesa{display:flex;flex-direction:column;overflow:hidden}
+  .d-mid.is-mesa .mbar,.d-mid.is-mesa .lalert{flex:none}
+  .d-mid.is-mesa .mesa{flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
+  .d-mid.is-mesa .mteam{min-height:0;display:grid;grid-template-rows:auto;grid-auto-rows:minmax(0,68px);align-content:start}
+  .d-mid.is-mesa .mrow{min-height:0;padding-top:0;padding-bottom:0;overflow:hidden}
+  .d-mid.is-mesa .mrow.mhd{padding-bottom:5px}
+  .d-mid.is-mesa .mrow .mpl{align-self:stretch;padding:4px 0}
+  /* cada linha é um contêiner: a foto usa a altura da linha (até 56px) e, se a linha fica baixa, o texto aperta */
+  .d-mid.is-mesa .mrow:not(.mhd){container:mrow / size}
+  .d-mid.is-mesa .mrow .mph{width:min(56px,calc(100cqh - 8px));height:min(56px,calc(100cqh - 8px))}
+  .d-mid.is-mesa .mrow.mtot .mpl{padding-left:calc(min(56px,100cqh - 8px) + 10px)}
+}
+@container mrow (max-height:46px){
+  .d-mid.is-mesa .mrow .mpl{padding:1px 0}
+  .d-mid.is-mesa .mrow .mnm{gap:0}
+  .d-mid.is-mesa .mrow .mnm b{line-height:1.1}
+  .d-mid.is-mesa .mrow .mnm small{line-height:1.15}
+  .d-mid.is-mesa .mrow .mnm small .chip{padding:0 5px}
+  .d-mid.is-mesa .mrow .mph{width:calc(100cqh - 4px);height:calc(100cqh - 4px)}
+}
+@container mrow (max-height:33px){.d-mid.is-mesa .mrow .mnm small{display:none}}
+@media (min-width:1200px) and (max-width:1439px){.d-mid.is-mesa .mrow{--mc:28px;--ms:40px}.d-mid.is-mesa .mrow .mc.ms,.d-mid.is-mesa .mrow .mnm small .chip{font-size:var(--f1)}}
 /* mesa estreita (celular): o jogador numa linha e os 9 números na de baixo, em colunas iguais */
-@container (max-width:560px){
+@container dmesa (max-width:560px){
   .mrow{grid-template-columns:repeat(7,minmax(0,1fr)) repeat(2,minmax(0,1.4fr));row-gap:4px;padding:7px 2px}
   .mrow .mpl{grid-column:1/-1}
   .mrow .mc{text-align:center}
