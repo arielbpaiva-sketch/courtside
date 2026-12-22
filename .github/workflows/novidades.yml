@@ -1,0 +1,33 @@
+# Confere, em todo PR para a main, se a versão nova traz novidades (release notes) para quem usa o site.
+# Se o index.html mudou, a primeira entrada de RELEASES no index.html precisa ter um id maior que a da main.
+name: Novidades
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: A versão nova tem novidades?
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if git diff --quiet "$BASE" "$HEAD" -- index.html; then echo "index.html não mudou, nada a conferir"; exit 0; fi
+          rel() { git show "$1:index.html" | tr -d '\r' | grep -A1 -m1 '^const RELEASES=\[' | sed -n "s/.*{id:'\([^']*\)'.*/\1/p" | head -1; }
+          antigo=$(rel "$BASE"); novo=$(rel "$HEAD")
+          echo "main: ${antigo:-(sem novidades)}  ·  este PR: ${novo:-(sem novidades)}"
+          if [ -z "$novo" ]; then echo "::error::Não achei a lista RELEASES no index.html."; exit 1; fi
+          # sort -V compara pelos números: 2026-12-05.10 vem depois de 2026-12-05.9 (a comparação de texto errava)
+          maior=$(printf '%s\n%s\n' "$antigo" "$novo" | sort -V | tail -1)
+          if [ -n "$antigo" ] && { [ "$novo" = "$antigo" ] || [ "$maior" != "$novo" ]; }; then
+            echo "::error::Faltam as novidades desta versão: acrescente uma entrada no topo de RELEASES (index.html) com id maior que $antigo."
+            exit 1
+          fi
+          echo "Novidades $novo ok"

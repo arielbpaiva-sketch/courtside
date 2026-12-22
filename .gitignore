@@ -1,0 +1,21 @@
+# dados pessoais / da sua liga: ficam só no seu PC
+config.json
+historico/wph-*.json
+logos/
+server.log
+*.log
+
+# rascunhos e mockups de design (citam a liga e os times)
+mockups.html
+estilos.html
+fontes.html
+figurinhas.html
+console-script.js
+
+# lixo do sistema
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# montagem do site (feita pela automação Publicar no site)
+_site/

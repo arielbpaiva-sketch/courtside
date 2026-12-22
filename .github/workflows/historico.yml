@@ -1,0 +1,57 @@
+# Grava o histórico da temporada dia a dia da liga padrão (GM do ano e dias que já foram no Plano), em
+# historico/corr-<liga>-<temporada>.json, na main. Quem abre o site pela primeira vez começa com ele, em vez de esperar
+# a página pedir dia por dia à ESPN. Roda todo dia de manhã (depois dos jogos da noite) e dá pra rodar à mão na aba Actions.
+# Quando o arquivo muda, chama a automação Publicar no site: um push feito por automação não dispara outra sozinho.
+name: Histórico
+
+on:
+  schedule:
+    - cron: '0 10 * * *'   # 07:00 de Brasília
+  workflow_dispatch:
+
+concurrency:
+  group: historico
+  cancel-in-progress: false
+
+jobs:
+  historico:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      mudou: ${{ steps.gravar.outputs.mudou }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Montar e gravar
+        id: gravar
+        run: |
+          # liga padrão do site (DEFAULT_LEAGUE no index.html) e temporada atual (2026-27 = 2027), como o curSeason da página
+          liga=$(grep -oP "const DEFAULT_LEAGUE='\K\d+" index.html)
+          mes=$(date -u +%m); ano=$(date -u +%Y)
+          if [ "$mes" -ge 8 ]; then temp=$((ano+1)); else temp=$ano; fi
+          mkdir -p historico
+          arq="historico/corr-$liga-$temp.json"
+          node .github/scripts/historico-corr.mjs "$liga" "$temp" "$arq"
+          git add "$arq"
+          if git diff --cached --quiet; then echo "nada novo"; echo "mudou=nao" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Histórico da temporada ($(date -u +%d/%m))"
+          git push
+          echo "mudou=sim" >> "$GITHUB_OUTPUT"
+
+  publicar:
+    needs: historico
+    if: needs.historico.outputs.mudou == 'sim'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publicar-site.yml

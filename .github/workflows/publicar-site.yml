@@ -1,0 +1,61 @@
+# Publica o site do Courtside (GitHub Pages, modo GitHub Actions).
+#   raiz do site (…/courtside/)          = index.html da main, a versão divulgada
+#   pasta staging/ (…/courtside/staging/) = index.html da staging, a versão de teste
+# Roda quando algo que o site usa muda na main, quando o index.html muda na staging, à mão na aba Actions
+# e no fim da automação Histórico. A montagem fica em .github/scripts/montar-site.sh, sempre o da main.
+name: Publicar no site
+
+on:
+  push:
+    branches: [main, staging]
+    paths:
+      - index.html
+      - sw.js
+      - manifest.webmanifest
+      - 'escudos/**'
+      - 'icons/**'
+      - 'historico/**'
+      - 'novidades/**'
+      - .github/workflows/publicar-site.yml
+      - .github/scripts/montar-site.sh
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    # uma publicação por vez; a que chega depois espera e publica o estado mais novo
+    concurrency:
+      group: publicar-site
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Versão divulgada (main)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main
+
+      - name: Versão de teste (staging)
+        uses: actions/checkout@v4
+        with:
+          ref: staging
+          path: staging
+
+      - name: Montar o site
+        run: bash main/.github/scripts/montar-site.sh main staging/index.html _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Publicar
+        id: deploy
+        uses: actions/deploy-pages@v4
