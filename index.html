@@ -504,10 +504,12 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 .mk-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
 .mk-i,.mk-d{min-width:0}
 .mk-i .nm{font-size:var(--f4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
-.mk-i .nm b{overflow:hidden;text-overflow:ellipsis}.mk-plus{color:var(--dim);font-weight:400;flex:none}
+.mk-i .nm b{overflow:hidden;text-overflow:ellipsis}
+/* com o selo de minutos numa coluna estreita, o selo desce de linha em vez de cortar o nome */
+.mk-i .nm:has(.mnc){flex-wrap:wrap;row-gap:2px;white-space:normal}.mk-i .nm:has(.mnc) b{flex:none;max-width:100%}.mk-plus{color:var(--dim);font-weight:400;flex:none}
 .mk-r .nm b:hover{text-decoration:underline;text-underline-offset:3px}
 .mk-i .mt{font-size:var(--f3);color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px;white-space:nowrap;overflow:hidden;flex-wrap:nowrap}
-.mk-i .mt>span:not([class]){flex:none}
+.mk-i .mt>span:last-child{flex:none}
 .mk-tag{font-size:var(--f2);font-weight:700;border-radius:3px;padding:0 5px;background:#16a34a1f;color:var(--good-ink2);flex:none}
 .mk-tag.wv{background:#d977061f;color:var(--warn-ink)}
 .mk-tag.sol{background:#dc26261c;color:var(--bad-ink);margin-left:4px}.mk-wkn{cursor:help}.mk-wkn b{color:var(--bad-ink)}
@@ -2385,9 +2387,7 @@ html[data-theme="dark"] #tip{background:#f1f5f9;color:#0f172a;box-shadow:0 8px 2
 .pcmeta{display:block;margin:9px 2px 10px;font-size:var(--f2);color:var(--dim)}
 .pcmeta:has(+.pcmin){margin-bottom:2px}
 .pcmin{display:block;margin:0 2px 10px;font-size:var(--f2);color:var(--mut)}
-.pcmin.up,.mk-min.up{color:var(--good-ink2)}.pcmin.dn,.mk-min.dn{color:var(--bad-ink)}
-/* Mercado: o aviso de minutos fica ao lado do time e da posição; se a coluna for estreita, desce pra linha de baixo inteiro */
-.mk-min{font-weight:600;flex:none}.mk-i .mt:has(.mk-min){flex-wrap:wrap;row-gap:1px;white-space:normal}
+.pcmin.up{color:var(--good-ink2)}.pcmin.dn{color:var(--bad-ink)}
 .pctiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .pct2{background:var(--inset);border-radius:10px;padding:8px 11px 7px;display:flex;flex-direction:column;min-width:0}
 .pct2 small{font-size:var(--f1);font-weight:700;letter-spacing:.06em;color:var(--dim)}
@@ -3764,9 +3764,12 @@ function minOf(id){
   const x=S.avg[id]||S.faMap?.[id],r=x?.l15;if(!r||x.src!=='temporada'||r.gp<MIN_GP||x.gp-r.gp<MIN_GP)return null;
   const s=Math.round(+x.avg?.[40]||0),n=Math.round(+r.avg?.[40]||0),d=n-s;if(!s||!n||Math.abs(d)<MIN_D)return null;
   const q=`${Math.abs(d)} a ${d>0?'mais':'menos'}`;
-  return {d,n,s,cls:d>0?'up':'dn',txt:`${n} min por jogo nos últimos 15 dias, ${q} que na temporada`,curto:`joga ${Math.abs(d)} min a ${d>0?'mais':'menos'}`,
+  return {d,n,s,cls:d>0?'up':'dn',txt:`${n} min por jogo nos últimos 15 dias, ${q} que na temporada`,curto:`${d>0?'+':'−'}${Math.abs(d)} min`,
     tip:`${n} minutos por jogo nos últimos 15 dias (${r.gp} jogos), ${q} que na temporada (${s})`};
 }
+// selo de minutos do Mercado, ao lado do quente e frio, com as mesmas cores; o (i) do título explica os dois
+const minChip=id=>{const t=minOf(id);return t?`<span class="chip tr mnc ${t.d>0?'hot':'cold'}" title="${esc(t.tip)}">${t.curto}</span>`:''};
+const MK_TIP=`Selos ao lado do nome. ▲ ou ▼ com %: quanto o jogador rendeu nos últimos 15 dias acima ou abaixo da média dele na temporada. +7 min ou −6 min: quantos minutos por jogo ele ganhou ou perdeu nos últimos 15 dias contra a temporada. Só aparece com 4 minutos ou mais de diferença e pelo menos ${MIN_GP} jogos no período. Minuto costuma mudar antes da média: no histórico da liga, 71% dos que ganharam 4 minutos renderam acima da temporada nas duas semanas seguintes, e nenhum dos que perderam 4.`;
 
 /* ---- alerta de lesão: mudança de status de jogadores do confronto e do seu elenco ---- */
 const INJ_LAB={ACTIVE:'ativo',NORMAL:'ativo',DAY_TO_DAY:'DTD',QUESTIONABLE:'questionável',DOUBTFUL:'duvidoso',OUT:'OUT',INJURY_RESERVE:'IR',SUSPENSION:'suspenso'};
@@ -5419,13 +5422,10 @@ function mktListHTML(m){
     const gets=x.get?[p,...x.get.filter(q=>q.id!==p.id)]:[p],two=gets.length>1,ids=gets.map(q=>q.id);
     const on=s&&s.kind===x.kind&&(s.T??null)===(x.T??null)&&s.get.length===ids.length&&ids.every(id=>s.get.includes(id))&&(!o.grp||s.give[0]===x.give[0].id);
     const where=t?`<span class="mk-tm" title="${esc(t.name)}">${lgHTML(t,16)}<span>${esc(t.name)}</span></span>`:`<span class="mk-tag ${p.status==='WAIVERS'?'wv':''}">${p.status==='WAIVERS'?'Waiver':'Livre'}</span>`;
-    const own=inf.own!=null&&!two?` · ${(+inf.own).toFixed(0)}%`:'';
     const sol=!t&&!two?mySoltou(p.id):null,solT=sol?`<span class="mk-tag sol" title="Você dispensou ${esc(p.name)} em ${sol}">você soltou ${sol}</span>`:'';
     const nm=gets.map(q=>`<b data-pid="${q.id}">${esc(two?mktShort(q.name):q.name)}</b>${mktInj(q)}`).join('<span class="mk-plus">+</span>');
-    // minutos subindo ou caindo: só na linha de livre, onde sobra espaço ao lado do time e da posição
-    const mn=!t&&!two&&!sol?minOf(p.id):null,mnT=mn?`<span class="mk-min ${mn.cls}" title="${esc(mn.tip)}">${mn.curto}</span>`:'';
     return `<div class="mk-r ${on?'on':''}" data-mkpick="${x.kind}|${x.T??''}|${ids.join(',')}|${x.give.map(g=>g.id).join(',')}"><button type="button" class="kgo" data-k="${ids.join(',')}" aria-pressed="${!!on}" aria-label="${esc(`Montar a troca: ${t?'trazer':'contratar'} ${gets.map(q=>q.name).join(' e ')}${t?` do ${t.name}, dando`:', soltando'} ${x.give.map(g=>g.name).join(' e ')}. ${o.lab}: ${pn(o.g)} pontos`)}"></button>${mktPh(p.id)}
-      <div class="mk-i"><div class="nm">${nm}${two?'':trendChip(p.id)}</div><div class="mt">${where}${solT}<span>${two?gets.map(q=>esc(q.pro)).join(' + '):esc(p.pro)+(inf.pos?' · '+esc(inf.pos):'')}${own}</span>${mnT}</div></div>
+      <div class="mk-i"><div class="nm">${nm}${two?'':trendChip(p.id)+minChip(p.id)}</div><div class="mt">${where}${solT}<span>${two?gets.map(q=>esc(q.pro)).join(' + '):esc(p.pro)+(inf.pos?' · '+esc(inf.pos):'')}</span></div></div>
       <div class="mk-d"><div class="mk-gv">${o.sub}</div><div class="tfc">${o.tfc}</div></div>
       <div class="mk-g" title="${esc(o.tip)}"><b class="mk-gn">${pn(o.g)}<i> pts</i></b><small>${o.lab}</small>${o.em?`<em>${o.em}</em>`:''}</div></div>`};
   // temporada: linha de livre (dentro do grupo de quem sai) e de troca
@@ -5825,7 +5825,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 function pageHTML(v,m){
   const sec=(t,body,cls)=>`<section class="pg frame37 ${cls||''}"><h3 class="pgh">${t}</h3><div class="pgb">${body}</div></section>`;
   if(v==='liga')return `<div class="page p-liga">${sec(`Classificação <button class="pill btn cmpB" id="awOpen" type="button">${ic('trophy')} Prêmios<span class="awl">da semana ${m.mp}</span><span class="aws">· S${m.mp}</span></button>`,standingsHTML(),'lg-st')}${sec('Chance de playoff',playoffHTML(),'lg-po')}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
-  if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=q?.left?acqTxt(q):'';return t?` <span class="acqb" title="Limite de contratações da liga: ${q.lim}${q.perDay?' por dia, não acumula':' por semana'}">${t}</span>`:''})()}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana segue a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}`,mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
+  if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time ${tipI(MK_TIP)}${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=q?.left?acqTxt(q):'';return t?` <span class="acqb" title="Limite de contratações da liga: ${q.lim}${q.perDay?' por dia, não acumula':' por semana'}">${t}</span>`:''})()}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana segue a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}`,mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
   if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(pl.title,pl.body,'pl-days')}</div>`}
   if(v==='ana')return anaPageHTML(m,sec);
   return '';
