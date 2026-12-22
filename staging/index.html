@@ -150,6 +150,8 @@ svg.wptc .mid{stroke:var(--tx);stroke-opacity:.28;stroke-dasharray:3 3}svg.wptc 
 svg.wptc .ln{fill:none;stroke:var(--ta);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
 svg.wptc circle.up{fill:var(--good)}svg.wptc circle.dn{fill:var(--bad)}svg.wptc circle.now{fill:var(--ta)}
 svg.wptc circle{stroke:var(--bg);stroke-width:1}
+svg.wptc .ln.rc{stroke-dasharray:4 3;stroke-opacity:.75}svg.wptc circle.rcp{fill:var(--ta)}
+.wptn{margin:3px 0 0;font-size:var(--f1);color:var(--dim)}
 .wpts{margin-top:6px;display:grid;gap:3px}
 .wpts small{font-size:var(--f1);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
 .wptr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:var(--f2)}
@@ -341,7 +343,11 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 .d-mid.fb.fnw .trow .fig .pic{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(34px,1fr) auto auto;gap:3px}
 .d-mid.fb.fnw .trow .fig .pic>.chip.sc,.d-mid.fb.fnw .trow .fig .pic img.t,.d-mid.fb.fnw .trow .fig .pic .slotb,.d-mid.fb.fnw .trow .fig .pic .tj{grid-column:1}
 .d-mid.fb.fnw .trow .fig .pic img.p{justify-self:center}
-.d-mid.fb.fnw .trow .fig .pic .mt{grid-row:3;grid-column:1;justify-content:center;flex-wrap:nowrap}
+.d-mid.fb.fnw .trow .fig .pic .mt{grid-row:3;grid-column:1;justify-content:center;flex-wrap:wrap}
+/* aviso de faltas na figurinha estreita: só o número ("⚠ 6"), e os minutos saem pra ele caber ao lado do relógio.
+   Se mesmo assim não couber, a linha quebra em duas em vez de cortar */
+.d-mid.fnw .trow .fig .pic .mt .chip.foul .fx{display:none}
+.d-mid.fb.fnw .trow .fig .pic .mt:has(.foul) .chip.pre{display:none}
 .d-mid.fb.fnw .trow .fig .pic .tj{grid-row:4}
 .d-mid.fb1 .trow h3{margin-bottom:5px}
 .d-mid.fb1 .trow .fig .bd{padding:3px 7px 4px}
@@ -372,6 +378,7 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 :is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic>.chip.sc,:is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic img.t{grid-row:1;grid-column:2;max-width:100%}
 :is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic .slotb{grid-row:1;grid-column:3}
 :is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic .mt{grid-row:2;grid-column:1/4;flex-wrap:nowrap;overflow:hidden}
+.d-mid.fb4 .trow .fig .pic .mt .chip.foul{order:-1}   /* no formato mais baixo a linha não quebra: o aviso vem primeiro */
 .d-mid.fb4 .trow .fig .pic{padding:3px 5px}
 .d-mid.fb4 .trow .fig .nm{line-height:1.15}
 .d-mid.fb4 .trow .st3 small{line-height:1}
@@ -5646,13 +5653,48 @@ function wphTag(p){const a=wphLoad(),last=a[a.length-1],since=S.wphAt||Date.now(
   const dp=p-last.p;for(const e of evs){e.dp=dp;e.p0=last.p}
   const f=evs.find(e=>e.kind==='flip')||evs.find(e=>e.kind==='inj')||evs[evs.length-1];
   return String(f.kind==='play'?`${f.name}: ${f.txt||'estatística'}`:f.txt).replace(/\s+/g,' ').slice(0,64)}
+/* A linha começa sempre na segunda, mesmo pra quem abre o Courtside no meio da semana: o aparelho só guarda a chance
+   enquanto a página está aberta, então os dias que já passaram são refeitos. Pra cada um (e pro começo da semana, antes do
+   primeiro jogo), a conta é a mesma da chance de agora, com o que se sabia no fim daquele dia: o placar somado até ali e o
+   elenco daquele dia, pelo histórico da temporada (CH.h, o mesmo da Corrida MVP), e os jogos que ainda faltavam.
+   Não é igual ao que o app teria mostrado na hora: as médias e as lesões são as de hoje, e sai um ponto por dia.
+   Os pontos refeitos (r:1) não são guardados e só entram antes do primeiro ponto real do aparelho */
+function wphRecon(m){return withPlanAvg(()=>wphRecon_(m))}
+function wphRecon_(m){
+  const h=CH.h;if(!h||!S.proG||!m.days||m.mp!==m.curMp||m.home.teamId!==m.my||!Object.keys(S.avg).length)return [];
+  const key=[m.curMp,m.spToday,CH.ver,S.extraAt,m.away.teamId].join('|');if(S.wphR&&S.wphR.k===key)return S.wphR.r;
+  const days=m.days,r=[];
+  // estado de um time no fim do dia "upto" (um dia antes do primeiro = antes de a semana começar)
+  const side=(tid,upto)=>{
+    // elenco do dia; no primeiro dia da semana o histórico ainda não tem o dia de hoje, então vale o elenco de agora
+    const d0=Math.max(upto,days[0]),lv=d0===m.spToday?(tid===m.home.teamId?m.home:m.away).players.map(p=>[p.id,p.slotId]):null;
+    const ros=h.days?.[d0]?.[tid]||lv;if(!ros)return null;
+    const cur={};for(const k of PROJ_KEYS)cur[k]=0;
+    for(const sp of days){if(sp>upto)break;const es=h.days[sp]?.[tid];if(!es)return null;
+      for(const [pid,slot] of es){if(slot>=12)continue;const l=h.lines?.[pid]?.[sp];if(l)CH_ST.forEach((k,i)=>{if(k in cur)cur[k]+=l[i]||0})}}
+    const pool=ros.filter(e=>e[1]!==13).map(([pid,slot])=>{const x=S.avg[pid]||S.faMap?.[pid]||{};return {id:pid,pro:x.pro||'',elig:h.elig?.[pid]||x.elig||[],slotId:slot,inj:x.inj}})
+      .filter(p=>p.pro&&p.inj!=='OUT'&&p.inj!=='INJURY_RESERVE'&&avgOf(p));
+    const uso=usoDe(tid),kq=uso<1?uso:1,ent=new Map();let fut=0;
+    for(const sp of days){if(sp<=upto)continue;
+      for(const p of fitLineup(pool.filter(p=>S.proG[p.pro]?.has(sp)),m).players){const q=playQ(p,false)*kq;let e=ent.get(p.id);if(!e)ent.set(p.id,e={p,g:[]});e.g.push(1,q);fut+=q}}
+    const E=[...ent.values()];if(uso>1&&tid!==m.my){const g=repEnt(tid,pool,(uso-1)*fut);if(g)E.push(g)}
+    return simRun(tid,cur,E,SIM_N)};
+  const at=sp=>{const ds=dateForSp(sp);return ds?Date.UTC(+ds.slice(0,4),+ds.slice(4,6)-1,+ds.slice(6)):null};
+  for(let i=-1;i<days.length;i++){const upto=i<0?days[0]-1:days[i];if(upto>=m.spToday)break;
+    const t0=at(i<0?days[0]:days[i]),a=t0!=null?side(m.home.teamId,upto):null,b=a?side(m.away.teamId,upto):null;if(!a||!b)continue;
+    const c=freioSemana(simCompare(a,b,m.catIds,SIM_N),(i+1)/days.length);
+    // hora do ponto: meio-dia de Nova York no começo da semana; madrugada seguinte (jogos encerrados) no fim de cada dia
+    r.push({t:t0+(i<0?16:31)*3600e3,p:+c.pWeek.toFixed(4),r:1})}
+  S.wphR={k:key,r};return r}
+// histórico da chance pra desenhar: os dias refeitos na frente, depois os pontos reais do aparelho
+function wphAll(m){const a=wphLoad(),r=wphRecon(m).filter(q=>!a.length||q.t<a[0].t-30*60e3);return r.concat(a)}
 // "+4" ou "−2", em pontos de chance
 const dpTxt=d=>{const n=Math.round(d*100);return (n>0?'+':n<0?'−':'')+Math.abs(n)};
 // gráfico da semana (seu confronto, semana atual): a linha da chance, o risco dos 50%, os dias, um ponto em cada atualização
 // que mexeu 2 pontos ou mais com evento conhecido, e as 3 maiores viradas embaixo
 function wpTimeHTML(m){
   if(m.sp!==m.spToday||m.mp!==m.curMp||m.home.teamId!==m.my)return '';
-  const a=wphLoad();if(a.length<2||a[a.length-1].t-a[0].t<10*60*1000)return '';
+  const a=wphAll(m),nr=a.filter(q=>q.r).length;if(a.length<2||a[a.length-1].t-a[0].t<10*60*1000)return '';
   const W=300,H=96,L=26,R=30,T=8,B=16,t0=a[0].t,t1=Math.max(a[a.length-1].t,Date.now());
   // a escala acompanha a semana (uma chance que anda entre 40% e 60% viraria uma linha reta de 0 a 100): do menor ao maior
   // ponto com 5 de folga, arredondado de 10 em 10 e com pelo menos 30 pontos de altura
@@ -5660,7 +5702,10 @@ function wpTimeHTML(m){
   while(hi-lo<.3-1e-9){if(lo>0)lo=+(lo-.1).toFixed(1);if(hi-lo<.3-1e-9&&hi<1)hi=+(hi+.1).toFixed(1)}
   lo=Math.max(0,lo);hi=Math.min(1,hi);
   const X=t=>L+(t-t0)/Math.max(1,t1-t0)*(W-L-R),Y=p=>T+(hi-p)/(hi-lo)*(H-T-B);
-  const d=a.map((q,i)=>(i?'L':'M')+X(q.t).toFixed(1)+' '+Y(q.p).toFixed(1)).join(' ')+` L${X(t1).toFixed(1)} ${Y(a[a.length-1].p).toFixed(1)}`;
+  const seg=xs=>xs.map((q,i)=>(i?'L':'M')+X(q.t).toFixed(1)+' '+Y(q.p).toFixed(1)).join(' ');
+  // trecho refeito (tracejado) até o primeiro ponto real, e o resto cheio
+  const dR=nr?seg(a.slice(0,Math.min(a.length,nr+1))):'';
+  const d=a.length>nr?seg(a.slice(nr))+` L${X(t1).toFixed(1)} ${Y(a[a.length-1].p).toFixed(1)}`:'';
   const ticks=[];const d0=new Date(t0);d0.setHours(24,0,0,0);for(const x=d0;x.getTime()<=t1;x.setDate(x.getDate()+1))ticks.push(x.getTime());
   const sw=a.map((q,i)=>i&&q.e?{...q,dp:q.p-a[i-1].p,p0:a[i-1].p}:null).filter(q=>q&&Math.abs(q.dp)>=.02);
   const hm=t=>{const x=new Date(t);return WD[x.getDay()]+' '+x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
@@ -5670,9 +5715,11 @@ function wpTimeHTML(m){
     ${lo<.5&&hi>.5?`<line x1="${L}" x2="${W-R}" y1="${Y(.5)}" y2="${Y(.5)}" class="mid"/><text x="${L-4}" y="${Y(.5)+3}" class="ax" text-anchor="end">50</text>`:''}
     <text x="${L-4}" y="${Y(hi)+6}" class="ax" text-anchor="end">${Math.round(hi*100)}</text><text x="${L-4}" y="${Y(lo)+1}" class="ax" text-anchor="end">${Math.round(lo*100)}</text>
     ${ticks.map(t=>`<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${T}" y2="${H-B}" class="dayl"/><text x="${(X(t)+3).toFixed(1)}" y="${H-3}" class="ax">${WD[new Date(t).getDay()]}</text>`).join('')}
-    <path d="${d}" class="ln"/>
+    ${dR?`<path d="${dR}" class="ln rc"><title>Dias refeitos pelo placar do fim de cada dia: o aparelho só guarda a chance com o Courtside aberto</title></path>`:''}${nr?a.slice(0,nr).map(q=>`<circle cx="${X(q.t).toFixed(1)}" cy="${Y(q.p).toFixed(1)}" r="2.2" class="rcp"><title>${esc(`${hm(q.t)} · ${pct0(q.p)} (refeito)`)}</title></circle>`).join(''):''}
+    ${d?`<path d="${d}" class="ln"/>`:''}
     ${sw.map(q=>`<circle cx="${X(q.t).toFixed(1)}" cy="${Y(q.p).toFixed(1)}" r="3" class="${q.dp>0?'up':'dn'}"><title>${esc(`${hm(q.t)} · ${dpTxt(q.dp)} (${pct0(q.p0)} → ${pct0(q.p)}) · ${q.e}`)}</title></circle>`).join('')}
     <circle cx="${X(t1).toFixed(1)}" cy="${Y(last.p).toFixed(1)}" r="3.5" class="now"/><text x="${(X(t1)+6).toFixed(1)}" y="${(Y(last.p)+4).toFixed(1)}" class="lv">${Math.round(last.p*100)}%</text></svg>
+    ${nr?`<p class="wptn">Tracejado: dias refeitos pelo placar do fim de cada dia</p>`:''}
     ${top.length?`<div class="wpts"><small>O que mais mexeu na chance</small>${top.map(q=>`<div class="wptr" title="${esc(`Chance de ${pct0(q.p0)} pra ${pct0(q.p)}`)}"><b class="${q.dp>0?'up':'dn'}">${dpTxt(q.dp)}</b><span>${esc(q.e)}</span><i>${hm(q.t)}</i></div>`).join('')}</div>`:''}</div>`;
 }
 // junta o que o servidor guardou com o deste navegador (uma vez por semana aberta)
@@ -5738,7 +5785,7 @@ function homeHTML(m){
     const a=+H.cats[id].v,b=+O.cats[id].v,tight=w==='t'||Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),1e-9)<.08;
     const tip=`${CAT[id]}${id===11?' (menor vence)':''}: ${fmt(id,a)} × ${fmt(id,b)}${p!=null?` · sua chance de levar: ${Math.round(p*100)}%`:''}`;
     return `<div class="cc ${tight?'tight':''} ${S.flips[id]&&Date.now()-S.flips[id]<9000?'flip':''}" title="${esc(tip)}"><b>${CAT[id]}</b><span class="${w==='a'?'on':''}">${fmt(id,a)}</span><span class="${w==='b'?'on':''}">${fmt(id,b)}</span>${ccProb(p)}</div>`}).join('');
-  const wp=wphLoad();
+  const wp=wphAll(m);   // com os dias refeitos na frente, a linha começa sempre na segunda
   // faixa da chance: cabo de guerra entre os dois times e, embaixo, o porquê (o que a projeção até domingo muda no placar de agora)
   const pc=x=>Math.round(x*100),pOpp=pj?Math.max(0,1-pj.pWeek-pj.pTie):0;
   const curW=id=>{const r=H.cats[id].res;return r==='WIN'?'a':r==='LOSS'?'b':'t'};
@@ -7413,7 +7460,7 @@ function figHTML(p,tid){
   const key=tid+':'+p.id+':'+p.name;
   // ao vivo: minutos jogados; as faltas só aparecem (em vermelho) a partir de 5, quando a próxima tira ele do jogo
   const pf=+p.stats.pf||0;
-  const foul=pf>=5?`<span class="chip foul" title="${pf>=6?'Chegou a 6 faltas: está fora do jogo':'5 faltas: a próxima tira ele do jogo'}">⚠ ${pf} faltas</span>`:'';
+  const foul=pf>=5?`<span class="chip foul" title="${pf>=6?'Chegou a 6 faltas: está fora do jogo':'5 faltas: a próxima tira ele do jogo'}">⚠ ${pf}<span class="fx"> faltas</span></span>`:'';
   // ao vivo: placar do jogo no canto de cima, no lugar do logo do time (vem da mesma busca da faixa de jogos, nenhuma a mais).
   // embaixo não cabe: nas telas baixas a foto tem uns 60px e duas linhas de chips cobrem o jogador
   const g=p.game||{};
