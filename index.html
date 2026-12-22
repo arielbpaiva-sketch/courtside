@@ -272,15 +272,65 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 .trow .fig{display:flex;flex-direction:column;min-height:0}
 .trow .fig .pic{flex:0 1 auto;aspect-ratio:1.37;height:auto;min-height:56px;max-height:none}
 .trow .fig .nm{flex:none;line-height:1.3}
-/* computador com a janela baixa: a foto encolhia até 56px e o placar do jogo, a vaga, o relógio e a tarja se amontoavam em cima
-   dela. Agora ela nunca fica abaixo de 88px (cresce até a proporção de sempre quando sobra altura); se os dois times não
-   couberem, o cartão dos jogadores rola */
-@media (min-width:1200px){
-  .d-mid:not(.is-mesa){grid-template-rows:repeat(2,minmax(min-content,1fr));overflow-y:auto;scrollbar-width:thin}
-  .trow .figs{min-height:min-content}
-  .trow .fig{container-type:inline-size}
-  .trow .fig .pic{aspect-ratio:auto;flex:1 1 88px;min-height:88px;max-height:73cqw}
+/* computador com a janela baixa (o painel tem altura fixa e nada rola por dentro): quando a metade do cartão que cabe a cada
+   time fica curta, a foto encolhia até 56px e o placar do jogo, a vaga, o relógio e a tarja se amontoavam em cima dela.
+   A figurinha troca de formato em três degraus, pela altura que sobra pra cada time (contêiner "trow"):
+   até 320px, o topo vira foto redonda à esquerda, placar do jogo e vaga numa linha, relógio e status na de baixo, tarja fina;
+   até 285px, os números apertam; até 245px, FG e FT ficam lado a lado, só com a porcentagem; até 222px, a tarja sai e
+   "em quadra" vira um anel verde na foto. Tudo à vista, sem sobrepor e sem rolagem */
+@media (min-width:1200px){.d-mid:not(.is-mesa) .trow{container:trow / size}}
+@media (min-width:1200px) and (max-height:760px){.d-mid:not(.is-mesa) .trow{padding:5px 12px}}
+@container trow (max-height:320px){
+  .d-mid .trow .fig .pic{aspect-ratio:auto;flex:none;min-height:0;height:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 6px;align-items:center;padding:5px 6px}
+  .d-mid .trow .fig .pic:has(.tj){padding-bottom:0}
+  .d-mid .trow .fig .pic img.p{position:static;grid-row:1/3;grid-column:1;width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 6%;background:rgb(var(--ink) / .08)}
+  .d-mid .trow .fig .pic>.chip.sc,.d-mid .trow .fig .pic img.t{position:static;grid-row:1;grid-column:2;justify-self:start}
+  .d-mid .trow .fig .pic>.chip.sc{max-width:100%;overflow:hidden}
+  .d-mid .trow .fig .pic img.t{width:22px;height:22px}
+  .d-mid .trow .fig .pic .slotb{position:static;grid-row:1;grid-column:3}
+  .d-mid .trow .fig .pic .mt{position:static;grid-row:2;grid-column:2/4;flex-wrap:nowrap;overflow:hidden;min-height:0;margin:0}
+  .d-mid .trow .fig .pic .mt .chip.pre{font-size:var(--f2)}
+  .d-mid .trow .fig .pic .tj{position:static;grid-row:3;grid-column:1/-1;margin:3px -6px 0;padding:1px 0}
+  .d-mid .trow .fig .bd{padding-top:4px}
 }
+@container trow (max-height:320px) and (max-width:1180px){
+  /* figurinha estreita: o placar do jogo fica só com os números (os times estão no texto ao passar o mouse) */
+  .d-mid .trow .fig .pic>.chip.sc img.scl{display:none}
+  .d-mid .trow .fig .pic{gap:3px 4px;padding:4px 4px}
+  .d-mid .trow .fig .pic img.p{width:34px;height:34px}
+  .d-mid .trow .fig .pic .tj{margin:3px -4px 0}
+}
+@container trow (max-height:285px){
+  .trow h3{margin-bottom:5px}
+  .d-mid .trow .fig .bd{padding:3px 7px 4px}
+  .d-mid .trow .fig .nm{font-size:var(--f3)}
+  .d-mid .trow .st3{margin-top:3px;padding-top:3px}
+  .d-mid .trow .st3b b{font-size:var(--f4)!important}.d-mid .trow .st3.avg .st3b b{font-size:var(--f3)!important}
+  .d-mid .trow .st3 small{font-size:var(--f1);line-height:1.15}
+  .d-mid .trow .st3s{margin:2px 0;padding:2px 0}
+  .d-mid .trow .st3s b{font-size:var(--f3)!important}.d-mid .trow .st3.avg .st3s b{font-size:var(--f2)!important}
+  .d-mid .trow .st3f{margin-top:1px}.d-mid .trow .st3f .bar.tx{height:12px}
+}
+@container trow (max-height:245px){
+  .d-mid .trow .fig .pic img.p{width:36px;height:36px}
+  .d-mid .trow .st3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px}
+  .d-mid .trow .st3b,.d-mid .trow .st3s{grid-column:1/-1}
+  .d-mid .trow .st3f{grid-template-columns:auto auto;justify-content:center;gap:5px}
+  .d-mid .trow .st3f .bar{display:none}
+  .d-mid .trow .st3f b{font-size:var(--f2)}
+}
+@container trow (max-height:222px){
+  .trow h3{margin-bottom:3px}
+  .d-mid .trow .fig .pic img.p{width:30px;height:30px}
+  .d-mid .trow .fig .pic{padding:3px 5px;gap:2px 5px}
+  /* sem a tarja: em quadra vira um anel verde na foto (o fogo e o gelo continuam nas setinhas dos números) */
+  .d-mid .trow .fig .pic .tj{display:none}
+  .d-mid .trow .fig.onc .pic img.p{box-shadow:0 0 0 2px var(--good)}
+  .d-mid .trow .fig .bd{padding:2px 6px 3px}
+  .d-mid .trow .st3{margin-top:2px;padding-top:2px}
+  .d-mid .trow .st3s{margin:1px 0;padding:1px 0}
+}
+
 .fig .pic .mt{position:absolute;left:6px;bottom:6px;margin:0;min-height:0;display:flex;gap:4px;flex-wrap:wrap}
 .fig .pic .mt .chip{background:#000c;backdrop-filter:blur(2px)}
 .fig .pic .mt .chip.in{background:#ffffffd9}
@@ -7278,7 +7328,8 @@ function figHTML(p,tid){
   const g=p.game||{};
   // logos no lugar das siglas pra caber nas figurinhas estreitas; as siglas ficam no título
   const sc=p.state==='in'&&g.home?`<span class="chip sc" title="${esc(g.away)} ${g.as} @ ${esc(g.home)} ${g.hs}">${proLogo(g.away,'scl')}<b class="${g.as<g.hs?'lo':''}">${g.as}</b><i>@</i>${proLogo(g.home,'scl')}<b class="${g.hs<g.as?'lo':''}">${g.hs}</b></span>`:'';
-  const live=p.state==='in'?`<span class="chip pre" title="Minutos jogados">${p.stats.min}'</span>${foul}`:'';
+  // sem minuto jogado (lesionado com o jogo rolando, por exemplo) não mostra "0'": é um chip a mais em cima da foto
+  const live=p.state==='in'?`${+p.stats.min>0?`<span class="chip pre" title="Minutos jogados">${p.stats.min}'</span>`:''}${foul}`:'';
   const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live;
   const today=S.model&&S.model.sp===S.model.spToday;
   const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
@@ -7340,7 +7391,7 @@ function mesaRowHTML(p,tid){
   const sh=(mk,at,im,ia,l)=>`<span class="mc ms" title="${l}">${on?(s[at]?`${s[mk]}/${s[at]}`:'–'):a&&+a[ia]?f3(+a[im]/+a[ia]):'–'}</span>`;
   // uma linha só: relógio do jogo com os minutos dele, lesão e fogo/gelo. Em quadra = anel verde na foto
   const g=p.game||{},inj=p.inj&&p.inj!=='ACTIVE'&&p.inj!=='NORMAL'?`<span class="chip ${isOutP(p)?'inj':'dtd'}">${esc(injLab(p.inj))}</span>`:'';
-  const st=(p.state==='in'?`<span class="chip in" title="Relógio do jogo e minutos que ele jogou">● ${esc(g.detail||'ao vivo')} · ${s.min}'</span>`:p.state==='pre'?`<span class="chip pre">${esc(g.detail||'hoje')}</span>`:p.state==='post'?'<span class="chip post">Final</span>':inj?'':'<span class="chip post">sem jogo</span>')+inj;
+  const st=(p.state==='in'?`<span class="chip in" title="Relógio do jogo e minutos que ele jogou">● ${esc(g.detail||'ao vivo')}${+s.min>0?` · ${s.min}'`:''}</span>`:p.state==='pre'?`<span class="chip pre">${esc(g.detail||'hoje')}</span>`:p.state==='post'?'<span class="chip post">Final</span>':inj?'':'<span class="chip post">sem jogo</span>')+inj;
   // fogo ou gelo ao lado do nome: se faltar espaço, quem encurta é o nome, nunca o aviso
   const fmH=fm?`<span class="chip ${fm.lv>0?'hot':'cold'}" title="${esc(fm.tip)}">${fm.lv>1?'🔥🔥':fm.lv>0?'🔥':'🧊'} ${fm.pct>0?'+':''}${fm.pct}%</span>`:'';
   const dim=today&&(isOutP(p)||(p.state==='post'&&!p.played)||p.state==='off');
