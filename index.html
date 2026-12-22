@@ -2944,7 +2944,8 @@ const WD=['dom','seg','ter','qua','qui','sex','sáb'];
 function dayLabel(sp){if(sp===S.spToday)return 'hoje';const ds=dateForSp(sp);if(!ds){const D=S.model?.days;return D?WD[(((sp-D[D.length-1])%7)+7)%7]:'dia'}const d=new Date(`${ds.slice(0,4)}-${ds.slice(4,6)}-${ds.slice(6)}T12:00:00Z`);return WD[d.getUTCDay()]}
 // PLAN_AVG: enquanto o Planejamento faz as contas (escalação automática, chance da semana, produção), a média é a do Planejamento
 let PLAN_AVG=false;
-const avgOf=p=>(PLAN_AVG&&planAvgOf(p))||S.avg[p.id]?.avg||S.faMap?.[p.id]?.avg||null;
+// p.rep = jogador de reposição da simulação (repEnt), que já traz a média pronta
+const avgOf=p=>p.rep||(PLAN_AVG&&planAvgOf(p))||S.avg[p.id]?.avg||S.faMap?.[p.id]?.avg||null;
 function withPlanAvg(fn){const o=PLAN_AVG;PLAN_AVG=true;try{return fn()}finally{PLAN_AVG=o}}
 // média do Planejamento e da chance da semana: a da temporada com peso maior no que é recente (cada jogo dos últimos 30 dias
 // conta 2 vezes e cada jogo dos últimos 15 conta 4). No backtest das semanas já jogadas (.github/scripts/backtest.mjs) ela
@@ -3079,6 +3080,30 @@ function simMean(cur,ent){
   for(const e of ent){const a=avgOf(e.p);let g=0;for(let i=0;i<e.g.length;i+=2)g+=e.g[i]*e.g[i+1];for(const k of PROJ_KEYS)v[k]+=(+a[k]||0)*g}
   v[19]=v[14]?v[13]/v[14]:0;v[20]=v[16]?v[15]/v[16]:0;return v;
 }
+/* ---- uso de jogos: cada time costuma jogar mais ou menos do que o elenco de segunda-feira permite ----
+   Tem quem contrate 3 ou 4 jogadores por semana e passe de 100% dos jogos possíveis, e tem quem deixe vaga vazia e fique
+   em 75%. No backtest (.github/scripts/backtest.mjs), levar esse costume pra simulação melhora a chance de cada categoria.
+   uso = jogos que os titulares fizeram ÷ jogos possíveis com o elenco do primeiro dia da semana (sem IR, até uma escalação por dia) */
+// h = histórico da temporada (CH.h); wk = semanas encerradas [{mp,sps}]; proOf(pid) = time da NBA; joga(pro,sp) = o time joga no dia; cap = vagas de titular
+function usoJogos(h,wk,proOf,joga,cap){const out={};
+  for(const w of wk){const d0=w.sps[0],r0=h.days?.[d0];if(!r0||w.sps.some(sp=>!h.days[sp]&&!h.skip?.[sp]))continue;   // semana com dia faltando no histórico fica de fora
+    for(const tid in r0){const ros=r0[tid].filter(e=>e[1]!==13).map(e=>proOf(e[0],d0)).filter(Boolean);let P=0,G=0;
+      for(const sp of w.sps){P+=Math.min(cap,ros.filter(pro=>joga(pro,sp)).length);for(const [pid,slot] of h.days[sp]?.[tid]||[])if(slot<12&&h.lines?.[pid]?.[sp]?.[11]>0)G++}
+      if(P>0){const o=out[tid]||(out[tid]={G:0,P:0,n:0});o.G+=G;o.P+=P;o.n++}}}
+  return out}
+// fator do time: o uso dele sobre o da liga. Com poucas semanas, puxa pra média da liga (USO_M semanas "de liga" entram na conta)
+const USO_M=3;
+function usoFator(u,tid){const x=u[tid];let G=0,P=0;for(const t in u){G+=u[t].G;P+=u[t].P}if(!x||!P)return 1;const lu=G/P;return ((x.G/x.P)*x.n+lu*USO_M)/(x.n+USO_M)/lu}
+// jogos a mais entram como um "jogador de reposição": a média dos 3 de menor valor do elenco, que é o nível de quem costuma ser contratado
+function repEnt(tid,pool,extra){if(!(extra>0)||pool.length<3)return null;
+  const low=pool.slice().sort((a,b)=>pval(a)-pval(b)).slice(0,3).map(avgOf),rep={};for(const k of PROJ_KEYS)rep[k]=low.reduce((t,a)=>t+(+a[k]||0),0)/low.length;
+  const n=Math.ceil(extra*2),g=[];for(let i=0;i<n;i++)g.push(1,extra/n);return {p:{id:'rep'+tid,rep},g}}
+// fator do time na liga aberta, guardado até o histórico, as médias ou a semana mudarem. Sem histórico ainda: 1 (não mexe)
+// O histórico é o mesmo da Corrida MVP: se ainda não chegou, pede (chEnsure) e a tela é refeita quando ele chegar
+function usoDe(tid){const m=S.model,h=CH.h;if(!m||!S.proG||!m.weeks)return 1;if(!h){S.usoWait=1;chEnsure(m);return 1}
+  const c=S.usoC&&S.usoC.v===CH.ver&&S.usoC.h===h&&S.usoC.a===S.avg&&S.usoC.f===S.faMap&&S.usoC.mp===m.curMp?S.usoC:(S.usoC={v:CH.ver,h,a:S.avg,f:S.faMap,mp:m.curMp,
+    u:usoJogos(h,m.weeks.filter(w=>w.mp<m.curMp),pid=>(S.avg[pid]||S.faMap?.[pid])?.pro||'',(pro,sp)=>!!S.proG[pro]?.has(sp),slotList(m).length)});
+  return usoFator(c.u,tid)}
 function projectSide(s,m,n){
   const days=remainingDays(s,m);if(!days||!Object.keys(S.avg).length)return null;
   const cur={};for(const id of SIM_CNT)cur[id]=+(s.cats[id]?.v||0);
@@ -3086,9 +3111,14 @@ function projectSide(s,m,n){
   const ent=new Map();let miss=0;
   // f = parte do jogo que ainda falta (1 = jogo inteiro; quem está em quadra soma só o resto e com certeza joga)
   const put=(p,f,q)=>{if(!avgOf(p)){miss++;return}let e=ent.get(p.id);if(!e)ent.set(p.id,e={p,g:[]});e.g.push(f,q)};
-  for(const d of days){const td=d.sp===m.spToday;for(const p of d.list)put(p,1,playQ(p,td));for(const x of d.live||[])put(x.p,x.f,1)}
+  // uso de jogos (usoDe), só nos dias depois de hoje (a escalação de hoje já está quase decidida): abaixo de 1, o time
+  // costuma jogar menos e cada jogo fica menos provável; acima de 1, entram jogos a mais de um jogador de reposição.
+  // No seu time só vale o "menos": o que você contratar entra pelo Planejamento, sem contar duas vezes
+  const uso=usoDe(s.teamId),kq=uso<1?uso:1;let fut=0;
+  for(const d of days){const td=d.sp===m.spToday;for(const p of d.list){const q=playQ(p,td)*(td?1:kq);put(p,1,q);if(!td&&avgOf(p))fut+=q}for(const x of d.live||[])put(x.p,x.f,1)}
   const E=[...ent.values()];
-  return {v:simMean(cur,E),miss,sim:simRun(s.teamId,cur,E,n||SIM_N)};
+  if(uso>1&&s.teamId!==m.my){const r=repEnt(s.teamId,s.players.filter(p=>p.inj!=='OUT'&&p.inj!=='INJURY_RESERVE'&&p.slotId!==13&&avgOf(p)),(uso-1)*fut);if(r)E.push(r)}
+  return {v:simMean(cur,E),miss,uso,sim:simRun(s.teamId,cur,E,n||SIM_N)};
 }
 function projection(m){return projectionFor(m.home,m.away,m)}
 // compara os sorteios dos dois lados: chance de cada categoria (empate conta meio) e da semana
@@ -3382,7 +3412,7 @@ function chEnsure(m){
   // completo = nenhum dia das semanas faltando (antes contava os dias, e uma liga que começou depois do dia 1 nunca fechava a conta)
   if(CH.h&&CH.h.kona>=m.spToday-1&&!chNeed(CH.h,m).length)return;
   CH.busy=true;CH.err=null;
-  chRun(m).catch(e=>{CH.err=e.message||String(e)}).finally(()=>{CH.busy=false;CH.last=Date.now();if((S.view==='liga'||S.view==='plano')&&S.model)render(S.model)});
+  chRun(m).catch(e=>{CH.err=e.message||String(e)}).finally(()=>{CH.busy=false;CH.last=Date.now();if((S.view==='liga'||S.view==='plano'||S.usoWait)&&S.model){S.usoWait=0;render(S.model)}});
 }
 function chPaint(){const el=document.querySelector('.lg-gm .pgb');if(el&&S.model)el.innerHTML=corridaGMHTML(S.model)}
 // melhor soma de ganhos pondo cada jogador numa vaga em que ele pode jogar (atribuição ótima, método húngaro)
@@ -5531,7 +5561,7 @@ function homeHTML(m){
     <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
     <div class="hh-win">${pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1?lineSVG(wp,96,22,true):''}</small>
         <div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u></i><b class="vb">${pc(pOpp)}%</b></div></div>
-      <p class="hw-why"><span>Projeção até domingo <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></span>${rd&&rdo?`<span>Jogos restantes <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></span>`:''}${contra.length?`<span>A projeção vira contra você: <b class="vb">${catL(contra)}</b></span>`:''}${favor.length?`<span>A seu favor: <b class="va">${catL(favor)}</b></span>`:''}${pj.freio?`<span class="dimt">Começo de semana: a chance ainda fica perto de 50%</span>`:''}</p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
+      <p class="hw-why"><span>Projeção até domingo <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></span>${rd&&rdo?`<span>Jogos restantes <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></span>`:''}${contra.length?`<span>A projeção vira contra você: <b class="vb">${catL(contra)}</b></span>`:''}${favor.length?`<span>A seu favor: <b class="va">${catL(favor)}</b></span>`:''}${Math.abs((pj.b.uso||1)-1)>=.05&&(S.usoC?.u?.[O.teamId]?.n||0)>=3?`<span title="Jogos que os titulares dele fizeram nas semanas encerradas, sobre os jogos possíveis com o elenco de segunda, comparado com a média da liga. A chance já conta com isso.">${esc(O.team.name)} costuma jogar <b class="vb">${Math.round(Math.abs(pj.b.uso-1)*100)}% ${pj.b.uso>1?'mais':'menos'}</b> que a liga</span>`:''}${pj.freio?`<span class="dimt">Começo de semana: a chance ainda fica perto de 50%</span>`:''}</p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
   // --- pendências urgentes (escalação, titular fora): faixa no topo das notícias
   const iss=today?lineupIssue(H,m):null;
