@@ -588,6 +588,12 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 .mk-res p{margin:4px 0 0;font-size:var(--f3);color:var(--mut);line-height:1.5;max-width:560px}.mk-res p b{color:var(--tx)}.mk-dim{color:var(--dim)}
 .mk-warn{margin-top:4px;font-size:var(--f3);color:var(--warn-ink);display:flex;align-items:center;gap:6px}
 @media (max-width:1199px){.mk-top{position:static;backdrop-filter:none}}
+/* PC com a lista estreita (notebook de 14): os três seletores cabem numa linha só. O espaço dos botões encolhe com a
+   largura da coluna e, abaixo de 745px (1280 de tela), a letra desce um degrau. Sem cortar texto */
+@media (min-width:1200px){
+  @container mkl (max-width:860px){.mk-bar{gap:8px 6px}.mk-bar .mk-seg button{padding-inline:clamp(4px,calc((100cqi - 684px)/14),12px)}}
+  @container mkl (max-width:745px){.mk-bar .mk-seg button{font-size:var(--f2);padding-inline:clamp(3px,calc((100cqi - 606px)/14),12px)}.mk-bar .mk-seg button small{font-size:var(--f1)}}
+}
 /* PC: ocupa a tela inteira na vertical. --u = 1px numa tela de 1080 de altura e cresce em telas mais altas (nunca diminui) */
 @media (min-width:1200px){
   .p-jog{--u:clamp(1px,.0926vh,2px)}
@@ -1524,6 +1530,18 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .plopt .pill.btn{font-size:var(--f3);padding:3px 10px;border:1px solid var(--line);border-radius:6px}.plopt .pill.btn.on{background:var(--tx);color:var(--bg)}
 .plsm .pill.btn.on{background:var(--tx);color:var(--bg)}
 .pld{margin-left:4px;font:700 var(--f2) var(--num);font-style:normal;color:var(--mut)}.pld.up{color:var(--good-ink)}.pld.dn{color:var(--bad-ink)}
+/* PC até 1799 de largura (notebook de 14): Streaming numa linha. Some o que se repete em todo dia ("vazias", "sem vaga
+   vazia", o "nenhum livre vale": tudo continua na dica do dia) e ficam o dia, as vagas e quem entra no lugar de quem, com a letra um degrau menor.
+   Pela chance, logo abaixo, usa as mesmas pílulas mais justas */
+@media (min-width:1200px) and (max-width:1799px){
+  .p-plano .plopt,.p-plano .plsd,.p-plano .plopt .pill.btn{font-size:var(--f2)}
+  .p-plano .plopt{padding-top:6px;gap:4px 6px}.p-plano .plopt:first-child{padding-top:8px}
+  .p-plano .plsd{padding:1px 8px;gap:4px}
+  .p-plano .plsd .plsx,.p-plano .plsd .plsv.z,.p-plano .plsd .plsr{display:none}
+  .p-plano .plopt .pill.btn{padding:2px 10px}
+}
+/* até 1599 (notebook de 14): nos dias com sugestão sai também a contagem de vagas, pra semana cheia de trocas caber */
+@media (min-width:1200px) and (max-width:1599px){.p-plano .plsd:not(.nm) .plsv{display:none}}
 .dcf{padding:8px 12px;margin-top:auto}
 /* seu time por categoria: barra de força (sai da média dos times; direita = acima, esquerda = abaixo), posição, número por semana e chance */
 table.plc{width:calc(100% - 28px);margin:6px 14px 0;border-collapse:collapse;font-size:var(--f3)}
@@ -1629,6 +1647,15 @@ th.srt i{font-style:normal;margin-left:2px;font-size:var(--f1)}th.srt i:empty{di
 /* PC: o ranking fica embaixo, ao lado de "contra cada time", numa coluna só, com o nome do time inteiro. Em tela baixa os
    times vão em duas colunas (1º ao 4º na primeira) pra caber sem rolar, e aí o nome vira a sigla */
 @media (min-width:1200px){@container (max-width:760px){.ana-rk .rkm{display:flex;flex-direction:column}.ana-rk .pgb>.rkm{flex:1 1 auto}.ana-rk .rkm-r{flex:1 0 auto;padding:1px 2px}}}
+/* PC: as categorias do ranking num trilho só, do tamanho dos outros seletores (eram pílulas soltas em duas linhas).
+   Em tela grande (2200 pra cima) as pílulas já cabiam numa linha e seguem como eram */
+@media (min-width:1200px) and (max-width:2199px){@container (max-width:760px){
+  .ana-rk .rkm-c{flex:none;flex-wrap:nowrap;gap:2px;padding:2px;margin-bottom:6px;border:1px solid var(--line);border-radius:999px;background:var(--inset)}
+  .ana-rk .rkm-c button{flex:1 1 auto;min-width:0;border:0;padding:4px 0;font:600 min(var(--f3),3.1cqi)/1.4 var(--ui);white-space:nowrap}
+  html:not([data-theme="dark"]) .ana-rk .rkm-c button.on{background:#fff;color:var(--tx);font-weight:700;box-shadow:0 1px 3px rgb(30 41 80 / .18)}
+  html[data-theme="dark"] .ana-rk .rkm-c{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.16)}
+  html[data-theme="dark"] .ana-rk .rkm-c button.on{background:#eef2f8;color:#0a0f1c;box-shadow:0 1px 4px rgb(0 0 0 / .4)}
+}}
 @media (min-width:1200px) and (max-height:870px){@container (max-width:760px){.ana-rk .rkm{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto repeat(var(--rr,4),minmax(min-content,1fr));column-gap:16px;align-content:stretch}.ana-rk .rkm-r{align-self:stretch;padding:7px 2px}
   .ana-rk .rkm-c{grid-column:1/-1;grid-row:1}.ana-rk .rkm-r>span{font-size:0}.ana-rk .rkm-r>span::after{content:attr(data-ab);font-size:var(--f3)}}}
 @media (min-width:1200px){.p-plano table.ana.rk td.tn2{font-size:var(--f4)}}
@@ -4544,8 +4571,8 @@ function planOptHTML(m){
   const dl=(a,b)=>{const d=Math.round(b*100)-Math.round(a*100);return `<em class="pld ${d>0?'up':d<0?'dn':''}">${d>0?'+':d<0?'−':'±'}${Math.abs(d)}</em>`};
   let h='';
   if(st){const sims=S.planSim||[],inPl=x=>sims.some(z=>z.src==='fa'&&z.add===x.ad.id&&z.drop===x.dr.id&&z.from===x.sp),all=st.moves.length&&st.moves.every(inPl);
-    const day=d=>{const v=d.mv,e=d.e==null?'':`<small>${d.e?`${d.e} vaga${d.e>1?'s':''} vazia${d.e>1?'s':''}`:'sem vaga vazia'}</small>`;
-      return `<span class="plsd${v?'':' nm'}" title="${cap(dayLabel(d.sp))}: ${d.e==null?'':d.e?`${d.e} vaga${d.e>1?'s':''} vazia${d.e>1?'s':''}`:'sem vaga vazia'}${v?'':d.blk?' · limite de hoje usado':' · nenhum livre vale'}"><i>${cap(dayLabel(d.sp))}</i>${e}${v?`<b>+ ${esc(shortName(v.ad.name))}</b><b class="o">− ${esc(shortName(v.dr.name))}</b>${v.ad.status==='WAIVERS'?'<small>Waiver</small>':''}`:`<small>· ${d.blk?'limite de hoje usado':'nenhum livre vale'}</small>`}</span>`};
+    const day=d=>{const v=d.mv,e=d.e==null?'':`<small class="plsv${d.e?'':' z'}">${d.e?`${d.e} vaga${d.e>1?'s':''}<span class="plsx"> vazia${d.e>1?'s':''}</span>`:'sem vaga vazia'}</small>`;
+      return `<span class="plsd${v?'':' nm'}" title="${cap(dayLabel(d.sp))}: ${d.e==null?'':d.e?`${d.e} vaga${d.e>1?'s':''} vazia${d.e>1?'s':''}`:'sem vaga vazia'}${v?'':d.blk?' · limite de hoje usado':' · nenhum livre vale'}"><i>${cap(dayLabel(d.sp))}</i>${e}${v?`<b>+ ${esc(shortName(v.ad.name))}</b><b class="o">− ${esc(shortName(v.dr.name))}</b>${v.ad.status==='WAIVERS'?'<small>Waiver</small>':''}`:`<small class="${d.blk?'plsk':'plsr'}">· ${d.blk?'limite de hoje usado':'nenhum livre vale'}</small>`}</span>`};
     const today=st.moves.find(x=>x.sp===m.spToday);
     h+=`<div class="plopt"><b class="plot">Streaming ${tipI('Do dia de hoje até domingo: quantas vagas de titular ficam vazias em cada dia e o livre que mais sobe a sua chance de vencer o confronto, no lugar de quem vale menos no elenco (ou do streamer da véspera). Respeita o limite da liga: 1 contratação por dia, que não acumula. Quem está em waiver só entra no dia em que a waiver processa. O número verde é quanto a chance sobe com o plano todo. Simular no plano põe as trocas nos cartões dos dias; nada muda na ESPN.')}</b>${st.days.map(day).join('')}${st.moves.length?`<span class="plnw">Chance ${dl(st.base.pWeek,st.pj.pWeek)}</span><span class="plsb"><button type="button" class="pill btn${all?' on':''}" id="stGo"${all?' disabled':''}>${all?'No plano':'Simular no plano'}</button>${today?espnBtn('add',today.ad.name,'Contratar'):''}</span>`:''}</div>`}
   if(lo&&lo.tested){const ok=!lo.moves.length;
