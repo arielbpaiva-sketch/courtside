@@ -1256,6 +1256,17 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .avt .dtn{display:flex;align-items:center;gap:6px;min-width:0;color:var(--tx);font-weight:600}.avt .dtn>span:not(.tg){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .avt b{color:var(--tx)}.avt>span:last-child{text-align:right}.apcs{white-space:nowrap}.apcs i{font-style:normal;color:var(--dim);margin:0 4px}
 .apc{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;color:var(--tx)}.apc.fav{color:var(--good-ink)}.apc.dif{color:var(--bad-ink)}
+/* análise: sorte e tabela que falta (mesma lista do "contra cada time", com as colunas dela) */
+.avt.avl{grid-template-columns:minmax(0,1fr) 70px 67px 42px 118px;gap:8px}.avl>span:not(.dtn):not(:first-child){text-align:right;white-space:nowrap}
+.avl-x{font-family:var(--num);font-variant-numeric:tabular-nums;cursor:help}.avl-t{color:var(--tx)}.avl-t.fav{color:var(--good-ink)}.avl-t.dif{color:var(--bad-ink)}
+.avl.my{box-shadow:inset 3px 0 0 var(--ta)}.avl.my .dtn{color:var(--ta-ink)}.avl-m{display:none}
+.avl-s{margin:0;padding:8px 16px 2px;font-size:var(--f3);line-height:1.35;color:var(--mut)}.avl-s b{color:var(--tx)}.avl-s b.fav{color:var(--good-ink)}.avl-s b.dif{color:var(--bad-ink)}
+/* PC até 1600px de largura: sigla no lugar do nome (como na tabela da semana), porque as quatro colunas não deixam o nome caber. Janela baixa: frase menor, sem a parte da tabela (ela está na linha do time), e linhas mais juntas */
+@media (min-width:1200px) and (max-width:1599px){.avl:not(.hd) .dtn>span{font-size:0}.avl:not(.hd) .dtn>span::after{content:attr(data-ab);font-size:var(--f3)}}
+@media (min-width:1200px) and (max-height:860px){.p-ana .avl-s{font-size:var(--f2);padding-top:6px}.p-ana .avl-s2{display:none}.p-ana .avl{padding-top:1px;padding-bottom:1px}.p-ana .avl.hd{padding-top:5px;padding-bottom:3px}}
+/* celular: nome e sorte em cima; campanha, esperado e tabela por extenso embaixo */
+@media (max-width:820px){.avt.avl{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 12px}.avl>.avl-c,.avl>.avl-x,.avl>.avl-t,.avl.hd>span:nth-child(n+2):not(:nth-child(4)){display:none}
+  .avl-m{display:block;grid-column:1/-1;font-size:var(--f2);color:var(--mut);line-height:1.35}.avl-l{font-size:var(--f4)}.avl-s{padding:10px 12px 4px}}
 /* análise: adversário */
 .aotg{display:flex;padding:10px 16px 0}
 .aoh{display:flex;align-items:center;gap:12px;padding:10px 16px 4px}
@@ -4422,7 +4433,9 @@ function anaPageHTML(m,sec){
   const wT=tg('anaW',[['wk',m.mp===m.curMp?'Esta semana':'Semana '+m.mp],['cat','Seu time por categoria']]);
   const mid=aW==='cat'?sec(`${wT} ${pl.catTip}`,pl.cats,'ana-m ana-cat'):sec(`${wT} ${anaWeekNote(m)}`,anaWeekHTML(m),'ana-m');
   // PC: o cartão da semana ocupa a largura das colunas 2 e 3; embaixo dele, contra cada time e o ranking da liga
-  return `<div class="page p-ana">${left}${mid}${sec('Contra cada time',anaVsHTML(m,po),'ana-v')}${sec(pl.rankTitle,rankHTML(m),'ana-rk')}</div>`;
+  // o cartão de baixo também tem seletor: o confronto com cada time ou a sorte e a tabela que falta de toda a liga
+  const aL=S.anaL||(S.anaL=memGet('fc-anaL')==='luck'?'luck':'vs');const lk=aL==='luck'?anaLuck(m):null;
+  return `<div class="page p-ana">${left}${mid}${sec(tg('anaL',[['vs','Contra cada time'],['luck','Sorte e tabela']]),lk?anaLuckHTML(m,lk):anaVsHTML(m,po),'ana-v')}${sec(pl.rankTitle,rankHTML(m),'ana-rk')}</div>`;
 }
 // esta semana: todos os times × todas as categorias, com os números da semana (cor = posição na liga na categoria)
 function anaWeekNote(m){
@@ -4535,6 +4548,56 @@ function anaVsHTML(m,po){
     return {t,h,nx,ps}}).sort((a,b)=>(a.nx[0]??999)-(b.nx[0]??999));
   return `<div class="avt hd"><span>Time</span><span title="Seus confrontos contra o time nesta temporada">Já foi</span><span title="Semanas em que vocês ainda se enfrentam">Próximas</span><span title="Sua chance de vencer cada confronto que falta contra ele, na ordem das semanas ao lado">Chance</span></div>`+
     `<div class="arows">`+rows.map(({t,h,nx,ps})=>`<div class="avt" data-tid="${t.id}"><span class="dtn">${lgHTML(t,20)}<span>${esc(t.name)}</span>${t.id===riv?'<span class="tg rival" title="Quem você mais enfrentou com placar apertado">Rival</span>':''}</span><span>${h.games.length?`<b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b>`:'<span class="dimt">–</span>'}</span><span>${nx.length?nx.map(k=>k===m.curMp?'<b>Agora</b>':'S'+k).join(', '):'<span class="dimt">–</span>'}</span><span class="apcs">${ps.length?ps.map(p=>`<span class="apc ${anaPc(p)}">${pct0(p)}</span>`).join('<i>·</i>'):'–'}</span></div>`).join('')+`</div>`;
+}
+// sorte e tabela que falta, pra todos os times. Em cada semana encerrada, os totais de cada time enfrentam os de todos os
+// outros pela regra da liga (vence quem leva mais categorias; em TO, menos é melhor; FG% e FT% pela porcentagem): é a
+// campanha "vs todos". A fração de vitórias de cada semana, somada, dá as vitórias esperadas, e a sorte é o que o time
+// venceu de verdade menos esse esperado. Tabela que falta: a fração de vitórias "vs todos" dos adversários que o time
+// ainda enfrenta (semana atual incluída), sem contar os confrontos deles contra o próprio time
+function anaLuck(m){
+  const ids=Object.keys(m.teams).map(Number),cats=m.catIds;
+  const val=(sc,id)=>id===19?(sc[14]?sc[13]/sc[14]:sc[19]):id===20?(sc[16]?sc[15]/sc[16]:sc[20]):sc[id];
+  const ok=r=>r&&r.sc&&Object.keys(r.sc).length;
+  const T={};ids.forEach(i=>T[i]={id:i,n:0,rw:0,rl:0,rt:0,xw:0,w:0,l:0,e:0,vs:{}});
+  const done=[...new Set(Object.values(m.hist||{}).flat().filter(ok).map(x=>x.mp))].sort((a,b)=>a-b);let weeks=0;
+  for(const k of done){
+    const rs=ids.map(i=>({i,r:(m.hist[i]||[]).find(x=>x.mp===k)})).filter(z=>ok(z.r));if(rs.length<2)continue;weeks++;
+    for(const {i,r} of rs){const t=T[i];t.n++;if(r.w>r.l)t.rw++;else if(r.w<r.l)t.rl++;else t.rt++;let s=0;
+      for(const {i:j,r:o} of rs){if(j===i)continue;let a=0,b=0;
+        for(const id of cats){const x=val(r.sc,id),y=val(o.sc,id);if(x==null||y==null||x===y)continue;if((id===11)===(x<y))a++;else b++}
+        const g=a>b?1:a<b?0:.5;if(a>b)t.w++;else if(a<b)t.l++;else t.e++;s+=g;
+        const v=t.vs[j]||(t.vs[j]={s:0,n:0});v.s+=g;v.n++}
+      t.xw+=s/(rs.length-1)}}
+  const pctX=(o,t)=>{let s=0,n=0;for(const j in T[o].vs){if(+j===t)continue;s+=T[o].vs[j].s;n+=T[o].vs[j].n}return n?s/n:null};
+  for(const i of ids){const t=T[i];t.real=t.rw+t.rt/2;t.luck=t.real-t.xw;
+    const ops=(m.fut||[]).filter(x=>x.mp>=m.curMp&&(x.h===i||x.a===i)).map(x=>x.h===i?x.a:x.h).map(o=>T[o]?pctX(o,i):null).filter(v=>v!=null);
+    t.nf=ops.length;t.sos=ops.length?ops.reduce((a,b)=>a+b,0)/ops.length:null}
+  const hard=ids.filter(i=>T[i].sos!=null).sort((a,b)=>T[b].sos-T[a].sos);hard.forEach((i,k)=>T[i].sosRk=k+1);
+  return {weeks,T,nSos:hard.length};
+}
+function anaLuckHTML(m,lk){
+  const {weeks,T,nSos}=lk;
+  if(!weeks)return '<div class="empty-feed">A sorte e a força da tabela aparecem depois que a primeira semana terminar.</div>';
+  const n1=v=>dc(f1(Math.abs(v))),sg=v=>{const r=Math.round(v*10);return (r>0?'+':r<0?'−':'')+n1(v)},lc=v=>{const r=Math.round(v*10);return r>=3?'fav':r<=-3?'dif':''};
+  const wn=v=>dc(Number.isInteger(v)?v:v.toFixed(1)),pl=(v,a,b)=>v===1?a:b;
+  // tabela que falta em palavras: a posição entre os times da liga, contada da ponta mais próxima
+  const tb=t=>t.sosRk==null?null:t.sosRk===1?'a mais difícil':t.sosRk===nSos?'a mais fácil':t.sosRk<=nSos/2?`${t.sosRk}ª mais difícil`:`${nSos-t.sosRk+1}ª mais fácil`;
+  const tc=t=>t.sosRk==null?'':t.sosRk<=2?'dif':t.sosRk>=nSos-1?'fav':'';
+  const rows=Object.values(T).filter(t=>t.n).sort((a,b)=>b.luck-a.luck||b.xw-a.xw);
+  // a frase de cima faz a conta do seu time por extenso e diz com quantas semanas ela foi feita (com poucas, avisa que é ruído)
+  const me=T[m.my]&&T[m.my].n?T[m.my]:null;let say='';
+  if(me){const r=Math.round(me.luck*10);
+    say=`<p class="avl-s">Em ${me.n} ${pl(me.n,'semana encerrada','semanas encerradas')} você venceu <b>${wn(me.real)}</b>${me.rt?' (empate vale meia vitória)':''}. Enfrentando todos os times a cada semana, o esperado era <b>${n1(me.xw)}</b>: ${r?`<b class="${lc(me.luck)}">${n1(me.luck)} de ${r>0?'sorte':'azar'}</b>`:'<b>nem sorte nem azar</b>'}.`+
+      (weeks<5?' Com tão poucas semanas, esse número ainda oscila muito.':'')+(tb(me)?`<span class="avl-s2"> Sua tabela que falta é <b class="${tc(me)}">${me.sosRk===1||me.sosRk===nSos?'':'a '}${tb(me)}</b> da liga.</span>`:'')+`</p>`}
+  const head=`<div class="avt avl hd"><span>Time</span><span title="Vitórias, derrotas e empates de verdade nas semanas encerradas">Campanha</span><span title="Vitórias esperadas: a fração de vitórias do time contra todos os outros em cada semana encerrada, somada">Esperado</span><span title="Vitórias de verdade menos as esperadas. Positivo: venceu mais do que o desempenho justifica, porque pegou adversário em semana ruim">Sorte</span><span title="Dificuldade dos adversários que o time ainda enfrenta na temporada regular, pelo desempenho deles contra todos os times">Tabela que falta</span></div>`;
+  return say+head+`<div class="arows">`+rows.map(t=>{const tm=m.teams[t.id];const lab=tb(t);const vs=`${t.w}-${t.l}${t.e?'-'+t.e:''}`,camp=`${t.rw}-${t.rl}${t.rt?'-'+t.rt:''}`;
+    return `<div class="avt avl${t.id===m.my?' my':''}" data-tid="${t.id}"><span class="dtn">${lgHTML(tm,20)}<span title="${esc(tm.name)}" data-ab="${esc((tm.abbrev||tm.name||'?').slice(0,4).toUpperCase())}">${esc(tm.name)}</span></span>`+
+      `<span class="avl-c"><b>${camp}</b></span>`+
+      `<span class="avl-x" title="${esc(tm.name)} contra todos os times, semana a semana: ${t.w} ${pl(t.w,'vitória','vitórias')}, ${t.l} ${pl(t.l,'derrota','derrotas')}${t.e?`, ${t.e} ${pl(t.e,'empate','empates')}`:''}. Dá ${n1(t.xw)} em ${t.n} ${pl(t.n,'semana','semanas')}">${n1(t.xw)}</span>`+
+      `<span class="avl-l apc ${lc(t.luck)}" title="${wn(t.real)} de verdade menos ${n1(t.xw)} esperadas">${sg(t.luck)}</span>`+
+      `<span class="avl-t ${tc(t)}"${lab?` title="Os ${t.nf} adversários que faltam venceram ${Math.round(t.sos*100)}% dos confrontos contra todos os times (${t.sosRk}º de ${nSos} em dificuldade)"`:''}>${lab||'<span class="dimt">–</span>'}</span>`+
+      // celular: os números da linha vão por extenso embaixo do nome, no lugar das colunas
+      `<small class="avl-m">Campanha ${camp} · esperado ${n1(t.xw)} (vs todos ${vs})${lab?` · tabela que falta: ${lab}`:''}</small></div>`}).join('')+`</div>`;
 }
 // relatório do adversário: você × ele por categoria (posição dos elencos na liga)
 function anaOppHTML(m,po){
