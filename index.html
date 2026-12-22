@@ -198,7 +198,7 @@ svg.wptc .ln.rc{stroke-dasharray:4 3;stroke-opacity:.75}svg.wptc circle.rcp{fill
 .d-ev .evh i{font-style:normal;font-family:var(--ui)}
 /* no PC os confrontos da esquerda ficam compactos (times e placar) pra sobrar altura pros eventos */
 @media (min-width:1200px){.d-strip .lm .mlist{display:none}}
-@media (max-width:1199px){.lstrip .lm.on{display:none}} /* no celular o confronto aberto já está no topo: não repete na lista */
+.lstrip .lm.on{display:none} /* o confronto aberto já está no placar grande: a lista mostra só os outros */
 .ev.flip i{background:var(--tx);border-radius:2px}
 .ev.flip.good i{background:var(--good)}.ev.flip.bad i{background:var(--bad)}
 .ev.flip b{font-size:var(--f4)}
@@ -7408,7 +7408,7 @@ function leagueStripHTML(m){
   const tugH=x=>{const a=m.sp===m.spToday&&m.mp===m.curMp?m.sides?.[x.home]:null,b=a?m.sides?.[x.away]:null,pj=a&&b?projectionFor(a,b,m):null;if(!pj)return '';
     const po=Math.max(0,1-pj.pWeek-pj.pTie);
     return `<div class="tug sm" title="${esc(`Chance de vencer a semana: ${m.teams[x.home].name} ${pc(pj.pWeek)}%, ${m.teams[x.away].name} ${pc(po)}%${pj.pTie>.005?`, empate ${pc(pj.pTie)}%`:''}`)}"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(po)}"></u></i><b class="vb">${pc(po)}%</b></div>`};
-  return `<div class="sth">Confrontos · semana ${m.mp}</div><div class="lstrip">${m.matchups.map(x=>{
+  return `<div class="sth">Outros confrontos</div><div class="lstrip">${m.matchups.map(x=>{
     const on=x.home===m.sel.home&&x.away===m.sel.away;
     return `<button class="lm ${on?'on':''}" data-h="${x.home}" data-a="${x.away}">${row(m.teams[x.home],x.hs,x.hs<x.as)}${row(m.teams[x.away],x.as,x.as<x.hs)}${tugH(x)}${mlistH(x)}</button>`}).join('')}</div>`;
 }
