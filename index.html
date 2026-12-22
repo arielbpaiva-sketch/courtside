@@ -952,6 +952,31 @@ html.rm .hw-why.tk{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;
    Colunas de % um pouco mais largas; no bloco estreito (computador) o rótulo vira + / − / = */
 .hmv-all{display:block;width:calc(100% - 28px);margin:10px 14px 4px;padding:8px;border:1px solid var(--line);border-radius:10px;background:none;font:inherit;font-size:var(--f3);font-weight:600;color:var(--mut);cursor:pointer}
 .hmv-all:hover{color:var(--tx);border-color:rgb(var(--ink) / .3)}
+/* Home no computador: nenhum cartão rola por dentro. O fitHome() mede e mostra só o que cabe inteiro (fh-x = não coube);
+   o resto fica no botão do pé do cartão (fh-more). c1/c2 = linha dos jogadores mais justa; n1/n2 = manchete compacta */
+@media (min-width:1200px){
+  .home>.h-col{overflow:hidden}
+  .home .fh-x{display:none!important}
+  .fh-more{display:block;width:calc(100% - 28px);margin:8px 14px 4px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:none;font:inherit;font-size:var(--f3);color:var(--mut);cursor:pointer;text-align:center}
+  .fh-more:hover{color:var(--tx);border-color:rgb(var(--ink) / .3)}
+  .fh-more b{font-weight:600}.fh-more small{display:block;font-size:var(--f2);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .h-mv .hmv-all{margin-top:6px}
+  .h-pl.c1 .hp{grid-template-columns:44px minmax(0,1fr);gap:1px 10px;padding:5px 14px}.h-pl.c1 .hph{width:44px;height:32px}
+  .h-pl.c1 .hps{line-height:1.3}.h-pl.c1 .hpi small{margin-top:0}
+  .h-pl.c1 .hh span{flex-basis:auto;margin-left:auto}
+  /* c2: nome e selos (Final, ao vivo, tendência) na mesma linha; time e posição ficam na ficha do jogador */
+  .h-pl.c2 .hp{padding:2px 14px;row-gap:0}.h-pl.c2 .hpi{display:flex;align-items:center;gap:8px}.h-pl.c2 .hpi b{flex:0 1 auto}
+  .h-pl.c2 .hpi small{flex:0 0 auto;flex-wrap:nowrap;font-size:0;gap:4px}.h-pl.c2 .hpi small .fa-tl{display:none}
+  .h-pl.c2 .hpi small .chip{font-size:var(--f2)}.h-pl.c2 .hps{line-height:1.2}
+  .h-pl.c2 .hp-more summary{flex-direction:row;align-items:baseline;gap:8px;padding:7px 14px}.h-pl.c2 .hp-more summary b{flex:none}.h-pl.c2 .hp-more summary small{min-width:0}
+  .h-mv.m1 .txd{padding:6px 14px 2px}.h-mv.m1 .txr{margin-bottom:5px;padding:5px 10px}.h-mv.m1 .txb{gap:1px;margin-top:3px}
+  .h-news.n1 .hnw-lead{grid-template-columns:minmax(0,.5fr) minmax(0,1fr);align-items:center;gap:16px;margin-bottom:6px;padding-bottom:10px}
+  .h-news.n1 .hnw-lead .hnw-img{aspect-ratio:2/1}.h-news.n1 .hnw-lead h3{font-size:var(--f5)}
+  .h-news.n1 .hnw-lead .hnw-fina{-webkit-line-clamp:2;margin-top:6px;font-size:var(--f3)}.h-news.n1 .hnw-more{display:none}
+  .h-news.n2 .hnw-lead{grid-template-columns:minmax(0,1fr)}.h-news.n2 .hnw-lead .hnw-img{display:none}
+  .h-news.n3 .hnw-lead .hnw-fina{display:none}
+  .h-news.l1 .hnw-sm{padding:8px 0}.h-news.l1 .hnw-sm .hnw-fina{display:none}
+}
 .h-news .bomdia+.hnw-lead{margin-top:12px}
 /* versões de celular dos cartões de tabela (só aparecem até 820px) */
 .rkm,.awm{display:none}
@@ -1171,7 +1196,8 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .app{position:relative;flex:1;margin:6px 10px 0}
 .app svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;color:var(--tx)}
 .apz{position:absolute;left:-10px;right:-10px;top:-6px;background:rgb(var(--ink) / .03);border-bottom:1px dashed rgb(var(--ink) / .33)}
-.apz em{position:absolute;right:4px;bottom:3px;font-size:var(--f2);color:var(--mut);font-style:normal}
+/* a legenda da zona de playoff fica no título do gráfico: dentro dele, o texto caía em cima da linha */
+.sea h5 .apzl{white-space:nowrap}.apzl i{display:inline-block;width:18px;margin:0 5px 0 8px;border-top:1px dashed rgb(var(--ink) / .55);vertical-align:middle}
 .apd{position:absolute;width:8px;height:8px;border-radius:50%;background:var(--ta);transform:translate(-50%,-50%)}
 .apx{position:relative;height:22px;margin:0 10px}.apx span{position:absolute;top:4px;transform:translateX(-50%);font-size:var(--f2);color:var(--dim)}
 /* Análise > Esta semana: seletor de visão e as visões Forças, Régua e Teia */
@@ -1620,6 +1646,14 @@ th.srt i{font-style:normal;margin-left:2px;font-size:var(--f1)}th.srt i:empty{di
   .p-plano .dcs.e .dcp{width:max(26px,calc(var(--k)*14));height:max(26px,calc(var(--k)*14));margin:0 5px}
   .p-plano .dcs>.dcw>b{font-size:var(--f4)}
   .p-plano .dcs.e .dcw{font-size:var(--f2)}
+  /* janela baixa (planFit): Streaming numa linha e, se ainda faltar, os dias sem o bloco Produção */
+  .p-plano .pgb.pc1 .plsd.nm,.p-plano .pgb.pc1 .plsd>i+small{display:none}
+  .p-plano .pgb.pc2 .dcpr,.p-plano .pgb.pc2 .dcl{display:none}
+  /* vaga vazia: a palavra "Vazia" se repetia em várias linhas por dia. Fica só a posição numa caixa tracejada (a linha
+     continua do mesmo tamanho: as posições ficam alinhadas entre os dias e a vaga segue aceitando jogador arrastado) */
+  .p-plano .dcs.e .dcw,.p-plano .dcs.e .dcp{display:none}
+  .p-plano .dcs.e{background:none;border:1px dashed rgb(var(--ink) / .16);justify-content:center}
+  .p-plano .dcs.e>i{position:static;transform:none;width:auto;background:none;border:0;color:var(--dim);font-size:var(--f2)}
   .p-plano .dcw .tg{font-size:var(--f1)}
   /* nome em cima, com a largura toda; as médias embaixo dele (sigla em cima do número) */
   .p-plano .dcs:not(.e){display:grid;grid-template-columns:var(--ph) minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;row-gap:max(4px,calc(var(--k)*2.6))}
@@ -3938,7 +3972,7 @@ function dayCardHTML(o,st){
   const full=o.rows.length,zero=!n&&!o.bench.length&&!o.over.length;
   // cabeçalho: dia e data à esquerda, quantas vagas têm jogo à direita; a barrinha embaixo enche com as vagas ocupadas
   return `<div class="dc ${o.today?'today':''} ${zero?'zero':''}"><h4 style="--f:${full?(n/full).toFixed(3):0}"><span class="dcd"><b>${cap(o.label)}</b><small>${o.date}</small>${espn}</span><span class="dcq ${n===full?'full':n?'':'none'}" title="${n} de ${full} vagas com jogo">${n}<small>/${full}</small></span></h4>
-    ${zero?`<div class="dcz"><b>Sem jogos seus</b><small>Ninguém do seu time joga neste dia</small></div>`:o.rows.map(r=>`<div class="dcs ${r.p?'':'e'} ${r.mv?'mv':''}"${o.edit?` data-dsp="${o.sp}"${r.p?` data-docc="${r.p.id}"`:''}${r.lock?' data-lk="1"':''}`:''}${r.p&&!r.lock&&o.edit?` data-drag="1" data-did="${r.p.id}"`:''} ${r.mv?`title="Mude na ESPN: hoje ele está em ${esc(r.p.slot)}"`:''}><i>${SLOT[r.slot]}</i>${ph(r.p)}${r.p?`<span class="dcw" data-pid="${r.p.id}"><b title="${esc(r.p.name)}">${esc(shortName(r.p.name))}</b>${sim(r.p)}</span>${plStarHTML(r.p,st)}${r.lock?ic('lock','sm'):bt(r.p,1)}`:'<span class="dcw">Vazia</span>'}</div>`).join('')}
+    ${zero?`<div class="dcz"><b>Sem jogos seus</b><small>Ninguém do seu time joga neste dia</small></div>`:o.rows.map(r=>`<div class="dcs ${r.p?'':'e'} ${r.mv?'mv':''}"${r.p?'':' title="Vaga vazia: ninguém do seu time com jogo nesta posição"'}${o.edit?` data-dsp="${o.sp}"${r.p?` data-docc="${r.p.id}"`:''}${r.lock?' data-lk="1"':''}`:''}${r.p&&!r.lock&&o.edit?` data-drag="1" data-did="${r.p.id}"`:''} ${r.mv?`title="Mude na ESPN: hoje ele está em ${esc(r.p.slot)}"`:''}><i>${SLOT[r.slot]}</i>${ph(r.p)}${r.p?`<span class="dcw" data-pid="${r.p.id}"><b title="${esc(r.p.name)}">${esc(shortName(r.p.name))}</b>${sim(r.p)}</span>${plStarHTML(r.p,st)}${r.lock?ic('lock','sm'):bt(r.p,1)}`:'<span class="dcw">Vazia</span>'}</div>`).join('')}
     <div class="dcbz"${o.edit?` data-sp="${o.sp}"`:''}><div class="dcbh">Banco${o.edit&&o.bench.length?'<small>Arraste pra uma vaga</small>':''}</div>${bench}${idle?`<div class="dcbo">${idle}</div>`:''}${bench||idle?'':'<span class="dcbe">Ninguém</span>'}</div>
     ${dayProdHTML(o.prod,o.opp)}
     ${o.foot||''}</div>`;
@@ -4122,7 +4156,7 @@ function planViewBase(m){
   const dTxt=r.auto&&dA?`<em class="pld ${dA>0?'up':dA<0?'dn':''}" title="Diferença pro plano automático (sem as suas mudanças): ${pc(r.auto.pWeek)}">${dA>0?'+':dA<0?'−':'±'}${Math.abs(dA)}</em>`:'';
   if(!r.msg&&wk==='cur')sum=`<span class="plsn">${r.pj?`<span class="plnw">Projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span><span class="plnw">Chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span>`:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span></span><span class="plsb">${r.manual?'<button class="pill btn" id="planReset" data-wk="cur" title="Desfaz as mudanças e as trocas que você simulou">Voltar pro automático</button>':''}<button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no seu elenco: a escalação, a produção e a chance se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}</span>`;
   if(!r.msg&&wk==='next')sum=`<span class="plsn"><span class="plnw">Contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b></span><span class="plnw">Jogos <b>${r.a.games}</b> × ${r.b.games}</span>${r.pj?`<span class="plnw">Prévia <b>${r.pj.wa} × ${r.pj.wb}</b></span><span class="plnw">Chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span>`:''}</span><span class="plsb">${r.manual?'<button class="pill btn" id="planReset" data-wk="next" title="Desfaz as mudanças que você fez na semana que vem">Voltar pro automático</button>':''}<button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no elenco da semana que vem: a escalação, a produção e a prévia se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}</span>`;
-  const tip=wk==='cur'?'Quem joga em cada dia, pelas posições e pela média de cada jogador: a da temporada, com peso maior nos últimos 30 e 15 dias (sem jogo nos 30: só a temporada, ou a projeção). A chance da semana aqui usa essas médias, então pode ser diferente da prévia da Home. Vazia = ninguém com jogo. Embaixo de cada dia, o banco (quem tem jogo dá pra arrastar pra uma vaga, ou tocar no +) e a produção esperada: a soma das médias de quem está escalado (as mesmas da chance), verde onde você produz mais que o adversário no mesmo dia. Ao arrastar, a vaga mostra como a chance da semana fica. Verde hoje = mude na ESPN (o ↗ de cada dia abre aquele dia lá). Simular troca testa um livre ou uma troca. Tudo fica salvo neste navegador até o fim da semana; nada muda na ESPN.'
+  const tip=wk==='cur'?'Quem joga em cada dia, pelas posições e pela média de cada jogador: a da temporada, com peso maior nos últimos 30 e 15 dias (sem jogo nos 30: só a temporada, ou a projeção). A chance da semana aqui usa essas médias, então pode ser diferente da prévia da Home. Vaga vazia (no computador, a caixa tracejada só com a posição) = ninguém com jogo. Embaixo de cada dia, o banco (quem tem jogo dá pra arrastar pra uma vaga, ou tocar no +) e a produção esperada: a soma das médias de quem está escalado (as mesmas da chance), verde onde você produz mais que o adversário no mesmo dia. Ao arrastar, a vaga mostra como a chance da semana fica. Verde hoje = mude na ESPN (o ↗ de cada dia abre aquele dia lá). Simular troca testa um livre ou uma troca. Tudo fica salvo neste navegador até o fim da semana; nada muda na ESPN.'
     :'Escalação sugerida da semana que vem com o elenco de hoje (sem OUT/IR), pela média de cada jogador (temporada, com peso maior nos últimos 30 e 15 dias) × jogos de cada time. Ajuda a decidir a waiver de domingo. Dá pra arrastar do banco pra uma vaga (ou usar o + e o −) e simular um livre ou uma troca (Simular troca), vendo como fica a prévia; fica salvo e vira o plano quando a semana começar. Embaixo de cada nome, as 3 categorias em que o jogador mais se destaca na liga, pela mesma média (com o mouse em cima aparece qual; número mais apagado = sem jogo nos últimos 30 dias, vale a temporada ou a projeção). A produção esperada de cada dia usa essas mesmas médias.';
   const title=`Escalação de cada dia ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
   // celular: os cartões rolam de lado e o app redesenha a cada atualização; guarda a rolagem (na mesma semana) pra devolver no bindPanel
@@ -4244,14 +4278,19 @@ function planDragInit(){
   document.addEventListener('click',e=>{if(PD.noClick&&Date.now()-PD.noClick<400){e.preventDefault();e.stopPropagation();PD.noClick=0}},true);
 }
 // PC: se o banco de algum dia crescer (muita gente com jogo fora da escalação), o Planejamento encolhe um pouco tudo (--kf) pra continuar sem rolagem
-function planFit(){const dc=document.querySelector('.p-plano .dcards');if(!dc)return;const b=dc.closest('.pgb');dc.style.removeProperty('--kf');dc.style.zoom='';if(!b||innerWidth<1200)return;
-  let f=1;for(let i=0;i<4;i++){const over=b.scrollHeight-b.clientHeight;if(over<=0)break;f*=Math.max(.7,(dc.clientHeight-over-4)/dc.clientHeight);dc.style.setProperty('--kf',f.toFixed(3))}
-  // os tamanhos mínimos (letra, foto) travam o --kf: se ainda sobrar, um zoom leve nos cartões resolve. Mede de novo a cada
-  // passo, porque o zoom muda a largura do cartão e, com ela, o --k: com uma conta só, faltavam uns pixels e a legenda de
-  // baixo ficava cortada. Vai até .8 quando isso faz caber; se nem assim couber, fica em .85 (encolher mais e continuar
-  // com rolagem só piorava a leitura)
-  let z=1;for(let i=0;i<6;i++){const over=b.scrollHeight-b.clientHeight;if(over<=0)break;z=Math.max(.8,z-(over+2)/dc.clientHeight);dc.style.zoom=z.toFixed(3);if(z<=.8)break}
-  if(z<.85&&b.scrollHeight>b.clientHeight)dc.style.zoom='0.85'}
+function planFit(){const dc=document.querySelector('.p-plano .dcards');if(!dc)return;const b=dc.closest('.pgb');b?.classList.remove('pc1','pc2');dc.style.removeProperty('--kf');dc.style.zoom='';if(!b||innerWidth<1200)return;
+  const fits=()=>b.scrollHeight<=b.clientHeight;
+  // encolhe o que der pelo --kf; os tamanhos mínimos (letra, foto) travam ele, então depois vem um zoom leve nos cartões, até
+  // .8. Mede de novo a cada passo, porque o zoom muda a largura do cartão e, com ela, o --k
+  const shrink=()=>{dc.style.removeProperty('--kf');dc.style.zoom='';
+    let f=1;for(let i=0;i<4;i++){const over=b.scrollHeight-b.clientHeight;if(over<=0)break;f*=Math.max(.7,(dc.clientHeight-over-4)/dc.clientHeight);dc.style.setProperty('--kf',f.toFixed(3))}
+    let z=1;for(let i=0;i<6;i++){const over=b.scrollHeight-b.clientHeight;if(over<=0)break;z=Math.max(.8,z-(over+2)/dc.clientHeight);dc.style.zoom=z.toFixed(3);if(z<=.8)break}
+    return fits()};
+  // janela baixa: se nem assim couber, cede o que está em volta dos cartões, um de cada vez, e mede de novo.
+  // pc1 = Streaming numa linha (só os dias com troca sugerida; o resto fica na dica); pc2 = sem o bloco Produção de cada dia
+  if(shrink())return;
+  for(const c of ['pc1','pc2']){b.classList.add(c);if(shrink())return}
+}
 let planFitT=0;addEventListener('resize',()=>{clearTimeout(planFitT);planFitT=setTimeout(planFit,120)});
 function bindPanel(root){
   const f=root||$('#feed');if(!f)return;planFit();
@@ -4494,7 +4533,7 @@ function planOptHTML(m){
   let h='';
   if(st){const sims=S.planSim||[],inPl=x=>sims.some(z=>z.src==='fa'&&z.add===x.ad.id&&z.drop===x.dr.id&&z.from===x.sp),all=st.moves.length&&st.moves.every(inPl);
     const day=d=>{const v=d.mv,e=d.e==null?'':`<small>${d.e?`${d.e} vaga${d.e>1?'s':''} vazia${d.e>1?'s':''}`:'sem vaga vazia'}</small>`;
-      return `<span class="plsd${v?'':' nm'}"><i>${cap(dayLabel(d.sp))}</i>${e}${v?`<b>+ ${esc(shortName(v.ad.name))}</b><b class="o">− ${esc(shortName(v.dr.name))}</b>${v.ad.status==='WAIVERS'?'<small>Waiver</small>':''}`:`<small>· ${d.blk?'limite de hoje usado':'nenhum livre vale'}</small>`}</span>`};
+      return `<span class="plsd${v?'':' nm'}" title="${cap(dayLabel(d.sp))}: ${d.e==null?'':d.e?`${d.e} vaga${d.e>1?'s':''} vazia${d.e>1?'s':''}`:'sem vaga vazia'}${v?'':d.blk?' · limite de hoje usado':' · nenhum livre vale'}"><i>${cap(dayLabel(d.sp))}</i>${e}${v?`<b>+ ${esc(shortName(v.ad.name))}</b><b class="o">− ${esc(shortName(v.dr.name))}</b>${v.ad.status==='WAIVERS'?'<small>Waiver</small>':''}`:`<small>· ${d.blk?'limite de hoje usado':'nenhum livre vale'}</small>`}</span>`};
     const today=st.moves.find(x=>x.sp===m.spToday);
     h+=`<div class="plopt"><b class="plot">Streaming ${tipI('Do dia de hoje até domingo: quantas vagas de titular ficam vazias em cada dia e o livre que mais sobe a sua chance de vencer o confronto, no lugar de quem vale menos no elenco (ou do streamer da véspera). Respeita o limite da liga: 1 contratação por dia, que não acumula. Quem está em waiver só entra no dia em que a waiver processa. O número verde é quanto a chance sobe com o plano todo. Simular no plano põe as trocas nos cartões dos dias; nada muda na ESPN.')}</b>${st.days.map(day).join('')}${st.moves.length?`<span class="plnw">Chance ${dl(st.base.pWeek,st.pj.pWeek)}</span><span class="plsb"><button type="button" class="pill btn${all?' on':''}" id="stGo"${all?' disabled':''}>${all?'No plano':'Simular no plano'}</button>${today?espnBtn('add',today.ad.name,'Contratar'):''}</span>`:''}</div>`}
   if(lo&&lo.tested){const ok=!lo.moves.length;
@@ -4975,7 +5014,7 @@ function seasonHTML(m,po){
     :'<div class="empty-feed">Nenhuma semana encerrada ainda.</div>';
   const cut=m.po?.n||4;const Y=p=>((p-1)/(Math.max(2,nt)-1)*100).toFixed(2),Xq=i=>(pos.length>1?i/(pos.length-1)*100:50).toFixed(2);
   const posH=pos.length?`<div class="ach apos"><div class="apy">${[1,cut,nt].map(p=>`<span style="top:${Y(p)}%">${p}º</span>`).join('')}</div>
-    <div class="apw"><div class="app"><i class="apz" style="height:calc(${((cut-.5)/(Math.max(2,nt)-1)*100).toFixed(2)}% + 6px)"><em>Zona de playoff</em></i>
+    <div class="apw"><div class="app"><i class="apz" style="height:calc(${((cut-.5)/(Math.max(2,nt)-1)*100).toFixed(2)}% + 6px)"></i>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${pos.map((q,i)=>(i?'L':'M')+Xq(i)+' '+Y(q.p)).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
       ${pos.map((q,i)=>`<i class="apd" style="left:${Xq(i)}%;top:${Y(q.p)}%" title="Semana ${q.mp}: ${q.p}º"></i>`).join('')}</div>
       <div class="apx">${pos.map((q,i)=>`<span style="left:${Xq(i)}%">S${q.mp}</span>`).join('')}</div></div></div>`:'';
@@ -4984,7 +5023,7 @@ function seasonHTML(m,po){
   const wk=anaWeekP(m);const wp=wphLoad();
   const wkK=wk!=null?`<div><small>Esta semana</small><span class="polw"><b>${pct0(wk)}</b>${wp.length>1&&wp[wp.length-1].t-wp[0].t>3600*1000?`<span class="polsp">${lineSVG(wp,96,30,true)}</span>`:''}</span></div>`:'';
   const head=`<div class="pol"><div><small>Campanha</small><b>${rec.wins||0}-${rec.losses||0}${rec.ties?'-'+rec.ties:''}</b></div>${me?`<div><small>Chance de playoff</small><b>${pct0(me.p)}</b></div><div><small>Posição média no fim</small><b>${me.seed.toFixed(1).replace('.',',')}º</b></div><div><small>1º lugar</small><b>${pct0(me.top)}</b></div>`:'<div><small>Chance de playoff</small><span class="dimt">Carregando médias…</span></div>'}${wkK}</div>`;
-  return head+`<div class="sea"><h5>Categorias vencidas por semana</h5>${barH}${posH?`<h5>Sua posição na classificação</h5>${posH}`:''}${anaLeftHTML(m,po)}</div>`;
+  return head+`<div class="sea"><h5>Categorias vencidas por semana</h5>${barH}${posH?`<h5>Sua posição na classificação <small class="apzl"><i></i>zona de playoff: até o ${cut}º</small></h5>${posH}`:''}${anaLeftHTML(m,po)}</div>`;
 }
 
 /* ===== ficha do jogador e comparação ===== */
@@ -5093,6 +5132,8 @@ function pcRender(){
     $('#awDl').onclick=downloadAwards;return}
   if(pc.team){$('#pcBody').innerHTML=teamCardHTML(pc.team);return}
   if(pc.news){$('#pcBody').innerHTML=newsArticleHTML(pc.news);return}
+  // as notícias que não couberam no cartão da Home (fitHome): lista de chamadas, cada uma abre a matéria
+  if(pc.nwl){const f=S.nwFeed||[];$('#pcBody').innerHTML=`<article class="nart"><h2>Mais notícias da liga</h2><div class="nart-more">${pc.nwl.map(i=>f[i]?`<button class="nart-l" data-nw="${i}"><span class="hnw-tag t-${f[i].k}">${NW_TAG[f[i].k]||''}</span>${f[i].h}</button>`:'').join('')}</div></article>`;return}
   const body=$('#pcBody');const idx=playerIndex();
   const opts=[...idx.keys()].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">`).join('');
   const main=pc.a&&pc.b?playerCmpHTML(pc.a,pc.b):pc.a?playerCardHTML(pc.a):`<div class="pch" style="padding-bottom:16px"><div class="pi"><h2>Comparar jogadores</h2><div class="pm">Digite o nome de dois jogadores (do seu time, de outros times ou livres).</div></div></div>`;
@@ -6247,7 +6288,7 @@ function homeHTML(m){
   // hierarquia de revista: manchete (com ilustração grande), 3 destaques (com ilustração) e a lista com o resto.
   // No celular são 2 destaques e o resto fica atrás do "ver mais"
   const nDest=PHONE.matches?2:3,[top,...rest0]=news;const dest=rest0.slice(0,nDest),rest=rest0.slice(nDest);
-  const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>Semana ${m.mp}</span></h4>${bomDiaHTML(m)}
+  const feed=`<div class="h-col frame37 h-news"><h4 class="hh">Notícias da liga<span>Semana ${m.mp}</span></h4>
     ${top?nwCardHTML(top,'lead',news):sklRows(3)}
     ${dest.length?`<div class="hnw-dest">${dest.map(n=>nwCardHTML(n,'mid',news)).join('')}</div>`:''}
     ${rest.length?`<h5 class="hnw-sec">Mais da liga</h5><div class="hnw-list ${S.open.news?'all':''}">${rest.map(n=>nwCardHTML(n,'sm',news)).join('')}</div><button type="button" class="nwmore" aria-expanded="${!!S.open.news}">${nwMoreLab(rest.length)}</button>`:''}</div>`;
@@ -6259,7 +6300,7 @@ function homeHTML(m){
   const hpRow=p=>{const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
     return `<div class="hp ${dim?'dim':''} ${p.state==='in'?'live':''}" data-pid="${p.id}"><div class="hph">${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}</div>
       <div class="hpi"><b>${esc(p.name)}</b><small>${proLogo(p.pro,'fa-tl')}${esc(p.pro)} · ${esc(p.slot)} ${chip(p)} ${trendChip(p.id)}${S.news[p.id]?.items.some(it=>it.r&&Date.now()-it.t<24*3600*1000&&!isStatLine(it.h))?` <span class="chip nwc" title="Notícia nova nas últimas 24h">${ic('news')}</span>`:''}</small></div><div class="hps">${line(p)}</div></div>`};
-  const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':`· ${dayLabel(m.sp)} ${ddmm(dateForSp(m.sp))}`.trim()}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${(fold?mine.filter(p=>!noG(p)):mine).map(hpRow).join('')}${fold?`<details class="hp-more" ${S.open.hpm?'open':''} ontoggle="S.open.hpm=this.open"><summary><b>${off.length} sem jogo hoje</b><small>${off.map(p=>esc(p.name.split(' ').filter(w=>!/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).slice(-1)[0]||p.name)).join(' · ')}</small></summary>${off.map(hpRow).join('')}</details>`:''}</div>`;
+  const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':`· ${dayLabel(m.sp)} ${ddmm(dateForSp(m.sp))}`.trim()}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${(fold?mine.filter(p=>!noG(p)):mine).map(hpRow).join('')}${fold?`<details class="hp-more" ${S.open.hpm?'open':''} ontoggle="S.open.hpm=this.open;fitHome()"><summary><b>${off.length} sem jogo hoje</b><small>${off.map(p=>esc(p.name.split(' ').filter(w=>!/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).slice(-1)[0]||p.name)).join(' · ')}</small></summary>${off.map(hpRow).join('')}</details>`:''}</div>`;
   // --- últimas movimentações da liga (do lado dos seus jogadores)
   const moves=`<div class="h-col frame37 h-mv"><h4 class="hh">Últimas movimentações<span>Da liga · 7 dias</span></h4>${homeTxHTML(m)}</div>`;
   // --- liga num relance: a classificação em blocos de 2 times (os outros confrontos ficam na faixa do Ao vivo)
@@ -7944,6 +7985,54 @@ function fitFut(){
   for(let r=Math.ceil(n/7)-1;r>=1;r--){const c=Math.ceil(n/r);if(c>max)break;g.classList.add('t2');g.style.setProperty('--fc',c);if(!cut())return}
   g.classList.add('t3');
 }
+// Home no computador: nenhum cartão rola por dentro. Mede depois de desenhar e mostra só o que cabe inteiro; o que não
+// coube fica a um toque, num botão no pé do cartão. Roda a cada desenho da Home e quando a janela muda de tamanho.
+// Jogadores: linha mais justa (c1), depois nome e time na mesma linha (c2); se ainda faltar, os últimos da ordem (quem
+// já jogou ou não joga) viram uma linha com os nomes, que leva pro Ao vivo.
+// Movimentações: as mais recentes que couberem; o botão "Ver todas" já existia.
+// Notícias: manchete, destaques e lista; se os destaques com ilustração não cabem, entram na lista como chamada curta; a
+// lista encolhe pelo fim; se nem a manchete cabe, ela fica compacta (n1), sem ilustração (n2) e só com o título (n3).
+// O resto abre no botão.
+function fitHome(){
+  const hm=document.querySelector('#app .home');if(!hm)return;
+  hm.querySelectorAll('.fh-add').forEach(e=>e.remove());hm.querySelectorAll('.fh-x').forEach(e=>e.classList.remove('fh-x'));
+  const pl=hm.querySelector('.h-pl'),mv=hm.querySelector('.h-mv'),nw=hm.querySelector('.h-news');
+  pl?.classList.remove('c1','c2');nw?.classList.remove('l1','n1','n2','n3');mv?.classList.remove('m1');
+  if(!matchMedia('(min-width:1200px)').matches)return;
+  const over=c=>c.scrollHeight>c.clientHeight+1,btn=(cls,html)=>{const b=document.createElement('button');b.type='button';b.className='fh-add fh-more '+cls;b.innerHTML=html;return b};
+  if(mv&&over(mv)){mv.classList.add('m1');const it=[...mv.querySelectorAll('.h-txc>*')];
+    for(let i=it.length-1;i>1&&over(mv);i--){it[i].classList.add('fh-x');if(it[i-1].classList.contains('txd'))it[--i].classList.add('fh-x')}}
+  if(pl&&over(pl)){pl.classList.add('c1');if(over(pl))pl.classList.add('c2');
+    // (com o "sem jogo hoje" aberto, as linhas dele são as primeiras a ceder)
+    if(over(pl)){const top=[...pl.querySelectorAll(':scope>.hp')],rows=[...top,...pl.querySelectorAll('.hp-more[open] .hp')],hid=[],b=btn('hp-rest','');if(top.length)top[top.length-1].after(b);
+      const last=r=>{const n=r.querySelector('.hpi b')?.textContent||'';return esc(n.split(' ').filter(w=>!/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).slice(-1)[0]||n)};
+      for(let i=rows.length-1;i>0&&(over(pl)||!hid.length);i--){rows[i].classList.add('fh-x');hid.unshift(rows[i]);b.innerHTML=`<b>Mais ${hid.length} no Ao vivo</b><small>${hid.map(last).join(' · ')}</small>`}}}
+  if(nw&&over(nw)){const feed=S.nwFeed||[],dest=nw.querySelector('.hnw-dest'),lead=nw.querySelector('.hnw-lead');let sec=nw.querySelector('.hnw-sec'),list=nw.querySelector('.hnw-list');
+    const b=btn('nw-rest','');nw.appendChild(b);
+    const hidden=()=>{const on=new Set([...nw.querySelectorAll('.hnw')].filter(a=>!a.closest('.fh-x')).map(a=>a.dataset.nw));
+      return [...nw.querySelectorAll('.hnw.fh-x,.fh-x .hnw')].map(a=>a.dataset.nw).filter((v,i,a)=>v!=null&&!on.has(v)&&a.indexOf(v)===i)};
+    const lab=()=>{const h=hidden();b.dataset.l=h.join(',');b.innerHTML=`<b>Mais ${h.length} notícia${h.length>1?'s':''}</b>`;b.classList.toggle('fh-x',!h.length)};
+    // os destaques não cabem com ilustração: viram chamada curta, no começo da lista
+    if(dest){dest.classList.add('fh-x');const html=[...dest.children].map(a=>feed[+a.dataset.nw]).filter(Boolean).map(n=>nwCardHTML(n,'sm',feed)).join('');
+      if(!list){const w=document.createElement('div');w.innerHTML='<h5 class="hnw-sec fh-add">Mais da liga</h5><div class="hnw-list fh-add"></div>';sec=w.firstChild;list=w.lastChild;(lead||dest).after(sec,list)}
+      list.insertAdjacentHTML('afterbegin',html);[...list.children].slice(0,dest.children.length).forEach(a=>a.classList.add('fh-add'))}
+    lab();
+    // formatos, do mais cheio pro mais justo (l1 = chamadas da lista só com o título). Em cada um a lista volta inteira e
+    // encolhe pelo fim. Fica o primeiro em que tudo cabe com pelo menos 2 chamadas na lista; se nenhum chega lá, o primeiro que cabe
+    const its=list?[...list.children]:[],ALL=['l1','n1','n2','n3'];
+    const put=cfg=>{nw.classList.remove(...ALL);if(cfg.length)nw.classList.add(...cfg);its.forEach(a=>a.classList.remove('fh-x'));sec?.classList.remove('fh-x');
+      let n=its.length;while(n>0&&over(nw)){its[--n].classList.add('fh-x');if(!n)sec?.classList.add('fh-x')}
+      lab();return {ok:!over(nw),n}};
+    let fb=null,done=false;
+    for(const cfg of [[],['l1'],['n1'],['n1','l1']]){const r=put(cfg);if(!r.ok)continue;fb=fb||cfg;if(r.n>=Math.min(2,its.length)){done=true;break}}
+    // a manchete com ilustração vale mais que a lista: os formatos sem ela só entram quando nenhum dos de cima cabe
+    if(!done){if(fb)put(fb);else for(const cfg of [['n1','n2','l1'],['n1','n2','n3','l1']])if(put(cfg).ok)break}
+  }
+}
+document.addEventListener('click',e=>{const t=e.target.closest?.('.hp-rest,.nw-rest');if(!t)return;buzz();
+  if(t.classList.contains('hp-rest')){setView('cast');return}
+  S.pc={nwl:(t.dataset.l||'').split(',').filter(Boolean).map(Number)};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0});
+document.fonts?.ready.then(()=>{if(S.view==='home')fitHome()});
 // Mercado no computador, "Montar a troca": a fileira de fotos do elenco guarda altura pra 2 fileiras. Em janela baixa essa
 // reserva empurrava o resultado e o botão de contratar pra fora do cartão. Mede depois de desenhar e devolve só o que falta
 function fitMk(){
@@ -7969,7 +8058,7 @@ function fitFigs(){
 // quando não cabe, o aviso fica só com o número
 function fitMt(){document.querySelectorAll('.d-mid.fb4 .trow .fig .pic .mt').forEach(t=>{t.classList.remove('tight');if(t.scrollWidth>t.clientWidth+1)t.classList.add('tight')})}
 // a janela mudou de tamanho: refaz (o nome pode voltar a caber inteiro, e a figurinha pode mudar de formato)
-new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitMt();fitWhy();fitFut();fitMk();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
+new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitMt();fitWhy();fitHome();fitFut();fitMk();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
 // ordem das figurinhas: em quadra → mais tarde → encerrado → sem jogo → lesionado (OUT)
 const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
 const ST_ORD={in:0,pre:1,post:2,off:3};
@@ -8053,7 +8142,7 @@ function renderCore(m){
   document.body.classList.toggle('vhome',S.view!=='cast');
   // liga por pontos: o Courtside só entende liga por categorias
   if(m.mode!=='cat'){setApp('<div class="empty-feed">O Courtside funciona só com ligas por categorias (H2H Each Category ou Most Categories). Esta liga é por pontos.</div>');freshTick();return}
-  if(S.view==='home'){if(setApp(homeHTML(m)))fitWhy();daysHTML(m);panelBody();freshTick();return}
+  if(S.view==='home'){if(setApp(homeHTML(m))){fitWhy();fitHome()}daysHTML(m);panelBody();freshTick();return}
   if(['liga','jog','plano','ana'].includes(S.view)){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop),opg=$('#app .page'),pgY=opg?.scrollTop||0,pgC=opg?.className;
