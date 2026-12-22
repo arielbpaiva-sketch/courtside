@@ -6126,16 +6126,29 @@ function wphRecon_(m){
     // hora do ponto: meio-dia de Nova York no começo da semana; madrugada seguinte (jogos encerrados) no fim de cada dia
     r.push({t:t0+(i<0?16:31)*3600e3,p:+c.pWeek.toFixed(4),r:1})}
   S.wphR={k:key,r};return r}
-// chance no começo da semana, antes do primeiro jogo (Home e Ao vivo, ao lado da chance de agora). Vale o primeiro ponto
-// que o aparelho guardou, se ele é de antes do primeiro jogo da semana; senão, o ponto refeito do começo da semana (wphRecon:
-// placar zerado, elenco do primeiro dia, médias de hoje). Sem nenhum dos dois ainda (histórico carregando), não mostra
+// chance no começo da semana, antes do primeiro jogo (Home e Ao vivo, ao lado da chance de agora). Pela ordem:
+// 1) a prévia guardada no domingo anterior (openLog); 2) o primeiro ponto que o aparelho guardou, se ele é de antes do
+// primeiro jogo da semana; 3) o ponto refeito do começo da semana (wphRecon: placar zerado, elenco do primeiro dia, médias
+// de hoje). Sem nenhum dos três ainda (histórico carregando), não mostra
+const openKey=()=>'fc-wopen-'+(S.cfg?.season||'');
 function wkOpen(m){try{
   if(!m||m.mp!==m.curMp||m.home.teamId!==m.my)return null;
+  const d=JSON.parse(localStorage.getItem(openKey())||'{}')[m.curMp];if(d&&d.opp===m.away.teamId)return {p:d.p,real:1,dom:1};
   const ds=dateForSp(m.days?.[0]);if(!ds)return null;
   const tip=Date.UTC(+ds.slice(0,4),+ds.slice(4,6)-1,+ds.slice(6))+17*3600e3; // nenhum jogo da NBA começa antes do meio-dia de Nova York
   const a=wphLoad();if(a.length&&a[0].t<tip)return {p:a[0].p,real:1};
   const r=wphRecon(m).find(q=>q.t<tip);return r?{p:r.p}:null}catch(e){return null}}
-const wkOpenTip=o=>`Chance no começo da semana, antes do primeiro jogo: ${Math.round(o.p*100)}%${o.real?'':' (refeita com as médias de hoje)'}`;
+const wkOpenTip=o=>o.dom?`Chance no fim do domingo, antes de a semana começar: ${Math.round(o.p*100)}%`:`Chance no começo da semana, antes do primeiro jogo: ${Math.round(o.p*100)}%${o.real?'':' (refeita com as médias de hoje)'}`;
+// no último dia da semana (domingo), guarda a prévia do confronto da semana que vem: a mesma conta do Planejamento, em
+// "Próxima". Regrava a cada meia hora, então fica a última do domingo. Fica em fc-wopen-<temporada>, por semana, com o
+// adversário (se a ESPN mudar o confronto, a prévia não vale). force = só pra teste
+function openLog(m,force){try{
+  if(!m||m.mode!=='cat'||!m.days?.length||!m.next?.[m.my])return;
+  if(!force&&(m.spToday!==m.days[m.days.length-1]||Date.now()-(S.wopAt||0)<30*60e3))return;
+  const r=planNext(m);if(!r||!r.pj)return;S.wopAt=Date.now();
+  const k=openKey(),c=JSON.parse(localStorage.getItem(k)||'{}');c[m.curMp+1]={p:+r.pj.pWeek.toFixed(4),t:Date.now(),opp:r.opp.id};
+  for(const mp in c)if(+mp<m.curMp-1)delete c[mp];
+  localStorage.setItem(k,JSON.stringify(c))}catch(e){}}
 // histórico da chance pra desenhar: os dias refeitos na frente, depois os pontos reais do aparelho
 function wphAll(m){const a=wphLoad(),r=wphRecon(m).filter(q=>!a.length||q.t<a[0].t-30*60e3);return r.concat(a)}
 // "+4" ou "−2", em pontos de chance
@@ -8252,7 +8265,7 @@ async function refresh(){
       wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);decisiveCheck(m);oppAddCheck(m);
       // guarda a chance de vencer do seu confronto pra o gráfico da semana
       if(m.sp===m.spToday&&m.home.teamId===m.my){const pj=projection(m);if(pj){const e=wphTag(pj.pWeek);wphPush(pj.pWeek,e);if(S.view==='cast')panelBody()}}
-      calibLog(m)}
+      calibLog(m);openLog(m)}
     // alerta de escalação: avisa uma vez por situação
     const mine=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;
     const iss=mine?lineupIssue(mine,m):null;
