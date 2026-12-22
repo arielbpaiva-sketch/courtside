@@ -367,24 +367,38 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 }
 @container mrow (max-height:33px){.d-mid.is-mesa .mrow .mnm small{display:none}}
 @media (min-width:1200px) and (max-width:1439px){.d-mid.is-mesa .mrow{--mc:28px;--ms:40px}.d-mid.is-mesa .mrow .mc.ms,.d-mid.is-mesa .mrow .mnm small .chip{font-size:var(--f1)}}
-/* mesa estreita (celular): 9 números numa linha só ficavam grudados. FG e FT sobem pra linha do nome, à direita, cada um
-   com o rótulo em cima, e os outros 7 dividem a largura toda na linha de baixo. A grade é de 21 terços de coluna: cada
-   número ocupa 3, e FG e FT ocupam 4 cada, que é o que "45/100" pede no total do dia */
+/* mesa estreita (celular): cada jogador é um cartão. Em cima, foto, nome, vaga e status; embaixo, os 9 números em
+   caixinhas com a sigla em cima de cada um (a sigla vem do title da célula), 5 na primeira linha e 4 na segunda.
+   Antes do jogo as caixinhas são vazadas e mostram a média; quem não joga hoje fica só com o nome e o status */
 @container dmesa (max-width:560px){
-  .mrow{grid-template-columns:repeat(21,minmax(0,1fr));column-gap:0;row-gap:6px;padding:9px 2px 10px}
-  .mrow .mpl{grid-row:1;grid-column:1/14}
-  .mrow .mc{grid-row:2;grid-column:span 3;text-align:center}
-  .mrow .mc.ms{grid-row:1;grid-column:18/22;align-self:center;line-height:1.25}
-  .mrow .mc.ms:nth-last-child(2){grid-column:14/18}
-  .mrow:not(.mhd) .mc.ms::before{content:attr(title);display:block;font:700 var(--f1)/1.3 var(--ui);letter-spacing:.05em;color:var(--dim)}
-  /* o nome fica com a linha dele inteira; o fogo ou gelo desce pra linha da vaga e do relógio e, se não couber ali, pra
-     uma terceira (com FG e FT ao lado, o nome ao lado do aviso virava "Shai Gil...") */
-  .mrow .mnm{flex-direction:row;flex-wrap:wrap;align-items:center;gap:2px 5px}
-  .mrow .mn1{display:contents}.mrow .mnm b{flex:0 0 100%}
+  .mesa{gap:22px}
+  .mrow{grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;align-items:stretch;margin-top:8px;padding:11px 11px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel2)}
+  .mrow.live{background:var(--panel2);border-color:var(--good);box-shadow:0 0 0 1px var(--good)}
+  .mrow .mpl{grid-column:1/-1;margin-bottom:5px}
+  .mrow .mph{width:42px;height:42px}
+  /* o nome fica com a linha dele inteira; vaga, status e fogo ou gelo vão na linha de baixo */
+  .mrow .mnm{flex:1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:3px 6px}
+  .mrow .mn1{display:contents}.mrow .mnm b{flex:0 0 100%;font-size:var(--f4)}
   .mrow .mnm small{order:1;flex:0 1 auto;min-width:0}.mrow .mn1 .chip{order:2}
-  .mrow.mhd .mpl{grid-column:1/-1}.mrow.mhd .mc.ms{display:none}
-  .mrow.mhd{padding-bottom:6px}
-  .mrow.mtot .mpl{padding-left:0}
+  .mrow .mc{position:relative;grid-column:span 4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 7px;border-radius:10px;background:var(--inset);font:700 var(--f4)/1.15 var(--num);text-align:center}
+  .mrow .mc:nth-child(n+7){grid-column:span 5}
+  .mrow .mc::before{content:attr(title);font:700 var(--f1)/1.2 var(--ui);letter-spacing:.06em;color:var(--dim)}
+  .mrow .mc.ms{font-size:var(--f3);color:var(--tx)}
+  .mrow .mc .ar{position:absolute;top:5px;right:6px;margin:0;font-size:8px;vertical-align:0}
+  .mrow.avg .mc{background:none;box-shadow:inset 0 0 0 1px var(--line);font-weight:500;font-size:var(--f3);color:var(--mut)}
+  .mrow.off .mc{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+  .mrow.dim{padding-bottom:11px}.mrow.dim .mpl{margin-bottom:0}.mrow.dim .mc{display:none}
+  .mrow.mhd{border:0;border-bottom:1px solid var(--line);border-radius:0;padding-top:8px;padding-bottom:8px}
+  .mrow.mhd .mpl{margin-bottom:0}.mrow.mhd .mc{display:none}
+  .mrow.mtot{background:none;border-style:dashed;padding-top:11px}.mrow.mtot .mpl{padding-left:2px}
+  .mrow.mtot .mnm b{flex:0 0 auto}
+}
+/* celular: ao rolar a Mesa, o nome do time fica preso embaixo do topo, pra saber de quem são os cartões.
+   O topo (barra + placar pequeno) tem altura variável: o mesaTop() mede e guarda em --mesa-top */
+@media (max-width:820px){
+  .d-mid.is-mesa{overflow:clip}
+  .d-mid.is-mesa .mrow.mhd{position:sticky;top:var(--mesa-top,0px);z-index:3;margin:0 -12px;padding-left:14px;padding-right:14px;background:#f5f7fb;box-shadow:0 8px 10px -9px rgb(30 41 80 / .3)}
+  html[data-theme="dark"] .d-mid.is-mesa .mrow.mhd{background:#0f1626;box-shadow:0 8px 10px -9px rgb(0 0 0 / .7)}
 }
 .trow h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:var(--f4);font-weight:700;flex:none}
 .trow h3 span{margin-left:auto;font-size:var(--f3);color:var(--mut);font-weight:600}
@@ -555,7 +569,7 @@ html,body{height:100%;overflow:hidden}
 .mk-top{position:sticky;top:0;z-index:2;background:linear-gradient(var(--panel2),var(--panel2)),var(--bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
 .mk-bar{display:flex;justify-content:flex-start;align-items:center;gap:8px 10px;flex-wrap:wrap}  /* os três seletores juntos à esquerda, não espalhados */
 /* seletor de visão: a mesma pílula no app inteiro (Mercado, Plano, Análise, ficha do jogador, Ajustes). Trilho apagado e o marcado branco.
-   Pílula solta é só pra escolher categoria: .mk-need e .rkm-c */
+   Pílula solta é só pra escolher categoria: .mk-need */
 :is(.mk-seg,.plw,.seg2,.pcseg,.sseg,.plcm-s){display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--inset)}
 :is(.mk-seg,.plw,.seg2,.pcseg,.sseg,.plcm-s) button{border:0;background:none;font:600 var(--f3)/1.4 var(--ui);color:var(--mut);padding:4px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
 :is(.mk-seg,.plw,.seg2,.pcseg,.sseg,.plcm-s) button.on{background:#fff;color:var(--tx);font-weight:700;box-shadow:0 1px 3px rgb(30 41 80 / .18)}
@@ -566,8 +580,6 @@ html[data-theme="dark"] :is(.mk-seg,.plw,.seg2,.pcseg,.sseg,.plcm-s){background:
 html[data-theme="dark"] :is(.mk-seg,.plw,.seg2,.pcseg,.sseg,.plcm-s) button{color:#d6deea}html[data-theme="dark"] .mk-seg button small{color:#9aa7ba}
 html[data-theme="dark"] :is(.mk-seg,.plw,.seg2,.pcseg,.sseg,.plcm-s) button.on{background:#eef2f8;color:#0a0f1c;box-shadow:0 1px 4px rgb(0 0 0 / .4)}
 html[data-theme="dark"] .mk-seg button.on small{color:#475569}
-/* pílula solta de categoria: o marcado já é sólido, só o texto das outras fica mais claro */
-html[data-theme="dark"] .rkm-c button:not(.on){color:#d6deea;border-color:rgba(255,255,255,.16)}
 /* Preciso de e Abro mão no escuro: mesmo trilho escuro e texto claro dos seletores. A marcada continua cheia */
 html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba(255,255,255,.16);background:rgba(0,0,0,.3)}
 @media (hover:hover){html[data-theme="dark"] .mk-need button:not(.on):hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.3)}}
@@ -1089,7 +1101,6 @@ html.rm .hw-why.tk{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;
 /* versões de celular dos cartões de tabela (só aparecem até 820px) */
 .rkm,.awm{display:none}
 /* ranking da liga: número da semana embaixo da posição, e a legenda em cima */
-.rkn{padding:0 14px 6px;font-size:var(--f2);color:var(--dim)}
 table.ana.rk td .rkv{display:block;font-size:var(--f1);line-height:1.2;color:var(--mut);font-family:var(--num);margin-top:1px}
 /* matéria completa (na janela da ficha) */
 .nart{padding:24px 30px 26px;max-width:760px;margin:0 auto}
@@ -1307,6 +1318,10 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 /* seletor de dentro do bloco: menor que o do título e com o nome do que ele muda, pra ficar claro qual manda em qual */
 .sgl{display:inline-flex;align-items:center;gap:8px;font-size:var(--f2);color:var(--dim)}
 .sgl :is(.plw,.seg2){margin:0}.sgl :is(.plw,.seg2,.plcm-s) button{font-size:var(--f2);padding:3px 10px}
+.awv-h{display:none}
+@media (min-width:821px){.ana-wk .awv-bar{display:none}
+  .ana-wk>.pgh{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}.ana-wk>.pgh .atg{margin-right:-6px}.ana-wk>.pgh .pghn{float:none;order:3}
+  .awv-h{display:inline-flex;align-items:center;gap:14px;margin:-4px 0 -4px auto;font-weight:400}}
 @media (max-width:820px){.awv-bar{gap:8px 6px}.sgl .plw button{padding:5px 7px}.sgl .plcm-s button{padding:7px 9px}.sgl .sglx{display:none}}
 .aw-g{color:var(--good-ink)}.aw-y{color:var(--warn-ink)}.aw-r{color:var(--bad-ink)}
 .awlg{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--f2);color:var(--mut);align-items:center}
@@ -1709,9 +1724,25 @@ th.srt i{font-style:normal;margin-left:2px;font-size:var(--f1)}th.srt i:empty{di
 .pgh .atg{vertical-align:middle;margin:-4px 6px -4px -2px}.pgh .atg button{font-size:var(--f3);padding:3px 10px;white-space:nowrap}
 @media (max-width:820px){.pgh .atg{margin:-2px 4px -2px 0}.pgh .atg button{padding:5px 9px}}
 /* ranking em lista (escolhe a categoria e a lista reordena): no celular e na coluna estreita da Análise no PC */
-.rkm-c{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
-.rkm-c button{padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:var(--f3);font-weight:600;color:var(--mut);background:none}
-.rkm-c button.on{background:var(--tx);color:var(--bg);border-color:transparent}
+/* ranking da liga: menu da categoria no título do cartão. Só aparece com a lista compacta; a tabela inteira ordena pelo título das colunas */
+.ana-rk{container-type:inline-size}
+.ana-rk>.pgh{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.rkdd{margin:-5px -4px -5px auto;display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--inset);color:var(--tx);font:600 var(--f3)/1.4 var(--ui);cursor:pointer;white-space:nowrap}
+.rkdd small{font-size:var(--f2);font-weight:500;color:var(--dim)}.rkdd b{font-weight:700}
+.rkdd .ico{width:14px;height:14px;transform:rotate(90deg);transition:transform .15s;color:var(--mut)}
+.rkdd:hover{border-color:var(--mut)}.rkdd[aria-expanded="true"]{border-color:var(--tx)}.rkdd[aria-expanded="true"] .ico{transform:rotate(-90deg)}
+@container (min-width:763px){.ana-rk .rkdd{display:none}}
+/* cartão estreito (notebook): o menu fica na linha do título, sem o "Ver" */
+@media (min-width:821px){@container (max-width:500px){.ana-rk>.pgh{flex-wrap:nowrap;gap:6px;padding-left:12px;padding-right:12px;white-space:nowrap}.ana-rk .rkdd small{display:none}.ana-rk .rkdd{padding-left:10px;margin-right:-2px}}}
+.rkdd-m{position:fixed;z-index:400;display:grid;grid-template-columns:repeat(3,minmax(64px,1fr));gap:4px;padding:6px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 12px 32px rgb(15 23 42 / .22),0 2px 6px rgb(15 23 42 / .10);animation:rkddIn .12s ease-out}
+.rkdd-m button{border:0;background:none;border-radius:9px;padding:8px 10px;font:600 var(--f3)/1.3 var(--ui);color:var(--mut);cursor:pointer;text-align:center;white-space:nowrap}
+.rkdd-m button.all{grid-column:1/-1}
+.rkdd-m button:hover,.rkdd-m button:focus-visible{background:var(--inset);color:var(--tx);outline:0}
+.rkdd-m button.on{background:var(--tx);color:var(--bg);font-weight:700}
+html[data-theme="dark"] .rkdd-m{background:#182033;border-color:rgba(255,255,255,.16);box-shadow:0 14px 36px rgb(0 0 0 / .55)}
+html[data-theme="dark"] .rkdd{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.16)}
+@keyframes rkddIn{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.rkdd-m{animation:none}.rkdd .ico{transition:none}}
 .rkm-r{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--hair);cursor:pointer}
 .rkm-r:last-child{border-bottom:0}
 .rkm-r .rkc{font-style:normal;text-align:center;font-size:var(--f3);min-width:30px;flex:none}
@@ -1739,17 +1770,8 @@ th.srt i{font-style:normal;margin-left:2px;font-size:var(--f1)}th.srt i:empty{di
 /* PC: o ranking fica embaixo, ao lado de "contra cada time", numa coluna só, com o nome do time inteiro. Em tela baixa os
    times vão em duas colunas (1º ao 4º na primeira) pra caber sem rolar, e aí o nome vira a sigla */
 @media (min-width:1200px){@container (max-width:760px){.ana-rk .rkm{display:flex;flex-direction:column}.ana-rk .pgb>.rkm{flex:1 1 auto}.ana-rk .rkm-r{flex:1 0 auto;padding:1px 2px}}}
-/* PC: as categorias do ranking num trilho só, do tamanho dos outros seletores (eram pílulas soltas em duas linhas).
-   Em tela grande (2200 pra cima) as pílulas já cabiam numa linha e seguem como eram */
-@media (min-width:1200px) and (max-width:2199px){@container (max-width:760px){
-  .ana-rk .rkm-c{flex:none;flex-wrap:nowrap;gap:2px;padding:2px;margin-bottom:6px;border:1px solid var(--line);border-radius:999px;background:var(--inset)}
-  .ana-rk .rkm-c button{flex:1 1 auto;min-width:0;border:0;padding:4px 0;font:600 min(var(--f3),3.1cqi)/1.4 var(--ui);white-space:nowrap}
-  html:not([data-theme="dark"]) .ana-rk .rkm-c button.on{background:#fff;color:var(--tx);font-weight:700;box-shadow:0 1px 3px rgb(30 41 80 / .18)}
-  html[data-theme="dark"] .ana-rk .rkm-c{background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.16)}
-  html[data-theme="dark"] .ana-rk .rkm-c button.on{background:#eef2f8;color:#0a0f1c;box-shadow:0 1px 4px rgb(0 0 0 / .4)}
-}}
-@media (min-width:1200px) and (max-height:870px){@container (max-width:760px){.ana-rk .rkm{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto repeat(var(--rr,4),minmax(min-content,1fr));column-gap:16px;align-content:stretch}.ana-rk .rkm-r{align-self:stretch;padding:7px 2px}
-  .ana-rk .rkm-c{grid-column:1/-1;grid-row:1}.ana-rk .rkm-r>span{font-size:0}.ana-rk .rkm-r>span::after{content:attr(data-ab);font-size:var(--f3)}}}
+@media (min-width:1200px) and (max-height:870px){@container (max-width:760px){.ana-rk .rkm{display:grid;grid-auto-flow:column;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(var(--rr,4),minmax(min-content,1fr));column-gap:16px;align-content:stretch}.ana-rk .rkm-r{align-self:stretch;padding:7px 2px}
+  .ana-rk .rkm-r>span{font-size:0}.ana-rk .rkm-r>span::after{content:attr(data-ab);font-size:var(--f3)}}}
 @media (min-width:1200px){.p-plano table.ana.rk td.tn2{font-size:var(--f4)}}
 @media (min-width:1200px) and (max-height:900px){.p-plano table.ana.rk td.tn2{font-size:var(--f4)}.p-plano table.ana.rk td{padding-top:3px;padding-bottom:3px}}
 /* tela grande: cartões e tabelas esticam pra ocupar a altura toda, sem sobrar espaço embaixo */@media (min-width:1200px){.p-plano .pgb{display:flex;flex-direction:column}.dcards{flex:1;align-items:stretch}.dc.past{align-self:start}.dcs{flex:1}  .p-plano .pgb>table{flex:1 0 auto}table.plc td.c,table.plc td.plv,table.plc td .plp{font-size:var(--f4)}}
@@ -2242,6 +2264,8 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .tabs2 .tab .tabsh{display:block;font-size:var(--f1);font-weight:600;line-height:1;white-space:nowrap}
   .tabs2 .tab .tabi{display:block;width:21px;height:21px}
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  /* ficha do time: nome longo quebra em duas linhas em vez de entrar embaixo do ✕ */
+  .pch.tch h2{white-space:normal;overflow:visible;padding-right:30px;line-height:1.12;text-wrap:balance}
   .novbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .netbar{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   #toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
@@ -2924,12 +2948,12 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
    Meta de 44 px, piso de 28 onde há vizinho colado. Uma área nunca entra no desenho do botão do lado */
 @media (max-width:820px){
   .tools{gap:0;margin:-3px -3px -3px auto}.tools .pill.ic{padding:13px}
-  :is(.benchB,#awOpen,#app .pill.btn,.modal .pill,.acts button,.seth .mv,#app summary,.mk-seg button,.plw button,.seg2 button,.sseg button,.plcm-s button,.rkm-c button,.mk-need button,.mk-grp b,.mk-r .mk-ph,.hmv-all,.nwmore,#days .day,.dcw[data-pid],.dcd .dce,.dcx,.sw,.tact,.netbar button,.novbar .novx,.setr .pill){position:relative}
-  :is(.benchB,#awOpen,#app .pill.btn,.modal .pill,.acts button,.seth .mv,#app summary,.mk-seg button,.plw button,.seg2 button,.sseg button,.plcm-s button,.rkm-c button,.mk-need button,.mk-grp b,.mk-r .mk-ph,.hmv-all,.nwmore,#days .day,.dcw[data-pid],.dcd .dce,.dcx,.sw,.tact,.netbar button,.novbar .novx,.setr .pill,.hshr,.bomdia .bdx,.pcx)::after{content:'';position:absolute;inset:var(--tq,-6px)}
+  :is(.benchB,#awOpen,#app .pill.btn,.modal .pill,.acts button,.seth .mv,#app summary,.mk-seg button,.plw button,.seg2 button,.sseg button,.plcm-s button,.rkdd,.mk-need button,.mk-grp b,.mk-r .mk-ph,.hmv-all,.nwmore,#days .day,.dcw[data-pid],.dcd .dce,.dcx,.sw,.tact,.netbar button,.novbar .novx,.setr .pill){position:relative}
+  :is(.benchB,#awOpen,#app .pill.btn,.modal .pill,.acts button,.seth .mv,#app summary,.mk-seg button,.plw button,.seg2 button,.sseg button,.plcm-s button,.rkdd,.mk-need button,.mk-grp b,.mk-r .mk-ph,.hmv-all,.nwmore,#days .day,.dcw[data-pid],.dcd .dce,.dcx,.sw,.tact,.netbar button,.novbar .novx,.setr .pill,.hshr,.bomdia .bdx,.pcx)::after{content:'';position:absolute;inset:var(--tq,-6px)}
   .hshr,.setr .pill{--tq:-5px}.bomdia .bdx{--tq:-10px -12px}.hmv-all{--tq:-4px 0}.nwmore{--tq:-2px 0}.pcx{--tq:-5px -6px}
   .benchB{--tq:-9px}.mk-seg button,.plw button{--tq:-8px -1px}.mk-bar .mk-seg button{--tq:-10px -1px}
   .seg2 button,.plcm-s button,.plw.atg button{--tq:-7px -1px}.sseg button{--tq:-8px -1px}
-  .rkm-c button,.mk-need button{--tq:-3px}
+  .rkdd,.mk-need button{--tq:-3px}
   #app .pill.btn{--tq:-9px -3px}#app .awf-go .pill.btn{--tq:-6px}.modal .pill{--tq:-8px -3px}.acts button{--tq:-2px}.seth .mv{--tq:-7px -3px}#app summary{--tq:-7px 0}
   .mk-grp b{--tq:-12px -8px -14px}.mk-r .mk-ph{overflow:visible;--tq:-6px 0 -5px}
   .sw{--tq:-10px 0}.tact,.netbar button,.novbar .novx{--tq:-8px -4px}
@@ -4428,7 +4452,8 @@ function planViewBase(m){
         <td>${r.pv}</td></tr>`).join('')}</table>${mob}
       <div class="pln"><span>◂ abaixo da média</span><span><span class="pln-d">escudos = outros times</span><span class="pln-m">pontos = outros times · escudo = adversário</span></span><span>acima ▸</span></div>`}
   const catTip=`${tipI('A barra sai da média da liga: pra direita, você está acima; pra esquerda, abaixo. Os pontos são os outros times. Verde = entre os 2 melhores, vermelho = entre os 2 piores. Posição e número: média por semana nas semanas encerradas (1º é o melhor; em TO, menos é melhor). Última coluna: chance de vencer a categoria contra o adversário da semana escolhida. Clique no título pra ordenar.')}`;
-  const rankTitle=`Ranking da liga por categoria ${tipI('Média do total da semana em cada categoria, nas semanas encerradas (time inteiro, IR incluído); em FG% e FT%, a porcentagem das semanas somadas. 1º é o melhor (em TO, menos é melhor); a média é a posição média nas categorias. Clique no título pra ordenar. Laranja = você, azul = seu adversário desta semana.')}`;
+  const rkW=leagueWeekly(m).weeks;
+  const rankTitle=`Ranking da liga por categoria ${tipI(`Média por semana${rkW?`, com ${rkW} semana${rkW>1?'s':''} encerrada${rkW>1?'s':''}`:''}: o total da semana em cada categoria (time inteiro, IR incluído); em FG% e FT%, a porcentagem das semanas somadas. 1º é o melhor (em TO, menos é melhor); a média é a posição média nas categorias. Clique no título pra ordenar. Laranja = você, azul = seu adversário desta semana.`)}`;
   return {title,body,catTip,cats,rankTitle};
 }
 // simular troca: quem entra (livre ou de outro time), quem sai e a partir de que dia; as simulações ficam em fichas com ×.
@@ -4570,7 +4595,7 @@ function bindPanel(root){
       bs.forEach(b=>b.onclick=()=>{const c=cs[+b.dataset.dci];if(!c)return;buzz();
         dk.scrollTo({left:dk.scrollLeft+c.getBoundingClientRect().left-dk.getBoundingClientRect().left-14,behavior:RM()?'auto':'smooth'})});
       mark()}}
-  f.querySelectorAll('.rkm-c button').forEach(b=>b.onclick=()=>{S.rkCat=b.dataset.rk;repaint()});
+  f.querySelectorAll('.rkdd').forEach(b=>b.onclick=()=>rkDDOpen(b,S.model));
   // celular, seu time por categoria: os botões ordenam como os títulos da tabela (clicar de novo inverte)
   f.querySelectorAll('.plcm-s button').forEach(b=>b.onclick=()=>{const k=b.dataset.sk,s=sortOf('cat');S.sortT.cat={k,d:s.k===k?-s.d:1};memSet("fc-sort",JSON.stringify(S.sortT));repaint()});
   // tabelas do planejamento: clique no título da coluna ordena; na mesma coluna, inverte
@@ -4806,11 +4831,15 @@ function anaPageHTML(m,sec){
   const tg=(k,o)=>`<span class="plw atg">${o.map(([v,l])=>`<button type="button" data-av="${k}:${v}" class="${S[k]===v?'on':''}" aria-pressed="${S[k]===v}">${l}</button>`).join('')}</span>`;
   const left=sec(tg('anaT',[['sea','Sua temporada'],['opp','Adversário']]),aT==='opp'?anaOppHTML(m,po):seasonHTML(m,po),'ana-l');
   const wT=tg('anaW',[['wk',m.mp===m.curMp?'Esta semana':'Semana '+m.mp],['cat','Seu time por categoria']]);
-  const mid=aW==='cat'?sec(`${wT} ${pl.catTip}`,pl.cats,'ana-m ana-cat'):sec(`${wT}${anaWeekTip(m)} ${anaWeekNote(m)}`,anaWeekHTML(m),'ana-m');
+  // Esta semana: o "Ver como" e o "Vs todos" ficam no título, ao lado do seletor do cartão (no celular seguem dentro do cartão)
+  const wkCard=()=>{const h=anaWeekHTML(m),i=h.indexOf(AWV);if(i<0)return sec(`${wT}${anaWeekTip(m)} ${anaWeekNote(m)}`,h,'ana-m');
+    const bar=h.slice(0,i),top=bar.replace(/^<div class="awv-bar">/,'').replace(/<\/div>$/,'');
+    return sec(`${wT}${anaWeekTip(m)} ${anaWeekNote(m)}<span class="awv-h">${top}</span>`,bar+h.slice(i+AWV.length),'ana-m ana-wk')};
+  const mid=aW==='cat'?sec(`${wT} ${pl.catTip}`,pl.cats,'ana-m ana-cat'):wkCard();
   // PC: o cartão da semana ocupa a largura das colunas 2 e 3; embaixo dele, contra cada time e o ranking da liga
   // o cartão de baixo também tem seletor: o confronto com cada time ou a sorte e a tabela que falta de toda a liga
   const aL=S.anaL||(S.anaL=memGet('fc-anaL')==='luck'?'luck':'vs');const lk=aL==='luck'?anaLuck(m):null;
-  return `<div class="page p-ana">${left}${mid}${sec(tg('anaL',[['vs','Contra cada time'],['luck','Sorte e tabela']])+(lk?anaLuckTip(m,lk):''),lk?anaLuckHTML(m,lk):anaVsHTML(m,po),'ana-v')}${sec(pl.rankTitle,rankHTML(m),'ana-rk')}</div>`;
+  return `<div class="page p-ana">${left}${mid}${sec(tg('anaL',[['vs','Contra cada time'],['luck','Sorte e tabela']])+(lk?anaLuckTip(m,lk):''),lk?anaLuckHTML(m,lk):anaVsHTML(m,po),'ana-v')}${sec(pl.rankTitle+rankDDHTML(m),rankHTML(m),'ana-rk')}</div>`;
 }
 // A semana ainda é amostra pequena? Vale a parte já jogada pela liga: jogos disputados pelos titulares de todos os times
 // (o que a ESPN somou na semana) sobre os previstos até domingo (os disputados mais os que a escalação automática ainda
@@ -4837,6 +4866,8 @@ function anaWeekNote(m){
   const live=m.mp===m.curMp&&m.spToday<=Math.max(...m.days);
   return `<small class="pghn">Semana ${m.mp}${live?' · parcial':''}</small>`;
 }
+// marca onde acaba a barra (Ver como + Vs todos): no tablet e no computador ela sobe pro título do cartão
+const AWV='<!--awv-->';
 function anaWeekHTML(m){
   const wk=(m.wk||[]).filter(t=>m.teams[t.id]);const cats=m.catIds;
   if(wk.length<2)return '<div class="empty-feed">Sem números desta semana ainda.</div>';
@@ -4887,7 +4918,7 @@ function anaWeekHTML(m){
   // o usuário escolhe como ver a semana: forças e fraquezas, régua (distância pros outros), teia (formato do time) ou a tabela
   const aV=S.anaV||(S.anaV=['forcas','regua','teia','tabela'].includes(memGet('fc-anaV'))?memGet('fc-anaV'):'forcas');
   let bar=`<div class="awv-bar"><span class="sgl"><span>Ver<span class="sglx"> como</span></span><span class="plw">${[['forcas','Forças'],['regua','Régua'],['teia','Teia'],['tabela','Tabela']].map(([v,l])=>`<button type="button" data-av="anaV:${v}" class="${aV===v?'on':''}" aria-pressed="${aV===v}">${l}</button>`).join('')}</span></span></div>`;
-  if(aV==='tabela'||!me)return bar+table;
+  if(aV==='tabela'||!me)return bar+AWV+table;
   // o placar "vs todos" da tabela também aparece nas outras visões, ao lado do seletor. Com a semana no começo ele
   // some, e a explicação fica na dica (i) do título (anaWeekTip)
   if(!small){const v=VS[me.id];const tip=`Seu placar se você enfrentasse cada time da liga com os números desta semana: ${v.w} vitória${v.w===1?'':'s'}, ${v.l} derrota${v.l===1?'':'s'}${v.e?`, ${v.e} empate${v.e===1?'':'s'}`:''}`;
@@ -4905,18 +4936,18 @@ function anaWeekHTML(m){
   const lg=`<div class="awlg"><span><i class="me"></i> Você</span>${op?`<span><i class="op"></i> ${esc(opT.name)}, seu adversário</span>`:''}</div>`;
   if(aV==='forcas'){
     // semana no começo: sem grupos nem distância pro próximo, só o parcial de cada categoria, seu e do adversário
-    if(small)return bar+`<h6 class="awf-h">Parcial da semana${op?`, você e o ${esc(opT.name)}`:''}</h6><div class="awf awp">${cats.map(id=>`<div class="awf-i"><b>${CAT[id]}</b><div class="awf-v">Você ${vs(id)}</div></div>`).join('')}</div>`+
+    if(small)return bar+AWV+`<h6 class="awf-h">Parcial da semana${op?`, você e o ${esc(opT.name)}`:''}</h6><div class="awf awp">${cats.map(id=>`<div class="awf-i"><b>${CAT[id]}</b><div class="awf-v">Você ${vs(id)}</div></div>`).join('')}</div>`+
       `<div class="awf-go"><span>As forças e fraquezas do seu time aparecem aqui quando um terço dos jogos da semana tiver sido disputado.</span></div>`;
     const grp=[['Onde você manda',r=>r<=2,'g'],['Na briga',r=>r>2&&r<=n-3,'y'],['Ficando pra trás',r=>r>n-3,'r']].map(([t,fn,c])=>({t,c,its:cats.filter(id=>fn(r0(id))).sort((a,b)=>r0(a)-r0(b))})).filter(x=>x.its.length);
     const worst=cats.slice().sort((a,b)=>r0(b)-r0(a))[0];
     // PC: as categorias viram uma grade de 3 linhas, da melhor posição pra pior, e os grupos ficam na legenda de cima
     // (em coluna por grupo, um grupo com 4 ou mais categorias não cabia no cartão). Celular: uma lista por grupo
-    return bar+`<div class="awf-lg">${grp.map(x=>`<span class="${x.c}"><i></i>${x.t}</span>`).join('')}</div><div class="awf">${grp.map(({t,c,its})=>
+    return bar+AWV+`<div class="awf-lg">${grp.map(x=>`<span class="${x.c}"><i></i>${x.t}</span>`).join('')}</div><div class="awf">${grp.map(({t,c,its})=>
       `<div class="${c}"><h6><i></i>${t}</h6>${its.map(id=>`<div class="awf-i" title="${CAT[id]}: você é ${r0(id)}º de ${n} nesta semana${lowBest(id)?' (menos é melhor)':''}"><b>${CAT[id]}</b><div><div class="awf-v">${vs(id)}</div><div class="awf-g">${gap(id)}</div></div><span class="awf-r">${r0(id)}º</span></div>`).join('')}</div>`).join('')}</div>`+
       (r0(worst)>2?`<div class="awf-go"><span>Quem ajuda em <b>${CAT[worst]}</b>?</span><button type="button" class="pill btn" data-awneed="${worst}">Ver no Mercado →</button></div>`:'');
   }
   if(aV==='regua'){
-    return bar+`<div class="awr${small?' awps':''}"><div class="awr-hd"><span>Pior da liga</span><span>Melhor da liga →</span></div><div class="awr-rows">${cats.map(id=>{
+    return bar+AWV+`<div class="awr${small?' awps':''}"><div class="awr-hd"><span>Pior da liga</span><span>Melhor da liga →</span></div><div class="awr-rows">${cats.map(id=>{
       const vs0=wk.map(t=>V[t.id][id]).filter(v=>v!=null),mn=Math.min(...vs0),mx=Math.max(...vs0),sp=mx-mn||1;
       const x=v=>{let p=(v-mn)/sp;if(lowBest(id))p=1-p;return (4+p*92).toFixed(1)};
       const dots=wk.filter(t=>t.id!==me.id&&t.id!==op?.id&&V[t.id][id]!=null).map(t=>`<i style="left:${x(V[t.id][id])}%" title="${esc(m.teams[t.id].name)}: ${fv(id,V[t.id][id])}"></i>`).join('')+
@@ -4937,7 +4968,7 @@ function anaWeekHTML(m){
   g+=`<text class="awt-n" x="${cx}" y="${(cy-rad(1)+12).toFixed(1)}">1º</text>`;
   const top=cats.filter(id=>r0(id)<=2).map(id=>CAT[id]),ahead=op?cats.filter(id=>RK[op.id][id]<r0(id)).map(id=>CAT[id]):[];
   const sum=small?'Quanto mais pra fora, melhor a posição na liga. Com a semana no começo, o desenho ainda muda bastante até domingo.':`Quanto mais pra fora, melhor a posição na liga.${top.length?` Você manda em <b>${top.join(', ')}</b>.`:''}${op&&ahead.length?` O ${esc(opT.name)} está na sua frente em <b>${ahead.join(', ')}</b>.`:''}`;
-  return bar+`<div class="awtw${small?' awps':''}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Teia: sua posição na liga em cada categoria">${g}</svg><div class="awtw-s">${lg}<p>${sum}</p></div></div>`;
+  return bar+AWV+`<div class="awtw${small?' awps':''}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Teia: sua posição na liga em cada categoria">${g}</svg><div class="awtw-s">${lg}<p>${sum}</p></div></div>`;
 }
 // contra cada time: o que já aconteceu e a chance no que falta
 function anaVsHTML(m,po){
@@ -5063,18 +5094,47 @@ function rankHTML(m){
   const s=sortOf('rk');
   const ts=ok.sort((a,b)=>s.d*(s.k==='name'?String(a.name).localeCompare(String(b.name),'pt'):s.k==='avg'?tot(a)-tot(b):(rk[a.id][s.k]-rk[b.id][s.k])||tot(a)-tot(b)));
   const opp=m.matchups.find(x=>x.home===m.my||x.away===m.my);const oppId=opp?(opp.home===m.my?opp.away:opp.home):null;
-  const note=`<div class="rkn">Média por semana · ${weeks} semana${weeks>1?'s':''} encerrada${weeks>1?'s':''}</div>`;
   // a explicação completa fica na dica (i) do título da seção, no Planejamento
-  return note+`<table class="ana rk"><tr>${sortTh('rk','name','Time')}${m.catIds.map(id=>sortTh('rk',id,CAT[id])).join('')}${sortTh('rk','avg','Média')}</tr>${ts.map(t=>{const r=rk[t.id];const avg=(tot(t)/m.catIds.length).toFixed(1).replace('.',',');
+  return `<table class="ana rk"><tr>${sortTh('rk','name','Time')}${m.catIds.map(id=>sortTh('rk',id,CAT[id])).join('')}${sortTh('rk','avg','Média')}</tr>${ts.map(t=>{const r=rk[t.id];const avg=(tot(t)/m.catIds.length).toFixed(1).replace('.',',');
       return `<tr class="${t.id===m.my?'me':t.id===oppId?'op':''}"><td class="tn2" data-tid="${t.id}">${lgHTML(t,32)} ${esc(t.name)}</td>${m.catIds.map(id=>`<td title="${esc(t.name)} · ${CAT[id]}: ${rkFmt(id,val[t.id][id])} por semana (${r[id]}º de ${nt})"><span class="rkc r${r[id]<=2?'top':r[id]>=nt-1?'bot':'mid'}">${r[id]}º</span><small class="rkv">${rkFmt(id,val[t.id][id])}</small></td>`).join('')}<td>${avg}º</td></tr>`}).join('')}</table>`+rankPhoneHTML(m,rk,val,nt,oppId,ts);
 }
-// celular: botões de categoria em cima e a lista dos times ordenada pela categoria escolhida (média = posição média nas categorias)
+// categoria da lista compacta do ranking: escolhida num menu, no título do cartão (eram botões soltos em cima da lista)
+const rkCatK=m=>S.rkCat&&(S.rkCat==='avg'||m.catIds.includes(+S.rkCat))?String(S.rkCat):'avg';
+const rkCatOpts=m=>[['avg','Média'],...m.catIds.map(id=>[String(id),CAT[id]])];
+function rankDDHTML(m){
+  if(!leagueWeekly(m).weeks)return '';
+  const k=rkCatK(m),cur=rkCatOpts(m).find(o=>o[0]===k)[1];
+  return `<button type="button" class="rkdd" data-rkdd aria-haspopup="listbox" aria-expanded="false" title="Escolher a categoria do ranking"><small>Ver</small><b>${cur}</b>${ic('chev')}</button>`;
+}
+// o menu vai no body (o cartão corta o que passa da borda) e fecha ao escolher, clicar fora, rolar ou apertar Esc
+function rkDDClose(){const el=document.getElementById('rkddM');if(!el)return;el._off();el.remove();
+  const b=document.querySelector('.rkdd[aria-expanded="true"]');if(b)b.setAttribute('aria-expanded','false')}
+function rkDDOpen(b,m){
+  if(document.getElementById('rkddM')){rkDDClose();return}
+  const k=rkCatK(m),el=document.createElement('div');el.id='rkddM';el.className='rkdd-m';el.setAttribute('role','listbox');el.setAttribute('aria-label','Categoria do ranking');
+  el.innerHTML=rkCatOpts(m).map(([v,l])=>`<button type="button" role="option" data-rk="${v}" aria-selected="${v===k}" class="${v===k?'on':''}${v==='avg'?' all':''}">${l}</button>`).join('');
+  document.body.appendChild(el);b.setAttribute('aria-expanded','true');
+  const r=b.getBoundingClientRect(),w=el.offsetWidth,h=el.offsetHeight;
+  el.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';
+  el.style.top=(r.bottom+6+h>innerHeight-8&&r.top-6-h>8?r.top-6-h:r.bottom+6)+'px';
+  const os=[...el.querySelectorAll('button')];
+  const out=e=>{if(!el.contains(e.target)&&!b.contains(e.target))rkDDClose()};
+  const key=e=>{if(e.key==='Escape'){rkDDClose();b.focus();return}
+    const i=os.indexOf(document.activeElement),d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];
+    if(d){e.preventDefault();os[(i+d+os.length)%os.length].focus()}};
+  const sc=e=>{if(!el.contains(e.target))rkDDClose()};
+  document.addEventListener('pointerdown',out,true);document.addEventListener('keydown',key,true);
+  addEventListener('scroll',sc,true);addEventListener('resize',rkDDClose);
+  el._off=()=>{document.removeEventListener('pointerdown',out,true);document.removeEventListener('keydown',key,true);removeEventListener('scroll',sc,true);removeEventListener('resize',rkDDClose)};
+  os.forEach(o=>o.onclick=()=>{S.rkCat=o.dataset.rk;rkDDClose();repaint()});
+  (os.find(o=>o.classList.contains('on'))||os[0]).focus();
+}
+// lista compacta: os times ordenados pela categoria escolhida (média = posição média nas categorias)
 function rankPhoneHTML(m,rk,val,nt,oppId,teams){
-  const k=S.rkCat&&(S.rkCat==='avg'||m.catIds.includes(+S.rkCat))?S.rkCat:'avg';
+  const k=rkCatK(m);
   const avgR=t=>m.catIds.reduce((s,id)=>s+rk[t.id][id],0)/m.catIds.length;
   const ts=teams.slice().sort((a,b)=>k==='avg'?avgR(a)-avgR(b):rk[a.id][k]-rk[b.id][k]||avgR(a)-avgR(b));
-  const chips=[['avg','Média'],...m.catIds.map(id=>[String(id),CAT[id]])].map(([v,l])=>`<button data-rk="${v}" class="${String(k)===v?'on':''}">${l}</button>`).join('');
-  return `<div class="rkm" style="--rr:${Math.ceil(ts.length/2)}"><div class="rkm-c">${chips}</div>${ts.map((t,i)=>{const pos=k==='avg'?i+1:rk[t.id][k];
+  return `<div class="rkm" style="--rr:${Math.ceil(ts.length/2)}">${ts.map((t,i)=>{const pos=k==='avg'?i+1:rk[t.id][k];
     return `<div class="rkm-r ${t.id===m.my?'me':t.id===oppId?'op':''}" data-tid="${t.id}"><i class="rkc r${pos<=2?'top':pos>=nt-1?'bot':'mid'}">${pos}º</i>${lgHTML(t,24)}<span title="${esc(t.name)}" data-ab="${esc((t.abbrev||t.name||'?').slice(0,3).toUpperCase())}">${esc(t.name)}</span><b>${k==='avg'?avgR(t).toFixed(1).replace('.',',')+'º':rkFmt(+k,val[t.id][k])}</b></div>`}).join('')}</div>`;
 }
 /* ===== foto do jogador (rosto da ESPN) ===== */
@@ -8378,6 +8438,7 @@ function mesaTeamHTML(s){
   return `<section class="mteam"><div class="mrow mhd"><span class="mpl">${lgHTML(s.team,26)}<span class="mnm"><b>${esc(s.team.name)}</b><small>${S.open.bench?'Banco e lesionados':`${live} em quadra · ${later} mais tarde`}</small></span></span>${MS_COLS.map(([,l])=>`<span class="mc">${l}</span>`).join('')}<span class="mc ms">FG</span><span class="mc ms">FT</span></div>
     ${list.map(p=>mesaRowHTML(p,s.teamId)).join('')||'<div class="mrow"><span class="mpl dimt">Ninguém aqui</span></div>'}${tot}</section>`;
 }
+function mesaTop(){document.documentElement.style.setProperty('--mesa-top',(($('.top')?.offsetHeight||0)+($('#miniSc')?.offsetHeight||0)-1)+'px')}
 function mesaHTML(m){
   const iss=lineupIssue(m.home,m)||lineupIssue(m.away,m);const nm=p=>`<b>${esc(p.name)}</b>`;
   const alert=iss?`<div class="lalert" title="Já respeita as posições de cada jogador">${ic('alert')} Escalação: coloque ${iss.good.map(p=>nm(p)+` (→ ${iss.slotOf[p.id]}, joga ${esc(p.game?.detail||'hoje')})`).join(', ')}${iss.bad.length?' · tire: '+iss.bad.map(p=>nm(p)+` (${whyOut(p)})`).join(', '):''}</div>`:'';
@@ -8398,7 +8459,14 @@ function teamRowHTML(s){
 
 // só troca o HTML do #app quando ele mudou: sem nada novo, a atualização a cada 15–30 s não redesenha a página
 // nem religa os eventos (e o que estiver rolado, aberto ou com foco fica como está)
-function setApp(html){const ap=$('#app');if(ap._h===html)return false;daysToTop();ap.innerHTML=html;ap._h=html;return true}
+// No Safari do iPhone, trocar o conteúdo com a página rolada fazia a rolagem pular pra cima: por um instante a página
+// fica mais curta e o Safari encosta a rolagem no novo fim. Na mesma aba, a altura fica segura meio segundo e a rolagem volta
+function setApp(html){const ap=$('#app');if(ap._h===html)return false;daysToTop();
+  const y=scrollY,keep=ap._v===S.view&&y>0;
+  if(keep){ap.style.minHeight=ap.offsetHeight+'px';clearTimeout(ap._mh);ap._mh=setTimeout(()=>{ap.style.minHeight=''},500)}
+  ap.innerHTML=html;ap._h=html;ap._v=S.view;
+  if(keep&&scrollY!==y)window.scrollTo(0,y);
+  return true}
 function renderCore(m){
   S.model=m;
   if(!viewOk(S.view))S.view='home';
@@ -8434,7 +8502,7 @@ function renderCore(m){
   if(fresh){
     const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
     const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
-    bindEvBox();fitFigs();fitMt();fitNames($('#app'));
+    bindEvBox();fitFigs();fitMt();fitNames($('#app'));requestAnimationFrame(mesaTop);
     $('#app').querySelectorAll('.benchB,.benchA').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
     $('#app').querySelectorAll('.lvseg button').forEach(b=>b.onclick=()=>{S.liveV=b.dataset.lv;memSet('fc-livev',S.liveV);buzz();render(S.model)});
     $('#app').querySelectorAll('.bdtog button').forEach(b=>b.onclick=()=>{S.bday=b.dataset.bd==='1';render(S.model)});
@@ -9275,7 +9343,7 @@ function miniPaint(m,H,O,pj,dw){const el=$('#miniSc');if(!el)return;
 function miniTick(){const h=document.querySelector(S.view==='home'?'#app .h-hero':S.view==='cast'?'#app .d-band':'#none'),top=document.querySelector('.top');
   const on=!!h&&innerWidth<1200&&h.getBoundingClientRect().bottom<(top?top.getBoundingClientRect().bottom:0)+4;
   document.body.classList.toggle('mini',on)}
-addEventListener('scroll',miniTick,{passive:true});addEventListener('resize',miniTick);
+addEventListener('scroll',miniTick,{passive:true});addEventListener('resize',miniTick);addEventListener('resize',mesaTop);
 $('#miniSc').onclick=()=>{buzz();window.scrollTo({top:0,behavior:RM()?'auto':'smooth'})};
 
 // ---- jogadores de olho: ★ na ficha; bloco na Home e avisos (dispensado, voltou de lesão, se machucou, em alta)
