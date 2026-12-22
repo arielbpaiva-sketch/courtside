@@ -265,6 +265,12 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
   .d-mid.fb1.fbt .trow .fig .bd{padding:2px 6px 3px}.d-mid.fb1.fbt .trow .fig .nm{line-height:1.15}
   .d-mid.fb1.fbt .trow .st3{margin-top:2px;padding-top:2px}.d-mid.fb1.fbt .trow .st3s{margin:1px 0;padding:1px 0}
   .d-mid.fb1.fbt .trow .st3 small,.d-mid.fb1.fbt .trow .st3b b,.d-mid.fb1.fbt .trow .st3s b{line-height:1}
+  /* fbu = mais baixa ainda (perto de 1280×680): a linha do nome do time e dos botões fica com a altura do texto, e a foto pode
+     descer de 56px sem empurrar os números pra fora. Vem depois do fbt, com o mesmo mínimo de foto */
+  .d-mid.fbt .trow .fig .pic{min-height:40px}
+  .d-mid.fb1.fbt.fbu .trow{padding:3px 12px}
+  .d-mid.fbu .trow h3 .seg2{padding:0}
+  .d-mid.fbu .trow h3 :is(.seg2 button,.lvpanB,.benchB){padding-top:1px;padding-bottom:1px}
   /* e com jogo rolando nessa altura (foto perto de 67px): o relógio e os minutos sobem pro canto de cima, no lugar do placar do jogo
      (que continua na faixa de jogos do topo), e embaixo fica só a tarja. Assim o rosto aparece inteiro */
   .d-mid.fbc.fbt .trow .fig.live .pic>.chip.sc{display:none}
@@ -8108,7 +8114,7 @@ function fitMk(){
 const FIG_FB=['fb','fb1','fb2','fb3','fb4'],FIG_PIC=80,FIG_PICL=108,FIG_PICT=60;
 function fitFigs(){
   const d=document.querySelector('.d-mid');if(!d||d.classList.contains('is-mesa'))return;
-  d.classList.remove('fnw','fbc','fbt',...FIG_FB);
+  d.classList.remove('fnw','fbc','fbt','fbu',...FIG_FB);
   const figs=[...d.querySelectorAll('.trow .fig')];if(!figs.length||!matchMedia('(min-width:1200px)').matches)return;
   d.classList.toggle('fnw',figs[0].clientWidth<165);
   const rows=[...d.querySelectorAll('.trow')],cut=()=>figs.some(f=>f.scrollHeight>f.clientHeight+1)||rows.some(t=>t.scrollHeight>t.clientHeight+1);
@@ -8123,7 +8129,8 @@ function fitFigs(){
   if(need>FIG_PIC){d.classList.add('fbc');if(pic()>=FIG_PIC&&!cut())return}
   // janela mais baixa ainda: números no espaço mínimo (fbt). A foto grande fica enquanto tiver FIG_PICT ou mais
   d.classList.add('fbt');if(pic()>=FIG_PICT&&!cut())return;
-  d.classList.remove('fb1','fb2','fbc','fbt');
+  d.classList.add('fbu');if(pic()>=FIG_PICT&&!cut())return;   // e a linha dos botões na altura do texto
+  d.classList.remove('fb1','fb2','fbc','fbt','fbu');
   for(const c of FIG_FB){d.classList.add(c);if(!cut())break}
 }
 // formato mais baixo: a linha do relógio não quebra. Com o aviso de faltas ela passava da largura e os minutos eram cortados;
