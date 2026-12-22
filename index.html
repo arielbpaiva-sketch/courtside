@@ -2235,6 +2235,9 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 html[data-theme="dark"] .novft{background:linear-gradient(transparent,rgba(17,24,39,.97) 14px)}
 @media (max-width:520px){.novvid{padding:14px 20px 2px}.novhd{padding:22px 20px 18px}.novhd h2{font-size:var(--f5)}.novbd{padding:4px 20px 0}.novft{padding:6px 20px 16px}.novl li{padding:12px 0}}
 .novbd h5{margin:18px 0 2px;font-size:var(--f3);color:var(--tx);font-weight:700}
+.novbd h5.novv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:22px;font-size:var(--f4);text-transform:none!important;letter-spacing:0!important}
+.novv span{flex:none;padding:2px 7px;border-radius:6px;font:800 var(--f2) var(--num);color:var(--ta);background:rgb(var(--ta-rgb) / .14)}
+.novv small{margin-left:auto;font-size:var(--f2);font-weight:500;color:var(--dim)}
 .novl{list-style:none;margin:0;padding:0}
 .novl li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);animation:novli .4s ease-out backwards}  /* visível por padrão: sem animação, a lista aparece do mesmo jeito */
 .novl li:last-child{border-bottom:0}
@@ -8562,13 +8565,15 @@ $('#fSave').onclick=async()=>{
 /* ===================== NOVIDADES =====================
    A cada PR staging → main, acrescente uma entrada NO TOPO da lista, com um id maior que o anterior
    (data do merge, AAAA-MM-DD; se sair mais de uma no mesmo dia, AAAA-MM-DD.2). O texto é confirmado antes de subir.
+   Toda entrada leva número (v) e nome. O número segue a regra: muda o do meio quando entra recurso novo, o último quando é
+   só ajuste, e o primeiro numa virada grande (1.0.0 foi o site com todas as abas, 2.0.0 foi a conta das chances refeita).
    Uma entrada pode levar um vídeo (video: caminho do MP4 a partir da raiz do site; poster: a capa em JPG), que toca mudo e
    em repetição em cima da lista. Os arquivos ficam na pasta novidades/ do repositório courtside.
    - quem abre ou recarrega o site vê, uma vez, a janela com o que mudou desde a última versão que viu;
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
-  {id:'2026-12-22',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.mp4',poster:'novidades/2026-12-22.jpg',itens:[
+  {id:'2026-12-22',v:'2.0.0',nome:'Jogo honesto',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.mp4',poster:'novidades/2026-12-22.jpg',itens:[
     {ic:'placar',t:'Chances mais honestas',d:'A chance de vencer a semana foi conferida contra as semanas já jogadas e refeita. Os números ficaram menos extremos e acertam mais. Antes dos primeiros jogos da semana, ela fica mais perto de 50%.'},
     {ic:'estrela',t:'O costume de cada time',d:'A conta agora sabe quem contrata muito e quem deixa vaga vazia, e projeta os jogos de cada time por isso.'},
     {ic:'placar',t:'Chance de cada categoria',d:'Embaixo de cada categoria, uma barrinha mostra a chance de levar. Na Home, a chance da semana virou um cabo de guerra entre você e o adversário, com o motivo da projeção numa linha.'},
@@ -8579,12 +8584,12 @@ const RELEASES=[
     {ic:'estrela',t:'Recap da semana',d:'Na segunda, a Home abre com a matéria do confronto que acabou: onde você ganhou, onde perdeu, quem carregou o time e quem ficou devendo.'},
     {ic:'tabela',t:'Sorte e tabela',d:'Na Análise, veja quem é o mais sortudo e o mais azarado da liga e a dificuldade dos adversários que faltam. Na ficha e no Mercado, um aviso mostra quem ganhou ou perdeu minutos.'},
   ]},
-  {id:'2026-12-18.3',data:'18 de dezembro de 2026',itens:[
+  {id:'2026-12-18.3',v:'1.5.1',nome:'Mão quente',data:'18 de dezembro de 2026',itens:[
     {ic:'placar',t:'Em quadra ou no banco',d:'No Ao vivo, quem está com jogo rolando ganha uma tarja na foto, verde quando está em quadra e neutra quando está no banco. A informação é a mesma do Fantasycast da ESPN.'},
     {ic:'estrela',t:'Quente e frio no jogo',d:'Depois de 8 minutos jogados, a tarja vira fogo 🔥 quando o jogador rende acima da média dele nos mesmos minutos, e gelo 🧊 quando rende abaixo, com a porcentagem.'},
     {ic:'ordem',t:'Setinhas nos números',d:'Cada número da figurinha ganha ▲ quando está acima do ritmo do jogador e ▼ quando está abaixo. Os números ficam todos na mesma cor, pra seta aparecer.'},
   ]},
-  {id:'2026-12-18.2',data:'18 de dezembro de 2026',itens:[
+  {id:'2026-12-18.2',v:'1.5.0',nome:'Manchete',data:'18 de dezembro de 2026',itens:[
     {ic:'estrela',t:'Notícias novas',d:'A Home ganhou notícias de power ranking (quem subiu, quem caiu e por quê), previsão das próximas semanas e rivalidade, com revanche entre times e duelo de jogadores no mesmo jogo da NBA.'},
     {ic:'ordem',t:'Notícias mais variadas',d:'A manchete e os destaques trazem assuntos diferentes, com no máximo uma lesão e nunca na manchete. As matérias ganharam 50 frases novas.'},
     {ic:'placar',t:'Dias que já foram',d:'No Planejamento, os dias passados mostram como foi o seu time contra o adversário, com as categorias que você venceu e perdeu.'},
@@ -8594,12 +8599,12 @@ const RELEASES=[
     {ic:'tabela',t:'Histórico mais rápido',d:'O histórico da temporada, usado na Corrida MVP e nos dias passados, vem pronto do site, sem esperar o download da ESPN.'},
     {ic:'ordem',t:'Home mais enxuta',d:'As notícias deixaram de repetir o seu confronto. No celular, as últimas movimentações saíram da Home, e dá pra ligar de volta em Ajustes.'},
   ]},
-  {id:'2026-12-18',data:'18 de dezembro de 2026',itens:[
+  {id:'2026-12-18',v:'1.4.1',nome:'Placar do dia',data:'18 de dezembro de 2026',itens:[
     {ic:'placar',t:'Placar do dia',d:'No Ao vivo, com Hoje ligado (ou outro dia aberto), o placar grande e o placar pequeno do celular contam só as categorias daquele dia.'},
     {ic:'estrela',t:'Arremessos com porcentagem',d:'Nas figurinhas do Ao vivo, FG e FT mostram a porcentagem no canto e os acertos/tentativas dentro da barra.'},
     {ic:'tabela',t:'Ver como de volta',d:'Na Análise, os botões Forças, Régua, Teia e Tabela do cartão Esta semana voltaram a funcionar.'},
   ]},
-  {id:'2026-12-17',data:'17 de dezembro de 2026',itens:[
+  {id:'2026-12-17',v:'1.4.0',nome:'Plano de jogo',data:'17 de dezembro de 2026',itens:[
     {ic:'aviso',t:'O que fazer agora',d:'No celular, a Home ganhou um bloco logo abaixo do placar com até 3 tarefas do momento, a mais urgente primeiro: escalação, contratação, streaming e a categoria que decide a semana.'},
     {ic:'estrela',t:'Seus jogadores primeiro',d:'Na noite em que o seu time joga, "Seus jogadores" sobe pra cima das notícias no celular. As notícias ficaram mais curtas, com a manchete e 2 destaques.'},
     {ic:'placar',t:'Semana ou só hoje',d:'No Ao vivo, o botão Semana / Hoje, embaixo das categorias, troca o acumulado da semana pela soma dos titulares só naquele dia.'},
@@ -8608,29 +8613,29 @@ const RELEASES=[
     {ic:'ordem',t:'Mais fácil de ler',d:'Cada cor tem um sentido só, a letra ficou mais legível, os botões ficaram mais fáceis de tocar e os títulos estão em maiúsculo. Em monitores largos, a letra fica maior.'},
     {ic:'estrela',t:'Tema automático',d:'Em Ajustes, o tema pode seguir o claro ou o escuro do aparelho.'},
   ]},
-  {id:'2026-12-15.2',data:'15 de dezembro de 2026',itens:[
+  {id:'2026-12-15.2',v:'1.3.1',nome:'Replay',data:'15 de dezembro de 2026',itens:[
     {ic:'aviso',t:'Eventos que não somem',d:'No Ao vivo, trocar de confronto não apaga mais a lista de eventos. Cada confronto guarda a sua, e o seu continua sendo acompanhado enquanto você olha outro: viradas de categoria, estatísticas novas e lesões do seu time estão lá quando você volta.'},
     {ic:'estrela',t:'Nome no meio',d:'Nas figurinhas do Ao vivo, o nome do jogador agora fica centralizado.'},
   ]},
-  {id:'2026-12-15',data:'15 de dezembro de 2026',itens:[
+  {id:'2026-12-15',v:'1.3.0',nome:'Dois por dois',data:'15 de dezembro de 2026',itens:[
     {ic:'troca',t:'Mercado mais enxuto',d:'O Mercado agora mostra só as 10 melhores opções: 5 livres e 5 trocas.'},
     {ic:'troca',t:'Trocas de dois jogadores',d:'Além de 1 por 1, aparecem trocas de 2 por 2, 2 por 1 e 1 por 2, só as que são boas pros dois times. Quem recebe mais jogadores do que dá já entra na conta soltando quem menos faz falta.'},
     {ic:'estrela',t:'Montar a troca maior',d:'As cartas de quem sai e quem chega ficaram maiores. Quando um lado tem mais de um jogador, aparece a soma das médias de cada lado. Em telas largas, o Mercado ocupa a tela toda.'},
     {ic:'tabela',t:'Esta semana do seu jeito',d:'Na Análise, o cartão Esta semana tem quatro visões: Forças, Régua, Teia e Tabela. Todas mostram o placar contra todos os times, e a escolha fica salva.'},
     {ic:'ordem',t:'Mais fácil de ler',d:'Em Preciso de, as duas piores categorias aparecem em vermelho. Seletores, filtros e abas estão em maiúsculas e legíveis no tema escuro.'},
   ]},
-  {id:'2026-12-14.2',data:'14 de dezembro de 2026',itens:[
+  {id:'2026-12-14.2',v:'1.2.1',nome:'Bolinhas',data:'14 de dezembro de 2026',itens:[
     {ic:'aviso',t:'Avisos em bolinhas',d:'Os avisos da Home (titular fora, escalação, categoria que decide, movimentação e streaming) saíram do meio das notícias e viraram bolinhas no canto de baixo da tela. A linha em volta conta os 10 segundos até ela sumir, e o meio dá a dica do que é: a foto do jogador ou um emoji.'},
     {ic:'estrela',t:'Toque pra ler',d:'Toque na bolinha (no computador, passe o mouse) pra abrir o texto com o botão da ESPN. Enquanto ele está aberto, o tempo para. O X fecha o aviso.'},
     {ic:'ordem',t:'Mouse em cima, tempo parado',d:'No computador, com o mouse em cima de qualquer aviso, nenhum deles some até você tirar o mouse.'},
   ]},
-  {id:'2026-12-14',data:'14 de dezembro de 2026',itens:[
+  {id:'2026-12-14',v:'1.2.0',nome:'Uma chance só',data:'14 de dezembro de 2026',itens:[
     {ic:'placar',t:'Uma chance só',d:'A chance de vencer a semana agora é a mesma na Home, no Ao vivo, na Análise, no Mercado e no Planejamento. Todas usam a fase recente de cada jogador: a média dos últimos 15 dias.'},
     {ic:'estrela',t:'Quem ficou parado',d:'Quem não jogou nos últimos 15 dias (lesão, por exemplo) entra com a média dos últimos 30. Se não jogou nem nesses, vale a da temporada; e, se jogou muito pouco na temporada, a projeção da ESPN.'},
     {ic:'tabela',t:'Chance de playoff',d:'A chance de playoff também passou a usar a fase recente de cada jogador nas semanas que faltam.'},
     {ic:'aviso',t:'Mais estável',d:'Uma proposta de troca recusada não trava mais a Home e não aparece mais no mural da Liga como movimentação.'},
   ]},
-  {id:'2026-12-05.4',data:'5 de dezembro de 2026',itens:[
+  {id:'2026-12-05.4',v:'1.1.0',nome:'Prancheta',data:'5 de dezembro de 2026',itens:[
     {ic:'ordem',t:'Planejamento novo',d:'Cada dia mostra o banco: arraste um jogador pra uma vaga e veja, antes de soltar, como fica a sua chance da semana. Embaixo, a produção esperada do dia contra a do adversário. Simular troca testa um livre ou uma troca, e o ↗ abre aquele dia na ESPN.'},
     {ic:'troca',t:'Streaming até domingo',d:'O Planejamento mostra, dia a dia, o livre que mais sobe a sua chance de vencer a semana, respeitando o limite de 1 contratação por dia. Também sugere trocas entre banco e titular que aumentam a chance. Um toque põe tudo no plano.'},
     {ic:'tabela',t:'Calendário dos playoffs',d:'O botão Playoffs do Planejamento mostra quantos jogos cada jogador faz em cada rodada dos playoffs, do seu time e dos outros, e quais times da NBA jogam mais.'},
@@ -8641,14 +8646,14 @@ const RELEASES=[
     {ic:'tabela',t:'Visual mais limpo',d:'Médias com vírgula (8,0 por jogo) e porcentagens com ponto (FG% 48.2). No computador, as abas ocupam a barra de cima. O topo ficou com busca, eventos, Ajustes e atualizar, e a liga agora fica em Ajustes. O modo daltônico usa violeta e dourado.'},
     {ic:'aviso',t:'Mais estável',d:'O app não trava mais quando a ESPN demora a responder, e a final da NBA Cup, que não conta no fantasy, fica fora das contas.'},
   ]},
-  {id:'2026-12-05.3',data:'5 de dezembro de 2026',itens:[
+  {id:'2026-12-05.3',v:'1.0.2',nome:'Prancheta de bolso',data:'5 de dezembro de 2026',itens:[
     {ic:'ordem',t:'Planejamento no celular',d:'Uma fileira com os dias fica em cima da escalação: toque num dia pra ver quem joga. "Seu time por categoria" virou uma lista mais fácil de ler, com a posição, a média por semana e a chance contra o adversário de cada categoria.'},
     {ic:'tabela',t:'Liga e escalação mais limpas',d:'O botão Prêmios da semana fica ao lado da classificação. Na escalação, aparece só a foto do jogador, e cada vaga vazia mostra a posição que falta preencher.'},
   ]},
-  {id:'2026-12-05.2',data:'5 de dezembro de 2026',itens:[
+  {id:'2026-12-05.2',v:'1.0.1',nome:'Ajuste fino',data:'5 de dezembro de 2026',itens:[
     {ic:'placar',t:'Celular mais caprichado',d:'Nomes de times e jogadores aparecem inteiros, as janelas ficaram mais fáceis de ler e os botões pequenos cresceram pro dedo. O topo e a ficha do jogador não ficam mais com uma coisa por cima da outra.'},
   ]},
-  {id:'2026-12-05',data:'5 de dezembro de 2026',itens:[
+  {id:'2026-12-05',v:'1.0.0',nome:'Quadra inteira',data:'5 de dezembro de 2026',itens:[
     {ic:'tabela',t:'Aba Liga liberada',d:'Classificação, chance de playoff, corrida de MVP e de GM do ano e todas as movimentações da liga. O botão Prêmios da semana abre uma janela com o MVP da semana e os outros prêmios.'},
     {ic:'ordem',t:'Aba Planejamento liberada',d:'A escalação de cada dia com os destaques de cada jogador, seu time por categoria contra o resto da liga e o ranking da liga por categoria.'},
     {ic:'estrela',t:'Home nova',d:'Notícias da liga com manchete e ilustração, as últimas movimentações com foto de quem entrou e saiu (e as categorias que mais mudaram) e a classificação junto.'},
@@ -8657,23 +8662,23 @@ const RELEASES=[
     {ic:'estrela',t:'Fichas novas',d:'A ficha do jogador ficou mais curta, na cor do time de quem tem ele (verde se está livre), com as notícias em português. A ficha do time mostra a campanha em quadradinhos e o elenco com foto.'},
     {ic:'troca',t:'Compartilhe o placar',d:'O botão ao lado do placar gera uma imagem do seu confronto pra mandar no grupo.'},
   ]},
-  {id:'2026-11-30',data:'30 de novembro de 2026',itens:[
+  {id:'2026-11-30',v:'0.3.0',nome:'No bolso',data:'30 de novembro de 2026',itens:[
     {ic:'estrela',t:'Courtside mais fácil no celular',d:'O topo ficou mais limpo, as abas viraram ícones que cabem todas na tela e a Home ficou mais curta: placar no centro, as 3 categorias mais disputadas em destaque e as notícias resumidas, com um botão pra ver mais.'},
     {ic:'tabela',t:'Tabelas que cabem na tela',d:'No celular, a tabela "Essa semana" da Análise agora cabe inteira na tela, sem precisar arrastar pro lado.'},
     {ic:'ordem',t:'Posição na liga pelo que já aconteceu',d:'A posição de cada time em cada categoria agora vem da média do que ele fez por semana na temporada, e não mais da força do elenco atual. Vale pro relatório do adversário, pro Mercado e pro raio-x dos times.'},
     {ic:'tabela',t:'Ranking da liga com números',d:'O ranking por categoria do Planejamento mostra quanto cada time faz por semana, e no celular dá pra escolher a categoria.'},
   ]},
-  {id:'2026-11-29.4',data:'29 de novembro de 2026',itens:[
+  {id:'2026-11-29.4',v:'0.2.2',nome:'Puxa e solta',data:'29 de novembro de 2026',itens:[
     {ic:'aviso',t:'Puxe pra atualizar no app',d:'Se você colocou o Courtside na tela inicial do celular, agora é só puxar a página pra baixo pra atualizar, igual no navegador. O botão Atualizar do aviso de versão nova também passa a abrir sempre a versão mais recente.'},
   ]},
-  {id:'2026-11-29.3',data:'29 de novembro de 2026',itens:[
+  {id:'2026-11-29.3',v:'0.2.1',nome:'Camisa nova',data:'29 de novembro de 2026',itens:[
     {ic:'estrela',t:'Logo nova',d:'O Courtside ganhou cara própria: um "c" com um ponto laranja, que aparece na aba do navegador, na tela inicial do celular e no topo do app. O ponto pulsa quando tem jogo rolando.'},
   ]},
-  {id:'2026-11-29.2',data:'29 de novembro de 2026',itens:[
+  {id:'2026-11-29.2',v:'0.2.0',nome:'Mercado aberto',data:'29 de novembro de 2026',itens:[
     {ic:'troca',t:'Aba Mercado liberada',d:'Veja os livres e os jogadores dos outros times que mais ajudariam o seu, com as categorias que melhoram e as que pioram. Dá pra montar uma troca e comparar quem sai e quem chega.'},
     {ic:'tabela',t:'Aba Análise liberada',d:'Sua temporada, todos os times em todas as categorias da semana com a sua posição em cada uma, e o relatório do seu adversário.'},
   ]},
-  {id:'2026-11-29',data:'29 de novembro de 2026',itens:[
+  {id:'2026-11-29',v:'0.1.0',nome:'Bola ao alto',data:'29 de novembro de 2026',itens:[
     {ic:'placar',t:'Placar do jogo na figurinha',d:'Quem está em quadra agora mostra o placar do jogo da NBA no canto da figurinha.'},
     {ic:'ordem',t:'Quem está acabando aparece primeiro',d:'No Ao vivo, entre os jogadores em quadra, o jogo mais perto do fim fica à esquerda.'},
     {ic:'aviso',t:'Aviso de versão nova',d:'Se sair uma atualização com o site aberto, aparece um aviso com o botão Atualizar. Depois, esta janela conta o que mudou.'},
@@ -8710,8 +8715,8 @@ function novShow(todas){
   const vid=v?`<div class="novvid"><video src="${esc(v.video)}"${v.poster?` poster="${esc(v.poster)}"`:''} ${rm?'controls':'autoplay loop'} muted playsinline preload="metadata" aria-label="Vídeo de 30 segundos com as novidades desta versão"></video></div>`:'';
   const mais=todas!==true&&cheias.length>rels.length;
   $('#novBody').innerHTML=`<div class="novhd"><span class="novtag"><i></i>${todas===true?'Histórico':'Nova versão'}</span><h2>${todas===true?'Todas as novidades':'O que mudou no Courtside'}</h2>`+
-    `<div class="novdt">${esc(todas===true?rels.length+(rels.length>1?' versões, da mais nova para a mais antiga':' versão'):rels.length>1?'Tudo desde a sua última visita':rels[0].data)}</div></div>`+vid+
-    `<div class="novbd">${rels.length>1?rels.map(r=>`<h5>${esc(r.data)}</h5>${lista(r)}`).join(''):lista(rels[0])}`+
+    `<div class="novdt">${esc(todas===true?rels.length+(rels.length>1?' versões, da mais nova para a mais antiga':' versão'):rels.length>1?'Tudo desde a sua última visita':'Versão '+rels[0].v+' · '+rels[0].nome+' · '+rels[0].data)}</div></div>`+vid+
+    `<div class="novbd">${rels.length>1?rels.map(r=>`<h5 class="novv"><span>${esc(r.v)}</span>${esc(r.nome)}<small>${esc(r.data)}</small></h5>${lista(r)}`).join(''):lista(rels[0])}`+
     `</div><div class="novft"><button class="novok" id="novOk">${todas===true?'Fechar':'Entendi'}</button>${mais?'<button type="button" class="novall" id="novAll">Ver versões anteriores</button>':''}</div>`;
   $('#novOv').classList.add('on');$('.modal.novm').scrollTop=0;
   $('#novOk').onclick=novClose;
