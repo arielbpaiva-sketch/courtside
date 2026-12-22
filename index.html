@@ -178,6 +178,7 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
 .d-mid{grid-area:mid}
 .sth{font-size:var(--f3);color:var(--tx);font-weight:700;margin:2px 2px 8px}
 button.sthb{display:block;width:auto;padding:0;border:0;background:none;font-family:inherit;text-align:left;cursor:default}.sthb .ico{display:none}
+button.sthc{display:none}
 .d-strip .lstrip{padding:0;background:none;border:0;gap:8px;grid-template-columns:1fr;align-content:start}
 /* coluna dos confrontos ocupa a altura inteira; cada card com mini tabela das categorias */
 .d-strip{display:flex;flex-direction:column}
@@ -269,6 +270,11 @@ button.sthb{display:block;width:auto;padding:0;border:0;background:none;font-fam
   .dash:not(.no-left)>.d-games>#days .wkl{display:block;grid-column:2/7;text-align:center;padding:0}
   .dash:not(.no-left)>.d-games>.lvseg{order:3;display:flex;align-self:stretch}
   .dash:not(.no-left)>.d-games>.lvseg button{flex:1 1 0;font-size:var(--f3);padding:5px 10px}
+  /* o cartão do canto tem título e recolhe como Outros confrontos (com a coluna recolhida ele é uma linha e não tem título) */
+  .dash:not(.no-left)>.d-games>button.sthc{display:block;order:0;margin:0 2px;color:var(--mut)}
+  .dash:not(.no-left)>.d-games.shut>:not(.sthc),.dash:not(.no-left)>.d-games.shut>#days{display:none}
+  .dash:not(.no-left)>.d-games.shut{padding-top:8px;padding-bottom:8px}
+  .dash:not(.no-left)>.d-games.shut .sthb .ico{transform:none}
   /* Outros confrontos: o título é um botão que recolhe a seção */
   .sthb .ico{display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-2px;transform:rotate(90deg);transition:transform .15s;color:var(--dim)}
   .sthb{cursor:pointer}.sthb:hover{color:var(--tx)}.sthb:hover .ico{color:var(--tx)}
@@ -2470,7 +2476,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .novtag i{width:6px;height:6px;border-radius:50%;background:#fff}
 .novhd h2{margin:12px 0 2px;font-size:var(--f6);letter-spacing:-.02em;line-height:1.1;color:#fff}
 .novhd .novdt{font-size:var(--f3)}
-.novvid{padding:16px 24px 4px}
+.novvid{padding:16px 24px 4px}.novvid.in{padding:12px 0 2px}
 .novvid video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#0b1020;border:1px solid var(--line);cursor:pointer}
 .novbd{padding:8px 24px 0}
 .novft{position:sticky;bottom:0;padding:6px 24px 20px;background:linear-gradient(transparent,rgba(255,255,255,.96) 14px)}
@@ -8341,6 +8347,9 @@ function lgHTML(t,s,clean=true){
 }
 // computador: a seção Outros confrontos recolhe na vertical (sobra só o título) e a altura vai pros eventos. Fica salvo em fc-livestrip
 const stripShut=()=>S.stripShut??(S.stripShut=memGet('fc-livestrip')==='1');
+// o cartão do canto (jogos do dia, dias e Figurinhas / Mesa) recolhe do mesmo jeito. Fica salvo em fc-livectl
+const ctlShut=()=>S.ctlShut??(S.ctlShut=memGet('fc-livectl')==='1');
+const ctlHeadHTML=()=>`<button type="button" class="sth sthb sthc" data-lvctl aria-expanded="${!ctlShut()}" title="${ctlShut()?'Mostrar':'Recolher'} os jogos do dia, os dias e o seletor Figurinhas / Mesa">Jogos e dias${ic('chev')}</button>`;
 function leagueStripHTML(m){
   if(m.matchups.length<2)return '';
   const row=(t,s,lo)=>`<div class="r ${lo?'lo':''}">${lgHTML(t,38)}<b>${esc(t.name)}</b><span class="s">${s}</span></div>`;
@@ -8752,7 +8761,7 @@ function renderCore(m){
   const fresh=setApp(`<div class="dash ${liveHide()?'no-left':''}">
     <div class="d-left">${liveColHTML()}<div class="d-strip ${stripShut()?'shut':''}">${leagueStripHTML(m)}</div>${evBoxHTML(m)}</div>
     <div class="d-band frame37">${head}</div>
-    <div class="d-games">${gamesStripHTML(m)}${liveSegHTML()}</div>
+    <div class="d-games ${ctlShut()?'shut':''}">${ctlHeadHTML()}${gamesStripHTML(m)}${liveSegHTML()}</div>
     <div class="d-mid frame37 ${liveV()==='mesa'?'is-mesa':''} ${S.open.bench?'is-bench':''}">${liveV()==='mesa'?mesaHTML(m):teamRowHTML(m.home)+teamRowHTML(m.away)}</div>
   </div>`);
   if(fresh){
@@ -8763,6 +8772,7 @@ function renderCore(m){
     $('#app').querySelectorAll('.lvseg button').forEach(b=>b.onclick=()=>{S.liveV=b.dataset.lv;memSet('fc-livev',S.liveV);buzz();render(S.model)});
     $('#app').querySelectorAll('.bdtog button').forEach(b=>b.onclick=()=>{S.bday=b.dataset.bd==='1';render(S.model)});
     $('#app').querySelectorAll('.lvcol').forEach(b=>b.onclick=()=>{liveHideSet(!liveHide());buzz();render(S.model)});
+    $('#app').querySelectorAll('[data-lvctl]').forEach(b=>b.onclick=()=>{if(!DESK.matches)return;S.ctlShut=!ctlShut();memSet('fc-livectl',S.ctlShut?'1':'0');buzz();render(S.model)});
     $('#app').querySelectorAll('[data-lvstrip]').forEach(b=>b.onclick=()=>{if(!DESK.matches)return;S.stripShut=!stripShut();memSet('fc-livestrip',S.stripShut?'1':'0');buzz();render(S.model)});
     $('#app').querySelectorAll('.lm').forEach(b=>b.onclick=()=>{loadStart(b);S.mid={home:+b.dataset.h,away:+b.dataset.a};S.flash.clear();refresh()})}
   if(S.unseen){S.unseen=0;setUnseen()}
@@ -9154,6 +9164,16 @@ $('#fSave').onclick=async()=>{
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-22.4',v:'2.1.0',nome:'Prancheta',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.4.mp4',poster:'novidades/2026-12-22.4.jpg',itens:[
+    {ic:'ordem',t:'Menu na lateral',d:'No computador, as abas saíram do topo e foram pra uma barra à esquerda. O botão do alto abre a barra com os nomes ou recolhe pra só ícone, e a tela ganhou altura.'},
+    {ic:'placar',t:'Ao vivo com mais espaço',d:'As figurinhas crescem e encolhem com a janela. Os jogos do dia, os dias e o botão Figurinhas / Mesa foram pro canto de baixo, à esquerda, e cada bloco da coluna recolhe com um clique. O banco abre pela seta no fim da fileira.'},
+    {ic:'ordem',t:'Mesa nova no celular',d:'Cada jogador virou um cartão, com a sigla em cima de cada número. Quem não joga no dia fica só com o nome.'},
+    {ic:'tabela',t:'Seus playoffs',d:'No Planejamento, a visão Playoffs abre com a leitura do que importa: sua chance de entrar e de levar o título, os adversários mais prováveis em cada fase e as trocas e os livres que mais ajudam.'},
+    {ic:'aviso',t:'Menos aviso ao abrir',d:'Ao abrir o app, só aparece o que pede ação no dia: escalação e titular fora. O resto continua nas telas de sempre.'},
+    {ic:'estrela',t:'Fichas refeitas',d:'A ficha do jogador e a do time ficaram mais largas no computador, com os últimos jogos e as notícias já abertos. O elenco do time mostra as 9 categorias, e o (i) abre com um toque.'},
+    {ic:'tabela',t:'Análise que ocupa a tela',d:'Em Esta semana, Forças e Régua usam o cartão inteiro e mostram o escudo de cada time ao lado do número. O ranking da liga ganhou um menu de categoria no título.'},
+    {ic:'ordem',t:'Telas menores',d:'No notebook, os filtros do Mercado cabem numa linha e a faixa de Streaming do Planejamento ficou mais baixa. No iPhone, a página parou de pular quando o conteúdo atualiza.'},
+  ]},
   {id:'2026-12-22.3',v:'2.0.0',nome:'Jogo honesto',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.mp4',poster:'novidades/2026-12-22.jpg',itens:[
     {ic:'placar',t:'Chances mais honestas',d:'A chance de vencer a semana foi conferida contra as semanas já jogadas e refeita. Os números ficaram menos extremos e acertam mais. Antes dos primeiros jogos da semana, ela fica mais perto de 50%.'},
     {ic:'estrela',t:'O costume de cada time',d:'A conta agora sabe quem contrata muito e quem deixa vaga vazia, e projeta os jogos de cada time por isso.'},
@@ -9291,21 +9311,38 @@ function novShow(todas){
   if(!rels.length)return;
   let n=0;
   const lista=r=>`<ul class="novl">${r.itens.map(x=>`<li style="animation-delay:${.15+.07*Math.min(n++,8)}s"><div class="novic">${novIco(x.ic)}</div><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></li>`).join('')}</ul>`;
-  // vídeo da versão mais nova que tiver um: mudo, sozinho e em repetição (com "reduzir animações", parado e com os controles).
-  // Tocar nele pausa ou retoma; se o arquivo não carregar, o espaço some
-  const v=rels.find(r=>r.video),rm=document.documentElement.classList.contains('rm');
-  const vid=v?`<div class="novvid"><video src="${esc(v.video)}"${v.poster?` poster="${esc(v.poster)}"`:''} ${rm?'controls':'autoplay loop'} muted playsinline preload="metadata" aria-label="Vídeo de 30 segundos com as novidades desta versão"></video></div>`:'';
+  // cada versão pode ter o seu vídeo: mudo e em repetição (com "reduzir animações", parado e com os controles). Com mais
+  // de uma versão na janela, o vídeo de cada uma fica em cima da lista dela. Só toca o que está à vista (novWatch), e um por
+  // vez. Tocar nele pausa ou retoma; se o arquivo não carregar, o espaço some
+  const rm=document.documentElement.classList.contains('rm');
+  const vidH=(r,cls)=>r&&r.video?`<div class="novvid ${cls||''}"><video src="${esc(r.video)}"${r.poster?` poster="${esc(r.poster)}"`:''} ${rm?'controls':'loop'} muted playsinline preload="metadata" aria-label="Vídeo de 30 segundos com as novidades da versão ${esc(r.v)}"></video></div>`:'';
+  const vid=rels.length>1?'':vidH(rels[0]);
   const mais=todas!==true&&cheias.length>rels.length;
   $('#novBody').innerHTML=`<div class="novhd"><span class="novtag"><i></i>${todas===true?'Histórico':'Nova versão'}</span><h2>${todas===true?'Todas as novidades':'O que mudou no Courtside'}</h2>`+
     `<div class="novdt">${esc(todas===true?rels.length+(rels.length>1?' versões, da mais nova para a mais antiga':' versão'):rels.length>1?'Tudo desde a sua última visita':'Versão '+rels[0].v+' · '+rels[0].nome+' · '+rels[0].data)}</div></div>`+vid+
-    `<div class="novbd">${rels.length>1?rels.map(r=>`<h5 class="novv"><span>${esc(r.v)}</span>${esc(r.nome)}<small>${esc(r.data)}</small></h5>${lista(r)}`).join(''):lista(rels[0])}`+
+    `<div class="novbd">${rels.length>1?rels.map(r=>`<h5 class="novv"><span>${esc(r.v)}</span>${esc(r.nome)}<small>${esc(r.data)}</small></h5>${vidH(r,'in')}${lista(r)}`).join(''):lista(rels[0])}`+
     `</div><div class="novft"><button class="novok" id="novOk">${todas===true?'Fechar':'Entendi'}</button>${mais?'<button type="button" class="novall" id="novAll">Ver versões anteriores</button>':''}</div>`;
   $('#novOv').classList.add('on');$('.modal.novm').scrollTop=0;
   $('#novOk').onclick=novClose;
-  if(mais)$('#novAll').onclick=()=>{$('#novBody video')?.pause();novShow(true)};
-  const ve=$('#novBody video');if(ve){ve.onerror=()=>ve.parentNode.remove();if(!rm)ve.onclick=()=>ve.paused?ve.play():ve.pause()}
+  if(mais)$('#novAll').onclick=()=>{novStop();novShow(true)};
+  novWatch(rm);
 }
-function novClose(){if(!$('#novOv').classList.contains('on'))return;$('#novBody video')?.pause();$('#novOv').classList.remove('on');novMark();S.novDone=true;haFlush()}
+// vídeos da janela: toca só o que tem mais da metade à vista dentro da janela, e nunca dois ao mesmo tempo (ganha o mais
+// visível). Quem pausou com um toque fica pausado até tocar de novo. Sem IntersectionObserver, toca só o primeiro
+let NOV_IO=null;
+function novStop(){if(NOV_IO){NOV_IO.disconnect();NOV_IO=null}document.querySelectorAll('#novBody video').forEach(v=>v.pause())}
+function novWatch(rm){
+  novStop();const vs=[...document.querySelectorAll('#novBody video')];if(!vs.length)return;
+  vs.forEach(v=>{v.onerror=()=>{NOV_IO?.unobserve(v);v.parentNode.remove()};if(!rm)v.onclick=()=>{if(v.paused){v._off=0;vs.forEach(o=>o!==v&&o.pause());v.play().catch(()=>{})}else{v._off=1;v.pause()}}});
+  if(rm)return;
+  if(!('IntersectionObserver' in window)){vs[0].play().catch(()=>{});return}
+  const vis=new Map();
+  const pick=()=>{let best=null,br=.5;for(const v of vs){const r=vis.get(v)||0;if(r>br&&v.isConnected){best=v;br=r}}
+    for(const v of vs){if(v===best){if(v.paused&&!v._off)v.play().catch(()=>{})}else if(!v.paused)v.pause()}};
+  NOV_IO=new IntersectionObserver(es=>{for(const e of es)vis.set(e.target,e.isIntersecting?e.intersectionRatio:0);pick()},{root:$('.modal.novm'),threshold:[0,.25,.5,.75,1]});
+  vs.forEach(v=>NOV_IO.observe(v));
+}
+function novClose(){if(!$('#novOv').classList.contains('on'))return;novStop();$('#novOv').classList.remove('on');novMark();S.novDone=true;haFlush()}
 $('#novOv').addEventListener('click',e=>{if(e.target.id==='novOv')novClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')novClose()});
 // primeira vez no app (escolhendo liga/time): não mostra novidades, só guarda que já está na versão atual
