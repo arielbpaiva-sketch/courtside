@@ -142,7 +142,7 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .d-ev .ev>div:empty{display:none}
 .d-ev .ev:has(.evdp){grid-template-columns:8px minmax(0,1fr) auto}
 .evdp{align-self:center;font:700 var(--f3)/1 var(--num);font-variant-numeric:tabular-nums;padding:3px 6px;border-radius:5px;white-space:nowrap}
-.evdp.up,.wptr b.up{color:var(--good-ink2);background:#16a34a22}.evdp.dn,.wptr b.dn{color:var(--bad-ink);background:#dc262622}
+.evdp.up{color:var(--good-ink2);background:#16a34a22}.evdp.dn{color:var(--bad-ink);background:#dc262622}
 /* linha do tempo da chance, em cima dos eventos */
 .wpt{flex:none;padding:8px 12px 6px;border-bottom:1px solid var(--hair)}
 svg.wptc{display:block;width:100%;height:auto;overflow:visible}
@@ -153,12 +153,6 @@ svg.wptc circle.up{fill:var(--good)}svg.wptc circle.dn{fill:var(--bad)}svg.wptc 
 svg.wptc circle{stroke:var(--bg);stroke-width:1}
 svg.wptc .ln.rc{stroke-dasharray:4 3;stroke-opacity:.75}svg.wptc circle.rcp{fill:var(--ta)}
 .wptn{margin:3px 0 0;font-size:var(--f1);color:var(--dim)}
-.wpts{margin-top:6px;display:grid;gap:3px}
-.wpts small{font-size:var(--f1);font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
-.wptr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:var(--f2)}
-.wptr b{font:700 var(--f2)/1 var(--num);font-variant-numeric:tabular-nums;padding:2px 5px;border-radius:4px;min-width:3ch;text-align:center}
-.wptr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
-.wptr i{font-style:normal;color:var(--dim);font-size:var(--f1);white-space:nowrap}
 .d-ev .ev .d{font-size:var(--f3)}
 .d-ev .ev.flip b{font-size:var(--f4)}
 .d-ev .ev:last-child{border-bottom:0}
@@ -5730,7 +5724,7 @@ function wphAll(m){const a=wphLoad(),r=wphRecon(m).filter(q=>!a.length||q.t<a[0]
 // "+4" ou "−2", em pontos de chance
 const dpTxt=d=>{const n=Math.round(d*100);return (n>0?'+':n<0?'−':'')+Math.abs(n)};
 // gráfico da semana (seu confronto, semana atual): a linha da chance, o risco dos 50%, os dias, um ponto em cada atualização
-// que mexeu 2 pontos ou mais com evento conhecido, e as 3 maiores viradas embaixo
+// que mexeu 2 pontos ou mais com evento conhecido (o evento aparece ao passar o mouse no ponto)
 function wpTimeHTML(m){
   if(m.sp!==m.spToday||m.mp!==m.curMp||m.home.teamId!==m.my)return '';
   const a=wphAll(m),nr=a.filter(q=>q.r).length;if(a.length<2||a[a.length-1].t-a[0].t<10*60*1000)return '';
@@ -5748,7 +5742,6 @@ function wpTimeHTML(m){
   const ticks=[];const d0=new Date(t0);d0.setHours(24,0,0,0);for(const x=d0;x.getTime()<=t1;x.setDate(x.getDate()+1))ticks.push(x.getTime());
   const sw=a.map((q,i)=>i&&q.e?{...q,dp:q.p-a[i-1].p,p0:a[i-1].p}:null).filter(q=>q&&Math.abs(q.dp)>=.02);
   const hm=t=>{const x=new Date(t);return WD[x.getDay()]+' '+x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
-  const top=sw.slice().sort((x,y)=>Math.abs(y.dp)-Math.abs(x.dp)).slice(0,3).sort((x,y)=>y.t-x.t);
   const last=a[a.length-1];
   return `<div class="wpt"><svg class="wptc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Sua chance de vencer a semana ao longo dos dias: de ${pct0(a[0].p)} até ${pct0(last.p)} agora`)}">
     ${lo<.5&&hi>.5?`<line x1="${L}" x2="${W-R}" y1="${Y(.5)}" y2="${Y(.5)}" class="mid"/><text x="${L-4}" y="${Y(.5)+3}" class="ax" text-anchor="end">50</text>`:''}
@@ -5758,8 +5751,7 @@ function wpTimeHTML(m){
     ${d?`<path d="${d}" class="ln"/>`:''}
     ${sw.map(q=>`<circle cx="${X(q.t).toFixed(1)}" cy="${Y(q.p).toFixed(1)}" r="3" class="${q.dp>0?'up':'dn'}"><title>${esc(`${hm(q.t)} · ${dpTxt(q.dp)} (${pct0(q.p0)} → ${pct0(q.p)}) · ${q.e}`)}</title></circle>`).join('')}
     <circle cx="${X(t1).toFixed(1)}" cy="${Y(last.p).toFixed(1)}" r="3.5" class="now"/><text x="${(X(t1)+6).toFixed(1)}" y="${(Y(last.p)+4).toFixed(1)}" class="lv">${Math.round(last.p*100)}%</text></svg>
-    ${nr?`<p class="wptn">Tracejado: dias refeitos pelo placar do fim de cada dia</p>`:''}
-    ${top.length?`<div class="wpts"><small>O que mais mexeu na chance</small>${top.map(q=>`<div class="wptr" title="${esc(`Chance de ${pct0(q.p0)} pra ${pct0(q.p)}`)}"><b class="${q.dp>0?'up':'dn'}">${dpTxt(q.dp)}</b><span>${esc(q.e)}</span><i>${hm(q.t)}</i></div>`).join('')}</div>`:''}</div>`;
+    ${nr?`<p class="wptn">Tracejado: dias refeitos pelo placar do fim de cada dia</p>`:''}</div>`;
 }
 // junta o que o servidor guardou com o deste navegador (uma vez por semana aberta)
 let wphMerged=null;
