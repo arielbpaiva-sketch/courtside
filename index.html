@@ -3183,11 +3183,53 @@ table.tct tr.tcsp td{border-top:2px solid var(--line)}
 @media (max-width:820px) and (prefers-reduced-motion:no-preference){
   :is(#setOv,#colorsOv,#novOv).on>.modal{animation:sheetin .3s cubic-bezier(.2,.9,.3,1)}
 }
+/* ===== computador: o menu sai do topo e vira uma barra à esquerda, como no YouTube. Recolhida (padrão) mostra ícone e
+   nome curto de cada aba; o botão do alto abre a barra com os nomes inteiros. A escolha fica salva (fc-sb). O conteúdo
+   ganha a altura que era do topo. Tablet e celular seguem com o topo e as abas embaixo ===== */
+.sbtog{display:none}
+@media (min-width:1200px){
+  :root{--sbw:80px}html.sbx{--sbw:212px}
+  .wrap{padding-left:calc(var(--sbw) + 14px);padding-top:10px}
+  .wrap>.top{position:fixed;z-index:40;left:0;top:0;bottom:0;width:var(--sbw);box-sizing:border-box;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;padding:8px 8px 12px;
+    border-right:1px solid var(--line);background:var(--panel);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
+  .sbtog{display:grid;place-items:center;flex:none;width:40px;height:40px;margin:0 auto;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
+  .sbtog:hover{background:var(--hov);color:var(--tx)}.sbtog .ico{width:22px;height:22px}
+  .wrap>.top .brand{flex:none;justify-content:center;flex-wrap:wrap;gap:4px 3px;font-size:12.5px;margin:0 -4px 10px}.wrap>.top .brand i{margin-left:-2px}
+  .wrap>.top .brand .lgname{display:none}.wrap>.top .brand .stg{margin:0}
+  .wrap>.top .tabs2{flex:none;flex-direction:column;gap:4px;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;overflow:visible}
+  .wrap>.top .tabs2 .tab{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 2px 8px;border-radius:12px;white-space:nowrap;text-align:center}
+  .wrap>.top .tab .tabi{display:block;width:22px;height:22px}.wrap>.top .tab .tabl{display:none}
+  .wrap>.top .tab .tabsh{display:block;font-size:11px;font-weight:600;line-height:1}
+  .wrap>.top .tab:not(.on):hover{background:var(--hov);color:var(--tx)}
+  .wrap>.top>.sp{display:block;flex:1 1 auto}
+  .wrap>.top>#days{display:none}
+  .wrap>.top #upd{flex:none;align-self:center;padding:4px 8px;font-size:var(--f2)}
+  .wrap>.top .tools{flex:none;flex-direction:column;align-items:center;align-self:center;gap:2px;padding:4px}
+  .wrap>.top .tools .pill.ic{padding:8px}
+  .wrap>.top .tsep{width:18px;height:1px;margin:2px 0}
+  /* janela baixa: a barra aperta e, se ainda assim não couber, rola por dentro sem mostrar a barra de rolagem */
+  .wrap>.top{overflow-y:auto;scrollbar-width:none}.wrap>.top::-webkit-scrollbar{display:none}
+  @media (max-height:760px){.wrap>.top{gap:3px}.wrap>.top .tabs2{gap:2px}.wrap>.top .tabs2 .tab{padding:7px 2px 6px;gap:3px}.wrap>.top .tools .pill.ic{padding:6px}.wrap>.top .brand{margin-bottom:4px}}
+  /* com a barra o cartão do ranking fica mais estreito no notebook: o título desce um degrau pra o menu caber ao lado */
+  @container (max-width:400px){.ana-rk>.pgh{font-size:var(--f3);letter-spacing:0}}
+  /* tela grande: a barra cresce junto com as páginas, que lá já são ampliadas em 25% */
+  @media (min-width:2200px) and (min-height:1250px){.wrap>.top{zoom:1.25}.wrap{padding-left:calc(var(--sbw)*1.25 + 16px)}}
+  /* barra aberta: nome inteiro ao lado do ícone, logo ao lado do botão e as ferramentas numa linha */
+  html.sbx .wrap>.top{padding:8px 12px 12px}
+  html.sbx .sbtog{position:absolute;left:10px;top:8px;margin:0}
+  html.sbx .wrap>.top .brand{justify-content:flex-start;align-items:center;min-height:40px;padding-left:46px;font-size:var(--f5);margin-bottom:8px}
+  html.sbx .wrap>.top .tabs2 .tab{flex-direction:row;gap:14px;padding:10px 12px;font-size:var(--f3);text-align:left}
+  html.sbx .wrap>.top .tab .tabl{display:inline}html.sbx .wrap>.top .tab .tabsh{display:none}
+  html.sbx .wrap>.top .tools{flex-direction:row;align-self:stretch;justify-content:space-between}
+  html.sbx .wrap>.top .tsep{width:1px;height:18px;margin:0 2px}
+  html.sbx .wrap>.top #upd{align-self:flex-start;margin-left:2px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
+    <button class="sbtog" id="sbTog" type="button" title="Abrir ou recolher o menu" aria-label="Menu" aria-expanded="false"><i data-ic="menu"></i></button>
     <div class="brand">courtside<i id="dot" class="off" title="Ponto pulsando: tem jogo ao vivo agora"></i><span class="lgname" id="leagueName">—</span></div>
     <nav class="tabs2" id="tabs" aria-label="Abas"></nav>
     <button class="minisc" id="miniSc" type="button" title="Voltar pro placar"></button>
@@ -3283,6 +3325,7 @@ const SID={pts:0,blk:1,stl:2,ast:3,reb:6,pf:9,to:11,fgm:13,fga:14,ftm:15,fta:16,
 /* ícones de traço, um conjunto só, monocromático (desenho no estilo Lucide) */
 const ICONS={
   zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
   bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   bellOff:'<path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7M10.3 21a1.94 1.94 0 0 0 3.4 0M2 2l20 20"/>',
   bellRing:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0M4 2C2.8 3.7 2 5.7 2 8M22 8c0-2.3-.8-4.3-2-6"/>',
@@ -8923,6 +8966,10 @@ document.addEventListener('touchstart',e=>{tipHide();const t=tipTake(e.target);i
 document.addEventListener('click',e=>{if(tipLong&&Date.now()-tipLong<1200){tipLong=0;e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('contextmenu',e=>{if(tipEl)e.preventDefault()});
 document.querySelectorAll('i[data-ic]').forEach(el=>el.outerHTML=ic(el.dataset.ic));
+// computador: barra lateral aberta ou recolhida (fc-sb = '1' aberta). Mudou a largura do conteúdo: redesenha pra tudo se reajustar
+function sbApply(){let o=false;try{o=localStorage.getItem('fc-sb')==='1'}catch(e){}document.documentElement.classList.toggle('sbx',o);const b=document.getElementById('sbTog');if(b)b.setAttribute('aria-expanded',o)}
+sbApply();
+document.getElementById('sbTog').onclick=()=>{const o=!document.documentElement.classList.contains('sbx');try{localStorage.setItem('fc-sb',o?'1':'0')}catch(e){}sbApply();dispatchEvent(new Event('resize'));if(S.model)render(S.model)};
 // tema: claro, escuro ou automático (segue o aparelho, inclusive quando ele muda com o app aberto). Automático é o padrão:
 // só 'light' e 'dark' ficam salvos neste navegador; sem nada salvo, vale o do aparelho
 const DARKQ=matchMedia('(prefers-color-scheme:dark)');
