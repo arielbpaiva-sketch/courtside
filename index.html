@@ -247,6 +247,17 @@ kbd{display:inline-block;min-width:20px;text-align:center;background:var(--bg);b
   .trow h3 .lvpanB+.benchB{margin-left:0}
   .dash.no-left .d-left{display:none}
   .dash.no-left{grid-template-columns:minmax(0,1fr);grid-template-areas:"band" "games" "mid"}
+  /* fbc = foto grande e baixa com jogo rolando (janela perto de 1280×800): placar do jogo, vaga, relógio e tarja ficam menores e
+     mais nos cantos, pra não cobrir o rosto. Quem liga é o fitFigs(), só quando a foto fica entre FIG_PIC e FIG_PICL */
+  .d-mid.fbc .trow .fig.live .pic .tj{padding:0;line-height:1.25;white-space:nowrap;overflow:hidden}
+  /* figurinha estreita: com fogo ou gelo a tarja fica só com o emoji e a porcentagem (a cor já diz que ele está em quadra) */
+  .d-mid.fbc.fnw .trow .fig.live:is(.hot,.cold) .pic .tj :is(.tl,i){display:none}
+  .d-mid.fbc .trow .fig.live .pic .mt{left:3px;gap:2px;flex-wrap:nowrap}
+  .d-mid.fbc .trow .fig.live .pic:has(.tj) .mt{bottom:16px}
+  .d-mid.fbc .trow .fig.live .pic:not(:has(.tj)) .mt{bottom:3px}
+  .d-mid.fbc .trow .fig.live .pic .mt .chip{font-size:var(--f1);padding:0 4px}
+  .d-mid.fbc .trow .fig.live .pic>.chip.sc{font-size:var(--f1);padding:0 3px;left:3px;top:3px;gap:2px}
+  .d-mid.fbc .trow .fig.live .slotb{font-size:var(--f1);padding:0 4px;right:3px;top:3px}
   /* teto da foto: em monitor muito grande ela para de crescer (o arquivo da ESPN tem 436px de altura) */
   .d-mid .trow .fig .pic{max-height:320px}
 }
@@ -7980,7 +7991,7 @@ function figHTML(p,tid){
   const fc=fm?(fm.lv>0?'hot'+(fm.lv>1?' hot2':''):'cold'):'';
   // tarja: em quadra ou no banco e, se ele está quente ou frio, o emoji e quanto acima ou abaixo do esperado
   const fmT=fm?`${fm.lv>1?'🔥🔥':fm.lv>0?'🔥':'🧊'} ${fm.pct>0?'+':''}${fm.pct}%`:'';
-  const tj=oc!=null||fm?`<div class="tj"${fm?` title="${esc(fm.tip)}"`:''}><i></i>${[oc==null?'':oc?'Em quadra':'No banco',fmT].filter(Boolean).join(' · ')}</div>`:'';
+  const tj=oc!=null||fm?`<div class="tj"${fm?` title="${esc(fm.tip)}"`:''}><i></i>${oc==null?'':`<span class="tl">${oc?'Em quadra':'No banco'}${fmT?' · ':''}</span>`}${fmT}</div>`:'';
   return `<div class="fig ${p.state==='in'?'live':''} ${cc} ${fc} ${dim?'dim':''} ${nog?'nog':''} ${S.flash.has(key)?'flash':''}" data-pid="${p.id||''}"><div class="pic">${p.id?`<img class="p" src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}${sc||proLogo(p.pro,'t')}<span class="slotb">${esc(p.slot)}</span><div class="mt">${st}</div>${tj}</div>
     <div class="bd"><div class="nm" title="${esc(p.name)}">${esc(p.name)}</div>${nog?`<div class="mt2">${st}</div>`:''}<div class="st3 ${avg?'avg':''} ${!on&&!avg?'off':''}" ${avg?`title="Média da temporada por jogo: ${avgT}"`:''}>${nineHTML(p)}</div></div></div>`;
 }
@@ -8085,7 +8096,7 @@ function fitMk(){
 const FIG_FB=['fb','fb1','fb2','fb3','fb4'],FIG_PIC=80,FIG_PICL=108;
 function fitFigs(){
   const d=document.querySelector('.d-mid');if(!d||d.classList.contains('is-mesa'))return;
-  d.classList.remove('fnw',...FIG_FB);
+  d.classList.remove('fnw','fbc',...FIG_FB);
   const figs=[...d.querySelectorAll('.trow .fig')];if(!figs.length||!matchMedia('(min-width:1200px)').matches)return;
   d.classList.toggle('fnw',figs[0].clientWidth<165);
   const rows=[...d.querySelectorAll('.trow')],cut=()=>figs.some(f=>f.scrollHeight>f.clientHeight+1)||rows.some(t=>t.scrollHeight>t.clientHeight+1);
@@ -8096,7 +8107,9 @@ function fitFigs(){
   // Com jogo rolando o mínimo é maior (FIG_PICL): placar do jogo, relógio e tarja ficam em cima da foto e cobririam o rosto
   const need=d.querySelector('.trow .fig.live')?FIG_PICL:FIG_PIC;
   for(const c of ['fb1','fb2']){d.classList.add(c);if(pic()>=need&&!cut())return}
-  d.classList.remove('fb1','fb2');
+  // com jogo rolando e a foto entre os dois mínimos: selos compactos em cima dela (fbc) antes de desistir da foto grande
+  if(need>FIG_PIC){d.classList.add('fbc');if(pic()>=FIG_PIC&&!cut())return}
+  d.classList.remove('fb1','fb2','fbc');
   for(const c of FIG_FB){d.classList.add(c);if(!cut())break}
 }
 // formato mais baixo: a linha do relógio não quebra. Com o aviso de faltas ela passava da largura e os minutos eram cortados;
