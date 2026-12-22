@@ -1164,7 +1164,12 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .awlg{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--f2);color:var(--mut);align-items:center}
 .awlg i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:2px}
 .awlg i.me{background:var(--ta)}.awlg i.op{box-shadow:inset 0 0 0 2.5px var(--tb)}
+.awv-ps{flex:1 1 280px;font-size:var(--f2);line-height:1.2;color:var(--mut);text-align:right;text-wrap:balance}.awv-ps b{color:var(--warn-ink)}
+@media (max-width:820px){.awv-ps{flex-basis:100%;text-align:left}}
+.awps :is(.aw-g,.aw-y,.aw-r){color:var(--mut)}.awps .awt-r:is(.aw-g,.aw-y,.aw-r){fill:var(--mut)}
 .awf{padding:4px 14px 6px;display:grid;gap:4px 16px}
+.awf-lg{display:none}.awf-h{display:flex;margin:10px 14px 2px;font-size:var(--f3);color:var(--tx);font-weight:700}
+.awf.awp .awf-i{grid-template-columns:48px minmax(0,1fr);box-shadow:none}
 .awf .g{--c:var(--good);--ci:var(--good-ink)}.awf .y{--c:var(--warn);--ci:var(--warn-ink)}.awf .r{--c:var(--bad);--ci:var(--bad-ink)}
 .awf h6{display:flex;align-items:center;gap:8px;margin:8px 0 6px;font-size:var(--f3);color:var(--tx);font-weight:700}
 .awf h6 i{width:8px;height:8px;border-radius:50%;background:var(--c)}
@@ -1191,9 +1196,21 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .awt-l{font:800 var(--f2) var(--ui);fill:var(--tx);text-anchor:middle;letter-spacing:.03em}.awt-r{font:800 var(--f2) var(--num);text-anchor:middle}
 .awt-r.aw-g{fill:var(--good-ink)}.awt-r.aw-y{fill:var(--warn-ink)}.awt-r.aw-r{fill:var(--bad-ink)}.awt-n{font:var(--f1) var(--num);fill:var(--dim);text-anchor:middle}
 @media(min-width:1200px){
-  .awf{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+  .awf{grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px 16px}
+  .awf>div:not(.awf-i){display:contents}.awf h6{display:none}.awf-i{margin-bottom:0}
+  .awf-lg{display:flex;gap:6px 18px;flex-wrap:wrap;padding:8px 14px 2px;font-size:var(--f2);font-weight:700;color:var(--tx)}
+  .awf-lg span{display:inline-flex;align-items:center;gap:7px}.awf-lg i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+  .awf-lg .g{--c:var(--good)}.awf-lg .y{--c:var(--warn)}.awf-lg .r{--c:var(--bad)}
+  .awf-go{margin-bottom:10px}
   .awr-rows{grid-template-columns:repeat(2,minmax(0,1fr))}
   .awtw{display:flex;align-items:center;justify-content:center;gap:32px}.awtw svg{margin:0;flex:0 1 380px}.awtw-s{flex:0 1 340px}.awtw-s .awlg{justify-content:flex-start}
+}
+/* PC: a teia acompanha a altura da janela pra caber inteira no cartão (o cartão ganha metade de cada ponto de altura).
+   Em janela baixa a régua vai pra 3 colunas e a letra do desenho da teia cresce, pra continuar legível */
+@media (min-width:1200px){.awtw svg{max-width:min(380px,calc(262px + (100vh - 760px)*.5))}}
+@media (min-width:1200px) and (max-height:860px){
+  .awr-rows{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
+  .awt-l,.awt-r{font-size:16px}
 }
 /* PC: cada caixa vira uma coluna flexível; listas e gráficos esticam pra ocupar a altura toda da tela */
 @media (min-width:1200px){
@@ -4437,6 +4454,21 @@ function anaPageHTML(m,sec){
   const aL=S.anaL||(S.anaL=memGet('fc-anaL')==='luck'?'luck':'vs');const lk=aL==='luck'?anaLuck(m):null;
   return `<div class="page p-ana">${left}${mid}${sec(tg('anaL',[['vs','Contra cada time'],['luck','Sorte e tabela']])+(lk?anaLuckTip(m,lk):''),lk?anaLuckHTML(m,lk):anaVsHTML(m,po),'ana-v')}${sec(pl.rankTitle,rankHTML(m),'ana-rk')}</div>`;
 }
+// A semana ainda é amostra pequena? Vale a parte já jogada pela liga: jogos disputados pelos titulares de todos os times
+// (o que a ESPN somou na semana) sobre os previstos até domingo (os disputados mais os que a escalação automática ainda
+// põe em quadra, a mesma conta da chance da semana). O corte é um terço: abaixo dele, nas 9 primeiras semanas da
+// temporada, a posição parcial numa categoria errou a posição final por 1,5 ou mais (em 8 times) e acertou o grupo
+// (manda, briga, atrás) em pouco mais da metade das vezes. Sem o calendário dos dias que faltam, vale a parte dos dias
+// já encerrados. Devolve null fora da semana em andamento
+const WK_MIN=1/3;
+function weekSample(m){
+  if(!m||m.mp!==m.curMp||!(m.days||[]).length||m.spToday>Math.max(...m.days))return null;
+  const wk=(m.wk||[]).filter(t=>m.teams[t.id]);if(wk.length<2)return null;
+  let g=0,l=0,ok=true;
+  for(const t of wk){g+=(t.pl||[]).reduce((s,p)=>s+(+p.st?.[42]||0),0);const sd=m.sides?.[t.id],x=sd?gamesLeft(sd,m):null;if(x==null)ok=false;else l+=x}
+  if(ok&&g+l>0)return {g,tot:g+l,small:g<(g+l)*WK_MIN};
+  const d=m.days.filter(x=>x<m.spToday).length;return {d,nd:m.days.length,small:d<m.days.length*WK_MIN};
+}
 // esta semana: todos os times × todas as categorias, com os números da semana (cor = posição na liga na categoria)
 function anaWeekNote(m){
   const live=m.mp===m.curMp&&m.spToday<=Math.max(...m.days);
@@ -4465,6 +4497,11 @@ function anaWeekHTML(m){
     :sk==='avg'?byAvg:(a,b)=>RK[a.id][+sk]-RK[b.id][+sk]||byAvg(a,b);
   const rows=wk.slice().sort((a,b)=>so.d*cmp(a,b));
   const fv=(id,v)=>v==null?'–':id===19||id===20?f3(v):Math.round(+v);
+  // semana no começo: FG% e FT% aparecem como acertos/tentativas, porque porcentagem de poucos arremessos engana
+  const ps=weekSample(m),small=!!ps?.small,WKT={};for(const t of wk)WKT[t.id]=t;
+  const mk=(tid,id)=>{const sb=WKT[tid].sb,[a,b]=id===19?[13,14]:[15,16];return sb[b]?`${Math.round(sb[a])}/${Math.round(sb[b])}`:null};
+  const fvT=(tid,id)=>small&&(id===19||id===20)&&mk(tid,id)||fv(id,V[tid][id]);
+  const pcT=(tid,id)=>small&&(id===19||id===20)&&mk(tid,id)?` (${fv(id,V[tid][id])})`:'';
   // posição média do time nas categorias da semana
   const AVG={};for(const t of wk)AVG[t.id]=cats.reduce((s,id)=>s+RK[t.id][id],0)/cats.length;
   const me=wk.find(t=>t.id===m.my);
@@ -4475,25 +4512,28 @@ function anaWeekHTML(m){
   const mine=me?`<tr class="awme"><td class="awn" title="Sua posição na liga em cada categoria nesta semana (1º é o melhor; em TO, menos é melhor)">Você</td>${cats.map(id=>{const r=RK[me.id][id];return `<td title="${CAT[id]}: você é ${r}º de ${n} nesta semana">${r}º</td>`}).join('')}<td class="awa" title="Sua posição média nas categorias desta semana">${dc(f1(AVG[me.id]))}º</td><td class="awv"></td></tr>`:'';
   const body=rows.map(t=>{const tm=m.teams[t.id];const vs=VS[t.id];
     return `<tr data-tid="${t.id}" class="${t.id===m.my?'awmy':''}"><td class="awn" title="${esc(tm.name)}"><span class="dtn">${lgHTML(tm,18)}<span>${ab(tm)}</span></span></td>`+
-      cats.map(id=>{const r=RK[t.id][id];return `<td title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[t.id][id])} (${r}º de ${n})" class="${r===1?'aw1':''}">${fv(id,V[t.id][id])}</td>`}).join('')+
+      cats.map(id=>{const r=RK[t.id][id];return `<td title="${esc(tm.name)} · ${CAT[id]}: ${fvT(t.id,id)}${pcT(t.id,id)} (${r}º de ${n})" class="${r===1?'aw1':''}">${fvT(t.id,id)}</td>`}).join('')+
       `<td class="awa" title="${esc(tm.name)}: posição média de ${dc(f1(AVG[t.id]))} nas categorias desta semana">${dc(f1(AVG[t.id]))}º</td>`+
       `<td class="awv">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td></tr>`}).join('');
   // larguras fixas (não mudam com a ordenação): a coluna do time tem largura certa e as de números dividem o resto por igual
   const cols=`<colgroup><col class="cwn">${'<col>'.repeat(cats.length+2)}</colgroup>`;
   // "sua posição" vai no corpo da tabela (sempre em cima, fora da ordenação) pra ter a mesma altura das outras linhas
-  // celular: tabela deitada (categorias nas linhas, times nas colunas, na mesma ordem da tabela)
+  // celular: tabela deitada (categorias nas linhas, times nas colunas, na mesma ordem da tabela). Aqui FG% e FT% ficam
+  // sempre em porcentagem: com 8 times lado a lado, acertos/tentativas não cabem na coluna
   const tcols=rows.map(t=>m.teams[t.id]);
   const phone=`<div class="awm"><table class="awtt"><tr><th></th>${tcols.map(tm=>`<th class="${tm.id===m.my?'awmy':''}" title="${esc(tm.name)}">${ab(tm)}</th>`).join('')}</tr>`+
-    cats.map(id=>`<tr><td class="awtc">${CAT[id]}</td>${tcols.map(tm=>{const r=RK[tm.id][id];return `<td class="${r===1?'aw1':''} ${tm.id===m.my?'awmy':''}" title="${esc(tm.name)} · ${CAT[id]}: ${fv(id,V[tm.id][id])} (${r}º de ${n})">${fv(id,V[tm.id][id])}</td>`}).join('')}</tr>`).join('')+
+    cats.map(id=>`<tr><td class="awtc">${CAT[id]}</td>${tcols.map(tm=>{const r=RK[tm.id][id];return `<td class="${r===1?'aw1':''} ${tm.id===m.my?'awmy':''}" title="${esc(tm.name)} · ${CAT[id]}: ${fvT(tm.id,id)}${pcT(tm.id,id)} (${r}º de ${n})">${fv(id,V[tm.id][id])}</td>`}).join('')}</tr>`).join('')+
     `<tr class="awtf awtf1"><td class="awtc">Média</td>${tcols.map(tm=>`<td class="${tm.id===m.my?'awmy':''}">${dc(f1(AVG[tm.id]))}º</td>`).join('')}</tr>`+
     `<tr class="awtf awtv"><td class="awtc">Vs todos</td>${tcols.map(tm=>{const vs=VS[tm.id];return `<td class="${tm.id===m.my?'awmy':''}">${vs.w}-${vs.l}${vs.e?'-'+vs.e:''}</td>`}).join('')}</tr></table></div>`;
   const table=`<div class="awk"><table class="awt">${cols}<thead>${head}</thead><tbody>${mine}${body}</tbody></table></div>${phone}`;
   // o usuário escolhe como ver a semana: forças e fraquezas, régua (distância pros outros), teia (formato do time) ou a tabela
   const aV=S.anaV||(S.anaV=['forcas','regua','teia','tabela'].includes(memGet('fc-anaV'))?memGet('fc-anaV'):'forcas');
   let bar=`<div class="awv-bar"><span class="sgl"><span>Ver<span class="sglx"> como</span></span><span class="plw">${[['forcas','Forças'],['regua','Régua'],['teia','Teia'],['tabela','Tabela']].map(([v,l])=>`<button type="button" data-av="anaV:${v}" class="${aV===v?'on':''}" aria-pressed="${aV===v}">${l}</button>`).join('')}</span></span></div>`;
+  // semana no começo: o aviso fica ao lado do seletor, em todas as visões, no lugar do placar "vs todos"
+  if(small)bar=bar.replace(/<\/div>$/,`<span class="awv-ps"><b>Semana no começo:</b> ${ps.tot?`os times da liga disputaram ${ps.g} dos ${ps.tot} jogos da semana`:ps.d?`${ps.d===1?'só 1 dia foi jogado':`só ${ps.d} dias foram jogados`}, de ${ps.nd}`:'o primeiro dia ainda está em andamento'}. Com tão pouco, a posição em cada categoria ainda muda muito de um dia pro outro.</span></div>`);
   if(aV==='tabela'||!me)return bar+table;
   // o placar "vs todos" da tabela também aparece nas outras visões, ao lado do seletor
-  {const v=VS[me.id];const tip=`Seu placar se você enfrentasse cada time da liga com os números desta semana: ${v.w} vitória${v.w===1?'':'s'}, ${v.l} derrota${v.l===1?'':'s'}${v.e?`, ${v.e} empate${v.e===1?'':'s'}`:''}`;
+  if(!small){const v=VS[me.id];const tip=`Seu placar se você enfrentasse cada time da liga com os números desta semana: ${v.w} vitória${v.w===1?'':'s'}, ${v.l} derrota${v.l===1?'':'s'}${v.e?`, ${v.e} empate${v.e===1?'':'s'}`:''}`;
     bar=bar.replace(/<\/div>$/,`<span class="awv-vs" title="${tip}">Vs todos <b class="${v.w>v.l?'aw-g':v.w<v.l?'aw-r':''}">${v.w}-${v.l}${v.e?'-'+v.e:''}</b></span></div>`)}
   const mu=(m.matchups||[]).find(x=>x.home===m.my||x.away===m.my),oppId=mu?(mu.home===m.my?mu.away:mu.home):null;
   const op=wk.find(t=>t.id===oppId)||null,opT=op?m.teams[op.id]:null;
@@ -4507,14 +4547,20 @@ function anaWeekHTML(m){
   const vs=id=>`${fv(id,V[me.id][id])}${op?` <small>· ${ab(opT)} ${fv(id,V[op.id][id])}</small>`:''}`;
   const lg=`<div class="awlg"><span><i class="me"></i> Você</span>${op?`<span><i class="op"></i> ${esc(opT.name)}, seu adversário</span>`:''}</div>`;
   if(aV==='forcas'){
-    const grp=[['Onde você manda',r=>r<=2,'g'],['Na briga',r=>r>2&&r<=n-3,'y'],['Ficando pra trás',r=>r>n-3,'r']];
+    // semana no começo: sem grupos nem distância pro próximo, só o parcial de cada categoria, seu e do adversário
+    if(small)return bar+`<h6 class="awf-h">Parcial da semana${op?`, você e o ${esc(opT.name)}`:''}</h6><div class="awf awp">${cats.map(id=>{const pc=(id===19||id===20)&&mk(me.id,id);
+      return `<div class="awf-i"${pc?` title="${CAT[id]}: você acertou ${pc.replace('/',' de ')} (${fv(id,V[me.id][id])})"`:''}><b>${CAT[id]}</b><div class="awf-v">Você ${fvT(me.id,id)}${op?` <small>· ${ab(opT)} ${fvT(op.id,id)}</small>`:''}</div></div>`}).join('')}</div>`+
+      `<div class="awf-go"><span>As forças e fraquezas do seu time aparecem aqui quando um terço dos jogos da semana tiver sido disputado.</span></div>`;
+    const grp=[['Onde você manda',r=>r<=2,'g'],['Na briga',r=>r>2&&r<=n-3,'y'],['Ficando pra trás',r=>r>n-3,'r']].map(([t,fn,c])=>({t,c,its:cats.filter(id=>fn(r0(id))).sort((a,b)=>r0(a)-r0(b))})).filter(x=>x.its.length);
     const worst=cats.slice().sort((a,b)=>r0(b)-r0(a))[0];
-    return bar+`<div class="awf">${grp.map(([t,fn,c])=>{const its=cats.filter(id=>fn(r0(id)));if(!its.length)return '';
-      return `<div class="${c}"><h6><i></i>${t}</h6>${its.map(id=>`<div class="awf-i" title="${CAT[id]}: você é ${r0(id)}º de ${n} nesta semana${lowBest(id)?' (menos é melhor)':''}"><b>${CAT[id]}</b><div><div class="awf-v">${vs(id)}</div><div class="awf-g">${gap(id)}</div></div><span class="awf-r">${r0(id)}º</span></div>`).join('')}</div>`}).join('')}</div>`+
+    // PC: as categorias viram uma grade de 3 linhas, da melhor posição pra pior, e os grupos ficam na legenda de cima
+    // (em coluna por grupo, um grupo com 4 ou mais categorias não cabia no cartão). Celular: uma lista por grupo
+    return bar+`<div class="awf-lg">${grp.map(x=>`<span class="${x.c}"><i></i>${x.t}</span>`).join('')}</div><div class="awf">${grp.map(({t,c,its})=>
+      `<div class="${c}"><h6><i></i>${t}</h6>${its.map(id=>`<div class="awf-i" title="${CAT[id]}: você é ${r0(id)}º de ${n} nesta semana${lowBest(id)?' (menos é melhor)':''}"><b>${CAT[id]}</b><div><div class="awf-v">${vs(id)}</div><div class="awf-g">${gap(id)}</div></div><span class="awf-r">${r0(id)}º</span></div>`).join('')}</div>`).join('')}</div>`+
       (r0(worst)>2?`<div class="awf-go"><span>Quem ajuda em <b>${CAT[worst]}</b>?</span><button type="button" class="pill btn" data-awneed="${worst}">Ver no Mercado →</button></div>`:'');
   }
   if(aV==='regua'){
-    return bar+`<div class="awr"><div class="awr-hd"><span>Pior da liga</span><span>Melhor da liga →</span></div><div class="awr-rows">${cats.map(id=>{
+    return bar+`<div class="awr${small?' awps':''}"><div class="awr-hd"><span>Pior da liga</span><span>Melhor da liga →</span></div><div class="awr-rows">${cats.map(id=>{
       const vs0=wk.map(t=>V[t.id][id]).filter(v=>v!=null),mn=Math.min(...vs0),mx=Math.max(...vs0),sp=mx-mn||1;
       const x=v=>{let p=(v-mn)/sp;if(lowBest(id))p=1-p;return (4+p*92).toFixed(1)};
       const dots=wk.filter(t=>t.id!==me.id&&t.id!==op?.id&&V[t.id][id]!=null).map(t=>`<i style="left:${x(V[t.id][id])}%" title="${esc(m.teams[t.id].name)}: ${fv(id,V[t.id][id])}"></i>`).join('')+
@@ -4534,8 +4580,8 @@ function anaWeekHTML(m){
     return `<text class="awt-l" x="${lx}" y="${(ly-3).toFixed(1)}">${CAT[id]}</text><text class="awt-r aw-${tier(r)}" x="${lx}" y="${(ly+12).toFixed(1)}">${r}º</text>`}).join('');
   g+=`<text class="awt-n" x="${cx}" y="${(cy-rad(1)+12).toFixed(1)}">1º</text>`;
   const top=cats.filter(id=>r0(id)<=2).map(id=>CAT[id]),ahead=op?cats.filter(id=>RK[op.id][id]<r0(id)).map(id=>CAT[id]):[];
-  const sum=`Quanto mais pra fora, melhor a posição na liga.${top.length?` Você manda em <b>${top.join(', ')}</b>.`:''}${op&&ahead.length?` O ${esc(opT.name)} está na sua frente em <b>${ahead.join(', ')}</b>.`:''}`;
-  return bar+`<div class="awtw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Teia: sua posição na liga em cada categoria">${g}</svg><div class="awtw-s">${lg}<p>${sum}</p></div></div>`;
+  const sum=small?'Quanto mais pra fora, melhor a posição na liga. Com a semana no começo, o desenho ainda muda bastante até domingo.':`Quanto mais pra fora, melhor a posição na liga.${top.length?` Você manda em <b>${top.join(', ')}</b>.`:''}${op&&ahead.length?` O ${esc(opT.name)} está na sua frente em <b>${ahead.join(', ')}</b>.`:''}`;
+  return bar+`<div class="awtw${small?' awps':''}"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Teia: sua posição na liga em cada categoria">${g}</svg><div class="awtw-s">${lg}<p>${sum}</p></div></div>`;
 }
 // contra cada time: o que já aconteceu e a chance no que falta
 function anaVsHTML(m,po){
@@ -6826,7 +6872,8 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       push({k:'flop',w:44,teams:[fl.p.team],img:{pid:fl.p.id,team:fl.p.team},when:live?'Parcial':'',h:say('flop',v,s),lede:say('flopLede',v,s),body:[say('flopCtx',v,s)].filter(Boolean),box,verdict:say('flopVerdict',v,s)})}}
   // 6) número da semana: uma categoria em que um time sobra (muda a cada dia)
   {const wk=(m.wk||[]).filter(t=>T(t.id));const cats=m.catIds.filter(id=>wk.every(t=>t.sb[id]!=null));
-    if(wk.length>2&&cats.length){const r=nwRng('n'+DAY);const id=cats[Math.floor(r()*cats.length)];const asc=id===11;
+    // semana no começo: um time "sobrar" numa categoria com poucos jogos é acaso, então a notícia espera (ver weekSample)
+    if(wk.length>2&&cats.length&&!weekSample(m)?.small){const r=nwRng('n'+DAY);const id=cats[Math.floor(r()*cats.length)];const asc=id===11;
       const ord=wk.slice().sort((a2,b2)=>asc?a2.sb[id]-b2.sb[id]:b2.sb[id]-a2.sb[id]);const t1=ord[0],t2=ord[1];
       const LAB={0:'pontos',6:'rebotes',3:'assistências',2:'roubos',1:'tocos',17:'bolas de três',11:'turnovers (o menor da liga)',19:'de aproveitamento nos arremessos',20:'de aproveitamento nos lances livres'};
       const v={T:N(T(t1.id)),TB:B(T(t1.id)),T2B:B(T(t2.id)),val:fv(id,t1.sb[id]),val2:fv(id,t2.sb[id]),lab:LAB[id]||CAT[id],cat:CAT[id],score:scoreS(t1.id)};const s='n'+id+t1.id;
