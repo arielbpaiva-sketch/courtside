@@ -2623,11 +2623,15 @@ html[data-theme="dark"] .hshr{background:#1f2937;border-color:rgba(255,255,255,.
 .shc-c .w{background:var(--ta-soft)}.shc-c .w b{color:var(--ta-ink2)}.shc-c .l{background:var(--tb-soft)}
 .shc-p{margin-top:14px;text-align:center;font-size:var(--f4);color:var(--mut)}.shc-p b{color:var(--tx)}
 .shc-f{margin-top:14px;text-align:center;font-weight:800;letter-spacing:-.02em;color:var(--dim)}
-/* Home no celular: o que fazer agora (ícone, frase e seta; sem seta quando é só informação) */
+/* Home: o que fazer agora (ícone, frase e seta; sem seta quando é só informação) */
 .h-todo .td{--hc:var(--mut);display:grid;grid-template-columns:36px minmax(0,1fr) 18px;gap:12px;align-items:center;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--hair);background:none;font:inherit;color:var(--tx);text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .h-todo .td.bad{--hc:var(--bad)}.h-todo .td.good{--hc:var(--good)}
 .h-todo .td.go{cursor:pointer}.h-todo .td.go:active{background:var(--hov)}
 .h-todo .td:not(.go){grid-template-columns:36px minmax(0,1fr)}
+/* tablet e computador: o bloco ocupa a largura toda, com as tarefas lado a lado */
+@media(min-width:821px){.home:has(>.h-todo){grid-template-rows:auto auto minmax(0,1fr) auto}
+  .home>.h-todo{grid-column:1/-1;display:flex;flex-wrap:wrap}.h-todo>.hh{flex:0 0 100%}.h-todo>.td{flex:1 1 0;width:auto;min-width:0}
+  .h-todo>.td+.td{border-left:1px solid var(--hair)}}
 .tdi{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--hc) 13%,transparent);color:color-mix(in srgb,var(--hc) 78%,var(--tx))}
 .tdi .ico{width:19px;height:19px}.tda{width:17px;height:17px;color:var(--dim)}
 .tdt b{display:block;font-size:var(--f4);line-height:1.3;text-wrap:balance}
@@ -5199,7 +5203,7 @@ function oppAdds_(m){
 // avisa uma vez por contratação nova (a primeira leitura da semana só marca o que já existia, sem avisar)
 function oppAddCheck(m){
   const r=oppAdds(m);if(!r)return;let st;try{st=JSON.parse(memGet('fc-oppadd')||'{}')||{}}catch(e){st={}}
-  const k=m.curMp+'-'+r.O.teamId,seen=st.k===k?st.d:null;let mx=seen||0,nw=0;
+  const k=m.curMp+'-'+r.O.teamId,seen=st.k===k?st.d:null;let mx=seen||0,nw=0;alertQuiet=!AQ.opp;AQ.opp=1;
   for(const x of r.moves){if(x.t.date<=mx)continue;mx=Math.max(mx,x.t.date);if(seen==null)continue;nw++;
     const pts=x.dp!=null?Math.round(x.dp*100):0;
     const tit=`${r.O.team.name} contratou ${x.add.map(txName).join(' e ')}`;
@@ -5207,6 +5211,7 @@ function oppAddCheck(m){
     alertW(tit,sub,pts<0?'bad':pts>0?'good':'');
     const e={t:Date.now(),kind:'clutch',txt:tit,sub,cls:pts<0?'bad':pts>0?'good':''};if(x.dp!=null){e.dp=x.dp;e.p0=x.p0}
     S.feed.unshift(e);evAdd(1)}
+  alertQuiet=false;
   if(mx!==seen||st.k!==k)memSet('fc-oppadd',JSON.stringify({k,d:mx||Date.now()}));
   if(nw)panelBody()}
 // jogador bom que foi solto e está disponível (livre ou waiver)
@@ -5238,11 +5243,14 @@ function waiverTxt(pid,short){
 }
 // selo dos jogadores bons soltos (mural da Liga e da Home): na waiver mostra quanto falta pra ela processar
 const dropTag=pid=>{const k=S.txP[pid];return k?.status==='WAIVERS'?`<em class="wv" title="Jogador bom na waiver · ${esc(waiverTxt(pid))}">Waiver ${waiverTxt(pid,1)}</em>`:'<em title="Jogador bom e disponível agora">Disponível</em>'};
+let dropsOpen=true; // primeira conferida depois de abrir o app: não vira caixa (os soltos já estão nas movimentações)
 function checkDrops(){
+  const quiet=dropsOpen;dropsOpen=false;
   let seen={};try{seen=JSON.parse(localStorage.getItem('fc-dropseen')||'{}')}catch(e){}
   // vários de uma vez (ex.: abrir o app depois de um dia de dispensas) saem num aviso só, com os nomes
   const nw=goodDrops().filter(d=>!seen[d.pid]);nw.forEach(d=>seen[d.pid]=Date.now());
-  if(nw.length===1){const d=nw[0];
+  if(quiet);
+  else if(nw.length===1){const d=nw[0];
     const t=`Jogador bom disponível: ${d.k.name}`,b=`${(+d.k.own).toFixed(0)}% escalado na ESPN · solto por ${d.team?.name||'outro time'} · ${d.k.status==='WAIVERS'?'na waiver, '+waiverTxt(d.pid):'livre'}`;
     toast(t,'good',b);notify(t,b)}
   else if(nw.length){const nm=nw.map(d=>d.k.name),t=`${nw.length} jogadores bons disponíveis`,b=`${nm.length>3?nm.slice(0,3).join(', ')+' e mais '+(nm.length-3):nm.slice(0,-1).join(', ')+' e '+nm[nm.length-1]} · veja em Liga, nas movimentações`;
@@ -5814,10 +5822,12 @@ function decisiveTxt(d){
   return {t:`${c} decide a semana`,p:`${cap(need)}${d.help.length?` · quem ajuda: ${d.help.map(x=>x.p.name).join(' e ')}`:''}`,s:`${cap(need)}${who?` · quem ajuda: ${who}`:''} · chance ${Math.round(d.p*100)}%, vale ~${Math.round(d.sw*100)} pontos na chance da semana`};
 }
 // aviso uma vez por situação (dia + categoria), como o momento decisivo
+let decOpen=true; // na abertura não vira caixa: está no "O que fazer agora"
 function decisiveCheck(m){
+  const quiet=decOpen;decOpen=false;
   const d=decisiveCat(m);if(!d)return;
   const k=`fc-dec-${m.sp}-${d.id}`;if(memGet(k))return;memSet(k,'1');
-  const {t,s}=decisiveTxt(d);if(S.view!=='home')toast(t,'',s);notify(t,s); // na Home já sai no popup dos avisos
+  const {t,s}=decisiveTxt(d);if(S.view!=='home'&&!quiet)toast(t,'',s);notify(t,s); // na Home está no "O que fazer agora"
 }
 
 /* ===== bom dia: resumo da noite anterior ===== */
@@ -6309,8 +6319,8 @@ function homeHTML(m){
   {const it=acqUrg(m,today,bs);if(it)urg.push(it)}
   {const it=today?streamUrg(m):null;if(it)urg.push(it)}
   {const it=today?weakDayUrg(m,rd):null;if(it)urg.push(it)}
-  // celular: bloco fixo embaixo do placar; tablet e computador: bolinhas no canto
-  const todo=PHONE.matches?todoHTML(urg):'';if(!PHONE.matches)haPop(urg);
+  // bloco fixo embaixo do placar em todas as telas; no tablet e no computador, as vermelhas também saem na bolinha do canto
+  const todo=todoHTML(urg);if(!PHONE.matches)haPop(urg);
   // hierarquia de revista: manchete (com ilustração grande), 3 destaques (com ilustração) e a lista com o resto.
   // No celular são 2 destaques e o resto fica atrás do "ver mais"
   const nDest=PHONE.matches?2:3,[top,...rest0]=news;const dest=rest0.slice(0,nDest),rest=rest0.slice(nDest);
@@ -6333,7 +6343,7 @@ function homeHTML(m){
   miniPaint(m,H,O,pj);
   // noite em andamento pro seu time: do primeiro jogo começar até o último acabar (sem vaivém no intervalo entre jogos)
   const st=s=>mine.some(p=>p.state===s),night=today&&(st('in')||st('post')&&st('pre'));
-  return `<div class="home">${sinceHTML(m,H)}${hero}${todo}${homeBlocks({news:feed,mine:plist,moves,watch:watchHTML(m)},night)}</div>`;
+  return `<div class="home">${hero}${todo}${homeBlocks({news:feed,mine:plist,moves,watch:watchHTML(m)},night)}</div>`;
 }
 // celular: o que fazer agora, embaixo do placar. Até 3 linhas, a mais urgente primeiro (vermelho, verde, o resto).
 // p = versão curta do texto (o completo fica na bolinha do computador e na aba pra onde a linha leva).
@@ -7325,7 +7335,9 @@ const HA_MS=10000,HA_PIN=20000; // quanto tempo a bolinha da Home fica na tela (
 function haPop(list){
   const box=document.getElementById('toasts');if(!box||document.hidden)return;
   S.haList=list;
-  if(S.visit!=='hap'){if(TOUR||(S.visit==='nov'?!S.novDone:memGet('fc-tour')!=='1'))return;list=list.filter(a=>a.c==='bad')}
+  if(S.visit!=='hap'&&(TOUR||(S.visit==='nov'?!S.novDone:memGet('fc-tour')!=='1')))return;
+  // só pula o que pede ação hoje (vermelhas: escalação, titular fora); o resto fica no bloco "O que fazer agora"
+  list=list.filter(a=>a.c==='bad');
   // uma bolinha só na tela: os avisos novos saem juntos nela (o mais urgente dá a cara e o número diz quantos são).
   // Com uma bolinha na tela, o que chegou depois espera a próxima vez que a Home for desenhada
   if(box.querySelector('.hap'))return;
@@ -9047,21 +9059,25 @@ function watchHTML(m){if(!WATCH.size)return '';
     const inj=I.inj&&I.inj!=='ACTIVE'&&I.inj!=='NORMAL'?`<span class="chip ${isOutP(I)?'inj':'dtd'}">${esc(injLab(I.inj))}</span>`:'';
     return `<div class="hw" data-pid="${id}"><div class="hw-ph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="hw-i"><b>${esc(I.name)}</b><small>${esc(I.pro)}${I.pos?' · '+esc(I.pos):''} ${inj} ${trendChip(id)}</small><small>${nums}</small></div>${tag}</div>`}).join('');
   return `<div class="h-col frame37 h-watch"><h4 class="hh">De olho<span>${WATCH.size} jogador${WATCH.size>1?'es':''} · ★ na ficha pra tirar</span></h4><div class="hw-l">${rows}</div></div>`}
-function alertW(t,s,c){toast(t,c,s);notify(t,s);badgeAdd(1)}
+// alertQuiet: o que mudou com o app fechado não vira caixa ao abrir (já está no De olho, no placar e nos eventos);
+// só o que acontece com o app aberto avisa. AQ guarda quem já fez a primeira conferida desta abertura
+let alertQuiet=false;const AQ={};
+function alertW(t,s,c){if(alertQuiet)return;toast(t,c,s);notify(t,s);badgeAdd(1)}
 function watchAlerts(m){if(!WATCH.size)return;let st;try{st=JSON.parse(memGet('fc-watch-st')||'{}')||{}}catch(e){st={}}
   st.inj=st.inj||{};st.hot=st.hot||{};
   // dispensado por alguém: agora está livre (só avisa o que chegou depois da última conferida)
-  if(S.tx){const seen=st.tx||0;let mx=seen;
+  if(S.tx){const seen=st.tx||0;let mx=seen;alertQuiet=!AQ.wtx;AQ.wtx=1;
     for(const t of S.tx){if(t.date<=seen)continue;mx=Math.max(mx,t.date);
       if(seen)for(const i of t.items||[])if(i.type==='DROP'&&WATCH.has(i.pid))alertW(`${txName(i.pid)} foi dispensado`,`pelo ${m.teams[t.teamId]?.name||'um time'} · dá pra contratar`,'good')}
-    st.tx=mx||Date.now()}
+    st.tx=mx||Date.now();alertQuiet=false}
+  alertQuiet=!AQ.wst;AQ.wst=1;
   const out=x=>['OUT','INJURY_RESERVE','SUSPENSION','DOUBTFUL'].includes(x);
   for(const id of WATCH){const I=pInfo(id);if(!I)continue;const inj=I.inj||'ACTIVE',was=st.inj[id];
     if(was&&out(was)&&!out(inj))alertW(`${I.name} voltou`,`estava ${injLab(was)}, agora ${injLab(inj)}`,'good');
     else if(was&&!out(was)&&out(inj))alertW(`${I.name} está ${injLab(inj)}`,'jogador de olho','bad');
     st.inj[id]=inj;
     const tr=trendOf(id);if(tr&&tr.d>=.2&&st.hot[id]!==m.curMp){st.hot[id]=m.curMp;alertW(`${I.name} está em alta`,`+${Math.round(tr.d*100)}% nos últimos 15 dias contra a temporada`,'good')}}
-  memSet('fc-watch-st',JSON.stringify(st))}
+  alertQuiet=false;memSet('fc-watch-st',JSON.stringify(st))}
 
 // ---- número no ícone do app instalado: viradas e avisos que chegaram com o app em segundo plano
 var BADGE=0;
