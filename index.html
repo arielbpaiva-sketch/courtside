@@ -2938,10 +2938,12 @@ function dayLabel(sp){if(sp===S.spToday)return 'hoje';const ds=dateForSp(sp);if(
 let PLAN_AVG=false;
 const avgOf=p=>(PLAN_AVG&&planAvgOf(p))||S.avg[p.id]?.avg||S.faMap?.[p.id]?.avg||null;
 function withPlanAvg(fn){const o=PLAN_AVG;PLAN_AVG=true;try{return fn()}finally{PLAN_AVG=o}}
-// média do Planejamento e da chance da semana: últimos 15 dias; sem jogo neles (lesão, por exemplo), últimos 30;
-// sem jogo neles, a temporada, se ele jogou pelo menos 10% dos jogos que o time dele já fez (5 de 60 não serve);
+// média do Planejamento e da chance da semana: a da temporada com peso maior no que é recente (cada jogo dos últimos 30 dias
+// conta 2 vezes e cada jogo dos últimos 15 conta 4). No backtest das semanas já jogadas (.github/scripts/backtest.mjs) ela
+// erra menos que a média só dos últimos 15 dias, que são poucos jogos. Sem jogo nos últimos 30 dias (lesão, por exemplo),
+// a temporada, se ele jogou pelo menos 10% dos jogos que o time dele já fez (5 de 60 não serve);
 // abaixo disso, ou sem jogo na temporada, a projeção da ESPN pra temporada
-const PLAN_SRC={l15:'últimos 15 dias',l30:'últimos 30 dias',temporada:'temporada',projeção:'projeção da temporada'};
+const PLAN_SRC={mistura:'temporada, com peso maior nos últimos 30 e 15 dias',l15:'últimos 15 dias',l30:'últimos 30 dias',temporada:'temporada',projeção:'projeção da temporada'};
 const PLAN_MIN_GP=.1;
 // jogos que o time da NBA já fez na temporada: pela tabela da ESPN Fantasy (dias antes de hoje); sem ela, o jogador do
 // mesmo time com mais jogos. Guardado até as médias ou o dia mudarem
@@ -2952,8 +2954,20 @@ function teamGP(pro){
   if(!n){if(!c.mx){c.mx={};for(const x of [...Object.values(S.avg||{}),...Object.values(S.faMap||{})])if(x.pro&&x.src==='temporada')c.mx[x.pro]=Math.max(c.mx[x.pro]||0,x.gp||0)}n=c.mx[pro]||0}
   return c.r[pro]=n;
 }
+// a mistura fica guardada por jogador até as médias mudarem (os objetos de S.avg e S.faMap são trocados inteiros)
+const PLAN_MIX=new WeakMap();
+function planMix(x,rec){
+  let a=PLAN_MIX.get(x);if(a)return a;
+  const parts=[[x.avg,x.gp],...rec.map(k=>[x[k].avg,x[k].gp*(k==='l15'?2:1)])];let W=0;a={};
+  for(const [v,w] of parts){W+=w;for(const k in v)a[k]=(a[k]||0)+(+v[k]||0)*w}
+  for(const k in a)a[k]/=W;
+  if(a[14])a[19]=a[13]/a[14];if(a[16])a[20]=a[15]/a[16];
+  PLAN_MIX.set(x,a);return a;
+}
 function planAvg(p){const x=S.avg[p.id]||S.faMap?.[p.id];if(!x)return null;
-  for(const k of ['l15','l30'])if(x[k]&&x[k].gp>0&&x[k].avg)return {a:x[k].avg,src:k,gp:x[k].gp};
+  const rec=['l30','l15'].filter(k=>x[k]&&x[k].gp>0&&x[k].avg);
+  if(rec.length&&x.src==='temporada'&&x.gp>0&&x.avg)return {a:planMix(x,rec),src:'mistura',gp:x.gp};
+  for(const k of ['l15','l30'])if(rec.includes(k))return {a:x[k].avg,src:k,gp:x[k].gp};
   const tg=teamGP(x.pro||p.pro),few=tg>0&&x.gp<PLAN_MIN_GP*tg;
   if(x.src==='temporada'&&x.gp>0&&x.avg&&!(few&&x.pj))return {a:x.avg,src:'temporada',gp:x.gp};
   const pj=x.pj||(x.src==='projeção'?x.avg:null);if(pj)return {a:pj,src:'projeção',gp:0};
@@ -3013,17 +3027,19 @@ function saveSim(){try{localStorage.setItem(simKey(),JSON.stringify(S.planSim||[
 function planFor(sp){const p=S.plan&&S.plan[sp];return p&&Object.keys(p).length?p:null}
 function gamesLeft(s,m){const r=remainingDays(s,m);return r?r.reduce((a,d)=>a+d.list.length,0):null}
 
-/* ---- projeção até o fim da semana: placar atual + média dos últimos 15 dias (planAvg) × jogos restantes ---- */
+/* ---- projeção até o fim da semana: placar atual + média de cada jogador (planAvg) × jogos restantes ---- */
 const PROJ_KEYS=[0,6,3,2,1,17,11,13,14,15,16];
-// variação de jogo pra jogo: ~Poisson com folga; pontos variam bem mais (um jogador de 20 pontos faz 13 ou 27 fácil)
-const varOf=(k,mu)=>Math.max(mu,.15)*(k===0?2.7:1.3);
+// variação de jogo pra jogo: ~Poisson com folga; pontos variam bem mais (um jogador de 20 pontos faz 13 ou 27 fácil).
+// Os números (3.5 e 1.7 aqui, 15% no fator do time do simRun) saíram do backtest das semanas já jogadas
+// (.github/scripts/backtest.mjs): com os de antes (2.7, 1.3 e 5%) o total real caía fora da faixa prevista 27% mais do que devia
+const varOf=(k,mu)=>Math.max(mu,.15)*(k===0?3.5:1.7);
 // chance de o jogador entrar em quadra em cada jogo, pelo status de lesão (OUT e IR já ficam fora antes).
 // ACTIVE não é 100%: sempre tem descanso e lesão de última hora; no jogo de hoje, perto da hora, a chance é maior
 const PLAYQ={ACTIVE:.93,NORMAL:.93,DAY_TO_DAY:.6,QUESTIONABLE:.5,DOUBTFUL:.2,SUSPENSION:.1};
 const playQ=(p,today)=>{const q=PLAYQ[p.inj||'ACTIVE']??.93;return today&&q>.9?.97:q};
 /* Simulação da semana (Monte Carlo) com sorteio fixo: cada sorteio decide quem joga cada jogo (pela chance acima),
    soma a produção com a variação de jogo pra jogo e aplica um fator comum do time (semana boa ou ruim puxa todas as
-   categorias juntas). FG% e FT% saem dos acertos ÷ tentativas sorteados. O sorteio usa sementes fixas por time e por
+   categorias juntas, 15% pra cima ou pra baixo). FG% e FT% saem dos acertos ÷ tentativas sorteados. O sorteio usa sementes fixas por time e por
    jogador: com os mesmos dados o número não muda entre atualizações, e trocar um jogador mexe só no sorteio dele. */
 const SIM_N=2000,SIM_CNT=[0,6,3,2,1,17,11];
 const SIM_C=new Map();
@@ -3040,7 +3056,7 @@ function simRun(tid,cur,ent,n){
   for(let d=0;d<n;d++){sm.fill(0);sv.fill(0);
     for(const e of E){let gp=0;for(let i=0;i<e.g.length;i+=2){const q=e.g[i+1];if(q>=1||e.r()<q)gp+=e.g[i]}
       if(gp)for(let j=0;j<nk;j++){sm[j]+=e.mu[j]*gp;sv[j]+=e.vr[j]*gp}}
-    const F=1+.05*gaussR(rT);
+    const F=1+.15*gaussR(rT);
     SIM_CNT.forEach(k=>{const j=J(k);out[k][d]=(cur[k]||0)+Math.max(0,Math.round(sm[j]*F+Math.sqrt(sv[j])*gaussR(rT)))});
     for(const [jm,ja,mk,at,id] of [[j13,j14,13,14,19],[j15,j16,15,16,20]]){
       const att=Math.max(0,Math.round(sm[ja]*F+Math.sqrt(sv[ja])*gaussR(rT))),pr=sm[ja]?sm[jm]/sm[ja]:0;
@@ -3076,7 +3092,12 @@ function simCompare(A,B,ids,n){
   for(let d=0;d<n;d++){if(ws[d]>ls[d])pw++;else if(ws[d]===ls[d])pt++}
   return {prob,pWeek:pw/n,pTie:pt/n};
 }
-// a chance da semana usa sempre a média do Planejamento (últimos 15 dias): Home, Ao vivo, Análise, Mercado e notícias dão o mesmo número
+// freio do começo da semana: no backtest, antes de a semana ter jogos o favorito da simulação ganhou só metade das vezes.
+// Enquanto menos de 14% da semana foi jogada (mais ou menos o primeiro dia), a chance da semana fica mais perto de 50%:
+// metade da distância com nada jogado, e solta aos poucos até os 14%. g = parte da semana já jogada (0 a 1)
+const FREIO_G=.14;
+function freioSemana(c,g){const s=Math.min(1,.5+.5*Math.max(0,g||0)/FREIO_G);return s>=1?c:{...c,pWeek:c.pWeek*s+(1-s)*(1-c.pTie)/2}}
+// a chance da semana usa sempre a média do Planejamento (planAvg): Home, Ao vivo, Análise, Mercado e notícias dão o mesmo número
 function projectionFor(H,A,m,opt){return withPlanAvg(()=>projectionFor_(H,A,m,opt))}
 function projectionFor_(H,A,m,opt){
   if(m.mode!=='cat')return null;
@@ -3085,7 +3106,9 @@ function projectionFor_(H,A,m,opt){
   const res={};let wa=0,wb=0;
   for(const id of m.catIds){const x=a.v[id],y=b.v[id];if(x==null||y==null)continue;
     const r=Math.abs(x-y)<1e-9?'t':(id===11?(x<y?'a':'b'):(x>y?'a':'b'));res[id]=r;if(r==='a')wa++;else if(r==='b')wb++}
-  const c=simCompare(a.sim,b.sim,m.catIds,n);
+  // parte da semana já jogada: pontos já feitos pelos dois times sobre os projetados até domingo; ou, no mínimo, os dias que já passaram
+  const done=(+H.cats[0]?.v||0)+(+A.cats[0]?.v||0),tot=(a.v[0]||0)+(b.v[0]||0),di=(m.days||[]).indexOf(m.spToday);
+  const c=freioSemana(simCompare(a.sim,b.sim,m.catIds,n),Math.max(tot>0?done/tot:0,di>0?di/m.days.length:0));
   return {res,wa,wb,a,b,prob:c.prob,pWeek:c.pWeek,pTie:c.pTie};
 }
 
@@ -3547,14 +3570,14 @@ function plStars(m){
     for(const id in pct)r[id]=pct[id].sort((a,b)=>b.p-a.p).slice(0,3).sort((a,b)=>oi(a.id)-oi(b.id))}
   S.plStar={a:S.avg,f:S.faMap,k:ck,r};return r;
 }
-// o chip mostra a média dele (últimos 15 dias → 30 → temporada → projeção; FG%/FT% = acertos ÷ tentativas); a cor diz o quanto ele se destaca na liga
+// o chip mostra a média dele (temporada com peso no recente → temporada → projeção; FG%/FT% = acertos ÷ tentativas); a cor diz o quanto ele se destaca na liga
 const plAvgTxt=(a,id)=>{if(id===19||id===20){const [mk,at]=id===19?[13,14]:[15,16];return +a[at]?rkFmt(id,(+a[mk]||0)/(+a[at])):'–'}return rkFmt(id,+a[id]||0)};
 const plStarHTML=(p,st)=>{const t=st&&st[p.id],pa=planAvg(p),a=pa?.a;if(!t||!t.length||!a)return '';
   const s=t.map(x=>({x,v:plAvgTxt(a,x.id)}));const tip=s.map(({x,v})=>`${v} ${CAT[x.id]} (melhor que ${x.p}% da liga)`).join(' · ');
-  return `<span class="dct${pa.src==='l15'?'':' alt'}" data-pid="${p.id}" title="${esc(p.name)}, média por jogo, ${esc(planSrcTxt(pa))}: ${esc(tip)}">${s.map(({x,v})=>`<em><i>${CAT[x.id]}</i><b>${v}</b></em>`).join('')}</span>`};
+  return `<span class="dct${pa.src==='mistura'||pa.src==='l15'?'':' alt'}" data-pid="${p.id}" title="${esc(p.name)}, média por jogo, ${esc(planSrcTxt(pa))}: ${esc(tip)}">${s.map(({x,v})=>`<em><i>${CAT[x.id]}</i><b>${v}</b></em>`).join('')}</span>`};
 // por que alguém do elenco não pode jogar no dia: lesão, sem jogo ou (hoje) já entrou em quadra no banco
 const planWhy=(p,today)=>p.slotId===13||p.inj==='INJURY_RESERVE'?'IR':p.inj==='OUT'?'OUT':today&&p.state==='in'?'em quadra':today&&p.state==='post'?'já jogou':'sem jogo';
-// produção esperada num dia: soma das médias de quem está escalado (últimos 15 dias → 30 → temporada → projeção; FG% e FT% = acertos ÷ tentativas somados)
+// produção esperada num dia: soma das médias de quem está escalado (temporada com peso no recente → temporada → projeção; FG% e FT% = acertos ÷ tentativas somados)
 // dia que já foi: soma os números de quem estava escalado (vaga de titular) e jogou, nos dois times; sem o dia no histórico, null
 function pastProd(sp,me,op){const h=CH.h,d=h?.days?.[sp];if(!d||!d[me]||!d[op])return null;
   const sum=tid=>{const v={};for(const k of PROJ_KEYS)v[k]=0;let n=0;
@@ -3720,7 +3743,8 @@ function rosterWeek(team,sets,q,plan,sps){
 function catProbs(a,b,m){
   let wa=0,wb=0;
   for(const id of m.catIds){const x=a.v[id],y=b.v[id];const diff=id===11?y-x:x-y;if(diff>0)wa++;else if(diff<0)wb++}
-  const c=simCompare(simRun(a.tid,{},a.ent,SIM_N),simRun(b.tid,{},b.ent,SIM_N),m.catIds,SIM_N);
+  // prévia de uma semana que ainda não começou: nada jogado, então o freio do começo da semana vale inteiro
+  const c=freioSemana(simCompare(simRun(a.tid,{},a.ent,SIM_N),simRun(b.tid,{},b.ent,SIM_N),m.catIds,SIM_N),0);
   return {prob:c.prob,wa,wb,pWeek:c.pWeek,pTie:c.pTie};
 }
 /* ---- calendário dos playoffs: quantos jogos cada jogador tem em cada rodada (os confrontos dos playoffs valem 2 semanas) ----
@@ -3792,8 +3816,8 @@ function planViewBase(m){
   const dTxt=r.auto&&dA?`<em class="pld ${dA>0?'up':dA<0?'dn':''}" title="Diferença pro plano automático (sem as suas mudanças): ${pc(r.auto.pWeek)}">${dA>0?'+':dA<0?'−':'±'}${Math.abs(dA)}</em>`:'';
   if(!r.msg&&wk==='cur')sum=`<span class="plsn">${r.pj?`<span class="plnw">Projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span><span class="plnw">Chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span>`:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span></span><span class="plsb">${r.manual?'<button class="pill btn" id="planReset" data-wk="cur" title="Desfaz as mudanças e as trocas que você simulou">Voltar pro automático</button>':''}<button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no seu elenco: a escalação, a produção e a chance se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}</span>`;
   if(!r.msg&&wk==='next')sum=`<span class="plsn"><span class="plnw">Contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b></span><span class="plnw">Jogos <b>${r.a.games}</b> × ${r.b.games}</span>${r.pj?`<span class="plnw">Prévia <b>${r.pj.wa} × ${r.pj.wb}</b></span><span class="plnw">Chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span>`:''}</span><span class="plsb">${r.manual?'<button class="pill btn" id="planReset" data-wk="next" title="Desfaz as mudanças que você fez na semana que vem">Voltar pro automático</button>':''}<button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no elenco da semana que vem: a escalação, a produção e a prévia se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}</span>`;
-  const tip=wk==='cur'?'Quem joga em cada dia, pelas posições e pela média dos últimos 15 dias (sem jogo neles: 30 dias, temporada ou projeção). A chance da semana aqui usa essas médias, então pode ser diferente da prévia da Home. Vazia = ninguém com jogo. Embaixo de cada dia, o banco (quem tem jogo dá pra arrastar pra uma vaga, ou tocar no +) e a produção esperada: a soma das médias de quem está escalado (últimos 15 dias; quem não jogou neles, últimos 30, depois temporada, depois projeção), verde onde você produz mais que o adversário no mesmo dia. Ao arrastar, a vaga mostra como a chance da semana fica. Verde hoje = mude na ESPN (o ↗ de cada dia abre aquele dia lá). Simular troca testa um livre ou uma troca. Tudo fica salvo neste navegador até o fim da semana; nada muda na ESPN.'
-    :'Escalação sugerida da semana que vem com o elenco de hoje (sem OUT/IR), pela média dos últimos 15 dias (ou 30 dias, temporada, projeção) × jogos de cada time. Ajuda a decidir a waiver de domingo. Dá pra arrastar do banco pra uma vaga (ou usar o + e o −) e simular um livre ou uma troca (Simular troca), vendo como fica a prévia; fica salvo e vira o plano quando a semana começar. Embaixo de cada nome, as 3 categorias em que o jogador mais se destaca na liga, pela média dos últimos 15 dias (sem jogo neles: 30 dias, temporada ou projeção; com o mouse em cima aparece qual; número mais apagado = não é dos últimos 15 dias). A produção esperada de cada dia usa essas mesmas médias.';
+  const tip=wk==='cur'?'Quem joga em cada dia, pelas posições e pela média de cada jogador: a da temporada, com peso maior nos últimos 30 e 15 dias (sem jogo nos 30: só a temporada, ou a projeção). A chance da semana aqui usa essas médias, então pode ser diferente da prévia da Home. Vazia = ninguém com jogo. Embaixo de cada dia, o banco (quem tem jogo dá pra arrastar pra uma vaga, ou tocar no +) e a produção esperada: a soma das médias de quem está escalado (as mesmas da chance), verde onde você produz mais que o adversário no mesmo dia. Ao arrastar, a vaga mostra como a chance da semana fica. Verde hoje = mude na ESPN (o ↗ de cada dia abre aquele dia lá). Simular troca testa um livre ou uma troca. Tudo fica salvo neste navegador até o fim da semana; nada muda na ESPN.'
+    :'Escalação sugerida da semana que vem com o elenco de hoje (sem OUT/IR), pela média de cada jogador (temporada, com peso maior nos últimos 30 e 15 dias) × jogos de cada time. Ajuda a decidir a waiver de domingo. Dá pra arrastar do banco pra uma vaga (ou usar o + e o −) e simular um livre ou uma troca (Simular troca), vendo como fica a prévia; fica salvo e vira o plano quando a semana começar. Embaixo de cada nome, as 3 categorias em que o jogador mais se destaca na liga, pela mesma média (com o mouse em cima aparece qual; número mais apagado = sem jogo nos últimos 30 dias, vale a temporada ou a projeção). A produção esperada de cada dia usa essas mesmas médias.';
   const title=`Escalação de cada dia ${tipI(tip)} ${tog}${sum?`<span class="plsm">${sum}</span>`:''}`;
   // celular: os cartões rolam de lado e o app redesenha a cada atualização; guarda a rolagem (na mesma semana) pra devolver no bindPanel
   if(S.view==='plano'){const old=document.querySelector('#app .dcards');S.dcX=old&&old.dataset.wk===wk?old.scrollLeft:0}
@@ -4416,7 +4440,7 @@ function catZ(a,b,ids){
 }
 function weekWinP(ps){let dist=[1];for(const p of ps){const nd=Array(dist.length+1).fill(0);dist.forEach((q,i)=>{nd[i]+=q*(1-p);nd[i+1]+=q*p});dist=nd}const n=ps.length;let w=0;dist.forEach((q,k)=>{if(k>n-k)w+=q;else if(k===n-k)w+=q/2});return w}
 // force (opcional, "E se?" da Análise): {semana: 1 vitória | 0 derrota}, sempre do seu lado; essas semanas não são sorteadas
-// a chance de playoff usa a mesma média da chance da semana (últimos 15 dias, planAvg) em todas as semanas que faltam
+// a chance de playoff usa a mesma média da chance da semana (planAvg) em todas as semanas que faltam
 function playoffSim(m,force){return withPlanAvg(()=>playoffSim_(m,force))}
 function playoffSim_(m,force){
   const fk=force&&Object.keys(force).length?JSON.stringify(force):'',CK=fk?'poIfC':'poCache';
@@ -5250,7 +5274,7 @@ function clutchCheck(m){
 
 /* ---- categoria decisiva: a categoria em jogo que mais mexe na chance da semana, quanto falta e quem do seu time ajuda ----
    Peso = quanto a chance da semana muda entre ganhar e perder a categoria (mesma conta da projeção), vezes a incerteza dela.
-   TO fica de fora: não tem quem "ajude" a fazer menos. Quem ajuda = média dos últimos 15 dias (a da chance) na categoria × jogos que ele
+   TO fica de fora: não tem quem "ajude" a fazer menos. Quem ajuda = média do jogador (a da chance) na categoria × jogos que ele
    ainda faz como titular (FG%/FT%: acertos acima da % projetada do adversário × volume) */
 function decisiveCat(m){return withPlanAvg(()=>decisiveCat_(m))}
 function decisiveCat_(m){
@@ -7056,7 +7080,7 @@ function matchHeadHTML(m){
     const fl=flips.map(id=>{const r=pj.res[id];return `${CAT[id]} ${r==='a'?(you?'vira pra você':'vira pro '+H.team.name):r==='b'?(you?'vira contra':'vira pro '+A.team.name):'empata'}`});
     const miss=pj.a.miss+pj.b.miss;
     const pw=Math.round(pj.pWeek*100);
-    const tip=`Placar atual + média dos últimos 15 dias de cada jogador × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''} · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
+    const tip=`Placar atual + média de cada jogador (temporada, com peso maior nos últimos 30 e 15 dias) × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''} · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
     pjTxt=` · <span title="${esc(tip)}">projeção ${pj.wa} × ${pj.wb}</span>`}
   // número grande: os jogos que faltam ficam no texto ao passar o mouse
   if(bday)lead=sA>sB?'a':sB>sA?'b':'';
