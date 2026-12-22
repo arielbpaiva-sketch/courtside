@@ -272,64 +272,69 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
 .trow .fig{display:flex;flex-direction:column;min-height:0}
 .trow .fig .pic{flex:0 1 auto;aspect-ratio:1.37;height:auto;min-height:56px;max-height:none}
 .trow .fig .nm{flex:none;line-height:1.3}
-/* computador com a janela baixa (o painel tem altura fixa e nada rola por dentro): quando a metade do cartão que cabe a cada
-   time fica curta, a foto encolhia até 56px e o placar do jogo, a vaga, o relógio e a tarja se amontoavam em cima dela.
-   A figurinha troca de formato em três degraus, pela altura que sobra pra cada time (contêiner "trow"):
-   até 320px, o topo vira foto redonda à esquerda, placar do jogo e vaga numa linha, relógio e status na de baixo, tarja fina;
-   até 285px, os números apertam; até 245px, FG e FT ficam lado a lado, só com a porcentagem; até 222px, a tarja sai e
-   "em quadra" vira um anel verde na foto. Tudo à vista, sem sobrepor e sem rolagem */
-@media (min-width:1200px){.d-mid:not(.is-mesa) .trow{container:trow / size}}
-@media (min-width:1200px) and (max-height:760px){.d-mid:not(.is-mesa) .trow{padding:5px 12px}}
-@container trow (max-height:320px){
-  .d-mid .trow .fig .pic{aspect-ratio:auto;flex:none;min-height:0;height:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 6px;align-items:center;padding:5px 6px}
-  .d-mid .trow .fig .pic:has(.tj){padding-bottom:0}
-  .d-mid .trow .fig .pic img.p{position:static;grid-row:1/3;grid-column:1;width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 6%;background:rgb(var(--ink) / .08)}
-  .d-mid .trow .fig .pic>.chip.sc,.d-mid .trow .fig .pic img.t{position:static;grid-row:1;grid-column:2;justify-self:start}
-  .d-mid .trow .fig .pic>.chip.sc{max-width:100%;overflow:hidden}
-  .d-mid .trow .fig .pic img.t{width:22px;height:22px}
-  .d-mid .trow .fig .pic .slotb{position:static;grid-row:1;grid-column:3}
-  .d-mid .trow .fig .pic .mt{position:static;grid-row:2;grid-column:2/4;flex-wrap:nowrap;overflow:hidden;min-height:0;margin:0}
-  .d-mid .trow .fig .pic .mt .chip.pre{font-size:var(--f2)}
-  .d-mid .trow .fig .pic .tj{position:static;grid-row:3;grid-column:1/-1;margin:3px -6px 0;padding:1px 0}
-  .d-mid .trow .fig .bd{padding-top:4px}
-}
-@container trow (max-height:320px) and (max-width:1180px){
-  /* figurinha estreita: o placar do jogo fica só com os números (os times estão no texto ao passar o mouse) */
-  .d-mid .trow .fig .pic>.chip.sc img.scl{display:none}
-  .d-mid .trow .fig .pic{gap:3px 4px;padding:4px 4px}
-  .d-mid .trow .fig .pic img.p{width:34px;height:34px}
-  .d-mid .trow .fig .pic .tj{margin:3px -4px 0}
-}
-@container trow (max-height:285px){
-  .trow h3{margin-bottom:5px}
-  .d-mid .trow .fig .bd{padding:3px 7px 4px}
-  .d-mid .trow .fig .nm{font-size:var(--f3)}
-  .d-mid .trow .st3{margin-top:3px;padding-top:3px}
-  .d-mid .trow .st3b b{font-size:var(--f4)!important}.d-mid .trow .st3.avg .st3b b{font-size:var(--f3)!important}
-  .d-mid .trow .st3 small{font-size:var(--f1);line-height:1.15}
-  .d-mid .trow .st3s{margin:2px 0;padding:2px 0}
-  .d-mid .trow .st3s b{font-size:var(--f3)!important}.d-mid .trow .st3.avg .st3s b{font-size:var(--f2)!important}
-  .d-mid .trow .st3f{margin-top:1px}.d-mid .trow .st3f .bar.tx{height:12px}
-}
-@container trow (max-height:245px){
-  .d-mid .trow .fig .pic img.p{width:36px;height:36px}
-  .d-mid .trow .st3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px}
-  .d-mid .trow .st3b,.d-mid .trow .st3s{grid-column:1/-1}
-  .d-mid .trow .st3f{grid-template-columns:auto auto;justify-content:center;gap:5px}
-  .d-mid .trow .st3f .bar{display:none}
-  .d-mid .trow .st3f b{font-size:var(--f2)}
-}
-@container trow (max-height:222px){
-  .trow h3{margin-bottom:3px}
-  .d-mid .trow .fig .pic img.p{width:30px;height:30px}
-  .d-mid .trow .fig .pic{padding:3px 5px;gap:2px 5px}
-  /* sem a tarja: em quadra vira um anel verde na foto (o fogo e o gelo continuam nas setinhas dos números) */
-  .d-mid .trow .fig .pic .tj{display:none}
-  .d-mid .trow .fig.onc .pic img.p{box-shadow:0 0 0 2px var(--good)}
-  .d-mid .trow .fig .bd{padding:2px 6px 3px}
-  .d-mid .trow .st3{margin-top:2px;padding-top:2px}
-  .d-mid .trow .st3s{margin:1px 0;padding:1px 0}
-}
+/* computador com a janela baixa (o painel tem altura fixa e nada rola por dentro): pra caber os dois times, a foto encolhia
+   até 56px e o placar do jogo, a vaga, o relógio e a tarja se amontoavam em cima dela.
+   Quem decide o formato é o fitFigs(), que mede as figurinhas depois de desenhar e põe as classes no .d-mid, uma de cada vez,
+   só até caber:
+   fb  = topo em linhas próprias: placar do jogo e vaga; foto redonda com relógio e status ao lado; tarja fina.
+         A foto fica com a altura que sobrar (nada de vazio embaixo)
+   fb1 = números mais apertados    fb2 = FG e FT lado a lado, só a porcentagem    fb3 = sem a tarja ("em quadra" = anel verde)
+   fb4 = foto pequena na linha do placar
+   fnw = figurinha estreita: o placar do jogo fica só com os números */
+.d-mid.fb .trow .fig .pic{aspect-ratio:auto;flex:1 1 auto;min-height:min-content;height:auto;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(40px,1fr) auto;gap:4px 8px;align-items:center;padding:6px 7px}
+.d-mid.fb .trow .fig .pic:has(.tj){padding-bottom:0}
+.d-mid.fb .trow .fig .pic>.chip.sc,.d-mid.fb .trow .fig .pic img.t{position:static;grid-row:1;grid-column:1/3;justify-self:start}
+.d-mid.fb .trow .fig .pic>.chip.sc{max-width:calc(100% - 44px);overflow:hidden}
+.d-mid.fb .trow .fig .pic img.t{width:22px;height:22px}
+.d-mid.fb .trow .fig .pic .slotb{position:static;grid-row:1;grid-column:1/3;justify-self:end}
+/* a foto não dita a altura da linha (height:0): ela ocupa a altura que a linha tiver (min-height:100%), até 96px */
+.d-mid.fb .trow .fig .pic img.p{position:static;grid-row:2;grid-column:1;align-self:center;height:0;width:auto;min-height:100%;max-height:96px;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 6%;background:rgb(var(--ink) / .08)}
+.d-mid.fb .trow .fig .pic .mt{position:static;grid-row:2;grid-column:2;display:flex;flex-wrap:wrap;align-content:center;gap:3px 4px;min-height:0;margin:0}
+.d-mid.fb .trow .fig .pic .mt .chip.pre{font-size:var(--f2)}
+.d-mid.fb .trow .fig .pic .tj{position:static;grid-row:3;grid-column:1/3;margin:2px -7px 0;padding:1px 0}
+.d-mid.fb .trow .fig .bd{flex:0 0 auto;padding-top:4px}
+.d-mid.fnw .trow .fig .pic>.chip.sc img.scl{display:none}
+/* figurinha estreita: ao lado da foto não cabe o relógio. A foto fica sozinha no meio e o relógio e o status vão pra linha de baixo */
+.d-mid.fb.fnw .trow .fig .pic{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(34px,1fr) auto auto;gap:3px}
+.d-mid.fb.fnw .trow .fig .pic>.chip.sc,.d-mid.fb.fnw .trow .fig .pic img.t,.d-mid.fb.fnw .trow .fig .pic .slotb,.d-mid.fb.fnw .trow .fig .pic .tj{grid-column:1}
+.d-mid.fb.fnw .trow .fig .pic img.p{justify-self:center}
+.d-mid.fb.fnw .trow .fig .pic .mt{grid-row:3;grid-column:1;justify-content:center;flex-wrap:nowrap}
+.d-mid.fb.fnw .trow .fig .pic .tj{grid-row:4}
+.d-mid.fb1 .trow h3{margin-bottom:5px}
+.d-mid.fb1 .trow .fig .bd{padding:3px 7px 4px}
+.d-mid.fb1 .trow .fig .nm{font-size:var(--f3)}
+.d-mid.fb1 .trow .st3{margin-top:3px;padding-top:3px}
+.d-mid.fb1 .trow .st3b b{font-size:var(--f4)!important}.d-mid.fb1 .trow .st3.avg .st3b b{font-size:var(--f3)!important}
+.d-mid.fb1 .trow .st3 small{font-size:var(--f1);line-height:1.15}
+.d-mid.fb1 .trow .st3s{margin:2px 0;padding:2px 0}
+.d-mid.fb1 .trow .st3s b{font-size:var(--f3)!important}.d-mid.fb1 .trow .st3.avg .st3s b{font-size:var(--f2)!important}
+.d-mid.fb1 .trow .st3f{margin-top:1px}.d-mid.fb1 .trow .st3f .bar.tx{height:12px}
+.d-mid.fb2 .trow .st3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:8px}
+.d-mid.fb2 .trow .st3b,.d-mid.fb2 .trow .st3s{grid-column:1/-1}
+.d-mid.fb2 .trow .st3f{grid-template-columns:auto auto;justify-content:center;gap:5px}
+.d-mid.fb2 .trow .st3f .bar{display:none}
+.d-mid.fb2 .trow .st3f b{font-size:var(--f2)}
+.d-mid.fb3 .trow{padding:5px 12px}
+.d-mid.fb3 .trow h3{margin-bottom:3px}
+.d-mid.fb3 .trow .fig .pic{padding:4px 6px;gap:3px 6px;grid-template-rows:auto minmax(30px,1fr) auto}
+.d-mid.fb3.fnw .trow .fig .pic{grid-template-rows:auto minmax(28px,1fr) auto auto;gap:2px}
+.d-mid.fb3 .trow .fig .pic .tj{display:none}
+.d-mid.fb3 .trow .fig.onc .pic img.p{box-shadow:0 0 0 2px var(--good)}
+.d-mid.fb3 .trow .fig .bd{padding:2px 6px 3px}
+.d-mid.fb3 .trow .st3{margin-top:2px;padding-top:2px}
+.d-mid.fb3 .trow .st3s{margin:1px 0;padding:1px 0}
+/* fb4, o mais baixo: foto pequena na linha do placar do jogo, relógio e status na linha de baixo */
+:is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;gap:3px 6px}
+:is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic img.p{grid-row:1;grid-column:1;justify-self:start;height:30px;min-height:0;width:30px}
+:is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic>.chip.sc,:is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic img.t{grid-row:1;grid-column:2;max-width:100%}
+:is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic .slotb{grid-row:1;grid-column:3}
+:is(.d-mid.fb.fb4,.d-mid.fb.fb4.fnw) .trow .fig .pic .mt{grid-row:2;grid-column:1/4;flex-wrap:nowrap;overflow:hidden}
+.d-mid.fb4 .trow .fig .pic{padding:3px 5px}
+.d-mid.fb4 .trow .fig .nm{line-height:1.15}
+.d-mid.fb4 .trow .st3 small{line-height:1}
+.d-mid.fb4 .trow .st3b b{font-size:var(--f3)!important;line-height:1}.d-mid.fb4 .trow .st3s b{line-height:1}
+.d-mid.fb4.fnw .trow .fig .pic>.chip.sc{font-size:var(--f1);padding:1px 4px}
+.d-mid.fb4.fnw .trow .fig .pic .slotb{font-size:var(--f1);padding:1px 4px}
 
 .fig .pic .mt{position:absolute;left:6px;bottom:6px;margin:0;min-height:0;display:flex;gap:4px;flex-wrap:wrap}
 .fig .pic .mt .chip{background:#000c;backdrop-filter:blur(2px)}
@@ -7357,8 +7362,21 @@ function fitNames(root){
   const over=els.filter(el=>el.scrollWidth>el.clientWidth+1);
   for(const el of over){const w=el.textContent.split(' ');if(w.length>1)el.textContent=w[0][0]+'. '+w.slice(1).join(' ')}
 }
-// a janela mudou de largura: refaz (o nome pode voltar a caber inteiro)
-new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>fitNames($('#app')),150)}).observe(document.getElementById('app'));
+// figurinhas do Ao vivo no computador: escolhe o formato medindo, depois de desenhar. Começa pelo de sempre (foto grande);
+// se a foto fica com menos de 110px ou alguma coisa é cortada, liga os formatos baixos um a um e para no primeiro em que
+// tudo cabe (as classes estão explicadas no CSS, em ".d-mid.fb"). Roda a cada desenho e quando a janela muda de tamanho
+const FIG_FB=['fb','fb1','fb2','fb3','fb4'];
+function fitFigs(){
+  const d=document.querySelector('.d-mid');if(!d||d.classList.contains('is-mesa'))return;
+  d.classList.remove('fnw',...FIG_FB);
+  const figs=[...d.querySelectorAll('.trow .fig')];if(!figs.length||!matchMedia('(min-width:1200px)').matches)return;
+  d.classList.toggle('fnw',figs[0].clientWidth<165);
+  const rows=[...d.querySelectorAll('.trow')],cut=()=>figs.some(f=>f.scrollHeight>f.clientHeight+1)||rows.some(t=>t.scrollHeight>t.clientHeight+1);
+  if(Math.min(...figs.map(f=>f.querySelector('.pic')?.clientHeight||0))>=110&&!cut())return;
+  for(const c of FIG_FB){d.classList.add(c);if(!cut())break}
+}
+// a janela mudou de tamanho: refaz (o nome pode voltar a caber inteiro, e a figurinha pode mudar de formato)
+new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
 // ordem das figurinhas: em quadra → mais tarde → encerrado → sem jogo → lesionado (OUT)
 const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
 const ST_ORD={in:0,pre:1,post:2,off:3};
@@ -7464,7 +7482,7 @@ function renderCore(m){
   if(fresh){
     const gs2=document.querySelector('.gstrip');if(gs2)gs2.scrollLeft=gsLeft;
     const fd2=$('#feed');if(fd2)fd2.scrollTop=fdTop;
-    bindEvBox();fitNames($('#app'));
+    bindEvBox();fitFigs();fitNames($('#app'));
     $('#app').querySelectorAll('.benchB').forEach(b=>b.onclick=()=>{S.open.bench=!S.open.bench;render(S.model)});
     $('#app').querySelectorAll('.lvseg button').forEach(b=>b.onclick=()=>{S.liveV=b.dataset.lv;memSet('fc-livev',S.liveV);buzz();render(S.model)});
     $('#app').querySelectorAll('.bdtog button').forEach(b=>b.onclick=()=>{S.bday=b.dataset.bd==='1';render(S.model)});
