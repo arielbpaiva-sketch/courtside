@@ -3769,7 +3769,7 @@ function minOf(id){
 }
 // selo de minutos do Mercado, ao lado do quente e frio, com as mesmas cores; o (i) do título explica os dois
 const minChip=id=>{const t=minOf(id);return t?`<span class="chip tr mnc ${t.d>0?'hot':'cold'}" title="${esc(t.tip)}">${t.curto}</span>`:''};
-const MK_TIP=`Selos ao lado do nome. ▲ ou ▼ com %: quanto o jogador rendeu nos últimos 15 dias acima ou abaixo da média dele na temporada. +7 min ou −6 min: quantos minutos por jogo ele ganhou ou perdeu nos últimos 15 dias contra a temporada. Só aparece com 4 minutos ou mais de diferença e pelo menos ${MIN_GP} jogos no período. Minuto costuma mudar antes da média: no histórico da liga, 71% dos que ganharam 4 minutos renderam acima da temporada nas duas semanas seguintes, e nenhum dos que perderam 4.`;
+const MK_TIP=`Selos ao lado do nome. ▲ ou ▼ com %: quanto o jogador rendeu nos últimos 15 dias acima ou abaixo da média dele na temporada. +7 min ou −6 min: quantos minutos por jogo ele ganhou ou perdeu nos últimos 15 dias contra a temporada. Só aparece com 4 minutos ou mais de diferença e pelo menos ${MIN_GP} jogos no período.`;
 
 /* ---- alerta de lesão: mudança de status de jogadores do confronto e do seu elenco ---- */
 const INJ_LAB={ACTIVE:'ativo',NORMAL:'ativo',DAY_TO_DAY:'DTD',QUESTIONABLE:'questionável',DOUBTFUL:'duvidoso',OUT:'OUT',INJURY_RESERVE:'IR',SUSPENSION:'suspenso'};
