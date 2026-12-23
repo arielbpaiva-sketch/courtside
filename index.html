@@ -2759,6 +2759,64 @@ html[data-theme="dark"] .skl::after{background:linear-gradient(100deg,transparen
 .cft{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
 .cft i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;animation:cft var(--d) cubic-bezier(.25,.6,.5,1) var(--w) forwards}
 @keyframes cft{to{transform:translate(var(--x),105vh) rotate(var(--r))}}
+/* ===================== lances em tela cheia (Ao vivo) =====================
+   Um lance que mexe em categoria apertada toma a tela do Ao vivo por uns 4 segundos (lanceList, lancePlay e lzScene no script).
+   Fundo de ginásio escuro nos dois temas, com a luz na cor do time de quem fez. O canvas desenha a bola, a cesta e a rede; o
+   texto fica no terço de baixo e entra na hora do impacto (--ti). Sem animação (html.rm), a tela já nasce no estado final.
+   O título é arte e cresce com o quadro (cqmin), como nas notícias; o resto usa os tamanhos de letra do app */
+.lz{--lc:var(--ta);--lg:color-mix(in srgb,var(--good) 55%,#fff);--lb:color-mix(in srgb,var(--bad) 55%,#fff);display:none;position:fixed;inset:0;z-index:48;overflow:hidden;container-type:size;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(70% 60% at 50% 30%,color-mix(in srgb,var(--lc) 34%,transparent),transparent 72%),linear-gradient(180deg,#0a1020 0%,#060912 58%,#03050b 100%)}
+.lz.on{display:block;animation:lzin .22s ease-out}
+.lz.on:not(.out)~#toasts{visibility:hidden}
+.lz.out{opacity:0;transition:opacity .24s ease-in}
+@keyframes lzin{from{opacity:0}}
+.lz canvas{position:absolute;inset:0;width:100%;height:100%}
+.lz-b{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,384px) auto;align-items:end;gap:0 28px;padding:90px 36px 34px;background:linear-gradient(180deg,transparent,rgb(3 5 11 / .82) 34%,rgb(3 5 11 / .96))}
+.lz-ph{position:relative;align-self:end;width:min(24cqw,34cqh);aspect-ratio:1.37;margin:0 -6px -34px -14px;animation:lzph .55s cubic-bezier(.2,.9,.3,1) both}
+.lz-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 0 26px color-mix(in srgb,var(--lc) 60%,transparent))}
+@keyframes lzph{from{opacity:0;transform:translateX(-50px)}}
+.lz-w{min-width:0;padding-bottom:4px}
+.lz-w>small{display:flex;align-items:center;gap:8px;font-size:var(--f3);font-weight:600;color:color-mix(in srgb,var(--lc) 45%,#fff);animation:lzup .4s ease-out .1s both}
+.lz-w>b{display:block;margin-top:2px;font-size:var(--f6);line-height:1.15;letter-spacing:-.02em;animation:lzup .4s ease-out .16s both}
+.lz-t{display:block;margin-top:6px;font-size:clamp(34px,10.5cqmin,92px);font-weight:700;line-height:.95;letter-spacing:-.045em;text-wrap:balance;animation:lzhit .42s cubic-bezier(.2,1.5,.4,1) var(--ti) both}
+.lz-t.lng{font-size:clamp(28px,7.2cqmin,64px);letter-spacing:-.04em}
+.lz-t.med{font-size:clamp(28px,7.6cqmin,72px)}
+.lz.good .lz-t{color:var(--lg)}.lz.bad .lz-t{color:var(--lb)}
+@keyframes lzhit{from{opacity:0;transform:scale(1.7)}45%{opacity:1}}
+@keyframes lzup{from{opacity:0;transform:translateY(14px)}}
+.lz-l{display:grid;gap:8px;min-width:0}
+.lz-r{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:0 10px;padding:10px 14px;border-radius:14px;background:rgb(255 255 255 / .08);border:1px solid rgb(255 255 255 / .12);animation:lzup .4s ease-out calc(var(--ti) + .22s + var(--i)*.1s) both}
+.lz-r>b{font-size:var(--f4)}.lz-r>div>span{display:flex;align-items:baseline;justify-content:space-between;gap:2px 12px;flex-wrap:wrap}.lz-r>div>span+span{margin-top:3px}
+.lz-n{display:flex;align-items:baseline;gap:0 7px;white-space:nowrap;font-family:var(--num);font-size:var(--f5);font-weight:700;line-height:1.2;color:rgb(255 255 255 / .6)}
+.lz-n i{font-style:normal;white-space:nowrap}.lz-n .ch{color:#fff}.lz-n .ch s{text-decoration:none;font-weight:500;color:rgb(255 255 255 / .6)}.lz-n u{text-decoration:none;font-weight:400;font-size:var(--f3)}
+.lz-d{font-style:normal;font-family:var(--num);font-size:var(--f5);font-weight:700;text-align:right;white-space:nowrap}
+.lz-r small{font-size:var(--f2);color:rgb(255 255 255 / .74);line-height:1.35}
+.lz-r em{font-style:normal;font-weight:700;color:#fff}
+.lz .up{color:var(--lg)}.lz .dn{color:var(--lb)}
+.lz-r .vr{display:inline-block;padding:1px 8px;border-radius:999px;font-weight:700;color:#0a0f1c;background:#fff}
+.lz-r .vr.up{background:var(--lg);color:#0a0f1c}.lz-r .vr.dn{background:var(--lb);color:#0a0f1c}
+.lz-p{min-width:170px;text-align:right;animation:lzup .45s ease-out calc(var(--ti) + .5s) both}
+.lz-p small{display:block;max-width:190px;margin-left:auto;font-size:var(--f3);line-height:1.3;color:rgb(255 255 255 / .74)}
+.lz-p b{display:block;font-family:var(--num);font-size:var(--f8);line-height:1.1;letter-spacing:-.05em}
+.lz-p span{font-family:var(--num);font-size:var(--f4);font-weight:700}
+.lz-x{position:absolute;top:18px;right:22px;font-size:var(--f2);color:rgb(255 255 255 / .6)}
+.lz-x i{display:inline-block;width:6px;height:6px;margin-left:5px;border-radius:50%;background:rgb(255 255 255 / .28)}.lz-x i.on{background:#fff}
+@media (min-width:1200px){.lz{left:var(--sbw)}}
+@media (min-width:2200px) and (min-height:1000px){.lz-b{grid-template-columns:auto minmax(0,1fr) minmax(0,500px) auto}}
+/* em pé (celular e tablet): foto e título em cima, categorias embaixo e a chance numa linha só */
+@container (max-width:900px) and (min-height:561px){
+  .lz-t.med{font-size:clamp(34px,10.5cqmin,92px)}
+  .lz-b{grid-template-columns:auto minmax(0,1fr);gap:0 12px;padding:70px 14px calc(18px + env(safe-area-inset-bottom))}
+  .lz-ph{width:min(36cqw,210px);margin:0 0 12px -10px}
+  .lz-w{padding:0 0 16px}.lz-w>b{font-size:var(--f5)}.lz-w>small{font-size:var(--f2)}
+  .lz-l,.lz-p{grid-column:1/-1}
+  .lz-r{padding:9px 12px}.lz-n,.lz-d{font-size:var(--f4)}
+  .lz-p{display:flex;align-items:center;gap:10px;margin-top:12px;text-align:left}
+  .lz-p small{flex:1;max-width:none;margin:0}.lz-p b{font-size:var(--f7)}
+}
+/* janela baixa (celular deitado): tudo numa linha, menor, com no máximo 2 categorias */
+@container (max-height:560px){.lz-b{grid-template-columns:auto minmax(0,1fr) minmax(0,290px) auto;gap:0 14px;padding:40px 16px 12px}.lz-ph{width:min(20cqw,34cqh);margin-bottom:-12px}.lz-w>b{font-size:var(--f4)}
+  .lz-r{padding:6px 10px}.lz-r:nth-child(n+3){display:none}.lz-n,.lz-d{font-size:var(--f3)}.lz-t,.lz-t.med,.lz-t.lng{font-size:26px}.lz-p{min-width:104px}.lz-p small{max-width:120px;font-size:var(--f2)}.lz-p b{font-size:var(--f6)}}
 /* desde a sua última visita */
 .since{display:flex;align-items:flex-start;gap:12px;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ta);font-size:var(--f3);line-height:1.45;animation:pgin .3s ease-out}
 .since>div{flex:1;min-width:0}
@@ -3343,6 +3401,8 @@ table.tct tr.tcsp td{border-top:2px solid var(--line)}
 <!-- leitor de tela: placar e viradas do seu confronto, só quando mudam (liveSay) -->
 <div class="sr" id="live" aria-live="polite" aria-atomic="true"></div>
 
+<!-- lance em categoria apertada, em tela cheia no Ao vivo (lancePlay). O leitor de tela já recebe o placar pelo #live -->
+<div class="lz" id="lance" aria-hidden="true"></div>
 <!-- avisos rápidos (viradas de categoria, jogos que começam/acabam) -->
 <div id="toasts"></div>
 <!-- atalhos -->
@@ -3515,13 +3575,14 @@ const cdf=z=>.5*(1+erf(z/Math.SQRT2));
 /* ============ avisos, eventos, indicador de dados ============ */
 // relógio dos avisos (os comuns e as bolinhas da Home): todos param enquanto o mouse está em cima de qualquer aviso.
 // pin = o próprio aviso pediu pra parar (bolinha aberta com um toque). ntOpen = tem bolinha aberta: o balão dela abre por
-// cima da caixa, então a caixa some e o tempo dela para até o balão fechar (ntOpenSet)
+// cima da caixa, então a caixa some e o tempo dela para até o balão fechar (ntOpenSet). Lance em tela cheia (LZ.cur): também
+// esperam, escondidos, e aparecem quando ele acaba
 const NTS=new Set();let ntHover=false,ntOpen=false;
 function ntTimer(ms,fire){
   const t={left:ms,all:ms,t0:0,to:0,pin:false,
     run(){t.t0=Date.now();clearTimeout(t.to);t.to=setTimeout(()=>{t.to=0;NTS.delete(t);fire()},t.left)},
     stop(){if(!t.to)return;clearTimeout(t.to);t.to=0;t.left=Math.max(0,t.left-(Date.now()-t.t0))},
-    sync(){if(ntHover||ntOpen||t.pin)t.stop();else if(!t.to&&NTS.has(t))t.run()},
+    sync(){if(ntHover||ntOpen||t.pin||LZ.cur)t.stop();else if(!t.to&&NTS.has(t))t.run()},
     // tem outro aviso esperando: este sai assim que completar min de tela (o tempo parado com o mouse em cima não conta)
     cap(min){const left=t.to?Math.max(0,t.left-(Date.now()-t.t0)):t.left,used=t.all-left;t.stop();t.left=Math.min(left,Math.max(0,min-used));t.all=used+t.left;t.sync()},
     kill(){clearTimeout(t.to);t.to=0;NTS.delete(t)}};
@@ -8198,7 +8259,7 @@ function snap(m){
   for(const s of [m.home,m.away])for(const p of s.players){if(p.slotId<12)o[s.teamId+':'+p.id+':'+p.name]={name:p.name,team:s.teamId,stats:p.stats,side:s===m.home?'a':'b'}}
   return o;
 }
-const snapCur=m=>({sp:m.sp,mid:m.sel.home+'-'+m.sel.away,p:snap(m),
+const snapCur=m=>({at:Date.now(),sp:m.sp,mid:m.sel.home+'-'+m.sel.away,p:snap(m),
   c:m.mode==='cat'?Object.fromEntries(m.catIds.filter(id=>m.home.cats[id]).map(id=>[id,m.home.cats[id].res])):null});
 // eventos guardados por confronto (e dia): trocar de confronto não apaga a lista de quem ficou pra trás.
 // S.feed é a lista do confronto aberto; as outras ficam em S.feeds. O seu confronto segue acompanhado mesmo com outro aberto (refresh)
@@ -8262,6 +8323,213 @@ function diffFeed(prev,cur,m,bg){
   if(F.length>120)F.length=120;
   if(add.length&&!bg)evAdd(add.length);
 }
+
+/* ===================== LANCES EM TELA CHEIA (Ao vivo) =====================
+   Com o Ao vivo aberto, um lance que mexe em categoria apertada (a mesma marca do placar, tightSet) vira uma animação que
+   ocupa a tela: quem fez, quanto mexeu na categoria e quanto mexeu na chance da semana.
+   A ESPN não manda lance a lance: cada atualização traz só o total de cada jogador, então o lance sai da diferença entre duas
+   leituras (a mesma do diffFeed). Várias coisas chegam juntas: a ordem entre elas não dá pra saber.
+   O quanto cada um mexeu sai de desfazer os lances da leva e devolver um por um, refazendo a conta da chance a cada passo.
+   Como o sorteio da simulação é fixo, a diferença entre dois passos é só daquele lance. Dá pra desligar em Ajustes */
+// por atualização, passam os que mais mexeram na chance (no PC os dados chegam a cada 15 s, no site a cada 30 s)
+const LZ_MAX=WEB?3:2,LZ_GAP=180e3;
+const LZ_T={three:['Bola de 3!','bolas de 3!'],two:['Cesta!','cestas!'],miss:['Errou o chute','chutes errados'],ft:['Lance livre certo','lances livres certos'],
+  ftmiss:['Errou o lance livre','lances livres errados'],reb:['Rebote!','rebotes!'],ast:['Assistência!','assistências!'],stl:['Roubou a bola!','roubos de bola!'],blk:['Toco!','tocos!'],to:['Perdeu a bola','bolas perdidas']};
+// o que mudou em cada titular entre as duas leituras, separado em lances. d = quanto somou em cada estatística (ids da ESPN)
+function lanceList(prev,cur,m){
+  if(!prev||prev.sp!==m.sp||prev.mid!==cur.mid||m.mode!=='cat'||m.sp!==m.spToday||cur.at-prev.at>LZ_GAP)return [];
+  const out=[];
+  for(const k in cur.p){const a=prev.p[k],b=cur.p[k];if(!a)continue;
+    const d=x=>Math.max(0,(b.stats[x]||0)-(a.stats[x]||0)),id=+k.split(':')[1];
+    const add=(kind,n,dd)=>{if(n>0)out.push({kind,n,d:dd,id,name:b.name,team:b.team,side:b.side})};
+    const t3=d('tpm'),fm=d('fgm'),two=Math.max(0,fm-t3),mi=Math.max(0,d('fga')-fm),ft=d('ftm'),fx=Math.max(0,d('fta')-ft);
+    add('three',t3,{17:t3,13:t3,14:t3,0:3*t3});add('two',two,{13:two,14:two,0:2*two});add('miss',mi,{14:mi});
+    add('ft',ft,{15:ft,16:ft,0:ft});add('ftmiss',fx,{16:fx});
+    for(const [key,sid] of [['reb',6],['ast',3],['stl',2],['blk',1],['to',11]])add(key,d(key),{[sid]:d(key)})}
+  return out}
+// categorias em que cada estatística conta (os arremessos contam na porcentagem)
+const lzCat=sid=>sid===13||sid===14?19:sid===15||sid===16?20:sid;
+// o mesmo time com x somado (sg 1) ou tirado (sg -1) do placar da semana
+function lzSide(s,d,sg){
+  const c={...s.cats},sh={...s.shots},K={13:'fgm',14:'fga',15:'ftm',16:'fta'};
+  for(const k in d){if(K[k])sh[K[k]]=Math.max(0,sh[K[k]]+sg*d[k]);else if(c[k])c[k]={...c[k],v:Math.max(0,+c[k].v+sg*d[k])}}
+  if(c[19]&&(d[13]||d[14]))c[19]={...c[19],v:sh.fga?sh.fgm/sh.fga:0};
+  if(c[20]&&(d[15]||d[16]))c[20]={...c[20],v:sh.fta?sh.ftm/sh.fta:0};
+  for(const id in c)c[id]={...c[id],res:''};
+  return {...s,cats:c,shots:sh}}
+const lzLead=(id,H,A)=>{const a=+H.cats[id].v,b=+A.cats[id].v;return Math.abs(a-b)<1e-9?0:(id===11?a<b:a>b)?1:-1};
+// refaz a leva passo a passo e devolve os lances que merecem a tela, com o antes e o depois de cada um
+function lancePick(m,evs){
+  let H=m.home,A=m.away;
+  for(const e of evs){if(e.side==='a')H=lzSide(H,e.d,-1);else A=lzSide(A,e.d,-1)}
+  let p0=projectionFor(H,A,m);const out=[];
+  for(const e of evs){
+    const H1=e.side==='a'?lzSide(H,e.d,1):H,A1=e.side==='b'?lzSide(A,e.d,1):A,p1=projectionFor(H1,A1,m);
+    const t0=tightSet({...m,home:H,away:A}),t1=tightSet({...m,home:H1,away:A1});
+    const ids=[...new Set(Object.keys(e.d).map(k=>lzCat(+k)))].filter(id=>m.catIds.includes(id)&&H.cats[id]&&A.cats[id]&&(t0.has(id)||t1.has(id)));
+    if(ids.length){
+      e.rows=ids.map(id=>({id,h0:+H.cats[id].v,a0:+A.cats[id].v,h1:+H1.cats[id].v,a1:+A1.cats[id].v,l0:lzLead(id,H,A),l1:lzLead(id,H1,A1),gap:gapInfo(id,H1,A1),c0:p0?.prob?.[id],c1:p1?.prob?.[id]}))
+        .sort((x,y)=>(y.l0!==y.l1)-(x.l0!==x.l1)||Math.abs((y.c1??0)-(y.c0??0))-Math.abs((x.c1??0)-(x.c0??0)));
+      e.p0=p0?.pWeek;e.p1=p1?.pWeek;e.flip=e.rows.some(r=>r.l0!==r.l1);
+      out.push(e)}
+    H=H1;A=A1;p0=p1}
+  const w=e=>(e.flip?1:0)+Math.abs((e.p1??0)-(e.p0??0))+Math.abs((e.rows[0].c1??0)-(e.rows[0].c0??0))/10;
+  const top=new Set(out.slice().sort((x,y)=>w(y)-w(x)).slice(0,LZ_MAX));
+  return out.filter(e=>top.has(e))}
+
+const LZ={q:[],cur:null,raf:0,to:0,i:0,n:0};
+const lzCan=()=>prefs().lance!==0&&S.view==='cast'&&!document.hidden&&!TOUR&&!ovAny();
+// chamada a cada atualização: a leva nova toma o lugar do que ainda estava na fila
+function lanceGo(m,evs){if(!evs.length||!lzCan())return;
+  const l=lancePick(m,evs);if(!l.length)return;
+  LZ.q=l;LZ.i=0;LZ.n=l.length;LZ.key=S.feedKey;if(!LZ.cur)lzNext()}
+function lzNext(){
+  if(!LZ.q.length||!lzCan()||LZ.key!==S.feedKey){lzStop();return}
+  clearTimeout(LZ.to);cancelAnimationFrame(LZ.raf);LZ.i++;lancePlay(LZ.cur=LZ.q.shift());NTS.forEach(t=>t.sync())}
+function lzStop(){const el=$('#lance');LZ.q=[];if(!LZ.cur)return;clearTimeout(LZ.to);LZ.cur=null;NTS.forEach(t=>t.sync());
+  el.classList.add('out');LZ.to=setTimeout(()=>{cancelAnimationFrame(LZ.raf);el.classList.remove('on','out');el.innerHTML=''},RM()?0:250)}
+function lancePlay(e){
+  const m=S.model,el=$('#lance'),mine=m.home.teamId===m.my,home=e.side==='a',neg=e.kind==='miss'||e.kind==='ftmiss'||e.kind==='to';
+  const tone=mine?(home!==neg?'good':'bad'):'',cl=d=>!mine||!d?'':d>0?'up':'dn';
+  const pc=id=>id===19||id===20,fv=(id,v)=>pc(id)?f3(v):Math.round(v);
+  const row=(r,i)=>{const id=r.id,x0=home?r.h0:r.a0,x1=home?r.h1:r.a1,b=fv(id,x0),n=fv(id,x1);
+    const ch=`<i class="ch">${b!==n?`<s>${b} →</s> `:''}${n}</i>`,ot=`<i>${fv(id,home?r.a1:r.h1)}</i>`;
+    const d=x1-x0,dt=pc(id)?(d>0?'+':d<0?'−':'')+Math.abs(d*100).toFixed(2):(d>0?'+':'−')+Math.abs(Math.round(d));
+    const nm=esc((r.l1>0?m.home:m.away).team.name);
+    const st=r.l0!==r.l1?`<span class="vr ${cl(r.l1-r.l0)}">${!r.l1?'Empatou':mine?(r.l1>0?'Você virou':'Virou contra'):nm+' virou'}</span>`:mine?esc(r.gap?.t||''):r.l1?nm+' na frente':'empate';
+    const cc=r.c0!=null&&r.c1!=null&&mine?`chance de levar <em>${pct0(r.c0)!==pct0(r.c1)?pct0(r.c0)+' → ':''}${pct0(r.c1)}</em>`:'';
+    return `<div class="lz-r" style="--i:${i}"><b>${CAT[id]}</b><div><span><span class="lz-n">${home?ch:ot}<u>×</u>${home?ot:ch}</span><i class="lz-d ${cl((home?1:-1)*(id===11?-1:1)*d)}">${dt}</i></span><span><small>${st}</small><small>${cc}</small></span></div></div>`};
+  const dp=e.p1!=null&&e.p0!=null?Math.round((e.p1-e.p0)*1000)/10:null;
+  const T=LZ_T[e.kind],tx=e.n>1?`${e.n} ${T[1]}`:T[0],ti=LZ_TI[e.kind];
+  el.className='lz '+tone;el.style.setProperty('--lc',home?'var(--ta)':'var(--tb)');el.style.setProperty('--ti',ti+'s');
+  el.innerHTML=`<canvas></canvas><div class="lz-x">toque pra pular${LZ.n>1?Array.from({length:LZ.n},(_,i)=>`<i class="${i===LZ.i-1?'on':''}"></i>`).join(''):''}</div>
+    <div class="lz-b"><div class="lz-ph">${e.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${e.id}.png" alt="" onerror="this.remove()">`:''}</div>
+    <div class="lz-w"><small>${lgHTML(m.teams[e.team],22)}${esc(m.teams[e.team]?.name||'')}</small><b>${esc(e.name)}</b><span class="lz-t ${tx.length>15||tx.split(' ').some(w=>w.length>9)?'lng':tx.length>12?'med':''}">${tx}</span></div>
+    <div class="lz-l">${e.rows.slice(0,3).map(row).join('')}</div>
+    ${dp==null?'':`<div class="lz-p"><small>${mine?'Sua chance':'Chance de '+esc(m.home.team.name)} de vencer a semana</small><b>${pct0(e.p1)}</b><span class="${cl(dp)}">${dp?`${dp>0?'▲ +':'▼ −'}${Math.abs(dp).toFixed(1)} ${Math.abs(dp)===1?'pt':'pts'}`:'não mexeu'}</span></div>`}</div>`;
+  void el.offsetWidth;el.classList.add('on');
+  const rgb=getComputedStyle(document.documentElement).getPropertyValue(home?'--ta-rgb':'--tb-rgb').trim().split(/\s+/).map(Number);
+  lzScene(el.querySelector('canvas'),e.kind,rgb.length===3&&rgb.every(x=>x>=0)?rgb:[234,88,12]);
+  LZ.to=setTimeout(lzNext,(ti+3.2)*1000)}
+
+/* ---- a cena: bola, cesta e rede desenhadas no canvas ----
+   Medida: o raio do aro vale 1. Origem no centro do aro; x pra direita, y pra baixo, z na direção de quem olha.
+   Cada tipo de lance é uma lista de trechos do voo da bola (lzArc = de um ponto a outro caindo com a gravidade, lzFree = solta) */
+const LZ_TI={three:1,two:1,miss:1.32,ft:.95,ftmiss:.95,reb:.9,ast:1.15,stl:.72,blk:.62,to:.95},LZ_G=40,LZ_RB=.55;   // segundos até o impacto; gravidade; raio da bola
+const lzArc=(t0,T,a,b,g=LZ_G)=>({t0,at(t){const u=t-t0;return [a[0]+(b[0]-a[0])*u/T,a[1]+(b[1]-a[1]-.5*g*T*T)*u/T+.5*g*u*u,a[2]+(b[2]-a[2])*u/T]}});
+const lzFree=(t0,a,v,g=LZ_G)=>({t0,at(t){const u=t-t0;return [a[0]+v[0]*u,a[1]+v[1]*u+.5*g*u*u,a[2]+v[2]*u]}});
+const lzHold=(t0,a)=>({t0,at(t){const u=t-t0;return [a[0],a[1]+.5*Math.exp(-5*u)*Math.sin(14*u),a[2]]}});
+// pt = trechos; in = hora em que entra na cesta; hit = [hora, onde bate, força no aro]; hoop = quanto a cesta aparece
+// k encurta os lances que andam de lado quando a tela é estreita (celular), pra bola não sair do quadro antes da hora
+function lzPlan(kind,k){
+  const drop=t=>lzFree(t,[0,0,0],[0,5.5,0],16),O=[0,0,0],hand=[0,-1.1,6.2];
+  if(kind==='three')return {pt:[lzArc(0,1,[-6,5,9],O),drop(1)],in:1,splash:1,hoop:1};
+  if(kind==='ft')return {pt:[lzArc(0,.95,[0,6,10],O),drop(.95)],in:.95,splash:.45,hoop:1};
+  if(kind==='two'){const g=[.45,-1.75,-.9];return {pt:[lzArc(0,.6,[4.5,5,6],g),lzArc(.6,.4,g,O),drop(1)],in:1,glass:[.6,g],splash:.6,hoop:1}}
+  if(kind==='miss'){const a=[.98,-.5,0],b=[-1,-.5,.1];return {pt:[lzArc(0,.9,[6,5,9],a),lzArc(.9,.42,a,b),lzFree(1.32,b,[-4.5,-9,5])],hit:[[.9,a,1],[1.32,b,1.2]],hoop:1}}
+  if(kind==='ftmiss'){const a=[.1,-.5,-.9];return {pt:[lzArc(0,.95,[0,6,10],a),lzFree(.95,a,[2.2,-10,7])],hit:[[.95,a,1.3]],hoop:1}}
+  if(kind==='reb'){const a=[.98,-.5,0];return {pt:[lzArc(0,.3,[-2,-3.4,1],a),lzArc(.3,.6,a,hand),lzHold(.9,hand)],hit:[[.3,a,1]],ring:[.9,hand],hoop:1}}
+  if(kind==='ast'){const a=[-8*k,.6,3],b=[4.6*k,.4,3];return {pt:[lzArc(0,.45,a,b,10),lzArc(.45,.7,b,O),drop(1.15)],dots:[0,.45],ring:[.45,b],in:1.15,splash:.5,hoop:1}}
+  if(kind==='stl'){const p=[-1.2*k,.9,5],q=[-4.4*k,1.9,5];return {pt:[lzArc(0,.36,[-8*k,-.4,5],q),lzArc(.36,.36,q,p),lzArc(.72,.4,p,hand,12),lzHold(1.12,hand)],slash:.72,ring:[.72,p],hoop:.35}}
+  if(kind==='blk'){const s=lzArc(0,1,[6,5,8],O),p=s.at(.62);return {pt:[s,lzFree(.62,p,[-15,5,10],22)],block:[.62,p],ring:[.62,p],shake:1,hoop:1}}
+  const f=(x,z=4)=>[x*k,.9,z];return {pt:[lzArc(0,.3,f(-6),f(-3.4)),lzArc(.3,.32,f(-3.4),f(-.6),30),lzArc(.62,.33,f(-.6),f(2.6),24),lzArc(.95,.3,f(2.6),f(5.8),18),lzArc(1.25,.4,f(5.8),f(10),12),lzFree(1.65,f(10),[10,0,0],0)],line:[.95,2.6*k,.9],hoop:.35}}
+function lzScene(cv,kind,rgb){
+  const c=cv.getContext('2d'),W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;c.scale(dpr,dpr);
+  const up=W<=900&&H>560,R=Math.min(W*(up?.125:.07),H*(up?.062:.082)),HX=W/2,HY=H*(up?.31:.355),D=14,TL=.27,TAU=Math.PI*2;
+  const P=lzPlan(kind,Math.min(1,W/R/17)),still=RM(),col=(a,f=0)=>{const x=rgb.map(v=>Math.round(v+(255-v)*f));return `rgba(${x},${a})`};
+  let rim=0,rimV=0,gl=0;
+  const pj=(x,y,z)=>{const s=D/(D-Math.min(z,D-1.5));return [HX+x*s*R,HY+(y+z*TL)*s*R,s*R]};
+  const ballAt=t=>{let q=P.pt[0];for(const x of P.pt)if(t>=x.t0)q=x;return q.at(t)};
+  // rede: nós presos por fios em losango, com peso e colisão com a bola
+  const NC=14,NR=7,N=[],L=[],ix=(i,j)=>j*NC+(i+NC)%NC;
+  for(let j=0;j<NR;j++)for(let i=0;i<NC;i++){const a=(i+(j%2)*.5)/NC*TAU,r=1-.44*Math.pow(j/(NR-1),.75),x=Math.cos(a)*r,z=Math.sin(a)*r,y=j*.29;N.push({x,y,z,px:x,py:y,pz:z,rx:x,ry:y,rz:z})}
+  const lk=(a,b,k)=>{const p=N[a],q=N[b];L.push([a,b,Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z),k])};
+  for(let j=0;j<NR;j++)for(let i=0;i<NC;i++){if(j<NR-1){lk(ix(i,j),ix(i,j+1),1);lk(ix(i,j),ix(j%2?i+1:i-1,j+1),1)}if(j)lk(ix(i,j),ix(i+1,j),.12)}
+  const step=(dt,b)=>{
+    rimV+=(-520*rim-9*rimV)*dt;rim+=rimV*dt;
+    for(let k=0;k<N.length;k++){const n=N[k];if(k<NC){n.x=n.rx;n.y=rim;n.z=n.rz;continue}
+      const vx=(n.x-n.px)*.985,vy=(n.y-n.py)*.985,vz=(n.z-n.pz)*.985;n.px=n.x;n.py=n.y;n.pz=n.z;
+      n.x+=vx+(n.rx-n.x)*1.6*dt*dt*60;n.y+=vy+26*dt*dt;n.z+=vz+(n.rz-n.z)*1.6*dt*dt*60}
+    for(let it=0;it<5;it++){
+      for(const [a,b2,len,k] of L){const p=N[a],q=N[b2],dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z,d=Math.hypot(dx,dy,dz)||1e-6,f=(d-len)/d*k*(a<NC?1:.5);
+        if(a>=NC){p.x+=dx*f;p.y+=dy*f;p.z+=dz*f}q.x-=dx*f;q.y-=dy*f;q.z-=dz*f}
+      if(b)for(let k=NC;k<N.length;k++){const n=N[k],dx=n.x-b[0],dy=n.y-b[1],dz=n.z-b[2],d=Math.hypot(dx,dy,dz),r=LZ_RB+.05;if(d<r&&d>1e-6){const f=(r-d)/d;n.x+=dx*f;n.y+=dy*f*.5;n.z+=dz*f}}}};
+  for(let i=0;i<160;i++)step(1/120,null);   // a rede já começa pendurada
+  // gotas do "splash", faíscas do toco e poeira
+  const X=[];const rnd=(a,b)=>a+Math.random()*(b-a);
+  const spray=(x,y,z,n,f,cl)=>{const [sx,sy]=pj(x,y,z);for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.35,1)*f;X.push({x:sx+Math.cos(a)*R*.8,y:sy,vx:Math.cos(a)*v*R*7,vy:-rnd(.25,1)*f*R*17,g:R*32,l:rnd(.5,1.15),a:0,r:(i%9?rnd(.015,.055):rnd(.07,.11))*R,c:cl(i)})}};
+  const burst=(x,y,z,n,f)=>{const [sx,sy]=pj(x,y,z);for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(.2,1)*f*R*20;X.push({x:sx,y:sy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:R*8,l:rnd(.3,.8),a:0,r:rnd(.025,.07)*R,c:i%3?'#fff':col(1,.35)})}};
+  const DU=Array.from({length:34},()=>({x:Math.random(),y:Math.random()*.75,r:rnd(.6,2.1),s:rnd(.004,.018),p:rnd(0,TAU)}));
+  const RG=[];const ring=(x,y,z,f,flat)=>RG.push({p:pj(x,y,z),a:0,f,flat});
+  // bola: esfera com sombra e as costuras girando de verdade (círculos em 3D, só a metade da frente aparece)
+  const seam=(()=>{const o=[],S1=46;for(const [ax,h] of [[0,0],[1,0],[0,.62],[0,-.62]]){const r=Math.sqrt(1-h*h),l=[];for(let i=0;i<=S1;i++){const a=i/S1*TAU,u=Math.cos(a)*r,v=Math.sin(a)*r;l.push(ax?[u,h,v]:[h,u,v])}o.push(l)}return o})();
+  const ball=(b,t,al=1)=>{const [x,y,s]=pj(...b),r=LZ_RB*s;if(x<-r*2||x>W+r*2||y>H+r*2)return;
+    c.save();c.globalAlpha*=al;c.translate(x,y);
+    let g=c.createRadialGradient(-r*.38,-r*.45,r*.08,0,0,r*1.02);g.addColorStop(0,'#ffc07a');g.addColorStop(.32,'#f08a35');g.addColorStop(.72,'#c25512');g.addColorStop(1,'#5f2406');
+    c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,TAU);c.fill();
+    const A=t*6.5+.5,B=.42,ca=Math.cos(A),sa=Math.sin(A),cb=Math.cos(B),sb=Math.sin(B),cy=Math.cos(.62),sy=Math.sin(.62);
+    c.strokeStyle='rgba(38,14,4,.82)';c.lineWidth=Math.max(1,r*.052);c.lineCap='round';c.beginPath();
+    for(const l of seam){let on=false;for(const [px,py,pz] of l){const y1=py*ca-pz*sa,zz=py*sa+pz*ca,x1=px*cy+zz*sy,z1=zz*cy-px*sy,x2=x1*cb-y1*sb,y2=x1*sb+y1*cb;if(z1>.02){on?c.lineTo(x2*r,y2*r):c.moveTo(x2*r,y2*r);on=true}else on=false}}c.stroke();
+    g=c.createRadialGradient(0,0,r*.72,0,0,r);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(20,6,0,.5)');c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,TAU);c.fill();
+    c.strokeStyle=col(.55,.45);c.lineWidth=Math.max(1,r*.05);c.beginPath();c.arc(0,0,r*.97,.15*Math.PI,.72*Math.PI);c.stroke();
+    c.restore()};
+  const half=(front,lw)=>{c.beginPath();for(let i=0;i<=30;i++){const a=(front?0:Math.PI)+i/30*Math.PI,[x,y]=pj(Math.cos(a),rim,Math.sin(a));i?c.lineTo(x,y):c.moveTo(x,y)}
+    c.lineCap='round';c.lineWidth=lw;c.strokeStyle=front?'#ff5a1f':'#b83a0c';c.stroke();
+    if(front){c.lineWidth=lw*.28;c.strokeStyle='rgba(255,214,180,.75)';c.stroke()}};
+  const net=front=>{c.beginPath();for(const [a,b,,k] of L){if(k<1)continue;const p=N[a],q=N[b];if((p.z+q.z>=0)!==front)continue;const u=pj(p.x,p.y,p.z),v=pj(q.x,q.y,q.z);c.moveTo(u[0],u[1]);c.lineTo(v[0],v[1])}
+    c.lineWidth=Math.max(1.1,R*(front?.04:.03));c.strokeStyle=front?'rgba(255,255,255,.92)':'rgba(200,212,235,.42)';c.stroke()};
+  const board=()=>{const z=-1.35,[x0,y0]=pj(-3.5,-4.05+rim*.4,z),[x1,y1]=pj(3.5,.55+rim*.4,z),rr=R*.14;
+    c.beginPath();c.roundRect(x0,y0,x1-x0,y1-y0,rr);const g=c.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,'rgba(255,255,255,.17)');g.addColorStop(.5,'rgba(255,255,255,.05)');g.addColorStop(1,'rgba(255,255,255,.11)');c.fillStyle=g;c.fill();
+    if(gl>.01){c.fillStyle=`rgba(255,255,255,${gl*.4})`;c.fill()}
+    c.lineWidth=R*.09;c.strokeStyle='rgba(255,255,255,.88)';c.stroke();
+    const [a0,b0]=pj(-1.2,-2.35+rim*.4,z),[a1,b1]=pj(1.2,-.2+rim*.4,z);c.lineWidth=R*.08;c.strokeRect(a0,b0,a1-a0,b1-b0);
+    const [m0,n0]=pj(-.34,-.1+rim,-1.3),[m1,n1]=pj(.34,.1+rim,-.98);c.fillStyle='#a8330a';c.fillRect(m0,n0,m1-m0,Math.max(n1-n0,R*.2))};
+  // raios de luz girando atrás da cesta depois que a bola cai
+  const rays=(t,k)=>{const n=14,l=Math.hypot(W,H);c.save();c.translate(HX,HY);c.rotate(t*.16);const g=c.createRadialGradient(0,0,R,0,0,l*.62);g.addColorStop(0,col(.34*k,.3));g.addColorStop(1,col(0));c.fillStyle=g;c.beginPath();for(let i=0;i<n;i++){const a=i/n*TAU;c.moveTo(0,0);c.arc(0,0,l,a,a+TAU/n*.42)}c.fill();c.restore()};
+  const TR=[];let last=0,tp=null;const done=new Set(),once=(k,t,at,f)=>{if(t>=at&&!done.has(k)){done.add(k);f()}};let shk=0;
+  const white=i=>i%3===0?col(1,.25):i%3===1?col(1,.65):'#fff';
+  const draw=(t,dt)=>{
+    const b=ballAt(t),into=P.in!=null&&t>P.in-.035&&t<P.in+1.2,fade=Math.min(1,t/.18);
+    for(const [i,h] of (P.hit||[]).entries())once('h'+i,t,h[0],()=>{rimV+=5.5*h[2];burst(h[1][0],h[1][1]+LZ_RB*.8,h[1][2],10,.3)});
+    if(P.glass)once('g',t,P.glass[0],()=>{gl=1;rimV+=2});
+    if(P.in!=null)once('in',t,P.in,()=>{rimV+=1.6});
+    if(P.splash)once('sp',t,P.in+.05,()=>{spray(0,0,0,Math.round(190*P.splash),.55+.5*P.splash,white);ring(0,.1,0,1+P.splash,1);if(P.splash>=1){ring(0,.1,0,1.1,1);shk=.5}});
+    if(P.ring)once('r',t,P.ring[0],()=>{ring(...P.ring[1],kind==='ast'?.7:1.5);if(kind!=='ast')burst(...P.ring[1],34,.55)});
+    if(P.block)once('b',t,P.block[0],()=>{burst(...P.block[1],60,1.15);shk=1.4;gl=.5});
+    if(P.line)once('l',t,P.line[0],()=>burst(P.line[1],P.line[2]+.4,4,14,.35));
+    shk*=Math.exp(-7*dt);gl*=Math.exp(-5*dt);
+    c.clearRect(0,0,W,H);c.save();if(shk>.01)c.translate(Math.sin(t*90)*shk*R*.22,Math.cos(t*77)*shk*R*.2);
+    for(const d of DU){c.globalAlpha=.16+.14*Math.sin(d.p+t*2);c.fillStyle='#fff';c.beginPath();c.arc(((d.x+t*d.s)%1)*W,d.y*H-t*d.s*H,d.r,0,TAU);c.fill()}c.globalAlpha=1;
+    if(P.in!=null&&t>P.in)rays(t,Math.min(1,(t-P.in)*4)*(.35+.65*P.splash));
+    // cesta (nos lances longe dela, fica apagada no fundo)
+    const A=P.hoop*fade,front=!into;c.globalAlpha=A;board();half(false,R*.13);net(false);c.globalAlpha=1;
+    const back=P.block&&t<P.block[0]?false:b[2]<-.6&&!into;
+    if(into||back)ball(b,t);
+    c.globalAlpha=A;net(true);half(true,R*.15);c.globalAlpha=1;
+    if(P.line){const [,x,y]=P.line,p=pj(x,y+.55,9),q=pj(x,y+.55,-6),k=t>P.line[0]?Math.exp(-1.1*(t-P.line[0])):0;c.lineCap='round';c.lineWidth=R*.16;c.strokeStyle=`rgba(255,255,255,${.35*fade})`;c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke();
+      if(k>.01){c.save();c.shadowColor='#ff3b30';c.shadowBlur=R*.9*k;c.strokeStyle=`rgba(255,70,58,${k})`;c.stroke();c.restore()}}
+    if(P.dots&&t>P.dots[0]){const e=Math.min(t,P.dots[1]),al=t>P.dots[1]?Math.max(0,1-(t-P.dots[1])*1.6):1;c.fillStyle=col(al*.9,.5);for(let u=P.dots[0];u<e;u+=.032){const [x,y,s]=pj(...P.pt[0].at(u));c.beginPath();c.arc(x,y,s*.075,0,TAU);c.fill()}}
+    // rastro da bola
+    if(!into&&!still){TR.push([...pj(...b),t])}while(TR.length&&t-TR[0][3]>.17)TR.shift();
+    for(const [x,y,s,u] of TR){const k=1-(t-u)/.17;if(k<=0)continue;c.fillStyle=kind==='three'?`rgba(255,${150+70*k|0},70,${.13*k})`:col(.12*k,.4);c.beginPath();c.arc(x,y,s*LZ_RB*(.35+.6*k),0,TAU);c.fill()}
+    if(front&&!back)ball(b,t);
+    if(P.slash){const u=(t-P.slash+.1)/.26;if(u>0&&u<1.6){const [x,y]=pj(...P.ring[1]),l=R*13,k=u<1?1:Math.max(0,1-(u-1)/.6),h=Math.min(1,u);c.save();c.translate(x,y);c.rotate(-.5);const g=c.createLinearGradient(l,0,l-2*l*h,0);g.addColorStop(0,col(0));g.addColorStop(1,`rgba(255,255,255,${.95*k})`);c.fillStyle=g;c.beginPath();c.moveTo(l,0);c.quadraticCurveTo(0,-R*.85,l-2*l*h,0);c.quadraticCurveTo(0,R*.35,l,0);c.fill();c.restore()}}
+    for(const r of RG){r.a+=dt;const u=r.a/.7;if(u>=1)continue;const e=1-Math.pow(1-u,3),q=r.p[2]*(.6+e*3.2*r.f);c.strokeStyle=col((1-u)*.9,.55);c.lineWidth=R*.2*(1-u)+.5;c.beginPath();c.ellipse(r.p[0],r.p[1],q,q*(r.flat?.3:1),0,0,TAU);c.stroke()}
+    for(const p of X){p.a+=dt;if(p.a>=p.l)continue;p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const k=1-p.a/p.l,v=Math.hypot(p.vx,p.vy)||1,l=Math.min(p.r*9,v*.03);
+      c.globalAlpha=Math.min(1,k*1.8);c.strokeStyle=p.c;c.lineWidth=p.r*(.8+k);c.lineCap='round';c.beginPath();c.moveTo(p.x,p.y);c.lineTo(p.x-p.vx/v*l,p.y-p.vy/v*l);c.stroke()}
+    c.globalAlpha=1;c.restore()};
+  // animações reduzidas: um quadro parado, com a bola chegando na cesta
+  if(still){draw(Math.max(.2,LZ_TI[kind]-.12),0);return}
+  const t0=performance.now();let acc=0;
+  const loop=now=>{if(!cv.isConnected)return;if(LZ.cur&&(S.view!=='cast'||LZ.key!==S.feedKey||ovAny())){lzStop();return}
+    const t=Math.max(0,(now-t0)/1000),dt=Math.min(.05,t-last);last=t;acc+=dt;
+    while(acc>=1/120){acc-=1/120;const u=t-acc;step(1/120,P.in!=null&&u>P.in-.1&&u<P.in+1?ballAt(u):null)}
+    draw(t,dt);LZ.raf=requestAnimationFrame(loop)};
+  LZ.raf=requestAnimationFrame(loop)}
+$('#lance').addEventListener('click',()=>{if(LZ.cur){buzz();lzNext()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lzStop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&LZ.cur){e.stopImmediatePropagation();lzStop()}},true);
 
 /* ============ render ============ */
 const tcolor=side=>side==='a'?COLA:COLB;
@@ -8862,12 +9130,14 @@ async function refresh(){
     if(S.again||tok!==S.loadTok)return;
     S.mid=m.sel;
     const cur=snapCur(m);
+    const lances=lanceList(S.prev,cur,m);
     diffFeed(S.prev,cur,m);
     if(ym){const k=fkey(ym.sp,ym.sel.home,ym.sel.away);if(k!==S.feedKey){const st=S.feeds[k]||(S.feeds[k]={feed:[],prev:null});const yc=snapCur(ym);diffFeed(st.prev,yc,ym,st);st.prev=yc}}
     liveSay(ym||m);
     S.prev=cur;S.lastGames=Object.fromEntries(m.games.map(g=>[g.id,{state:g.state}]));
     try{sinceCalc(m);render(m)}catch(err){console.error(err);err.data=true;throw err}
     S.okAt=Date.now();freshTick();netTick();visitSave(m);lsPrune(m);weekWinCheck(m);watchAlerts(m);tourMaybe();
+    try{lanceGo(m,lances)}catch(err){console.error('lance em tela cheia',err);lzStop()}
     if(m.mode==='cat'){loadSched(m);loadExtra();loadTx();refreshMyNews(m);
       wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);decisiveCheck(m);oppAddCheck(m);
       // guarda a chance de vencer do seu confronto pra o gráfico da semana
@@ -9635,6 +9905,7 @@ function setHTML(){const p=prefs(),hc=homeCfg();
   ${RMQ.matches?sw('rm',1,'Reduzir animações','já ligado no seu aparelho').replace('data-sw=','aria-disabled="true" title="Quem manda aqui é o ajuste do aparelho" data-sw='):sw('rm',p.rm,'Reduzir animações','os indicadores de carregando continuam')}
   <h5>Comportamento</h5>
   ${seg('start',p.start==='home'?'home':'last',[['last','Última aba'],['home','Home']],'Abrir o app na')}
+  ${sw('lance',p.lance!==0,'Lances em tela cheia','no Ao vivo, quando mexem em categoria apertada')}
   ${'vibrate' in navigator?sw('vib',p.vib!==0,'Vibração no toque','celulares Android'):''}
   ${'Notification' in window&&!WEB&&!matchMedia('(max-width:820px)').matches?seg('notif',notifMode(),[[0,'Desligados'],[1,'Ligados'],[2,'Com som']],'Avisos do Windows'):''}
   <h5>Home <small>ordem e blocos à vista</small></h5><div class="seths">${blocks}</div>
