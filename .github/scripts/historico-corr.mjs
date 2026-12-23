@@ -1,7 +1,7 @@
 // Monta o histórico da temporada dia a dia da liga do site (o mesmo que a página monta sozinha na primeira visita:
 // GM do ano e dias que já foram no Plano) e grava em JSON, no formato do chRun do index.html. Assim quem abre o site
 // pela primeira vez já começa com ele e só busca os dias novos.
-// Mesma conta de chTake, chDay, chNeed e chRun do index.html: se mudar lá, mudar aqui.
+// Mesma conta de chTake, chDay, chNeed, chAdds e chRun do index.html: se mudar lá, mudar aqui.
 // Uso: node historico-corr.mjs <leagueId> <temporada> <arquivo.json>  (se o arquivo existe, só busca os dias que faltam)
 import fs from 'node:fs';
 
@@ -23,7 +23,9 @@ async function get(q, filter) {
 
 let h = null;
 try { h = JSON.parse(fs.readFileSync(out, 'utf8')); } catch { }
-if (!h || h.v !== 1) h = { v: 1, days: {}, lines: {}, elig: {}, names: {}, draft: null, kona: 0 };
+if (!h || h.v !== 1) h = { v: 1, days: {}, lines: {}, elig: {}, names: {}, pro: {}, draft: null, kona: 0 };
+const semPro = !h.pro; h.pro = h.pro || {};   // arquivo de antes de 23/12/2026: ainda sem o time da NBA de cada um
+h.adds = h.adds || {};   // pickups de cada dia: [time, quem chegou, quem foi cortado]
 
 // dia de hoje e semanas da temporada (dias de cada semana pelos pointsByScoringPeriod do confronto, como o spsOf da página)
 const L = await get('?view=mStatus&view=mSettings&view=mMatchup&view=mMatchupScore');
@@ -43,7 +45,7 @@ function take(sp, D) {
       const pl = e.playerPoolEntry?.player || {}; const pid = pl.id || e.playerId;
       const s = (pl.stats || []).find(z => z.scoringPeriodId === sp && z.statSplitTypeId === 5 && z.statSourceId === 0 && z.stats);
       if (s) (h.lines[pid] = h.lines[pid] || {})[sp] = CH_ST.map(k => +s.stats[k] || 0);
-      if (pl.eligibleSlots) h.elig[pid] = pl.eligibleSlots; if (pl.fullName) h.names[pid] = pl.fullName;
+      if (pl.eligibleSlots) h.elig[pid] = pl.eligibleSlots; if (pl.fullName) h.names[pid] = pl.fullName; if (pl.proTeamId != null) h.pro[pid] = pl.proTeamId;
       return [pid, e.lineupSlotId];
     });
   }
@@ -62,8 +64,15 @@ for (const sp of need) {
   await sleep(1200);
 }
 if (!h.draft) { try { const D = await get('?view=mDraftDetail'); h.draft = (D.draftDetail?.picks || []).filter(p => p.playerId > 0).map(p => [p.overallPickNumber, p.playerId, p.teamId]); } catch { } }
+for (let sp = 1; sp < spToday; sp++) {
+  if (h.adds[sp]) continue;
+  const D = await get('?view=mTransactions2&scoringPeriodId=' + sp);
+  h.adds[sp] = (D.transactions || []).filter(t => (t.type === 'FREEAGENT' || t.type === 'WAIVER') && t.status === 'EXECUTED' && t.scoringPeriodId === sp)
+    .map(t => [t.teamId, ...['ADD', 'DROP'].map(k => (t.items || []).filter(i => i.type === k).map(i => i.playerId))]);
+  await sleep(1200);
+}
 // jogos de quem não esteve em elenco todos os dias (dispensados, contratados no meio) e de todos os escolhidos no draft
-if (added || h.kona < spToday - 1) {
+if (added || semPro || h.kona < spToday - 1) {
   const n = Object.keys(h.days).length, cnt = {};
   for (const d of Object.values(h.days)) for (const es of Object.values(d)) for (const [pid] of es) cnt[pid] = (cnt[pid] || 0) + 1;
   const ids = [...new Set([...Object.keys(cnt).filter(p => cnt[p] < n).map(Number), ...(h.draft || []).map(p => p[1])])];
@@ -71,7 +80,7 @@ if (added || h.kona < spToday - 1) {
     try {
       const j = await get('?view=kona_player_info', { players: { filterIds: { value: ids.slice(i, i + 50) }, filterStatsForTopScoringPeriodIds: { value: spToday, additionalValue: ['00' + season] } } });
       for (const x of j.players || []) {
-        const pl = x.player || {}; if (pl.eligibleSlots && !h.elig[pl.id]) h.elig[pl.id] = pl.eligibleSlots; if (pl.fullName) h.names[pl.id] = pl.fullName;
+        const pl = x.player || {}; if (pl.eligibleSlots) h.elig[pl.id] = pl.eligibleSlots; if (pl.fullName) h.names[pl.id] = pl.fullName; if (pl.proTeamId != null) h.pro[pl.id] = pl.proTeamId;
         for (const s of pl.stats || []) if (s.statSplitTypeId === 5 && s.statSourceId === 0 && s.seasonId === +season && s.scoringPeriodId < spToday && s.stats) (h.lines[pl.id] = h.lines[pl.id] || {})[s.scoringPeriodId] = CH_ST.map(k => +s.stats[k] || 0);
       }
     } catch { }

@@ -3966,8 +3966,8 @@ function playoffHTML(){
 
 /* ===== corridas de MVP e de GM do ano (aba Liga) =====
    A conta é a da liga (corridas.py: fórmulas validadas em 22/11/2026, pesos de 23/11/2026), refeita com o que o app tem na mão.
-   Onde o app não tem o mesmo dado do script, a diferença está anotada na função. Pra mexer na conta, mexa só em
-   corridaRegua / corridaFator / calcCorridaMVP / calcCorridaGM: a tabela e o layout continuam iguais. */
+   As duas são a mesma conta do script (conferido em 23/12/2026: mesma ordem e mesma nota). Pra mexer na conta, mexa só em
+   corridaRegua / corridaFator / corridaJogos / calcCorridaMVP / calcCorridaGM: a tabela e o layout continuam iguais. */
 const CORR_KS=[0,6,3,2,1,17,11];   // PTS REB AST STL BLK 3PM TO (FG% e FT% entram pelo impacto)
 const CORR_ORD=[[0,'PTS'],[6,'REB'],[3,'AST'],[2,'STL'],[1,'BLK'],[17,'3PM'],[11,'TO'],['fg','FG%'],['ft','FT%']];   // ordem das categorias na figurinha do Ao vivo
 // média por jogo de uma categoria (FG% e FT% saem dos acertos e tentativas) e o jeito de escrever, igual à figurinha
@@ -3984,43 +3984,54 @@ function corridaRegua(){
   if(lines.length<200)lines=ps.flatMap(x=>(x.games||[]).map(g=>g.st)).filter(st=>(+st[40]||0)>=20);
   if(lines.length<60)lines=ps.filter(x=>(+x.avg[40]||0)>=20).map(x=>x.avg);
   if(lines.length<10)return null;
+  // jogos de cada time da NBA até aqui: o maior número de jogos de alguém do time
+  const tg={};for(const x of ps)tg[x.pro]=Math.max(tg[x.pro]||0,x.gp);
+  return {...reguaDe(lines),tg};
+}
+// a régua em si, a partir de uma lista de jogos (o MVP usa só os jogos de quem estava num elenco no dia)
+function reguaDe(lines){
   const tot=k=>lines.reduce((s,a)=>s+(+a[k]||0),0);const fg=tot(13)/Math.max(1,tot(14)),ft=tot(15)/Math.max(1,tot(16));
   const val={...Object.fromEntries(CORR_KS.map(k=>[k,a=>+a[k]||0])),fg:a=>(+a[13]||0)-fg*(+a[14]||0),ft:a=>(+a[15]||0)-ft*(+a[16]||0)};
   const mu={},sd={};
   for(const [k,f] of Object.entries(val)){const xs=lines.map(f);const a=xs.reduce((s,v)=>s+v,0)/xs.length;mu[k]=a;sd[k]=Math.sqrt(xs.reduce((s,v)=>s+(v-a)**2,0)/xs.length)||1}
   const zc=a=>{const o={};for(const [k,f] of Object.entries(val)){const v=(f(a)-mu[k])/sd[k];o[k]=k==='11'?-v:v}return o};
   const z=a=>a?Object.values(zc(a)).reduce((s,v)=>s+v,0):null;
-  // jogos de cada time da NBA até aqui: o maior número de jogos de alguém do time
-  const tg={};for(const x of ps)tg[x.pro]=Math.max(tg[x.pro]||0,x.gp);
-  return {z,zc,tg,Z0:z({})};
+  return {z,zc,Z0:z({})};
 }
-// fator do time fantasy, de 0 a 1: 0,5 × aproveitamento em confrontos + 0,5 × aproveitamento em categorias (semanas já encerradas),
-// normalizado entre os times (o pior vira 0, o melhor 1). Aproveitamento = (vitórias + empates/2) / jogos.
-function corridaFator(m,maxMp=1e9){
-  const raw={};
-  for(const t of Object.values(m.teams)){const h=(m.hist?.[t.id]||[]).filter(x=>x.mp<=maxMp);if(!h.length){raw[t.id]=null;continue}
-    let mw=0,cw=0,cn=0;for(const x of h){mw+=x.w>x.l?1:x.w===x.l?.5:0;cw+=x.w+x.t/2;cn+=x.w+x.l+x.t}
-    raw[t.id]=.5*mw/h.length+.5*(cn?cw/cn:0)}
-  const vs=Object.values(raw).filter(v=>v!=null);const lo=Math.min(...vs),hi=Math.max(...vs);
-  const out={};for(const [id,v] of Object.entries(raw))out[id]={raw:v,f:v==null||!(hi>lo)?1:(v-lo)/(hi-lo)};
-  return out;
+// fator do time fantasy, de 0 a 1: 0,5 × aproveitamento em confrontos + 0,5 × aproveitamento em categorias, normalizado entre os
+// times (o pior vira 0, o melhor 1; se todos empatam, 0,5). Aproveitamento = (vitórias + empates/2) / jogos. Os confrontos saem da
+// campanha oficial da ESPN; as categorias, de todas as semanas, a atual incluída
+function corridaFator(m){
+  const pct=(w,l,t)=>(w+t/2)/Math.max(w+l+t,1),raw={};
+  for(const t of Object.values(m.teams)){const r=t.record||{};raw[t.id]=.5*pct(r.wins||0,r.losses||0,r.ties||0)+.5*pct(...(m.catrec?.[t.id]||[0,0,0]))}
+  const vs=Object.values(raw),lo=Math.min(...vs),hi=Math.max(...vs);
+  return Object.fromEntries(Object.entries(raw).map(([id,v])=>[id,{raw:v,f:hi>lo?(v-lo)/(hi-lo):.5}]));
+}
+// os dias do histórico antes de "upto": em cada um, quem estava em que time, em que vaga e a linha do jogo (null = não entrou em
+// quadra; a ESPN manda uma linha zerada nesse caso, l[11] = minutos). A régua sai só desses jogos, com 20 minutos ou mais
+function corridaJogos(h,upto){
+  const ds=Object.keys(h.days).map(Number).filter(sp=>sp<upto).sort((a,b)=>a-b),at={},rot=[];
+  for(const sp of ds){const D=at[sp]=new Map();
+    for(const [tid,es] of Object.entries(h.days[sp]))for(const [pid,sl] of es){const x=h.lines[pid]?.[sp],l=x&&x[11]>0?x:null;
+      D.set(pid,{t:+tid,sl,l});if(l&&l[11]>=20)rot.push(chObj(l))}}
+  return {ds,at,R:rot.length<10?null:reguaDe(rot)};
 }
 // MVP: elegível quem jogou 60% dos jogos do time na NBA; nota individual = valor médio por jogo × disponibilidade (jogos / jogos do time, até 1);
 // o melhor vira 100 e os outros ficam proporcionais; nota = individual × (0,40 + 0,60 × fator do time fantasy).
-// O time fantasy é aquele em que o jogador ficou mais dias. Com o histórico, a conta sai dos jogos até "upto" (dia exclusive),
-// pros jogadores que estavam em algum elenco no último dia antes dele (assim dá pra comparar hoje com ontem); sem o histórico,
-// das médias da temporada e dos elencos de agora.
+// Com o histórico (dias antes de "upto"), igual ao script: só contam os jogos em que ele entrou em quadra e estava no elenco de
+// alguém no dia, na nota, na régua e nos jogos do time da NBA; quem já foi dispensado continua na corrida; o time fantasy é
+// aquele em que ficou mais dias. Sem o histórico (só enquanto ele carrega), sai das médias da temporada e dos elencos de agora.
 function calcCorridaMVP(m,R,F,upto){
   const h=CH.h,cand=[];
-  const proOf=pid=>S.avg[pid]?.pro||S.faMap?.[pid]?.pro||'';
   if(h&&upto){
-    const ds=Object.keys(h.days).map(Number).filter(sp=>sp<upto);if(!ds.length)return [];const last=Math.max(...ds);
-    const days={};for(const sp of ds)for(const [tid,es] of Object.entries(h.days[sp]))for(const [pid] of es){const o=days[pid]=days[pid]||{};o[tid]=(o[tid]||0)+1}
-    const sea={},tg={};
-    for(const [pid,o] of Object.entries(h.lines)){let n=0;const s=CH_ST.map(()=>0);for(const [sp,l] of Object.entries(o))if(+sp<upto){n++;l.forEach((v,i)=>s[i]+=v)}
-      if(n){sea[pid]={avg:chObj(s.map(v=>v/n)),gp:n};const pr=proOf(pid);if(pr)tg[pr]=Math.max(tg[pr]||0,n)}}
-    for(const es of Object.values(h.days[last]))for(const [pid] of es){const x=sea[pid];if(!x)continue;const pr=proOf(pid);
-      cand.push({pid,name:h.names[pid]||S.avg[pid]?.name||'—',pro:pr,team:+Object.entries(days[pid]).sort((a,b)=>b[1]-a[1])[0][0],avg:x.avg,gp:x.gp,tg:Math.max(tg[pr]||0,x.gp)})}
+    const proOf=pid=>h.pro?.[pid]!=null?PRO[h.pro[pid]]||'FA':S.avg[pid]?.pro||S.faMap?.[pid]?.pro||'';
+    const J=corridaJogos(h,upto),per=new Map(),dias=new Map(),tg={};if(!J.R)return [];R=J.R;
+    for(const sp of J.ds)for(const [pid,x] of J.at[sp]){
+      if(!dias.has(pid))dias.set(pid,new Map());const o=dias.get(pid);o.set(x.t,(o.get(x.t)||0)+1);
+      if(x.l){if(!per.has(pid))per.set(pid,[]);per.get(pid).push(x.l)}}
+    for(const [pid,g] of per){const pr=proOf(pid);if(pr)tg[pr]=Math.max(tg[pr]||0,g.length)}
+    for(const [pid,g] of per){const pr=proOf(pid),n=g.length;let team=null,mx=0;for(const [t,d] of dias.get(pid))if(d>mx){mx=d;team=t}
+      cand.push({pid,name:h.names[pid]||S.avg[pid]?.name||'—',pro:pr,team,avg:chObj(CH_ST.map((_,i)=>g.reduce((s,l)=>s+l[i],0)/n)),gp:n,tg:tg[pr]||n})}
   }else{
     for(const t of Object.values(m.teams))for(const p of t.roster||[]){const x=S.avg[p.id];if(!x?.avg||x.src!=='temporada'||!(x.gp>0))continue;
       cand.push({pid:p.id,name:p.name,pro:p.pro,team:t.id,avg:x.avg,gp:x.gp,tg:Math.max(R.tg[x.pro]||0,x.gp)})}
@@ -4028,26 +4039,30 @@ function calcCorridaMVP(m,R,F,upto){
   const pool=[];
   for(const c of cand){if(c.gp<.6*c.tg)continue;const disp=Math.min(1,c.gp/c.tg),zz=R.z(c.avg);pool.push({...c,disp,z:zz,ind:zz*disp,zc:R.zc(c.avg)})}
   const top=Math.max(...pool.map(p=>p.ind));if(!(top>0))return [];
-  for(const p of pool){p.inorm=p.ind/top*100;p.fator=F[p.team]?.f??1;p.valor=p.inorm*(.4+.6*p.fator);
+  for(const p of pool){p.inorm=p.ind/top*100;p.fator=F[p.team]?.f??.5;p.valor=p.inorm*(.4+.6*p.fator);
     // as 3 melhores categorias dele (maior z contra o jogador médio), na ordem da figurinha do Ao vivo
     const big=new Set(Object.entries(p.zc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]));
     p.cats=CORR_ORD.filter(([k])=>big.has(String(k))).map(([k,l])=>({l,v:corrFmt(k,corrVal(p.avg,k))}))}
   return pool.sort((a,b)=>b.valor-a.valor);
 }
-// última semana já encerrada antes do dia "upto" (pro fator do time na mesma data)
-const corrWk=(m,upto)=>Math.max(0,...(m.weeks||[]).filter(w=>w.sps.length&&w.sps[w.sps.length-1]<upto).map(w=>w.mp));
 /* ---- histórico dia a dia da temporada (base do GM do ano) ----
    Cada dia encerrado: o elenco de cada time, a vaga de cada jogador e os números dele no dia (view mBoxscore filtrada na semana,
    ~135 KB por dia). Os jogos de quem passou um tempo fora dos elencos (dispensados) e de quem foi escolhido no draft vêm do
-   kona_player_info; as escolhas do draft, do mDraftDetail. Fica guardado neste aparelho, compacto, e depois só busca os dias novos.
+   kona_player_info; as escolhas do draft, do mDraftDetail; os pickups de cada dia (quem chegou e quem foi cortado), do mTransactions2. Fica guardado neste aparelho, compacto, e depois só busca os dias novos.
    Vai direto na ESPN (liga visível ao público). No PC, se a ESPN recusar (liga privada), pede cada dia pela extensão, um por vez;
-   aí os jogos dos dispensados e o draft ficam de fora (a parte Draft sai da conta e o peso dela é dividido entre as outras). */
+   aí os jogos dos dispensados, o draft e os pickups ficam de fora (a parte Draft sai da conta e o peso dela é dividido entre as
+   outras; os pickups saem da mudança de elenco de um dia pro outro). */
 const CH_ST=[0,1,2,3,6,11,13,14,15,16,17,40];   // números guardados de cada jogo: PTS BLK STL AST REB TO FGM FGA FTM FTA 3PM MIN
 const CH={h:null,busy:false,done:0,need:0,ext:false,err:null,last:0,ver:0,memo:null,memoM:null};
 const chObj=a=>{const o={};CH_ST.forEach((k,i)=>o[k]=a[i]||0);return o};
 const chKey=()=>`fc-corr-${S.cfg?.leagueId}-${S.cfg?.season}`;
 function chLoad(){try{const h=JSON.parse(localStorage.getItem(chKey())||'null');return h&&h.v===1?h:null}catch(e){return null}}
 function chSave(h){try{localStorage.setItem(chKey(),JSON.stringify(h))}catch(e){}}
+// pickups de um dia: [time, quem chegou, quem foi cortado], só os que valeram
+const chAdds=(j,sp)=>(j.transactions||[]).filter(t=>(t.type==='FREEAGENT'||t.type==='WAIVER')&&t.status==='EXECUTED'&&t.scoringPeriodId===sp)
+  .map(t=>[t.teamId,...['ADD','DROP'].map(k=>(t.items||[]).filter(i=>i.type===k).map(i=>i.playerId))]);
+// dias encerrados ainda sem os pickups
+const chNeedAdds=(h,m)=>{const o=[];for(let sp=1;sp<m.spToday;sp++)if(!h.adds?.[sp])o.push(sp);return o};
 const chSleep=ms=>new Promise(r=>setTimeout(r,ms));
 // guarda um dia: elenco e vaga de cada time, números de quem jogou, posições e time da NBA de cada jogador
 function chTake(h,sp,L){
@@ -4056,7 +4071,7 @@ function chTake(h,sp,L){
     day[side.teamId]=es.map(e=>{const pl=e.playerPoolEntry?.player||{};const pid=pl.id||e.playerId;
       const s=(pl.stats||[]).find(z=>z.scoringPeriodId===sp&&z.statSplitTypeId===5&&z.statSourceId===0&&z.stats);
       if(s){(h.lines[pid]=h.lines[pid]||{})[sp]=CH_ST.map(k=>+s.stats[k]||0)}
-      if(pl.eligibleSlots)h.elig[pid]=pl.eligibleSlots;if(pl.fullName)h.names[pid]=pl.fullName;
+      if(pl.eligibleSlots)h.elig[pid]=pl.eligibleSlots;if(pl.fullName)h.names[pid]=pl.fullName;if(pl.proTeamId!=null)(h.pro=h.pro||{})[pid]=pl.proTeamId;
       return [pid,e.lineupSlotId]})}
   if(Object.keys(day).length)h.days[sp]=day;
   return Object.keys(day).length>0;
@@ -4081,7 +4096,9 @@ async function chSeed(){const c=S.cfg;if(!c?.leagueId||c.leagueId!==DEFAULT_LEAG
     const h=await r.json();return h&&h.v===1&&h.days?h:null}catch(e){return null}}
 async function chRun(m){
   let h=CH.h||chLoad();if(!h){h=await chSeed();if(h)chSave(h)}
-  h=h||{v:1,days:{},lines:{},elig:{},names:{},draft:null,kona:0};CH.h=h;
+  h=h||{v:1,days:{},lines:{},elig:{},names:{},pro:{},draft:null,kona:0};CH.h=h;
+  // histórico guardado antes de 23/12/2026: ainda sem o time da NBA de cada um e sem os pickups; os pickups vêm do site, se já estiverem lá
+  const semPro=!h.pro;h.pro=h.pro||{};if(!h.adds)h.adds=(await chSeed())?.adds||{};
   // no máximo 20 dias por rodada e 1,2 s entre pedidos: uma rajada de 45 a 170 pedidos seguidos é o tipo de coisa que faz a ESPN bloquear
   const all=chNeed(h,m),need=all.slice(0,20);
   // contagem da temporada toda (dia 31 de 45), pra não voltar pro zero a cada rodada
@@ -4090,13 +4107,15 @@ async function chRun(m){
   if(all.length>need.length){chSave(h);CH.ver++;CH.memo=null;CH.memoM=null;return}   // o resto vem na próxima rodada (30 s depois)
   const c=S.cfg,base=`${ESPN_API}${c.season}/segments/0/leagues/${c.leagueId}`;
   if(!CH.ext){
+    // pickups: no máximo 20 dias por rodada, como os dias
+    for(const sp of chNeedAdds(h,m).slice(0,20)){try{h.adds[sp]=chAdds(await espnGet(base+'?view=mTransactions2&scoringPeriodId='+sp),sp)}catch(e){CH.err=e.message||String(e);break}await chSleep(1200)}
     if(!h.draft){try{const D=await espnGet(base+'?view=mDraftDetail');h.draft=(D.draftDetail?.picks||[]).filter(p=>p.playerId>0).map(p=>[p.overallPickNumber,p.playerId,p.teamId])}catch(e){}}
     // jogos de quem não esteve em elenco todos os dias (dispensados, contratados no meio) e de todos os escolhidos no draft
-    if(added||h.kona<m.spToday-1){const sps=Object.keys(h.days).map(Number);const n=sps.length;const cnt={};
+    if(added||semPro||h.kona<m.spToday-1){const sps=Object.keys(h.days).map(Number);const n=sps.length;const cnt={};
       for(const d of Object.values(h.days))for(const es of Object.values(d))for(const [pid] of es)cnt[pid]=(cnt[pid]||0)+1;
       const ids=[...new Set([...Object.keys(cnt).filter(p=>cnt[p]<n).map(Number),...(h.draft||[]).map(p=>p[1])])];
       for(let i=0;i<ids.length;i+=50){try{const j=await espnGet(base+'?view=kona_player_info',{players:{filterIds:{value:ids.slice(i,i+50)},filterStatsForTopScoringPeriodIds:{value:m.spToday,additionalValue:['00'+c.season]}}});
-        for(const x of j.players||[]){const pl=x.player||{};if(pl.eligibleSlots&&!h.elig[pl.id])h.elig[pl.id]=pl.eligibleSlots;if(pl.fullName)h.names[pl.id]=pl.fullName;
+        for(const x of j.players||[]){const pl=x.player||{};if(pl.eligibleSlots)h.elig[pl.id]=pl.eligibleSlots;if(pl.fullName)h.names[pl.id]=pl.fullName;if(pl.proTeamId!=null)h.pro[pl.id]=pl.proTeamId;
           for(const s of pl.stats||[])if(s.statSplitTypeId===5&&s.statSourceId===0&&s.seasonId===+c.season&&s.scoringPeriodId<m.spToday&&s.stats)(h.lines[pl.id]=h.lines[pl.id]||{})[s.scoringPeriodId]=CH_ST.map(k=>+s.stats[k]||0)}}catch(e){}
         await chSleep(1200)}
       h.kona=m.spToday-1}}
@@ -4106,81 +4125,78 @@ async function chRun(m){
 function chEnsure(m){
   if(CH.busy||!S.cfg?.leagueId||!m.slots||(CH.last&&Date.now()-CH.last<(CH.err?120000:30000)))return;
   // completo = nenhum dia das semanas faltando (antes contava os dias, e uma liga que começou depois do dia 1 nunca fechava a conta)
-  if(CH.h&&CH.h.kona>=m.spToday-1&&!chNeed(CH.h,m).length)return;
+  if(CH.h?.pro&&CH.h.kona>=m.spToday-1&&!chNeed(CH.h,m).length&&(CH.ext||!chNeedAdds(CH.h,m).length))return;
   CH.busy=true;CH.err=null;
-  chRun(m).catch(e=>{CH.err=e.message||String(e)}).finally(()=>{CH.busy=false;CH.last=Date.now();if((S.view==='liga'||S.view==='plano'||S.usoWait)&&S.model){S.usoWait=0;render(S.model)}});
+  chRun(m).catch(e=>{CH.err=e.message||String(e)}).finally(()=>{CH.busy=false;CH.last=Date.now();if((S.view==='liga'||S.view==='plano'||S.usoWait)&&S.model){S.usoWait=0;render(S.model)}
+    // ainda faltam pickups: a próxima rodada vem sozinha, sem esperar a tela atualizar (sem jogo ao vivo isso demora)
+    if(!CH.err&&!CH.ext&&S.model&&CH.h&&chNeedAdds(CH.h,S.model).length)setTimeout(()=>{if(S.model)chEnsure(S.model)},31000)});
 }
 function chPaint(){const el=document.querySelector('.lg-gm .pgb');if(el&&S.model)el.innerHTML=corridaGMHTML(S.model)}
-// melhor soma de ganhos pondo cada jogador numa vaga em que ele pode jogar (atribuição ótima, método húngaro)
-function chBest(g,el,slots){
-  const n=g.length,k=slots.length;if(!n||!k)return 0;const N=Math.max(n,k),W=Math.max(...g);
-  const ok=(i,j)=>i<=n&&j<=k&&el[i-1].includes(slots[j-1]);
-  const a=[[]];for(let i=1;i<=N;i++){const r=[0];for(let j=1;j<=N;j++)r.push(W-(ok(i,j)?g[i-1]:0));a.push(r)}
-  const u=Array(N+1).fill(0),v=Array(N+1).fill(0),p=Array(N+1).fill(0),way=Array(N+1).fill(0);
-  for(let i=1;i<=N;i++){p[0]=i;let j0=0;const minv=Array(N+1).fill(Infinity),used=Array(N+1).fill(false);
-    do{used[j0]=true;const i0=p[j0];let d=Infinity,j1=0;
-      for(let j=1;j<=N;j++)if(!used[j]){const cur=a[i0][j]-u[i0]-v[j];if(cur<minv[j]){minv[j]=cur;way[j]=j0}if(minv[j]<d){d=minv[j];j1=j}}
-      for(let j=0;j<=N;j++){if(used[j]){u[p[j]]+=d;v[j]-=d}else minv[j]-=d}
-      j0=j1}while(p[j0]!==0);
-    do{const j1=way[j0];p[j0]=p[j1];j0=j1}while(j0)}
-  let s=0;for(let j=1;j<=k;j++){const i=p[j];if(i&&ok(i,j))s+=g[i-1]}return s;
-}
-// GM do ano: cinco partes, cada uma de 0 a 100 entre os times (o pior vale 0, o melhor 100):
+// GM do ano: cinco partes, cada uma de 0 a 100 entre os times (o pior vale 0, o melhor 100; se todos empatam, 50):
 // campanha 30% (fator do time) · trocas 25% · pickups 17,5% · escalação 17,5% (menos custo é melhor) · draft 10%.
-// "upto": só conta os dias antes dele e as semanas até maxMp (pra comparar com a semana passada).
-function calcCorridaGM(m,R,h,upto,maxMp){
-  const F=corridaFator(m,maxMp);
-  const slots=[];for(const [id,n] of Object.entries(m.slots||{}))if(n>0&&+id!==12&&+id!==13)for(let i=0;i<n;i++)slots.push(+id);
-  const days=Object.keys(h.days).map(Number).filter(sp=>sp<upto).sort((a,b)=>a-b);
-  if(days.length<2||!slots.length)return null;
-  const SL=new Set(slots),Z0=R.Z0,zc=new Map();
+// Só contam os dias antes de "upto" e, neles, os jogos de quem estava no elenco de alguém.
+function calcCorridaGM(m,F,h,upto){
+  const slots=[];for(const [id,n] of Object.entries(m.slots||{}))if(n>0&&+id<12)for(let i=0;i<n;i++)slots.push(+id);
+  const {ds,at,R}=corridaJogos(h,upto);if(ds.length<2||!slots.length||!R)return null;
+  const Z0=R.Z0,vz=new Map();
   // valor de um jogo; quem não jogou no dia vale Z0 (a vaga vazia custa)
-  const val=(pid,sp)=>{const k=pid*1000+sp;if(zc.has(k))return zc.get(k);const l=h.lines[pid]?.[sp];const v=l?R.z(chObj(l)):null;zc.set(k,v);return v};
-  const best=(pids,sp)=>{const g=[],el=[];for(const pid of pids){const v=val(pid,sp);if(v!=null&&v>Z0){g.push(v-Z0);el.push(h.elig[pid]||[])}}return Z0*slots.length+chBest(g,el,slots)};
-  const roster=(sp,tid)=>(h.days[sp]?.[tid]||[]).map(e=>e[0]);
-  const tids=Object.keys(m.teams).map(Number);const P={tr:{},pk:{},esc:{},dr:{}};for(const t of tids)for(const k in P)P[k][t]=0;
-  const ev={};for(const t of tids)ev[t]={tr:[],pk:[]};
+  const val=l=>{if(!l)return Z0;let v=vz.get(l);if(v==null)vz.set(l,v=R.z(chObj(l)));return v};
+  // melhor escalação possível: do maior valor pro menor, cada um entra se couber numa vaga (trocando os outros de vaga se precisar).
+  // Quem tem vaga joga, mesmo num dia ruim; a vaga que sobra vale Z0
+  const best=its=>{const c=its.slice().sort((a,b)=>b[1]-a[1]),who=Array(slots.length).fill(-1);
+    const place=(i,seen)=>{const el=h.elig[c[i][0]]||[];
+      for(let v=0;v<slots.length;v++){if(seen.has(v)||!el.includes(slots[v]))continue;seen.add(v);if(who[v]<0||place(who[v],seen)){who[v]=i;return true}}return false};
+    c.forEach((_,i)=>place(i,new Set()));return who.reduce((s,i)=>s+(i<0?Z0:c[i][1]),0)};
+  const ros={};for(const sp of ds){ros[sp]={};for(const [pid,x] of at[sp])(ros[sp][x.t]=ros[sp][x.t]||[]).push([pid,val(x.l)])}
+  // melhor escalação do dia sem os de "drop" e com os de "add" de volta (só se estavam no elenco de alguém no dia)
+  const full=new Map();
+  const dia=(sp,t,drop,add)=>{const r=ros[sp][t]||[];
+    if(!drop){const k=sp+'|'+t;if(!full.has(k))full.set(k,best(r));return full.get(k)}
+    const its=r.filter(e=>!drop.includes(e[0])),have=new Set(its.map(e=>e[0]));
+    for(const p of add)if(!have.has(p)&&at[sp].has(p))its.push([p,val(at[sp].get(p).l)]);return best(its)};
+  const tids=Object.keys(m.teams).map(Number),P={tr:{},pk:{},esc:{},dr:{}};for(const t of tids)for(const k in P)P[k][t]=0;
   // escalação: em cada dia, melhor escalação possível com o elenco do dia menos a que o time usou (nunca negativo)
-  for(const sp of days)for(const tid of tids){const es=h.days[sp][tid];if(!es)continue;
-    let act=0,n=0;for(const [pid,sl] of es)if(SL.has(sl)){const v=val(pid,sp);act+=v==null?Z0:v;n++}act+=Math.max(0,slots.length-n)*Z0;
-    P.esc[tid]+=Math.max(0,best(roster(sp,tid),sp)-act)}
-  // trocas e pickups: saem da mudança de elenco entre dois dias seguidos
-  const own=sp=>{const o={};for(const [tid,es] of Object.entries(h.days[sp]))for(const [pid] of es)o[pid]=+tid;return o};
-  const trades=new Map(),adds=[],cuts=[];
-  for(let i=1;i<days.length;i++){const a=days[i-1],b=days[i],oa=own(a),ob=own(b);
-    for(const [pid,tid] of Object.entries(ob)){const from=oa[pid];if(from===tid)continue;
-      if(from!=null){const k=b+'|'+Math.min(from,tid)+'|'+Math.max(from,tid);const T=trades.get(k)||{sp:b,in:{},out:{}};(T.in[tid]=T.in[tid]||[]).push(+pid);(T.out[from]=T.out[from]||[]).push(+pid);trades.set(k,T)}
-      else adds.push({sp:b,tid,pid:+pid})}
-    for(const [pid,tid] of Object.entries(oa))if(ob[pid]==null)cuts.push({sp:b,tid,pid:+pid,used:false})}
-  // troca: em cada dia desde que valeu, melhor escalação com o elenco real menos a melhor sem quem chegou e com quem saiu de volta
-  for(const T of trades.values())for(const tid of new Set([...Object.keys(T.in),...Object.keys(T.out)].map(Number))){if(P.tr[tid]==null)continue;
-    const IN=T.in[tid]||[],OUT=T.out[tid]||[];let s=0;
-    for(const sp of days){if(sp<T.sp)continue;const r=roster(sp,tid);s+=best(r,sp)-best(r.filter(p=>!IN.includes(p)).concat(OUT),sp)}
-    P.tr[tid]+=s;ev[tid].tr.push({IN,OUT,s})}
-  // pickup: em cada dia que o contratado ficou no elenco, melhor escalação com ele menos a melhor sem ele e com o cortado de volta
-  for(const ad of adds){if(P.pk[ad.tid]==null)continue;const c=cuts.filter(x=>!x.used&&x.tid===ad.tid&&x.sp<=ad.sp&&ad.sp-x.sp<=3).sort((x,y)=>y.sp-x.sp)[0];if(c)c.used=true;
-    let s=0;for(const sp of days){if(sp<ad.sp)continue;const r=roster(sp,ad.tid);if(!r.includes(ad.pid))break;const alt=r.filter(p=>p!==ad.pid);if(c)alt.push(c.pid);s+=best(r,sp)-best(alt,sp)}
-    P.pk[ad.tid]+=s;ev[ad.tid].pk.push({pid:ad.pid,cut:c?.pid,s})}
+  for(const sp of ds)for(const t of tids){if(!ros[sp][t])continue;let act=0,n=0;for(const x of at[sp].values())if(x.t===t&&x.sl<12){act+=val(x.l);n++}
+    P.esc[t]+=Math.max(0,dia(sp,t)-act-Z0*Math.max(0,slots.length-n))}
+  // trocas: quem mudou de time de um dia pro outro. Em cada dia desde a troca, melhor escalação com o elenco real menos a melhor
+  // sem quem chegou e com quem saiu de volta
+  const trades=new Map();
+  for(let i=1;i<ds.length;i++)for(const [pid,x] of at[ds[i]]){const a=at[ds[i-1]].get(pid);if(!a||a.t===x.t)continue;
+    const k=ds[i]+'|'+Math.min(a.t,x.t)+'|'+Math.max(a.t,x.t),T=trades.get(k)||{sp:ds[i],mv:[]};T.mv.push([pid,a.t,x.t]);trades.set(k,T)}
+  for(const T of trades.values())for(const t of new Set(T.mv.flatMap(e=>[e[1],e[2]]))){
+    const got=T.mv.filter(e=>e[2]===t).map(e=>e[0]),gave=T.mv.filter(e=>e[1]===t).map(e=>e[0]);if(!got.length||P.tr[t]==null)continue;
+    for(const sp of ds)if(sp>=T.sp)P.tr[t]+=dia(sp,t)-dia(sp,t,got,gave)}
+  // pickups: nos dias seguidos em que o contratado ficou no elenco, melhor escalação com ele menos a melhor sem ele e com o cortado de volta
+  const pick=(t,pid,sp0,drop)=>{if(P.pk[t]==null)return;let st=[],ok=false;
+    for(const sp of ds){if(at[sp].get(pid)?.t===t)st.push(sp);else if(st.length){if(st[st.length-1]>=Math.max(1,sp0-1)){ok=true;break}st=[]}}
+    if(!ok&&!(st.length&&st[st.length-1]>=Math.max(1,sp0-1)))return;
+    for(const sp of st)P.pk[t]+=dia(sp,t)-dia(sp,t,[pid],drop)};
+  if(h.adds&&!chNeedAdds(h,{spToday:upto}).length){for(const [sp,as] of Object.entries(h.adds))if(+sp<upto)for(const [t,add,drop] of as)for(const pid of add)pick(t,pid,+sp,drop)}
+  else{   // sem a lista da ESPN (ainda baixando, ou liga privada pela extensão): pela mudança de elenco, com o corte mais recente do time (até 3 dias)
+    const adds=[],cuts=[];
+    for(let i=1;i<ds.length;i++){const a=at[ds[i-1]],b=at[ds[i]];
+      for(const [pid,x] of b)if(!a.has(pid))adds.push({sp:ds[i],t:x.t,pid});for(const [pid,x] of a)if(!b.has(pid))cuts.push({sp:ds[i],t:x.t,pid})}
+    for(const ad of adds){const c=cuts.filter(x=>!x.used&&x.t===ad.t&&x.sp<=ad.sp&&ad.sp-x.sp<=3).sort((x,y)=>y.sp-x.sp)[0];if(c)c.used=true;pick(ad.t,ad.pid,ad.sp+1,c?[c.pid]:[])}}
   // draft: o que o jogador produziu na temporada menos a média de quem foi escolhido até 5 posições antes ou depois
-  let hasDr=false;
-  if(h.draft?.length){hasDr=true;const tot=pid=>{let s=0;for(const sp of Object.keys(h.lines[pid]||{}))if(+sp<upto){const v=val(pid,+sp);if(v!=null)s+=v}return s};
-    const pk=h.draft.slice().sort((a,b)=>a[0]-b[0]).map(([o,pid,tid])=>({o,pid,tid,t:tot(pid)}));
-    for(const p of pk){const nb=pk.filter(q=>q!==p&&Math.abs(q.o-p.o)<=5);if(P.dr[p.tid]!=null)P.dr[p.tid]+=p.t-(nb.length?nb.reduce((s,q)=>s+q.t,0)/nb.length:0)}}
-  const norm=(o,inv)=>{const vs=tids.map(t=>o[t]);const lo=Math.min(...vs),hi=Math.max(...vs);return Object.fromEntries(tids.map(t=>[t,hi>lo?(inv?hi-o[t]:o[t]-lo)/(hi-lo)*100:100]))};
-  const N={camp:Object.fromEntries(tids.map(t=>[t,(F[t]?.f??1)*100])),tr:norm(P.tr),pk:norm(P.pk),esc:norm(P.esc,true),dr:hasDr?norm(P.dr):null};
+  const hasDr=!!h.draft?.length;
+  if(hasDr){const tot={};for(const sp of ds)for(const [pid,x] of at[sp])if(x.l)tot[pid]=(tot[pid]||0)+val(x.l);
+    for(const p of h.draft){const nb=h.draft.filter(q=>q!==p&&Math.abs(q[0]-p[0])<=5);
+      if(P.dr[p[2]]!=null)P.dr[p[2]]+=(tot[p[1]]||0)-nb.reduce((s,q)=>s+(tot[q[1]]||0),0)/Math.max(1,nb.length)}}
+  const norm=(o,inv)=>{const vs=tids.map(t=>o[t]);const lo=Math.min(...vs),hi=Math.max(...vs);return Object.fromEntries(tids.map(t=>[t,hi>lo?(inv?hi-o[t]:o[t]-lo)/(hi-lo)*100:50]))};
+  const N={camp:Object.fromEntries(tids.map(t=>[t,(F[t]?.f??.5)*100])),tr:norm(P.tr),pk:norm(P.pk),esc:norm(P.esc,true),dr:hasDr?norm(P.dr):null};
   const W={camp:.30,tr:.25,pk:.175,esc:.175,dr:.10};const ws=Object.keys(W).filter(k=>N[k]).reduce((s,k)=>s+W[k],0);
-  return tids.map(t=>({team:t,valor:Object.keys(W).reduce((s,k)=>s+(N[k]?N[k][t]*W[k]:0),0)/ws,parts:Object.fromEntries(Object.keys(W).map(k=>[k,N[k]?N[k][t]:null])),raw:{tr:P.tr[t],pk:P.pk[t],esc:P.esc[t],dr:hasDr?P.dr[t]:null},ev:ev[t]}))
+  return tids.map(t=>({team:t,valor:Object.keys(W).reduce((s,k)=>s+(N[k]?N[k][t]*W[k]:0),0)/ws,parts:Object.fromEntries(Object.keys(W).map(k=>[k,N[k]?N[k][t]:null])),raw:{tr:P.tr[t],pk:P.pk[t],esc:P.esc[t],dr:hasDr?P.dr[t]:null}}))
     .sort((a,b)=>b.valor-a.valor);
 }
 const corrF1=x=>dc(x.toFixed(1)).replace(/^-0,0$/,'0,0');
 const chReady=()=>CH.h&&!CH.busy&&Object.keys(CH.h.days).length>=2;
 function corridaMVPHTML(m){
   const R=corridaRegua();if(!R)return waitHTML('avg');
-  let now;
-  if(chReady()){const key=CH.ver+'|'+m.spToday+'|'+Object.keys(S.avg).length;
-    if(CH.memoM?.key!==key)CH.memoM={key,now:calcCorridaMVP(m,R,corridaFator(m,corrWk(m,m.spToday)),m.spToday)};
+  const F=corridaFator(m);let now;
+  if(chReady()){const key=CH.ver+'|'+m.spToday+'|'+Object.keys(S.avg).length+'|'+Object.values(F).map(x=>x.f).join();
+    if(CH.memoM?.key!==key)CH.memoM={key,now:calcCorridaMVP(m,R,F,m.spToday)};
     now=CH.memoM.now}
-  else now=calcCorridaMVP(m,R,corridaFator(m));
+  else now=calcCorridaMVP(m,R,F);
   if(!now.length)return '<div class="empty-feed">Ninguém elegível ainda (precisa ter jogado 60% dos jogos do time).</div>';
   // foto em todos; os 3 primeiros com foto e números maiores. Embaixo do nome, as 3 melhores médias; o time fantasy ao lado do nome
   return `<table class="stt mvt"><tr><th class="crh">#</th><th></th><th class="tn2">Jogador</th></tr>`+
@@ -4196,9 +4212,8 @@ function corridaGMHTML(m){
     // quanto falta: 20 dias por rodada, 1,2 s entre dias e 30 s entre rodadas (pela extensão, uns 8 s por dia)
     const rest=Math.max(0,CH.need-CH.done),secs=CH.ext?rest*8:rest*1.2+Math.floor(rest/20)*30,eta=secs>=60?`uns ${Math.ceil(secs/60)} min`:'menos de 1 min';
     return `<div class="empty-feed ch-wait"><b>Montando o histórico da temporada</b>${CH.need?`<div class="ch-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${CH.need}" aria-valuenow="${CH.done}"><i style="width:${Math.round(CH.done/CH.need*100)}%"></i></div><small>dia ${CH.done} de ${CH.need}${rest?` · falta${rest>1?'m':''} ${eta}`:''}</small>`:''}<small>${CH.ext?'Pela extensão, um dia por vez (só na primeira vez).':'Só na primeira vez; depois fica guardado neste aparelho.'} Os dias que já foram no Plano usam o mesmo histórico.</small></div>`}
-  const R=corridaRegua();if(!R)return waitHTML('avg');
-  const key=CH.ver+'|'+m.spToday+'|'+m.curMp+'|'+Object.keys(S.avg).length;
-  if(CH.memo?.key!==key)CH.memo={key,now:calcCorridaGM(m,R,h,m.spToday,corrWk(m,m.spToday))};
+  const F=corridaFator(m),key=CH.ver+'|'+m.spToday+'|'+Object.values(F).map(x=>x.f).join();
+  if(CH.memo?.key!==key)CH.memo={key,now:calcCorridaGM(m,F,h,m.spToday)};
   const {now}=CH.memo;if(!now)return '<div class="empty-feed">Histórico curto demais pra calcular.</div>';
   return `<table class="stt"><tr><th class="crh">#</th><th></th><th class="tn2">Time</th></tr>`+
     now.map((r,i)=>{const t=m.teams[r.team]||{};const ps=Object.entries(r.parts).filter(([,v])=>v!=null);const top=ps.slice().sort((a,b)=>b[1]-a[1])[0];
@@ -8140,6 +8155,9 @@ function normalize(L,SB,sp,cfg){
       // totais da semana em cada categoria (e arremessos certos/tentados, pra porcentagem da temporada)
       const sc={};for(const id of [...catIds,13,14,15,16])if(sb[id]&&sb[id].score!=null)sc[id]=+sb[id].score;
       (hist[me.teamId]=hist[me.teamId]||[]).push({mp:x.matchupPeriodId,opp:op.teamId,res,sc,w:me.cumulativeScore?.wins||0,l:me.cumulativeScore?.losses||0,t:me.cumulativeScore?.ties||0})}}
+  // vitórias, derrotas e empates em categorias de cada time, somando todas as semanas com a atual (fator do time nas corridas)
+  const catrec={};for(const x of (L.schedule||[]))if(x.matchupPeriodId<=curMp)for(const sd of [x.home,x.away])if(sd){const c=sd.cumulativeScore||{};
+    catrec[sd.teamId]=(catrec[sd.teamId]||[0,0,0]).map((v,i)=>v+([c.wins,c.losses,c.ties][i]||0))}
   const acq=L.settings?.acquisitionSettings||{};
   // resto da temporada regular (semana atual incluída) pra simular a chance de playoff
   const regEnd=ss.matchupPeriodCount||curMp;
@@ -8161,7 +8179,7 @@ function normalize(L,SB,sp,cfg){
   const wk=[];for(const x of matchups){const mm=x._m;for(const [me,op] of [[mm.home,mm.away],[mm.away,mm.home]]){const cs=cumOf(me);const sb={};for(const [k,v] of Object.entries(cs.scoreByStat||{}))sb[k]=+v.score||0;
     const pl=[];for(const e of (me.rosterForMatchupPeriod?.entries||[])){const p=e.playerPoolEntry?.player||{};const s5=(p.stats||[]).find(z=>z.statSourceId===0&&z.statSplitTypeId===5);if(s5)pl.push({id:p.id,name:p.fullName,pro:PRO[p.proTeamId]||'',st:s5.stats||{}})}
     wk.push({id:me.teamId,opp:op.teamId,w:cs.wins||0,l:cs.losses||0,t:cs.ties||0,sb,pl})}}
-  const model={mode:isCat?'cat':'points',sp,spToday,days,mp,curMp,matchups:mlist,teams,my,next,weeks,nextDays,hist,acq,fut,futSps,sides,po,slots,wk,sel:{home:sel.home,away:sel.away},home:H,away:A,
+  const model={mode:isCat?'cat':'points',sp,spToday,days,mp,curMp,matchups:mlist,teams,my,next,weeks,nextDays,hist,catrec,acq,fut,futSps,sides,po,slots,wk,sel:{home:sel.home,away:sel.away},home:H,away:A,
     games:glist,catIds,leagueName:L.settings?.name||'Liga',scoringType:st.scoringType};
   finishModel(model);
   return model;
@@ -9164,6 +9182,10 @@ $('#fSave').onclick=async()=>{
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-23',v:'2.1.1',nome:'Tira-teima',data:'23 de dezembro de 2026',itens:[
+    {ic:'estrela',t:'Corrida MVP recalculada',d:'Agora só conta o jogo em que o jogador entrou em quadra e estava no elenco de algum time da liga. A campanha do time fantasy pesa na nota já com a semana atual.'},
+    {ic:'tabela',t:'GM do ano recalculado',d:'Os pickups agora vêm da lista oficial da ESPN, com quem chegou e quem foi cortado. As notas de campanha, trocas, escalação e draft foram refeitas, então o ranking pode ter mudado.'},
+  ]},
   {id:'2026-12-22.4',v:'2.1.0',nome:'Prancheta',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.4.mp4',poster:'novidades/2026-12-22.4.jpg',itens:[
     {ic:'ordem',t:'Menu na lateral',d:'No computador, as abas saíram do topo e foram pra uma barra à esquerda. O botão do alto abre a barra com os nomes ou recolhe pra só ícone, e a tela ganhou altura.'},
     {ic:'placar',t:'Ao vivo com mais espaço',d:'As figurinhas crescem e encolhem com a janela. Os jogos do dia, os dias e o botão Figurinhas / Mesa foram pro canto de baixo, à esquerda, e cada bloco da coluna recolhe com um clique. O banco abre pela seta no fim da fileira.'},
