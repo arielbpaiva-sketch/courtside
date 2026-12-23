@@ -241,11 +241,11 @@ button.sthc{display:none}
 .trow+.trow{border-top:1px solid var(--line)}
 .trow h3 .lvseg{margin-left:12px}.trow h3 .lvseg+.benchB{margin-left:0}
 /* Ao vivo no computador (1200px ou mais). No celular e no tablet nada disto aparece e a tela fica como era.
-   - .lvcol: seta no topo da coluna da esquerda (outros confrontos e eventos) que recolhe a coluna. Recolhida, sobra um trilho fino
+   - .lvcol: seta no topo da coluna da esquerda (outros confrontos, eventos, jogos e dias) que recolhe a coluna. Recolhida, sobra um trilho fino
      só com a seta, pra expandir de volta. A escolha fica salva no aparelho (fc-livepan)
    - .benchA: seta no fim de cada fileira de figurinhas (e no fim da mesa) que vira a página pro banco e volta pros titulares
    - nome do time: etiqueta de pé à esquerda da fileira, no lugar da linha de cima. A fileira inteira fica pras figurinhas
-   - Figurinhas / Mesa: sobe pra linha dos jogos do dia */
+   - Figurinhas / Mesa: fica no cartão dos jogos do dia, no pé da coluna da esquerda */
 .lvcol,.benchA,.d-games>.lvseg{display:none}
 @media (min-width:1200px){
   .d-left{position:relative}
@@ -258,7 +258,9 @@ button.sthc{display:none}
   .dash.no-left .lvcol{position:static}.dash.no-left .lvcol .ico{transform:none}
   .d-games>.lvseg{display:inline-flex;flex:none;align-self:center;margin:0;order:3}.d-games>#days{order:2}
   /* jogos do dia, semana, dias e Figurinhas / Mesa moram no pé da coluna da esquerda, num cartão só; a linha que era
-     deles vai pras figurinhas. Com a coluna recolhida eles voltam pra linha de cima, senão ficariam sem lugar */
+     deles vai pras figurinhas. Com a coluna recolhida eles somem junto, e voltam quando ela é expandida */
+  .dash.no-left{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"strip band" "strip mid"}
+  .dash.no-left>.d-games{display:none}
   .dash:not(.no-left){grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"strip band" "strip mid" "games mid"}
   .dash:not(.no-left)>.d-games{flex-direction:column;align-items:stretch;gap:8px;min-width:0;padding:10px;border-radius:16px;background:var(--panel);border:var(--gborder);box-shadow:var(--gshadow);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass)}
   .dash:not(.no-left)>.d-games>.gstrip{order:1;flex:none;flex-direction:column;gap:4px;padding:0;max-height:clamp(64px,19vh,230px);overflow:hidden auto;scrollbar-width:thin}
@@ -270,7 +272,7 @@ button.sthc{display:none}
   .dash:not(.no-left)>.d-games>#days .wkl{display:block;grid-column:2/7;text-align:center;padding:0}
   .dash:not(.no-left)>.d-games>.lvseg{order:3;display:flex;align-self:stretch}
   .dash:not(.no-left)>.d-games>.lvseg button{flex:1 1 0;font-size:var(--f3);padding:5px 10px}
-  /* o cartão do canto tem título e recolhe como Outros confrontos (com a coluna recolhida ele é uma linha e não tem título) */
+  /* o cartão do canto tem título e recolhe como Outros confrontos */
   .dash:not(.no-left)>.d-games>button.sthc{display:block;order:0;margin:0 2px;color:var(--mut)}
   .dash:not(.no-left)>.d-games.shut>:not(.sthc),.dash:not(.no-left)>.d-games.shut>#days{display:none}
   .dash:not(.no-left)>.d-games.shut{padding-top:8px;padding-bottom:8px}
@@ -8687,11 +8689,11 @@ function gamesStripHTML(m){
    A escolha entre Figurinhas e Mesa fica salva no aparelho; na primeira vez, o celular abre em Mesa (14 figurinhas dão muita rolagem) ---- */
 const liveV=()=>S.liveV||(S.liveV=memGet('fc-livev')==='mesa'||memGet('fc-livev')==='fig'?memGet('fc-livev'):matchMedia('(max-width:820px)').matches?'mesa':'fig');
 const liveSegHTML=()=>`<span class="seg2 lvseg" role="group" aria-label="Como ver os jogadores"><button type="button" data-lv="fig" class="${liveV()==='fig'?'on':''}">Figurinhas</button><button type="button" data-lv="mesa" class="${liveV()==='mesa'?'on':''}">Mesa</button></span>`;
-// coluna da esquerda do Ao vivo no computador (outros confrontos e eventos do confronto): um botão esconde a coluna inteira.
+// coluna da esquerda do Ao vivo no computador (outros confrontos, eventos do confronto, jogos do dia, dias e Figurinhas / Mesa): um botão esconde a coluna inteira.
 // A escolha fica salva no aparelho (fc-livepan = '1' quando está escondida)
 const liveHide=()=>S.liveHide??(S.liveHide=memGet('fc-livepan')==='1');
 function liveHideSet(v){S.liveHide=!!v;memSet('fc-livepan',v?'1':'0')}
-const liveColHTML=()=>`<button type="button" class="lvcol" aria-expanded="${!liveHide()}" title="${liveHide()?'Mostrar':'Recolher'} os outros confrontos e os eventos do confronto" aria-label="${liveHide()?'Mostrar':'Recolher'} a coluna dos outros confrontos e dos eventos">${ic('chev')}</button>`;
+const liveColHTML=()=>`<button type="button" class="lvcol" aria-expanded="${!liveHide()}" title="${liveHide()?'Mostrar':'Recolher'} os outros confrontos, os eventos, os jogos e os dias" aria-label="${liveHide()?'Mostrar':'Recolher'} a coluna dos outros confrontos, dos eventos, dos jogos e dos dias">${ic('chev')}</button>`;
 // seta do banco (computador): no fim da fileira de figurinhas e no fim da mesa. Vira a página pro banco e, lá, volta pros titulares
 const benchAHTML=n=>n||S.open.bench?`<button type="button" class="benchA" title="${S.open.bench?'Voltar pros titulares':`Ver o banco (${n})`} (B)" aria-label="${S.open.bench?'Voltar pros titulares':`Ver o banco, ${n} jogadores`}">${ic('chev')}${S.open.bench?'':`<small>${n}</small>`}</button>`:'';
 const MS_COLS=[['pts','PTS',0],['reb','REB',6],['ast','AST',3],['stl','STL',2],['blk','BLK',1],['tpm','3PM',17],['to','TO',11]];
@@ -9182,6 +9184,9 @@ $('#fSave').onclick=async()=>{
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-23.2',v:'2.1.2',nome:'Quadra livre',data:'23 de dezembro de 2026',itens:[
+    {ic:'placar',t:'Ao vivo de ponta a ponta',d:'No computador, a seta no alto da coluna da esquerda agora esconde tudo que está nela, inclusive os jogos do dia, os dias e o botão Figurinhas / Mesa. O placar e os jogadores ocupam a largura toda, e a mesma seta traz a coluna de volta.'},
+  ]},
   {id:'2026-12-23',v:'2.1.1',nome:'Tira-teima',data:'23 de dezembro de 2026',itens:[
     {ic:'estrela',t:'Corrida MVP recalculada',d:'Agora só conta o jogo em que o jogador entrou em quadra e estava no elenco de algum time da liga. A campanha do time fantasy pesa na nota já com a semana atual.'},
     {ic:'tabela',t:'GM do ano recalculado',d:'Os pickups agora vêm da lista oficial da ESPN, com quem chegou e quem foi cortado. As notas de campanha, trocas, escalação e draft foram refeitas, então o ranking pode ter mudado.'},
