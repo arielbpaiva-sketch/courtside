@@ -144,7 +144,9 @@ body[data-mode=cat] .info{flex:0 0 112px}
 .evdp{align-self:center;font:700 var(--f3)/1 var(--num);font-variant-numeric:tabular-nums;padding:3px 6px;border-radius:5px;white-space:nowrap}
 .evdp.up{color:var(--good-ink2);background:#16a34a22}.evdp.dn{color:var(--bad-ink);background:#dc262622}
 /* linha do tempo da chance, em cima dos eventos */
-.wpt{flex:none;padding:8px 12px 6px;border-bottom:1px solid var(--hair)}
+.wpt{flex:none;display:block;width:100%;padding:8px 12px 6px;border:0;border-bottom:1px solid var(--hair);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+@media (hover:hover){.wpt:hover{background:var(--inset)}.wpt:hover .xp{stroke:var(--tx)}}
+.wpt:focus-visible{outline:2px solid var(--ta);outline-offset:-2px}
 svg.wptc{display:block;width:100%;height:auto;overflow:visible}
 svg.wptc .ax{fill:var(--dim);font:500 9px var(--ui)}svg.wptc .lv{fill:var(--tx);font:700 11px var(--ui)}
 svg.wptc .mid{stroke:var(--tx);stroke-opacity:.28;stroke-dasharray:3 3}svg.wptc .dayl{stroke:var(--tx);stroke-opacity:.08}
@@ -152,7 +154,32 @@ svg.wptc .ln{fill:none;stroke:var(--ta);stroke-width:1.8;stroke-linejoin:round;s
 svg.wptc circle.up{fill:var(--good)}svg.wptc circle.dn{fill:var(--bad)}svg.wptc circle.now{fill:var(--ta)}
 svg.wptc circle{stroke:var(--bg);stroke-width:1}
 svg.wptc .ln.rc{stroke-dasharray:4 3;stroke-opacity:.75}svg.wptc circle.rcp{fill:var(--ta)}
-.wptn{margin:3px 0 0;font-size:var(--f1);color:var(--dim)}
+.wptn{display:block;margin:3px 0 0;font-size:var(--f1);color:var(--dim)}
+svg.wptc .xp{fill:none;stroke:var(--mut);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+/* zoom da linha do tempo: a semana (ou um dia) em tamanho grande e o que aconteceu em cada evento */
+.wzh{padding:20px 60px 0 20px}.wzh h2{margin:0;font-size:var(--f5)}.wzh p{margin:4px 0 12px;font-size:var(--f3);color:var(--mut)}
+.wz-c{padding:10px 12px 4px}
+svg.wptc.big{cursor:pointer}svg.wptc.big .ax{font-size:11px}svg.wptc.big .lv{font-size:14px}svg.wptc.big .ln{stroke-width:2.2}
+svg.wptc.big .gd{stroke:var(--tx);stroke-opacity:.45}svg.wptc.big circle.sel{stroke:var(--tx);stroke-width:2.5}
+.wz-n{margin:0;padding:2px 20px 10px;font-size:var(--f2);color:var(--dim)}
+.wz-l{border-top:1px solid var(--line)}
+.wz-e{border-bottom:1px solid var(--hair)}
+.wz-b{display:grid;grid-template-columns:78px minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;width:100%;padding:11px 20px;border:0;background:none;color:var(--tx);font:inherit;font-size:var(--f3);text-align:left;cursor:pointer}
+@media (hover:hover){.wz-b:hover{background:var(--inset)}}.wz-b:focus-visible{outline:2px solid var(--ta);outline-offset:-2px}
+.wz-b{scroll-margin:20px 0 180px}.wz-b .h{color:var(--dim);font-size:var(--f2);font-variant-numeric:tabular-nums}.wz-b b{overflow-wrap:anywhere}
+.wz-b .pp{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}.wz-b .evdp{min-width:38px;text-align:center}
+.wz-e.on{background:var(--inset)}
+.wz-d{padding:0 20px 16px 110px;font-size:var(--f3);color:var(--mut)}
+.wz-d h4{margin:12px 0 4px;font-size:var(--f2);font-weight:600;color:var(--dim)}.wz-d p{margin:6px 0 0;font-size:var(--f3)}
+.wz-r{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:5px 0;border-top:1px solid var(--hair);font-variant-numeric:tabular-nums}
+.wz-r:first-of-type{border-top:0}.wz-r>b{color:var(--tx)}.wz-r em{font-style:normal;white-space:nowrap;font-weight:700;color:var(--tx)}
+.wz-r .f{display:inline-block;margin-left:8px;font-size:var(--f2);font-weight:700}.wz-r .f.up{color:var(--good-ink2)}.wz-r .f.dn{color:var(--bad-ink)}
+.wz-j{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 10px;align-items:center;padding:5px 0 5px 8px;border-left:3px solid var(--c);margin:4px 0}
+.wz-j .wzp{width:32px;height:32px;border-radius:50%;overflow:hidden;background:var(--inset)}.wz-j img{width:100%;height:100%;object-fit:cover;object-position:50% 8%}
+.wz-j b{display:block;color:var(--tx)}
+@media (max-width:820px){.wzh{padding:28px 56px 0 16px}.wz-c{padding:10px 6px 4px}.wz-n{padding:2px 16px 10px}
+  .wz-b{grid-template-columns:minmax(0,1fr) auto;padding:11px 16px}.wz-b .h{grid-column:1;grid-row:1}.wz-b .pp{grid-column:2;grid-row:1}.wz-b b{grid-column:1;grid-row:2}.wz-b .evdp{grid-column:2;grid-row:2;justify-self:end}
+  .wz-d{padding:0 16px 14px}.wz-r{grid-template-columns:44px minmax(0,1fr)}.wz-r>span:last-child{grid-column:2}}
 .d-ev .ev .d{font-size:var(--f3)}
 .d-ev .ev.flip b{font-size:var(--f4)}
 .d-ev .ev:last-child{border-bottom:0}
@@ -5739,11 +5766,12 @@ function pcRender(){
   // um jogador só: janela estreita; comparação, time e notícia continuam largos
   $('#pov .pcard').classList.toggle('one',!!((pc.a&&!pc.b&&!pc.team&&!pc.news)||pc.aw));
   requestAnimationFrame(()=>{const c=$('#pov .pcard');c.classList.toggle('scr',c.scrollTop>6)});
-  $('#pov .pcard').dataset.k=pc.aw?'aw':pc.team?'team':pc.news?'news':pc.nwl?'nwl':pc.a&&pc.b?'cmp':pc.a?'pl':'cmp0';
+  $('#pov .pcard').dataset.k=pc.aw?'aw':pc.wz?'wz':pc.team?'team':pc.news?'news':pc.nwl?'nwl':pc.a&&pc.b?'cmp':pc.a?'pl':'cmp0';
   pcPosPaint();
   if(pc.aw){const m=S.model;if(!m)return;
     $('#pcBody').innerHTML=awardsPopHTML(m);
     $('#awDl').onclick=downloadAwards;return}
+  if(pc.wz){wzPaint();return}
   if(pc.team){$('#pcBody').innerHTML=teamCardHTML(pc.team);return}
   if(pc.news){$('#pcBody').innerHTML=newsArticleHTML(pc.news);return}
   // as notícias que não couberam no cartão da Home (fitHome): lista de chamadas, cada uma abre a matéria
@@ -6708,10 +6736,40 @@ function calibLog(m){try{if(!m||m.mode!=='cat')return;const k='fc-calib-'+(S.cfg
   if(ch)localStorage.setItem(k,JSON.stringify(c))}catch(e){}}
 // guarda um ponto só quando a chance muda (ou 1 por hora, pra linha seguir o tempo): assim cabe a semana inteira
 // e (opcional) = o que aconteceu no confronto nessa atualização, pra linha do tempo do Ao vivo (wphTag)
-function wphPush(p,e){const a=wphLoad();const last=a[a.length-1];if(last&&Date.now()-last.t<60*60*1000&&Math.abs(last.p-p)<.005)return;a.push(e?{t:Date.now(),p:+p.toFixed(4),e}:{t:Date.now(),p:+p.toFixed(4)});while(a.length>1500)a.shift();try{localStorage.setItem(wphKey(),JSON.stringify(a))}catch(e){}
+// det (opcional) = monta o detalhe do ponto (x), pro zoom da linha do tempo (wphDet)
+function wphPush(p,e,det){const a=wphLoad();const last=a[a.length-1];if(last&&Date.now()-last.t<60*60*1000&&Math.abs(last.p-p)<.005)return;
+  const q={t:Date.now(),p:+p.toFixed(4)};if(e)q.e=e;const x=det&&det(last,q);if(x)q.x=x;a.push(q);while(a.length>1500)a.shift();
+  // sem espaço no navegador: a linha vale mais que o detalhe, então o detalhe sai
+  try{localStorage.setItem(wphKey(),JSON.stringify(a))}catch(err){try{localStorage.setItem(wphKey(),JSON.stringify(a.map(({x,...r})=>r)))}catch(err2){}}
   // guarda também no PC (servidor), pra não perder se trocar de navegador ou limpar os dados
-  // o servidor junta com o que já tem (não apaga pontos que este navegador não conhece)
-  if(!WEB)fetchT('/api/wph?mp='+(S.model?.curMp||0)+'&season='+(S.cfg?.season||''),{method:'POST',body:JSON.stringify(a)}).catch(()=>{})}
+  // o servidor junta com o que já tem (não apaga pontos que este navegador não conhece). Ele só guarda hora e chance
+  if(!WEB)fetchT('/api/wph?mp='+(S.model?.curMp||0)+'&season='+(S.cfg?.season||''),{method:'POST',body:JSON.stringify(a.map(q=>({t:q.t,p:q.p})))}).catch(()=>{})}
+/* detalhe de um ponto (zoom da linha do tempo): o que mudou desde o ponto anterior, por diferença entre duas fotos do confronto.
+   A foto das categorias e do placar fica guardada no aparelho (fc-wphs), então também explica o tempo com o Courtside fechado;
+   a dos jogadores vive só com a página aberta. Só entra em ponto que mexeu 1 ponto de chance ou mais, pra não encher o navegador.
+   s: placar antes e depois [v,d,v,d] · c: categorias [id, meu, dele, meu, dele, chance, chance] · j: jogadores [id, nome, lado, o que fez]
+   · jn: quantos jogadores ficaram de fora · n: avisos (lesão, contratação) */
+function wphDet(m,pj,last,q){
+  const cats={};for(const id of m.catIds)if(m.home.cats[id]&&m.away.cats[id])cats[id]=[+(+m.home.cats[id].v).toFixed(4),+(+m.away.cats[id].v).toFixed(4),pj.prob?.[id]!=null?+pj.prob[id].toFixed(3):null];
+  const now={t:q.t,k:wphKey()+'-'+m.away.teamId,c:cats,s:[m.home.wl.w,m.away.wl.w]},ply=S.prev?.sp===m.sp?S.prev.p:null,ply0=S.wphP;
+  let old=null;try{old=JSON.parse(localStorage.getItem('fc-wphs')||'null')}catch(e){}
+  try{localStorage.setItem('fc-wphs',JSON.stringify(now))}catch(e){}
+  S.wphP={t:q.t,sp:m.sp,p:ply};
+  if(!last||Math.abs(q.p-last.p)<.01)return null;
+  const x={};
+  if(old&&old.t===last.t&&old.k===now.k){
+    x.s=[...old.s,...now.s];
+    const c=Object.keys(cats).filter(id=>old.c[id]).map(id=>[+id,...old.c[id].slice(0,2),...cats[id].slice(0,2),old.c[id][2],cats[id][2]])
+      .map(r=>({r,f:wzLead(r[0],r[1],r[2])!==wzLead(r[0],r[3],r[4]),d:Math.abs((r[6]??0)-(r[5]??0))})).filter(o=>o.f||o.d>=.01).sort((a,b)=>b.f-a.f||b.d-a.d).slice(0,5).map(o=>o.r);
+    if(c.length)x.c=c}
+  if(ply0&&ply0.t===last.t&&ply0.sp===m.sp&&ply0.p&&ply){
+    const j=[];for(const k in ply){const a=ply0.p[k],b=ply[k];if(!a)continue;const tx=statDiff(a.stats,b.stats);
+      if(tx.length)j.push([+k.split(':')[1],b.name,b.side,tx.join('  '),COLS.reduce((n,[key])=>n+Math.abs(b.stats[key]-a.stats[key]),0)])}
+    j.sort((a,b)=>b[4]-a[4]);if(j.length>8)x.jn=j.length-8;if(j.length)x.j=j.slice(0,8).map(r=>r.slice(0,4))}
+  const n=S.feed.filter(e=>e.t>last.t&&(e.kind==='inj'||e.kind==='clutch'&&e.p0!=null)).slice(0,3).map(e=>e.sub?`${e.txt} (${e.sub})`:e.txt);if(n.length)x.n=n;
+  return Object.keys(x).length?x:null}
+// quem está na frente na categoria: 1 = você, -1 = o adversário, 0 = empate
+const wzLead=(id,a,b)=>Math.abs(a-b)<1e-9?0:(id===11?a<b:a>b)?1:-1;
 /* ---- linha do tempo da chance (Ao vivo) ----
    A cada atualização, os eventos novos do confronto (diffFeed) e a chance nova chegam juntos. wphTag põe em cada evento
    quanto a chance andou naquela atualização (dp, dividido por todos os eventos da mesma leva: não dá pra saber quanto foi de
@@ -6802,16 +6860,111 @@ function wpTimeHTML(m){
   const sw=a.map((q,i)=>i&&q.e?{...q,dp:q.p-a[i-1].p,p0:a[i-1].p}:null).filter(q=>q&&Math.abs(q.dp)>=.02);
   const hm=t=>{const x=new Date(t);return WD[x.getDay()]+' '+x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
   const last=a[a.length-1];
-  return `<div class="wpt"><svg class="wptc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Sua chance de vencer a semana ao longo dos dias: de ${pct0(a[0].p)} até ${pct0(last.p)} agora`)}">
+  return `<button type="button" class="wpt" title="Abrir a semana com o detalhe de cada evento"><svg class="wptc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Sua chance de vencer a semana ao longo dos dias: de ${pct0(a[0].p)} até ${pct0(last.p)} agora`)}">
     ${lo<.5&&hi>.5?`<line x1="${L}" x2="${W-R}" y1="${Y(.5)}" y2="${Y(.5)}" class="mid"/><text x="${L-4}" y="${Y(.5)+3}" class="ax" text-anchor="end">50</text>`:''}
     <text x="${L-4}" y="${Y(hi)+6}" class="ax" text-anchor="end">${Math.round(hi*100)}</text><text x="${L-4}" y="${Y(lo)+1}" class="ax" text-anchor="end">${Math.round(lo*100)}</text>
     ${ticks.map(t=>`<line x1="${X(t).toFixed(1)}" x2="${X(t).toFixed(1)}" y1="${T}" y2="${H-B}" class="dayl"/><text x="${(X(t)+3).toFixed(1)}" y="${H-3}" class="ax">${WD[new Date(t).getDay()]}</text>`).join('')}
     ${dR?`<path d="${dR}" class="ln rc"><title>Dias refeitos pelo placar do fim de cada dia: o aparelho só guarda a chance com o Courtside aberto</title></path>`:''}${nr?a.slice(0,nr).map(q=>`<circle cx="${X(q.t).toFixed(1)}" cy="${Y(q.p).toFixed(1)}" r="2.2" class="rcp"><title>${esc(`${hm(q.t)} · ${pct0(q.p)} (refeito)`)}</title></circle>`).join(''):''}
     ${d?`<path d="${d}" class="ln"/>`:''}
     ${sw.map(q=>`<circle cx="${X(q.t).toFixed(1)}" cy="${Y(q.p).toFixed(1)}" r="3" class="${q.dp>0?'up':'dn'}"><title>${esc(`${hm(q.t)} · ${dpTxt(q.dp)} (${pct0(q.p0)} → ${pct0(q.p)}) · ${q.e}`)}</title></circle>`).join('')}
-    <circle cx="${X(t1).toFixed(1)}" cy="${Y(last.p).toFixed(1)}" r="3.5" class="now"/><text x="${(X(t1)+6).toFixed(1)}" y="${(Y(last.p)+4).toFixed(1)}" class="lv">${Math.round(last.p*100)}%</text></svg>
-    ${nr?`<p class="wptn">Tracejado: dias refeitos pelo placar do fim de cada dia</p>`:''}</div>`;
+    <circle cx="${X(t1).toFixed(1)}" cy="${Y(last.p).toFixed(1)}" r="3.5" class="now"/><text x="${(X(t1)+6).toFixed(1)}" y="${(Y(last.p)+4).toFixed(1)}" class="lv">${Math.round(last.p*100)}%</text>
+    <path d="M${W-7} ${H-12}h5v5M${W-2} ${H-12}l-5 5M${W-7} ${H-2}h-5v-5M${W-12} ${H-2}l5-5" class="xp"/></svg>
+    ${nr?`<span class="wptn">Tracejado: dias refeitos pelo placar do fim de cada dia</span>`:''}</button>`;
 }
+/* ---- zoom da linha do tempo (clique no gráfico do Ao vivo) ----
+   A semana inteira em tamanho grande, com um botão por dia, e embaixo a lista do que aconteceu: em cada evento, as categorias que
+   mexeram na chance, o placar e quem fez o quê (o detalhe guardado em cada ponto, wphDet). Na semana entram os eventos de 2 pontos
+   ou mais, os mesmos do gráfico pequeno; no dia, os de 1 ponto ou mais.
+   S.pc = {wz:1, day: começo do dia (ou null = semana), t: hora do evento aberto} */
+// o dia vai das 6h às 6h: a noite de jogos passa da meia-noite e ficaria partida em dois
+const wzDay=t=>{const d=new Date(t-6*3600e3);d.setHours(6,0,0,0);return d.getTime()};
+const wzNext=t=>{const d=new Date(t);d.setDate(d.getDate()+1);return d.getTime()};
+const wzHm=t=>{const x=new Date(t);return WD[x.getDay()]+' '+x.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function wzData(m){
+  const a=wphAll(m),ev=a.map((q,i)=>i&&!q.r&&(q.e||q.x)?{...q,dp:q.p-a[i-1].p,p0:a[i-1].p,t0:a[i-1].t}:null).filter(q=>q&&Math.abs(q.dp)>=.01);
+  const day=S.pc.day,min=day==null?.02:.01;
+  return {a,days:[...new Set(a.map(q=>wzDay(q.t)))],ev:ev.filter(q=>Math.abs(q.dp)>=min&&(day==null||wzDay(q.t)===day))}}
+// com o app aberto entra um ponto por hora, no mínimo: um buraco maior que isso é o Courtside fechado
+const wzGap=q=>q.t-q.t0>75*60e3;
+// a diferença sai das duas porcentagens já arredondadas, pra bater com o "62% → 61%" escrito ao lado
+const wzDp=q=>dpTxt((Math.round(q.p*100)-Math.round(q.p0*100))/100);
+function wzTitle(q){if(q.e)return q.e;if(wzGap(q)){const h=Math.round((q.t-q.t0)/3600e3);return `Courtside fechado por ${h} h`}
+  const x=q.x||{};if(x.j)return `${x.j[0][1]}: ${x.j[0][3]}`;if(x.n)return x.n[0];return 'Mudança nas categorias'}
+function wzChart(a,ev,W){
+  const day=S.pc.day,H=W<600?210:270,L=34,R=52,T=14,B=24,nowT=Math.max(a[a.length-1].t,Date.now());
+  const t0=day==null?a[0].t:Math.max(day,a[0].t),t1=day==null?nowT:Math.min(wzNext(day),nowT);
+  // a chance numa hora qualquer, seguindo a linha entre dois pontos (pras pontas do dia)
+  const at=t=>{const i=a.findIndex(q=>q.t>=t);if(i<0)return a[a.length-1].p;if(!i)return a[0].p;const p=a[i-1],q=a[i];return p.p+(q.p-p.p)*(t-p.t)/Math.max(1,q.t-p.t)};
+  const rc=t=>{const q=a.find(q=>q.t>=t);return !!q?.r||a.some((q,i)=>q.r&&a[i+1]&&!a[i+1].r&&q.t<=t&&t<a[i+1].t)};
+  const P=[{t:t0,p:at(t0),v:t0===a[0].t?0:1,r:rc(t0)?1:0},...a.filter(q=>q.t>t0&&q.t<t1),{t:t1,p:at(t1),v:1}];
+  let lo=Math.floor((Math.min(...P.map(q=>q.p))-.03)*10)/10,hi=Math.ceil((Math.max(...P.map(q=>q.p))+.03)*10)/10;
+  while(hi-lo<.2-1e-9){if(lo>0)lo=+(lo-.1).toFixed(1);if(hi-lo<.2-1e-9&&hi<1)hi=+(hi+.1).toFixed(1)}
+  lo=Math.max(0,lo);hi=Math.min(1,hi);
+  const X=t=>L+(t-t0)/Math.max(1,t1-t0)*(W-L-R),Y=p=>T+(hi-p)/(hi-lo)*(H-T-B),n1=x=>x.toFixed(1);
+  const seg=xs=>xs.map((q,i)=>(i?'L':'M')+n1(X(q.t))+' '+n1(Y(q.p))).join(' ');
+  const nr=P.filter(q=>q.r).length,dR=nr?seg(P.slice(0,Math.min(P.length,nr+1))):'',d=P.length>nr?seg(P.slice(nr)):'';
+  // risco de 10 em 10 (de 20 em 20 quando a escala é grande)
+  const gs=hi-lo>.5+1e-9?2:1,gy=[];for(let k=Math.round(lo*10);k<=Math.round(hi*10);k++)if(k%gs===0||k===5)gy.push(k/10);
+  // na semana, um risco por meia-noite; no dia, de tantas em tantas horas, conforme a largura
+  const tk=[];
+  if(day==null){const x=new Date(t0);x.setHours(24,0,0,0);for(;x.getTime()<=t1;x.setDate(x.getDate()+1))tk.push([x.getTime(),WD[x.getDay()]])}
+  else{const hs=[1,2,3,6,12].find(h=>h*3600e3/Math.max(1,t1-t0)*(W-L-R)>=46)||12,x=new Date(t0);x.setMinutes(0,0,0);for(;x.getTime()<=t1;x.setHours(x.getHours()+1))if(x.getTime()>=t0&&x.getHours()%hs===0)tk.push([x.getTime(),x.getHours()+'h'])}
+  const end=P[P.length-1],sel=ev.find(q=>q.t===S.pc.t);
+  return `<svg class="wptc big" viewBox="0 0 ${W} ${H}" data-g="${[t0,t1,L,R,W].join(',')}" role="img" aria-label="${esc(`Sua chance de vencer a semana: de ${pct0(P[0].p)} (${wzHm(t0)}) até ${pct0(end.p)} (${wzHm(t1)})`)}">
+    ${gy.map(p=>`<line x1="${L}" x2="${W-R}" y1="${n1(Y(p))}" y2="${n1(Y(p))}" class="${p===.5?'mid':'dayl'}"/><text x="${L-6}" y="${n1(Y(p)+4)}" class="ax" text-anchor="end">${Math.round(p*100)}</text>`).join('')}
+    ${tk.map(([t,l])=>`<line x1="${n1(X(t))}" x2="${n1(X(t))}" y1="${T}" y2="${H-B}" class="dayl"/>${X(t)<W-R-14?`<text x="${n1(X(t)+3)}" y="${H-7}" class="ax">${l}</text>`:''}`).join('')}
+    ${sel?`<line x1="${n1(X(sel.t))}" x2="${n1(X(sel.t))}" y1="${T}" y2="${H-B}" class="gd"/>`:''}
+    ${dR?`<path d="${dR}" class="ln rc"/>`:''}${d?`<path d="${d}" class="ln"/>`:''}
+    ${P.filter(q=>q.r&&!q.v).map(q=>`<circle cx="${n1(X(q.t))}" cy="${n1(Y(q.p))}" r="3" class="rcp"><title>${esc(`${wzHm(q.t)} · ${pct0(q.p)} (refeito)`)}</title></circle>`).join('')}
+    ${ev.slice().sort((p,q)=>(p===sel)-(q===sel)).map(q=>`<circle cx="${n1(X(q.t))}" cy="${n1(Y(q.p))}" r="${q===sel?7:5}" class="${q.dp>0?'up':'dn'}${q===sel?' sel':''}"><title>${esc(`${wzHm(q.t)} · ${wzDp(q)} · ${wzTitle(q)}`)}</title></circle>`).join('')}
+    ${t1===nowT&&!ev.some(q=>X(t1)-X(q.t)<6)?`<circle cx="${n1(X(t1))}" cy="${n1(Y(end.p))}" r="4.5" class="now"/>`:''}<text x="${n1(X(t1)+9)}" y="${n1(Y(end.p)+5)}" class="lv">${Math.round(end.p*100)}%</text></svg>`}
+// o que aconteceu num evento
+function wzDetHTML(q,m){
+  const x=q.x,pc=id=>id===19||id===20,fv=(id,v)=>pc(id)?f3(v):Math.round(v),nm=esc(m.away.team.name);let h='';
+  if(wzGap(q))h+=`<p>O Courtside ficou fechado de ${wzHm(q.t0)} a ${wzHm(q.t)}. A mudança soma tudo que rolou nesse tempo.</p>`;
+  if(!x)return h+`<p>Deste evento só ficou guardado o resumo. Os próximos já vêm com categorias, placar e jogadores.</p>`;
+  if(x.n)h+=x.n.map(n=>`<p>${esc(n)}</p>`).join('');
+  if(x.c)h+=`<h4>Categorias que mexeram na chance</h4>`+x.c.map(([id,h0,a0,h1,a1,c0,c1])=>{
+    const l0=wzLead(id,h0,a0),l1=wzLead(id,h1,a1),b0=`${fv(id,h0)} × ${fv(id,a0)}`,b1=`${fv(id,h1)} × ${fv(id,a1)}`;
+    return `<div class="wz-r"><b>${CAT[id]||id}</b><span>${b0!==b1?b0+' → ':''}<em>${b1}</em>${l0!==l1?`<i class="f ${l1>l0?'up':'dn'}" style="font-style:normal">${!l1?'Empatou':l1>0?'Você virou':nm+' virou'}</i>`:''}</span><span>${c0!=null&&c1!=null?`chance de levar ${pct0(c0)} → <em>${pct0(c1)}</em>`:''}</span></div>`}).join('');
+  if(x.s){const [w0,l0,w1,l1]=x.s;h+=`<p>Placar da semana: ${w0!==w1||l0!==l1?`${w0} × ${l0} → `:''}<b>${w1} × ${l1}</b></p>`}
+  const jl=(side,t)=>{const l=(x.j||[]).filter(j=>j[2]===side);return l.length?`<h4>${t}</h4>`+l.map(j=>`<div class="wz-j" style="--c:${tcolor(side)}">${headshot(j[0],'wzp')}<div><b>${esc(j[1])}</b>${esc(j[3])}</div></div>`).join(''):''};
+  h+=jl('a',esc(m.home.team.name))+jl('b',nm)+(x.jn?`<p>e mais ${x.jn} jogador${x.jn>1?'es':''}</p>`:'');
+  return h}
+function wzPaint(){
+  const m=S.model,pc=S.pc,box=$('#pcBody');if(!pc?.wz)return;
+  if(!m||!wpTimeHTML(m)){closePlayer();return}
+  const {a,days,ev}=wzData(m),last=a[a.length-1],ch=wzChart(a,ev,Math.max(280,(box.clientWidth||800)-24)),nr=ch.includes('class="ln rc"');
+  // o foco volta pro mesmo botão depois de redesenhar (a janela se atualiza sozinha com jogo rolando)
+  const f=box.contains(document.activeElement)?document.activeElement.dataset:null,fk=f&&(f.wzt?`[data-wzt="${f.wzt}"]`:f.wzd!=null?`[data-wzd="${f.wzd}"]`:'');
+  box.innerHTML=`<div class="wzh"><h2>Linha do tempo da chance</h2><p>Semana ${m.mp} contra ${esc(m.away.team.name)}: começou em ${pct0(a[0].p)}, agora ${pct0(last.p)}</p>
+    <div class="pcseg"><button type="button" data-wzd="" class="${pc.day==null?'on':''}" aria-pressed="${pc.day==null}">Semana</button>${days.map(d=>`<button type="button" data-wzd="${d}" class="${pc.day===d?'on':''}" aria-pressed="${pc.day===d}">${WD[new Date(d).getDay()]}</button>`).join('')}</div></div>
+    <div class="wz-c">${ch}</div>
+    <p class="wz-n">${pc.day==null?'Eventos que mexeram 2 pontos ou mais. Escolha um dia pra ver também os de 1 ponto.':'Eventos que mexeram 1 ponto ou mais, das 6h às 6h do dia seguinte.'}${nr?' Tracejado: dias refeitos pelo placar do fim de cada dia.':''}</p>
+    <div class="wz-l">${ev.slice().reverse().map(q=>{const on=q.t===pc.t;
+      return `<div class="wz-e ${on?'on':''}"><button type="button" class="wz-b" data-wzt="${q.t}" aria-expanded="${on}"><span class="h">${wzHm(q.t)}</span><b>${esc(wzTitle(q))}</b><span class="pp">${pct0(q.p0)} → ${pct0(q.p)}</span><span class="evdp ${q.dp>0?'up':'dn'}">${wzDp(q)}</span></button>${on?`<div class="wz-d">${wzDetHTML(q,m)}</div>`:''}</div>`}).join('')||'<div class="empty-feed" style="margin:14px 20px">Nenhum evento registrado aqui.</div>'}</div>
+    <p class="wz-n" style="padding-top:10px">A ESPN manda os números de todos juntos a cada atualização, então a mudança na chance vale pra soma do que chegou.</p>`;
+  if(fk)box.querySelector(fk)?.focus({preventScroll:true})}
+// abre (ou fecha) um evento; go = rola a lista até ele
+function wzSel(t,go){S.pc.t=S.pc.t===t&&!go?null:t;wzPaint();if(go&&S.pc.t)$('#pcBody .wz-e.on .wz-b')?.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}
+function wzStep(d){const {ev}=wzData(S.model);if(!ev.length)return;const i=ev.findIndex(q=>q.t===S.pc.t),j=i<0?(d<0?ev.length-1:0):i+d;if(ev[j])wzSel(ev[j].t,true)}
+// evento mais perto do ponto tocado no gráfico (até "px" de distância na tela); g = começo, fim, margens e largura do desenho
+function wzNear(svg,ev,cx,g,px){const r=svg.getBoundingClientRect(),k=r.width/g[4];let b=null,bd=px;
+  for(const q of ev){const x=r.left+(g[2]+(q.t-g[0])/Math.max(1,g[1]-g[0])*(g[4]-g[2]-g[3]))*k,d=Math.abs(x-cx);if(d<=bd){bd=d;b=q}}return b}
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
+  const w=t.closest('.wpt');
+  if(w){const m=S.model;if(!m)return;buzz();S.pc={wz:1,day:null,t:null};const {a,ev}=wzData(m),svg=w.querySelector('svg');
+    // tocou em cima de uma bolinha: já abre nela; senão, no evento mais recente. Pelo teclado não tem posição (clientX 0)
+    const n=e.detail?wzNear(svg,ev,e.clientX,[a[0].t,Math.max(a[a.length-1].t,Date.now()),26,30,300],14):null;S.pc.t=(n||ev[ev.length-1])?.t??null;
+    $('#pov').classList.add('on');pcRender();$('#pov .pcard').scrollTop=0;if(n)$('#pcBody .wz-e.on .wz-b')?.scrollIntoView({block:'nearest'});return}
+  if(!S.pc?.wz)return;
+  const d=t.closest('[data-wzd]');if(d){buzz();S.pc.day=d.dataset.wzd?+d.dataset.wzd:null;wzPaint();return}
+  const b=t.closest('[data-wzt]');if(b){buzz();wzSel(+b.dataset.wzt);return}
+  const s=t.closest('svg.wptc.big');if(s){const g=s.dataset.g.split(',').map(Number),{ev}=wzData(S.model),n=wzNear(s,ev,e.clientX,g,22);
+    // perto de um evento abre ele; em outro lugar da semana, dá zoom no dia
+    if(n){buzz();wzSel(n.t,true)}
+    else if(S.pc.day==null){buzz();const r=s.getBoundingClientRect(),x=(e.clientX-r.left)*g[4]/r.width;S.pc.day=wzDay(Math.min(g[1],Math.max(g[0],g[0]+(x-g[2])/(g[4]-g[2]-g[3])*(g[1]-g[0]))));wzPaint()}}});
+addEventListener('resize',()=>{if(S.pc?.wz)wzPaint()});
 // junta o que o servidor guardou com o deste navegador (uma vez por semana aberta)
 let wphMerged=null;
 async function wphSync(m){if(wphMerged===m.curMp)return;wphMerged=m.curMp;
@@ -8275,6 +8428,12 @@ function feedSwap(m){
 }
 // lista do SEU confronto (a aberta, ou a guardada quando outro está aberto)
 function myFeed(m){const k=myFkey(m);if(!k||k===S.feedKey)return S.feed;return (S.feeds[k]||(S.feeds[k]={feed:[],prev:null})).feed}
+// o que mudou na linha de um jogador entre duas leituras: ["+3 PTS","+1 3PM","1/2 FG"]
+function statDiff(a,b){const parts=[];
+  for(const [key,lab] of COLS){const d=b[key]-a[key];if(d!==0)parts.push((d>0?'+':'')+d+' '+lab)}
+  // arremessos (mexem em FG% e FT% mesmo quando o chute não cai)
+  for(const [mk,at,lab] of [['fgm','fga','FG'],['ftm','fta','FT']]){const dm=b[mk]-a[mk],da=b[at]-a[at];if(da>0&&dm<da)parts.push(`${dm}/${da} ${lab}`)}
+  return parts}
 // bg: lista guardada de um confronto que não está aberto (o seu): sem piscar figurinha nem marcar categoria na tela
 function diffFeed(prev,cur,m,bg){
   if(!prev||prev.sp!==m.sp||prev.mid!==cur.mid)return;
@@ -8282,10 +8441,7 @@ function diffFeed(prev,cur,m,bg){
   const evs=[];
   for(const k in cur.p){
     const a=prev.p[k],b=cur.p[k];if(!a)continue;
-    const parts=[];
-    for(const [key,lab] of COLS){const d=b.stats[key]-a.stats[key];if(d!==0)parts.push((d>0?'+':'')+d+' '+lab)}
-    // arremessos (mexem em FG% e FT% mesmo quando o chute não cai)
-    for(const [mk,at,lab] of [['fgm','fga','FG'],['ftm','fta','FT']]){const dm=b.stats[mk]-a.stats[mk],da=b.stats[at]-a.stats[at];if(da>0&&dm<da)parts.push(`${dm}/${da} ${lab}`)}
+    const parts=statDiff(a.stats,b.stats);
     // só pisca a figurinha de quem teve estatística nova
     if(parts.length){evs.push({t:Date.now(),kind:'play',name:b.name,side:b.side,team:b.team,txt:parts.join('  ')});if(!bg)S.flash.add(k)}
   }
@@ -9141,7 +9297,7 @@ async function refresh(){
     if(m.mode==='cat'){loadSched(m);loadExtra();loadTx();refreshMyNews(m);
       wphSync(m);loadYday(m);lockCheck(m);clutchCheck(m);decisiveCheck(m);oppAddCheck(m);
       // guarda a chance de vencer do seu confronto pra o gráfico da semana
-      if(m.sp===m.spToday&&m.home.teamId===m.my){const pj=projection(m);if(pj){const e=wphTag(pj.pWeek);wphPush(pj.pWeek,e);if(S.view==='cast')panelBody()}}
+      if(m.sp===m.spToday&&m.home.teamId===m.my){const pj=projection(m);if(pj){const e=wphTag(pj.pWeek);wphPush(pj.pWeek,e,(last,q)=>wphDet(m,pj,last,q));if(S.view==='cast')panelBody();if(S.pc?.wz)wzPaint()}}
       calibLog(m);openLog(m)}
     // alerta de escalação: avisa uma vez por situação
     const mine=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;
@@ -9408,7 +9564,7 @@ document.addEventListener('keydown',e=>{
   if($('#fov').classList.contains('on')||$('#setOv').classList.contains('on'))return;
   const inField=tg&&tg.closest&&tg.closest('input,textarea,select');
   // ficha do jogador aberta: ← → passam pro jogador anterior / seguinte do mesmo elenco; as outras teclas ficam pra ela
-  if($('#pov').classList.contains('on')){if(!inField&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();pcStep(e.key==='ArrowLeft'?-1:1)}return}
+  if($('#pov').classList.contains('on')){if(!inField&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const d=e.key==='ArrowLeft'?-1:1;S.pc?.wz?wzStep(d):pcStep(d)}return}
   if(inField||e.ctrlKey||e.metaKey||e.altKey)return;
   const k=e.key.toLowerCase();
   if(e.key==='/'){e.preventDefault();findOpen();return}
