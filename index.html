@@ -3173,56 +3173,19 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
 }
 /* reduzir animações: tira os movimentos, mas os indicadores de carregando continuam */
 /* "menos movimento" do sistema: param os pulsos e brilhos que repetem sem fim (os giradores de carregando continuam) */
-/* avisos da Home (escalação, titular fora, categoria que decide, movimentação): bolinha no canto de baixo à direita,
-   junto dos outros avisos. A linha em volta é o cronômetro (some em HA_MS) e o meio dá a dica: emoji ou a foto do
-   jogador com o emoji no cantinho. Tocar (ou passar o mouse) abre o texto ao lado e pausa o cronômetro */
-.hap{--hc:var(--mut);position:relative;align-self:flex-end;pointer-events:auto;animation:hapIn .35s cubic-bezier(.2,1.4,.4,1)}
-.hap.bad{--hc:var(--bad)}.hap.good{--hc:var(--good)}
-.hap.out{transition:opacity .35s,transform .35s;opacity:0;transform:scale(.5)}
-@keyframes hapIn{from{opacity:0;transform:scale(.4)}}
-.hapc{position:relative;display:grid;place-items:center;width:120px;height:120px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.hapc::before{content:'';position:absolute;inset:10px;border-radius:50%;background:rgba(255,255,255,.97);box-shadow:0 12px 30px rgba(30,41,80,.22)}
-html[data-theme="dark"] .hapc::before{background:#111827;box-shadow:0 12px 30px rgba(0,0,0,.55)}
-.hapr{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.hapr circle{fill:none;stroke-width:2.75}
-.hapr .trk{stroke:color-mix(in srgb,var(--hc) 18%,transparent)}
-.hapr .run{stroke:var(--hc);stroke-linecap:round;stroke-dasharray:100;animation:hapRing 10s linear forwards}
-@keyframes hapRing{from{stroke-dashoffset:0}to{stroke-dashoffset:100}}
-.hap.hold .hapr .run,#toasts.hold .hapr .run{animation-play-state:paused}
+/* dica de uso no canto de baixo à direita (dicaTick): uma de cada vez, com botão que leva até o lugar e ✕ pra fechar */
 @media (hover:hover){.toast{pointer-events:auto}}
-.hape{position:relative;font-size:var(--f7);line-height:1;font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif}
-.hapc img{position:absolute;inset:14px;width:92px;height:92px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:var(--inset)}
-.hapc.wimg .hape{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:42px;height:42px;font-size:var(--f6);border-radius:50%;background:rgba(255,255,255,.97);box-shadow:0 3px 10px rgba(30,41,80,.25)}
-html[data-theme="dark"] .hapc.wimg .hape{background:#1f2937}
-/* o texto: balão à esquerda da bolinha, crescendo pra cima */
-.hapl{position:absolute;right:calc(100% + 8px);bottom:10px;width:min(440px,calc(100vw - 164px));padding:18px 48px 18px 20px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.97);box-shadow:0 10px 30px rgba(30,41,80,.2);color:var(--tx);opacity:0;visibility:hidden;transform:translateX(8px);transition:opacity .18s,transform .18s,visibility 0s .18s}
-html[data-theme="dark"] .hapl{background:rgba(17,24,39,.97);box-shadow:0 10px 30px rgba(0,0,0,.55)}
-.hap.open .hapl{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s}
-/* balão aberto: a caixa de aviso que estiver na tela dá lugar (o tempo dela fica parado, ntOpen) */
-#toasts:has(.hap.open)>.toast{opacity:0;pointer-events:none}
-/* cada aviso da bolinha tem a própria cor na barrinha do título; com mais de um, uma linha separa */
-.hapi{--hc:var(--mut)}.hapi.bad{--hc:var(--bad)}.hapi.good{--hc:var(--good)}
-.hapi+.hapi{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-/* quantos avisos a bolinha traz */
-.hap:not(.bad):not(.good) .hapn{background:var(--tx);color:var(--bg)}
-.hapn{position:absolute;top:4px;right:4px;display:grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:14px;background:var(--hc);color:#fff;font:700 var(--f3)/1 var(--num);box-shadow:0 3px 10px rgba(0,0,0,.3)}
-.hapl b{display:block;font-size:var(--f5);line-height:1.25;border-left:4px solid var(--hc);padding-left:12px;margin-left:-16px}
-.hapl small{display:block;font-size:var(--f4);line-height:1.45;color:var(--mut);margin-top:6px}
-.hapa{margin-top:14px}.hapa .pill.btn{font-size:var(--f4);padding:8px 14px;gap:8px}.hapa .pill.btn .ico{width:16px;height:16px}
-.hapx{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
-.hapx .ico{width:18px;height:18px}
-@media (hover:hover){.hapx:hover{background:var(--hov);color:var(--tx)}}
-html.rm .hap,html.rm .hapr .run{animation:none}
-/* no celular a bolinha ocupa a largura toda que sobra: o texto abre em cima dela */
-@media (max-width:820px){.hapl{right:0;bottom:calc(100% + 6px);width:min(440px,calc(100vw - 24px));transform:translateY(8px)}}
-/* e a bolinha é menor: 64px no lugar de 120 */
-@media (max-width:820px){.hapc{width:64px;height:64px}.hapc::before{inset:6px}.hapr circle{stroke-width:4}
-  .hape{font-size:26px}.hapc img{inset:8px;width:48px;height:48px}.hapc.wimg .hape{width:24px;height:24px;font-size:13px}
-  .hapn{top:-2px;right:-2px;min-width:20px;height:20px;padding:0 4px;font-size:12px}}
-/* tablet e computador: 80px */
-@media (min-width:821px){.hapc{width:80px;height:80px}.hapc::before{inset:7px}.hapr circle{stroke-width:3.5}
-  .hape{font-size:32px}.hapc img{inset:10px;width:60px;height:60px}.hapc.wimg .hape{width:28px;height:28px;font-size:15px}
-  .hapn{top:0;right:0;min-width:22px;height:22px;padding:0 5px;font-size:13px}.hapl{bottom:4px;width:min(440px,calc(100vw - 124px))}}
+.toast.dica{pointer-events:auto;position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 12px;align-items:start;width:min(380px,calc(100vw - 32px));padding:14px 44px 14px 14px;border-left-color:var(--ta);background:#fff}
+html[data-theme="dark"] .toast.dica{background:#111827}
+.dica-ic{grid-row:1/4;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--hov);color:var(--ta-ink)}
+.dica-ic .ico{width:18px;height:18px}
+.toast.dica.bad{border-left-color:var(--bad)}.dica.bad .dica-ic{color:var(--bad)}
+.dica b{line-height:1.25}.toast.dica small{margin-top:0;line-height:1.4}
+.dica-go{justify-self:start;margin-top:4px;padding:6px 0;font:700 var(--f3) var(--ui);color:var(--ta-ink);background:none;border:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.dica-x{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;color:var(--mut);cursor:pointer}
+.dica-x .ico{width:16px;height:16px}
+@media (hover:hover){.dica-x:hover{background:var(--hov);color:var(--tx)}}
+@media (max-width:820px){.toast.dica{width:auto}.dica-go{padding:10px 0}}
 @media (prefers-reduced-motion:reduce){
   .brand i::after,.fd::after,.fig .pic .mt .chip.foul,html[data-theme="dark"] .fig .pic .mt .chip.foul,.ld::after,.skl::after{animation:none!important}
 }
@@ -3599,31 +3562,28 @@ const erf=x=>{const t=1/(1+.3275911*Math.abs(x)),y=1-(((((1.061405429*t-1.453152
 const cdf=z=>.5*(1+erf(z/Math.SQRT2));
 
 /* ============ avisos, eventos, indicador de dados ============ */
-// relógio dos avisos (os comuns e as bolinhas da Home): todos param enquanto o mouse está em cima de qualquer aviso.
-// pin = o próprio aviso pediu pra parar (bolinha aberta com um toque). ntOpen = tem bolinha aberta: o balão dela abre por
-// cima da caixa, então a caixa some e o tempo dela para até o balão fechar (ntOpenSet). Lance em tela cheia (LZ.cur): também
+// relógio dos avisos: todos param enquanto o mouse está em cima de qualquer um. Lance em tela cheia (LZ.cur): também
 // esperam, escondidos, e aparecem quando ele acaba
-const NTS=new Set();let ntHover=false,ntOpen=false;
+const NTS=new Set();let ntHover=false;
 function ntTimer(ms,fire){
-  const t={left:ms,all:ms,t0:0,to:0,pin:false,
+  const t={left:ms,all:ms,t0:0,to:0,
     run(){t.t0=Date.now();clearTimeout(t.to);t.to=setTimeout(()=>{t.to=0;NTS.delete(t);fire()},t.left)},
     stop(){if(!t.to)return;clearTimeout(t.to);t.to=0;t.left=Math.max(0,t.left-(Date.now()-t.t0))},
-    sync(){if(ntHover||ntOpen||t.pin||LZ.cur)t.stop();else if(!t.to&&NTS.has(t))t.run()},
+    sync(){if(ntHover||LZ.cur)t.stop();else if(!t.to&&NTS.has(t))t.run()},
     // tem outro aviso esperando: este sai assim que completar min de tela (o tempo parado com o mouse em cima não conta)
     cap(min){const left=t.to?Math.max(0,t.left-(Date.now()-t.t0)):t.left,used=t.all-left;t.stop();t.left=Math.min(left,Math.max(0,min-used));t.all=used+t.left;t.sync()},
     kill(){clearTimeout(t.to);t.to=0;NTS.delete(t)}};
   NTS.add(t);t.sync();return t;
 }
-function ntOpenSet(v){if(v===ntOpen)return;ntOpen=v;NTS.forEach(t=>t.sync())}
-function ntHoverSet(v){if(v===ntHover)return;ntHover=v;document.getElementById('toasts')?.classList.toggle('hold',v);NTS.forEach(t=>t.sync())}
+function ntHoverSet(v){if(v===ntHover)return;ntHover=v;NTS.forEach(t=>t.sync())}
 // quando um aviso some debaixo do mouse, o navegador nem sempre avisa que o mouse saiu: confere de novo
-const ntHoverCheck=()=>ntHoverSet(!!document.querySelector('#toasts :is(.toast,.hap):hover'));
-document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')ntHoverSet(!!e.target.closest?.('#toasts .toast,#toasts .hap'))});
+const ntHoverCheck=()=>ntHoverSet(!!document.querySelector('#toasts .toast:hover'));
+document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')ntHoverSet(!!e.target.closest?.('#toasts .toast'))});
 document.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!e.relatedTarget)ntHoverSet(false)});
-// Regra dos avisos: eles ficam por cima da tela, então aparece um de cada vez. No máximo uma caixa (toast) e uma bolinha
-// da Home (haPop) ao mesmo tempo, no canto de baixo à direita. A caixa que chega com outra na tela espera a vez: a que
-// está na tela sai assim que completar T_MIN, e a fila guarda só as 3 mais novas. Aviso igual a um que está na tela ou na
-// fila não entra de novo. Todos somem sozinhos; quem junta vários do mesmo tipo num só é quem chama (ex.: checkDrops).
+// Regra do canto de baixo à direita: aparece só a resposta ao que a pessoa acabou de fazer (toast) e, de tempos em tempos,
+// uma dica de uso (dicaTick). O que acontece no jogo e na liga (viradas, lesões, contratações) fica nas telas e nos eventos
+// do Ao vivo, sem caixa. A exceção é escalação e titular fora (escTick), que pedem ação no dia. A caixa que chega com outra na tela espera a vez: a que está na tela sai assim que
+// completar T_MIN, e a fila guarda só as 3 mais novas. Igual a uma que está na tela ou na fila não entra de novo
 // act = {label, fn}: botão no aviso (ex.: Desfazer); com botão o aviso fica um pouco mais na tela
 const TQ=[],T_MIN=2500;let tCur=null;
 function toast(txt,cls,sub,act){
@@ -3637,8 +3597,7 @@ function toastNext(){
   const box=document.getElementById('toasts'),it=TQ.shift();tCur=null;if(!box||!it)return;
   const {txt,cls,sub,act}=it,el=document.createElement('div');el.className='toast '+(cls||'')+(act?' act':'');
   el.innerHTML=esc(txt)+(sub?`<small>${esc(sub)}</small>`:'')+(act?`<button type="button" class="tact">${esc(act.label)}</button>`:'');
-  // a caixa entra em cima da bolinha da Home, que assim não sai do lugar
-  box.insertBefore(el,box.querySelector('.hap'));
+  box.appendChild(el);
   const cur=tCur={it,el},bye=ms=>setTimeout(()=>{el.remove();ntHoverCheck();if(tCur===cur)toastNext()},ms);
   cur.tm=ntTimer(act?9000:6500,()=>{el.classList.add('out');bye(400)});
   if(act)el.querySelector('.tact').onclick=()=>{buzz();cur.tm.kill();el.remove();bye(0);act.fn()};
@@ -4389,7 +4348,7 @@ function checkInjuries(m){
       const worse=['OUT','INJURY_RESERVE','DOUBTFUL','SUSPENSION'].includes(b.inj)||(b.inj==='DAY_TO_DAY'&&a.inj!=='OUT');
       const txt=`${b.name}: ${injLab(a.inj)} → ${injLab(b.inj)}`;const sub=`${b.team}${b.mine?' (seu time)':''}`;
       (b.mine?myFeed(m):S.feed).unshift({t:Date.now(),kind:'inj',txt,sub,cls:b.mine?(worse?'bad':'good'):''});
-      toast(txt,b.mine?(worse?'bad':'good'):'',sub);notify(txt,sub);
+      notify(txt,sub);
       evAdd(1)}
   }
   S.injPrev=seen;
@@ -4980,17 +4939,9 @@ function loadScript(src){return new Promise((ok,bad)=>{if(document.querySelector
 
 /* ---- limite de contratações ---- */
 const WDF={SUNDAY:'domingo',MONDAY:'segunda',TUESDAY:'terça',WEDNESDAY:'quarta',THURSDAY:'quinta',FRIDAY:'sexta',SATURDAY:'sábado'};
-// limite de movimentações: texto curto (selo do Mercado) e aviso da Home, com a melhor contratação do dia quando ela vale a pena
+// limite de movimentações: texto curto (selo do Mercado)
 function acqTxt(q){if(!q||q.left==null)return '';const per=q.perDay?'hoje':'nesta semana';
   return q.left>0?`resta${q.left>1?'m':''} ${q.left} movimentaç${q.left>1?'ões':'ão'} ${per}`:`nenhuma movimentação ${per}`}
-function acqUrg(m,today,bs){
-  const q=today?acqInfo(m):null;if(!q||q.left==null||!m.days.some(d=>d>=m.spToday))return null;
-  const t=acqTxt(q),T=t[0].toUpperCase()+t.slice(1);
-  if(!q.left)return {c:'',e:'🔒',t:T,s:`o limite da liga (${q.lim}${q.perDay?' por dia':' por semana'}) já foi usado · a próxima libera ${q.perDay?'amanhã':'na semana que vem'}`};
-  const r=bs?.top?.find(x=>x.sp===m.spToday),g=r?Math.round((r.pj.pWeek-bs.base.pWeek)*100):0;
-  if(g>=2)return {c:'good',e:'✍️',img:r.ad.id,t:T,s:`melhor uso: ${r.ad.name} no lugar de ${r.dr.name} · chance ${Math.round(bs.base.pWeek*100)}% → ${Math.round(r.pj.pWeek*100)}%`,btn:espnBtn('add',r.ad.name),ic:'userPlus',go:{href:espnURL.fa(),copy:r.ad.name,lab:'Contratar na ESPN'}};
-  return {c:'',e:'🔄',t:T,s:q.perDay?'não acumula: a de hoje se perde se não for usada · nenhum livre sobe sua chance agora':'nenhum livre sobe sua chance agora'};
-}
 function acqInfo(m){
   const me=m.teams[m.my];if(!me)return null;const a=m.acq||{};
   const etDay=ms=>{if(!ms)return '';const d=new Date(new Date(ms).toLocaleString('en-US',{timeZone:'America/New_York'}));return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
@@ -5150,23 +5101,6 @@ function planOptHTML(m){
   if(lo&&lo.tested){const ok=!lo.moves.length;
     h+=`<div class="plopt"><b class="plot">Pela chance ${tipI('A escalação automática põe quem tem mais valor nas 9 categorias. Esta conta testa, em cada dia com gente com jogo sobrando no banco, cada troca entre banco e titular e fica com a que mais sobe a sua chance de vencer o confronto. Ex.: no fim da semana, quem ajuda nas categorias apertadas vale mais que quem só soma nas já decididas.')}</b>${ok?`<small>O plano já tem a melhor escalação${planTodayDiff(m)?' · falta mudar hoje na ESPN':''}</small>`:lo.moves.map(x=>`<span class="plsd"><i>${cap(dayLabel(x.sp))}</i><b>+ ${esc(shortName(x.inn.name))}</b><b class="o">− ${esc(shortName(x.out.name))}</b></span>`).join('')+`<span class="plnw">Chance ${dl(lo.base.pWeek,lo.pj.pWeek)}</span><span class="plsb"><button type="button" class="pill btn" id="loGo">Aplicar</button></span>`}</div>`}
   return h;
-}
-// Home: resumo do plano de streaming nas pendências
-function streamUrg(m){
-  const st=streamPlan(m);if(!st||!st.moves.length)return null;const k=st.moves.length,d=Math.round(st.pj.pWeek*100)-Math.round(st.base.pWeek*100);
-  const n1=st.moves[0];
-  return {c:'good',e:'📅',p:`${cap(dayLabel(n1.sp))}: ${n1.ad.name} no lugar de ${n1.dr.name}${k>1?` · mais ${k-1} até domingo`:''}`,t:`Streaming até domingo: ${k} contrataç${k>1?'ões':'ão'}${d>0?` · +${d} na chance`:''}`,s:st.moves.map(x=>`${dayLabel(x.sp)}: ${x.ad.name} no lugar de ${x.dr.name}`).join(' · '),btn:'<button type="button" class="pill btn" data-goplan="1">Ver no Plano</button>',ic:'calendar',go:{plan:1,lab:'Ver no Plano'}};
-}
-// Home: dia fraco pela frente (3 ou mais vagas sem jogo num dia que ainda vem), avisado com antecedência: com 1 contratação
-// por dia, quem entra antes já joga naquele dia. Diz quantas contratações cabem até lá e se o Streaming já cobre o dia
-const WD_FULL={dom:'domingo',seg:'segunda',ter:'terça',qua:'quarta',qui:'quinta',sex:'sexta','sáb':'sábado'};
-function weakDayUrg(m,rd){
-  if(!rd)return null;const d=rd.find(r=>r.sp>m.spToday&&r.cap-r.list.length>=3);if(!d)return null;
-  const e=d.cap-d.list.length,dia=WD_FULL[dayLabel(d.sp)]||dayLabel(d.sp),q=acqInfo(m);
-  const st=streamPlan(m),cob=(st?.moves||[]).filter(x=>x.sp<=d.sp&&S.sched[dateForSp(d.sp)]?.has(x.ad.pro)).length;
-  const k=q&&q.lim>0&&q.perDay?d.sp-m.spToday+(q.left?1:0):null;
-  const sTxt=`${e} vaga${e>1?'s':''} sem jogo`+(k?` · com 1 contratação por dia, cabe${k>1?'m':''} ${k} até lá`:'')+(cob?` · o Streaming já põe ${cob} pra jogar ${dia==='sábado'||dia==='domingo'?'no':'na'} ${dia}`:'');
-  return {c:'',e:'📉',t:`${cap(dia)} fraco: ${d.list.length} de ${d.cap} com jogo`,s:sTxt,p:`${e} vaga${e>1?'s':''} sem jogo${k?` · cabe${k>1?'m':''} ${k} contrataç${k>1?'ões':'ão'} até lá`:''}`,ic:'calendar',go:{plan:1,lab:'Ver no Plano'},btn:'<button type="button" class="pill btn" data-goplan="1">Ver no Plano</button>'};
 }
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-goplan]');if(!b)return;buzz();S.planWk='cur';setView('plano')});
 /* ---- análise: histórico por categoria, ranking da liga e relatório do adversário ---- */
@@ -5848,7 +5782,7 @@ function oppAddCheck(m){
     const pts=x.dp!=null?Math.round(x.dp*100):0;
     const tit=`${r.O.team.name} contratou ${x.add.map(txName).join(' e ')}`;
     const sub=`${x.drop.length?'no lugar de '+x.drop.map(txName).join(' e ')+' · ':''}${x.dp==null?'':pts?`sua chance ${pct0(x.p0)} → ${pct0(x.p0+x.dp)}`:'sem mexer na sua chance'}`;
-    alertW(tit,sub,pts<0?'bad':pts>0?'good':'');
+    alertW(tit,sub);
     const e={t:Date.now(),kind:'clutch',txt:tit,sub,cls:pts<0?'bad':pts>0?'good':''};if(x.dp!=null){e.dp=x.dp;e.p0=x.p0}
     S.feed.unshift(e);evAdd(1)}
   alertQuiet=false;
@@ -5883,7 +5817,7 @@ function waiverTxt(pid,short){
 }
 // selo dos jogadores bons soltos (mural da Liga e da Home): na waiver mostra quanto falta pra ela processar
 const dropTag=pid=>{const k=S.txP[pid];return k?.status==='WAIVERS'?`<em class="wv" title="Jogador bom na waiver · ${esc(waiverTxt(pid))}">Waiver ${waiverTxt(pid,1)}</em>`:'<em title="Jogador bom e disponível agora">Disponível</em>'};
-let dropsOpen=true; // primeira conferida depois de abrir o app: não vira caixa (os soltos já estão nas movimentações)
+let dropsOpen=true; // primeira conferida depois de abrir o app: não avisa (os soltos já estão nas movimentações)
 function checkDrops(){
   const quiet=dropsOpen;dropsOpen=false;
   let seen={};try{seen=JSON.parse(localStorage.getItem('fc-dropseen')||'{}')}catch(e){}
@@ -5892,9 +5826,9 @@ function checkDrops(){
   if(quiet);
   else if(nw.length===1){const d=nw[0];
     const t=`Jogador bom disponível: ${d.k.name}`,b=`${(+d.k.own).toFixed(0)}% escalado na ESPN · solto por ${d.team?.name||'outro time'} · ${d.k.status==='WAIVERS'?'na waiver, '+waiverTxt(d.pid):'livre'}`;
-    toast(t,'good',b);notify(t,b)}
+    notify(t,b)}
   else if(nw.length){const nm=nw.map(d=>d.k.name),t=`${nw.length} jogadores bons disponíveis`,b=`${nm.length>3?nm.slice(0,3).join(', ')+' e mais '+(nm.length-3):nm.slice(0,-1).join(', ')+' e '+nm[nm.length-1]} · veja em Liga, nas movimentações`;
-    toast(t,'good',b);notify(t,b)}
+    notify(t,b)}
   for(const k in seen)if(Date.now()-seen[k]>7*24*3600*1000)delete seen[k];
   try{localStorage.setItem('fc-dropseen',JSON.stringify(seen))}catch(e){}
 }
@@ -6412,7 +6346,7 @@ function lockCheck(m){
   const k='fc-lock-'+m.sp+'-'+r.first;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
   const t=`Primeiro jogo em ${r.mins} min: confira a escalação`;
   const b=r.iss?`coloque ${r.iss.good.map(p=>p.name+' ('+r.iss.slotOf[p.id]+')').join(', ')}`:`titular OUT: ${r.outSt.map(p=>p.name).join(', ')}`;
-  toast(t,'bad',b);notify(t,b);
+  notify(t,b);
 }
 
 /* ===== momento decisivo: categoria apertada com jogador seu em quadra no 4º quarto ===== */
@@ -6428,7 +6362,7 @@ function clutchCheck(m){
     const nm=l=>l.map(p=>p.name.split(' ').slice(-1)[0]).join(', ');
     const t=`Momento decisivo: ${CAT[id]} ${fmt(id,H.cats[id]?.v)} × ${fmt(id,O.cats[id]?.v)}`;
     const b=`${nm(mineL)} em quadra no fim do jogo (${esc(mineL[0].game.detail)})${opL.length?' · do outro lado: '+nm(opL):' · o adversário não tem ninguém em quadra'}`;
-    toast(t,'',b);notify(t,b);S.feed.unshift({t:Date.now(),kind:'clutch',txt:t,sub:b,cls:''});evAdd(1);panelBody()
+    notify(t,b);S.feed.unshift({t:Date.now(),kind:'clutch',txt:t,sub:b,cls:''});evAdd(1);panelBody()
   }
 }
 
@@ -6462,12 +6396,10 @@ function decisiveTxt(d){
   return {t:`${c} decide a semana`,p:`${cap(need)}${d.help.length?` · quem ajuda: ${d.help.map(x=>x.p.name).join(' e ')}`:''}`,s:`${cap(need)}${who?` · quem ajuda: ${who}`:''} · chance ${Math.round(d.p*100)}%, vale ~${Math.round(d.sw*100)} pontos na chance da semana`};
 }
 // aviso uma vez por situação (dia + categoria), como o momento decisivo
-let decOpen=true; // na abertura não vira caixa
 function decisiveCheck(m){
-  const quiet=decOpen;decOpen=false;
   const d=decisiveCat(m);if(!d)return;
   const k=`fc-dec-${m.sp}-${d.id}`;if(memGet(k))return;memSet(k,'1');
-  const {t,s}=decisiveTxt(d);if(S.view!=='home'&&!quiet)toast(t,'',s);notify(t,s); // na Home, as vermelhas saem na bolinha
+  const {t,s}=decisiveTxt(d);notify(t,s);
 }
 
 /* ===== bom dia: resumo da noite anterior ===== */
@@ -7058,19 +6990,11 @@ function homeHTML(m){
         <div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u>${op0?`<s class="tugo" style="left:${pc(op0.p)}%" title="${esc(wkOpenTip(op0))}"></s>`:''}</i><b class="vb">${pc(pOpp)}%</b></div></div>
       <p class="hw-why"><span class="hwt">${why}</span></p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
-  // --- pendências urgentes (escalação, titular fora): faixa no topo das notícias
-  const iss=today?lineupIssue(H,m):null;
-  const lr=today?lockReminder(m):null;const tip=lr&&lr.mins<=120?` · primeiro jogo em ${lr.mins} min`:'';
-  const urg=[],goLineup={href:espnURL.team(m.my),lab:'Abrir a escalação na ESPN'};
-  if(iss)urg.push({c:'bad',e:'📋',img:iss.good[0]?.id,t:`Escalação: dá pra usar mais ${iss.gain} jogo${iss.gain>1?'s':''} hoje${tip}`,s:`coloque ${iss.good.map(p=>p.name+' ('+iss.slotOf[p.id]+')').join(', ')}${iss.bad.length?' · tire '+iss.bad.map(p=>p.name+' ('+whyOut(p)+')').join(', '):''}`,btn:espnBtn('lineup'),ic:'clipboard',go:goLineup});
-  const outSt=today?H.starters.filter(isOutP):[];
-  if(outSt.length&&!iss)urg.push({c:'bad',e:'🤕',img:outSt[0].id,t:`${outSt.length} titular${outSt.length>1?'es':''} fora`,s:outSt.map(p=>`${p.name} (${injLab(p.inj)})`).join(', '),btn:espnBtn('lineup'),ic:'injury',go:goLineup});
-  {const d=today?decisiveCat(m):null;if(d){const x=decisiveTxt(d);urg.push({c:'',e:'⚖️',t:x.t,s:x.s,p:x.p,ic:'scale'})}}
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST<span class="hpx">${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}</span>`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
   const bs=today?planSwaps(m):null;
   // fora da Home: a matéria do seu confronto (repete o placar e a chance do topo) e a coluna (repete a contratação do
-  // "O que fazer agora" e das bolinhas, que saem do mesmo plano de streaming)
+  // Planejamento, que sai do mesmo plano de streaming)
   const news=leagueNews(m,{H,O,pj,rd,rdo,bs,today}).filter(n=>n.k!=='conf'&&n.k!=='op');
   // manchete e destaques variados: no máximo uma notícia de cada assunto (lesão, retorno e departamento médico contam como
   // um assunto só), senão uma noite de muitas lesões enchia o topo de lesão. O resto segue na ordem, na lista de baixo
@@ -7081,11 +7005,6 @@ function homeHTML(m){
     if(fam(top[0]?.k)==='inj'&&top.length>1)top.push(top.shift());
     news.splice(0,news.length,...top,...rest)}
   S.nwFeed=news;
-  {const it=acqUrg(m,today,bs);if(it)urg.push(it)}
-  {const it=today?streamUrg(m):null;if(it)urg.push(it)}
-  {const it=today?weakDayUrg(m,rd):null;if(it)urg.push(it)}
-  // só as vermelhas pulam, na bolinha do canto, em todas as telas (o bloco "O que fazer agora" do celular saiu da Home)
-  const todo='';haPop(urg);
   // hierarquia de revista: manchete (com ilustração grande), 3 destaques (com ilustração) e a lista com o resto.
   // No celular são 2 destaques e o resto fica atrás do "ver mais"
   const nDest=PHONE.matches?2:3,[top,...rest0]=news;const dest=rest0.slice(0,nDest),rest=rest0.slice(nDest);
@@ -7108,7 +7027,7 @@ function homeHTML(m){
   miniPaint(m,H,O,pj);
   // noite em andamento pro seu time: do primeiro jogo começar até o último acabar (sem vaivém no intervalo entre jogos)
   const st=s=>mine.some(p=>p.state===s),night=today&&(st('in')||st('post')&&st('pre'));
-  return `<div class="home">${hero}${todo}${homeBlocks({news:feed,mine:plist,moves,watch:watchHTML(m)},night)}</div>`;
+  return `<div class="home">${hero}${homeBlocks({news:feed,mine:plist,moves,watch:watchHTML(m)},night)}</div>`;
 }
 // celular: o que fazer agora, embaixo do placar. Até 3 linhas, a mais urgente primeiro (vermelho, verde, o resto).
 // p = versão curta do texto (o completo fica na bolinha do computador e na aba pra onde a linha leva).
@@ -8090,43 +8009,6 @@ function newsArticleHTML(n){
 // celular: tarefas em bloco fixo, notícias recolhidas e jogadores em cima na noite de jogo; mudou de largura, a Home se refaz
 const PHONE=matchMedia('(max-width:820px)');
 PHONE.addEventListener('change',()=>{if(S.model&&S.view==='home')render(S.model)});
-const HA_MS=10000,HA_PIN=20000; // quanto tempo a bolinha da Home fica na tela (a linha em volta usa os mesmos 10s) e o máximo aberta com um toque
-// avisos da Home (escalação, titular fora, categoria que decide, movimentação): cada um aparece uma vez, na bolinha do
-// canto, com a linha em volta contando o tempo, e some sozinho. A Home é redesenhada a toda hora, então o que já apareceu
-// fica guardado pelo título sem os números. Volta ao abrir o app de novo. Com a aba escondida espera: sairia sem ninguém ver.
-// Tocar na bolinha (ou passar o mouse) abre o texto e pausa o cronômetro; tocar de novo fecha e o tempo continua
-// Visita que já é das Novidades ou do tour (visitPick): as bolinhas ficam pra próxima, menos as vermelhas (escalação, titular
-// fora), que não podem se perder e entram assim que a janela ou o tour fecha
-function haPop(list){
-  const box=document.getElementById('toasts');if(!box||document.hidden)return;
-  S.haList=list;
-  if(S.visit!=='hap'&&(TOUR||(S.visit==='nov'?!S.novDone:memGet('fc-tour')!=='1')))return;
-  // só pula o que pede ação hoje (vermelhas: escalação, titular fora); o resto fica no Planejamento e no Mercado
-  list=list.filter(a=>a.c==='bad');
-  // uma bolinha só na tela: os avisos novos saem juntos nela (o mais urgente dá a cara e o número diz quantos são).
-  // Com uma bolinha na tela, o que chegou depois espera a próxima vez que a Home for desenhada
-  if(box.querySelector('.hap'))return;
-  const seen=S.haSeen||(S.haSeen={}),key=a=>a.t.replace(/[\d.,]+/g,'#'),rk={bad:0,good:1};
-  const nw=list.filter(a=>!seen[key(a)]).sort((a,b)=>(rk[a.c]??2)-(rk[b.c]??2));if(!nw.length)return;
-  nw.forEach(a=>seen[key(a)]=Date.now());
-  const a=nw[0],n=nw.length,el=document.createElement('div');el.className='hap '+(a.c||'');el.setAttribute('role','status');
-  const img=a.img?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${a.img}.png" alt="" onerror="this.parentNode.classList.remove('wimg');this.remove()">`:'';
-  el.innerHTML=`<div class="hapl"><button type="button" class="hapx" aria-label="Fechar aviso" title="Fechar">${ic('x')}</button>${nw.map(x=>`<div class="hapi ${x.c||''}"><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}${x.btn?`<div class="hapa">${x.btn}</div>`:''}</div>`).join('')}</div>
-    <button type="button" class="hapc ${img?'wimg':''}" aria-label="${esc(n>1?`${n} avisos: ${nw.map(x=>x.t).join('. ')}`:a.t)}" aria-expanded="false"><svg class="hapr" viewBox="0 0 60 60" aria-hidden="true"><circle class="trk" cx="30" cy="30" r="28"/><circle class="run" cx="30" cy="30" r="28" pathLength="100"/></svg>${img}<span class="hape" aria-hidden="true">${a.e||'🔔'}</span>${n>1?`<span class="hapn" aria-hidden="true">${n}</span>`:''}</button>`;
-  // cronômetro: o relógio comum dos avisos (para com o mouse em cima de qualquer aviso) e também com a bolinha aberta.
-  // Aberta com um toque ela fica no máximo HA_PIN: depois fecha e o tempo volta a contar, pra nenhuma ficar esquecida na tela
-  let tm=null,pin=false,hov=false,gone=false,pinTo=0;
-  const bye=()=>{if(gone)return;gone=true;clearTimeout(pinTo);tm?.kill();ntOpenSet(false);el.classList.add('out');setTimeout(()=>{el.remove();ntHoverCheck()},350)};
-  const sync=()=>{const open=pin||hov;el.classList.toggle('open',open);el.classList.toggle('hold',open);
-    el.querySelector('.hapc').setAttribute('aria-expanded',open);if(tm)tm.pin=open;ntOpenSet(open)};
-  el.querySelector('.hapc').onclick=()=>{pin=!pin;clearTimeout(pinTo);if(pin)pinTo=setTimeout(()=>{pin=false;sync()},HA_PIN);sync()};
-  el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hov=true;sync()}});
-  el.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hov=false;sync()}});
-  el.querySelector('.hapx').onclick=bye;el.querySelectorAll('.hapa').forEach(x=>x.addEventListener('click',bye));
-  box.appendChild(el);tm=ntTimer(HA_MS,bye);
-}
-// fechou as Novidades ou o tour: as vermelhas que estavam esperando aparecem (só na Home, e só onde existe bolinha)
-function haFlush(){if(S.haList&&S.view==='home')haPop(S.haList)}
 const nwGo=n=>`<button type="button" class="kgo" aria-label="Abrir a notícia: ${esc(String(n.h).replace(/<[^>]+>/g,''))}"></button>`;
 const nwMoreLab=n=>S.open.news?'Mostrar menos':`Ver mais ${n} notícia${n>1?'s':''}`;
 function openNews(i){const n=S.nwFeed?.[i];if(!n)return;S.pc={news:n};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0}
@@ -8460,17 +8342,15 @@ function diffFeed(prev,cur,m,bg){
       evs.push({t:Date.now(),kind:'flip',txt,cls,cat:+id,by});
       if(!bg)S.flips[id]=Date.now();
       const sub=(by?`puxado por ${by} · `:'')+`${m.home.team.name} ${m.home.wl.w} × ${m.away.wl.w} ${m.away.team.name}`;
-      toast(txt,cls,sub);notify(txt,sub);if(cls&&!bg)flipFx(cls==='good');
+      notify(txt,sub);if(cls&&!bg)flipFx(cls==='good');
     }
   }
   if(S.lastGames){
-    const mine=new Set([...m.home.players,...m.away.players].map(p=>p.pro));
     for(const g of m.games){const o=S.lastGames[g.id];
       if(o&&o.state!==g.state){
         const txt=g.state==='in'?`Começou: ${g.away} @ ${g.home}`:g.state==='post'?`Final: ${g.away} ${g.as} × ${g.hs} ${g.home}`:'';
         if(!txt)continue;
         evs.push({t:Date.now(),kind:'sys',txt});
-        if(!bg&&(mine.has(g.home)||mine.has(g.away)))toast(txt,'','jogo com jogadores deste confronto');
       }}
   }
   const add=evs.filter(e=>e.txt!==''||e.kind==='play');
@@ -9302,8 +9182,8 @@ async function refresh(){
     const mine=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;
     const iss=mine?lineupIssue(mine,m):null;
     const lk=iss?m.sp+':'+iss.good.map(p=>p.id).join(',')+'|'+iss.bad.map(p=>p.id).join(','):'';
-    if(lk&&lk!==S.lineupKey){const t='Escalação: dá pra usar mais jogos hoje',b=`coloque ${iss.good.map(p=>p.name+' ('+iss.slotOf[p.id]+')').join(', ')}${iss.bad.length?' · tire '+iss.bad.map(p=>p.name).join(', '):''}`;if(S.view!=='home')toast(t,'bad',b);notify(t,b)} // na Home já sai no popup dos avisos
-    S.lineupKey=lk;
+    if(lk&&lk!==S.lineupKey){const t='Escalação: dá pra usar mais jogos hoje',b=`coloque ${iss.good.map(p=>p.name+' ('+iss.slotOf[p.id]+')').join(', ')}${iss.bad.length?' · tire '+iss.bad.map(p=>p.name).join(', '):''}`;notify(t,b)}
+    S.lineupKey=lk;escTick();
   }catch(e){
     const keep=S.model?' A tela mostra os últimos dados recebidos e volta sozinha quando resolver.':'';
     if(e.data){setAlert(`<b>Os dados da ESPN vieram num formato que o app não esperava.</b>${esc(e.message||String(e))}. Tentando de novo sozinho em 1 minuto.${keep}`);delay=60000;return}
@@ -9801,12 +9681,12 @@ function novWatch(rm){
   NOV_IO=new IntersectionObserver(es=>{for(const e of es)vis.set(e.target,e.isIntersecting?e.intersectionRatio:0);pick()},{root:$('.modal.novm'),threshold:[0,.25,.5,.75,1]});
   vs.forEach(v=>NOV_IO.observe(v));
 }
-function novClose(){if(!$('#novOv').classList.contains('on'))return;novStop();$('#novOv').classList.remove('on');novMark();S.novDone=true;haFlush()}
+function novClose(){if(!$('#novOv').classList.contains('on'))return;novStop();$('#novOv').classList.remove('on');novMark()}
 $('#novOv').addEventListener('click',e=>{if(e.target.id==='novOv')novClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')novClose()});
 // primeira vez no app (escolhendo liga/time): não mostra novidades, só guarda que já está na versão atual
-// Cada visita mostra uma coisa só, nesta ordem: Novidades, tour, bolinhas da Home. O que ficou de fora vem na visita seguinte
-function visitPick(){return novRels().length?'nov':memGet('fc-tour')!=='1'?'tour':'hap'}
+// Cada visita mostra uma coisa só, nesta ordem: Novidades, tour. O que ficou de fora vem na visita seguinte
+function visitPick(){return novRels().length?'nov':memGet('fc-tour')!=='1'?'tour':''}
 function novStart(novo){if(novo||!novRels().length)novMark();S.visit=visitPick();if(S.visit==='nov')setTimeout(novShow,600)}
 // versão nova publicada com a página aberta: confere a cada 5 min e quando a aba volta a ficar visível
 let novLast=0,novOn=false;
@@ -9917,7 +9797,7 @@ function netTick(){const b=$('#netbar');if(!b)return;
   if(S.okAt&&age>3*60e3&&document.visibilityState==='visible'){$('#netTx').textContent=`Dados de ${minTxt(age)} atrás`;b.classList.add('on');return}
   b.classList.remove('on')}
 addEventListener('offline',netTick);
-addEventListener('online',()=>{netTick();if(S.model){toast('Conexão de volta','good','atualizando os dados');clearTimeout(S.timer);refresh()}});
+addEventListener('online',()=>{netTick();if(S.model){clearTimeout(S.timer);refresh()}});
 $('#netGo').onclick=()=>{buzz();loadStart();clearTimeout(S.timer);refresh()};
 setInterval(netTick,5000);
 // voltou pro app depois de um tempo (celular bloqueado, outra aba): atualiza na hora, sem esperar o próximo ciclo
@@ -9938,8 +9818,8 @@ function weekWinCheck(m){
   const h=(m.hist?.[m.my]||[]).filter(x=>x.mp<m.curMp);if(!h.length)return;
   const last=h.reduce((a,b)=>b.mp>a.mp?b:a);if(last.mp!==m.curMp-1)return;
   const k=`fc-ww-${S.cfg?.leagueId}-${S.cfg?.season}-${last.mp}`;if(memGet(k))return;memSet(k,1);
-  if(last.w<=last.l)return;const op=m.teams[last.opp]?.name;
-  setTimeout(()=>{confetti();flipFx(true);toast(`Você venceu a semana ${last.mp}!`,'good',`${last.w} × ${last.l}${op?' contra o '+op:''}`)},700)}
+  if(last.w<=last.l)return;
+  setTimeout(()=>{confetti();flipFx(true)},700)}
 
 // ---- desde a sua última visita: o que mudou no seu confronto e na liga enquanto o app estava fechado
 var VISIT=(()=>{try{return JSON.parse(memGet('fc-visit')||'null')}catch(e){return null}})();
@@ -10068,6 +9948,7 @@ function setHTML(){const p=prefs(),hc=homeCfg();
   <h5>Comportamento</h5>
   ${seg('start',p.start==='home'?'home':'last',[['last','Última aba'],['home','Home']],'Abrir o app na')}
   ${sw('lance',p.lance!==0,'Lances em tela cheia','no Ao vivo, quando mexem em categoria apertada')}
+  ${sw('dicas',p.dicas!==0,'Dicas de uso','uma a cada 45 minutos, no canto da tela')}
   ${'vibrate' in navigator?sw('vib',p.vib!==0,'Vibração no toque','celulares Android'):''}
   ${'Notification' in window&&!WEB&&!matchMedia('(max-width:820px)').matches?seg('notif',notifMode(),[[0,'Desligados'],[1,'Ligados'],[2,'Com som']],'Avisos do Windows'):''}
   <h5>Home <small>ordem e blocos à vista</small></h5><div class="seths">${blocks}</div>
@@ -10108,11 +9989,11 @@ $('#miniSc').onclick=()=>{buzz();window.scrollTo({top:0,behavior:RM()?'auto':'sm
 var WATCH=new Set((()=>{try{return JSON.parse(memGet('fc-watch')||'[]').map(Number)}catch(e){return []}})());
 function watchSave(){memSet('fc-watch',JSON.stringify([...WATCH]))}
 function starBtn(id){const on=WATCH.has(id);
-  return `<button type="button" class="pill btn pcstar ${on?'on':''}" data-star="${id}" aria-pressed="${on}" title="${on?'Parar de acompanhar':'Acompanhar: aparece em De olho na Home e avisa quando muda algo'}">${ic('star')}<span>${on?'De olho':'Acompanhar'}</span></button>`}
+  return `<button type="button" class="pill btn pcstar ${on?'on':''}" data-star="${id}" aria-pressed="${on}" title="${on?'Parar de acompanhar':'Acompanhar: aparece em De olho na Home'}">${ic('star')}<span>${on?'De olho':'Acompanhar'}</span></button>`}
 function watchRepaint(){const b=document.querySelector('#pcBody .pcstar');if(b&&S.pc?.a)b.outerHTML=starBtn(S.pc.a);if(S.model&&S.view==='home')render(S.model)}
 function watchToggle(id){const nm=pInfo(id)?.name||'Jogador';
   if(WATCH.has(id)){WATCH.delete(id);watchSave();toast(`${nm} saiu de De olho`,'','',{label:'Desfazer',fn:()=>{WATCH.add(id);watchSave();watchRepaint()}})}
-  else{WATCH.add(id);watchSave();toast(`${nm} está De olho`,'good','aparece na Home e avisa quando for dispensado, voltar de lesão ou entrar em alta');if(S.model)watchAlerts(S.model)}
+  else{WATCH.add(id);watchSave();toast(`${nm} está De olho`,'good','a Home mostra se está livre, lesionado ou em alta');if(S.model)watchAlerts(S.model)}
   watchRepaint()}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-star]');if(!b)return;buzz();watchToggle(+b.dataset.star)});
 function watchHTML(m){if(!WATCH.size)return '';
@@ -10123,24 +10004,24 @@ function watchHTML(m){if(!WATCH.size)return '';
     const inj=I.inj&&I.inj!=='ACTIVE'&&I.inj!=='NORMAL'?`<span class="chip ${isOutP(I)?'inj':'dtd'}">${esc(injLab(I.inj))}</span>`:'';
     return `<div class="hw" data-pid="${id}"><div class="hw-ph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="hw-i"><b>${esc(I.name)}</b><small>${esc(I.pro)}${I.pos?' · '+esc(I.pos):''} ${inj} ${trendChip(id)}</small><small>${nums}</small></div>${tag}</div>`}).join('');
   return `<div class="h-col frame37 h-watch"><h4 class="hh">De olho<span>${WATCH.size} jogador${WATCH.size>1?'es':''} · ★ na ficha pra tirar</span></h4><div class="hw-l">${rows}</div></div>`}
-// alertQuiet: o que mudou com o app fechado não vira caixa ao abrir (já está no De olho, no placar e nos eventos);
+// alertQuiet: o que mudou com o app fechado não avisa ao abrir (já está no De olho, no placar e nos eventos);
 // só o que acontece com o app aberto avisa. AQ guarda quem já fez a primeira conferida desta abertura
 let alertQuiet=false;const AQ={};
-function alertW(t,s,c){if(alertQuiet)return;toast(t,c,s);notify(t,s);badgeAdd(1)}
+function alertW(t,s){if(alertQuiet)return;notify(t,s);badgeAdd(1)}
 function watchAlerts(m){if(!WATCH.size)return;let st;try{st=JSON.parse(memGet('fc-watch-st')||'{}')||{}}catch(e){st={}}
   st.inj=st.inj||{};st.hot=st.hot||{};
   // dispensado por alguém: agora está livre (só avisa o que chegou depois da última conferida)
   if(S.tx){const seen=st.tx||0;let mx=seen;alertQuiet=!AQ.wtx;AQ.wtx=1;
     for(const t of S.tx){if(t.date<=seen)continue;mx=Math.max(mx,t.date);
-      if(seen)for(const i of t.items||[])if(i.type==='DROP'&&WATCH.has(i.pid))alertW(`${txName(i.pid)} foi dispensado`,`pelo ${m.teams[t.teamId]?.name||'um time'} · dá pra contratar`,'good')}
+      if(seen)for(const i of t.items||[])if(i.type==='DROP'&&WATCH.has(i.pid))alertW(`${txName(i.pid)} foi dispensado`,`pelo ${m.teams[t.teamId]?.name||'um time'} · dá pra contratar`)}
     st.tx=mx||Date.now();alertQuiet=false}
   alertQuiet=!AQ.wst;AQ.wst=1;
   const out=x=>['OUT','INJURY_RESERVE','SUSPENSION','DOUBTFUL'].includes(x);
   for(const id of WATCH){const I=pInfo(id);if(!I)continue;const inj=I.inj||'ACTIVE',was=st.inj[id];
-    if(was&&out(was)&&!out(inj))alertW(`${I.name} voltou`,`estava ${injLab(was)}, agora ${injLab(inj)}`,'good');
-    else if(was&&!out(was)&&out(inj))alertW(`${I.name} está ${injLab(inj)}`,'jogador de olho','bad');
+    if(was&&out(was)&&!out(inj))alertW(`${I.name} voltou`,`estava ${injLab(was)}, agora ${injLab(inj)}`);
+    else if(was&&!out(was)&&out(inj))alertW(`${I.name} está ${injLab(inj)}`,'jogador de olho');
     st.inj[id]=inj;
-    const tr=trendOf(id);if(tr&&tr.d>=.2&&st.hot[id]!==m.curMp){st.hot[id]=m.curMp;alertW(`${I.name} está em alta`,`+${Math.round(tr.d*100)}% nos últimos 15 dias contra a temporada`,'good')}}
+    const tr=trendOf(id);if(tr&&tr.d>=.2&&st.hot[id]!==m.curMp){st.hot[id]=m.curMp;alertW(`${I.name} está em alta`,`+${Math.round(tr.d*100)}% nos últimos 15 dias contra a temporada`)}}
   alertQuiet=false;memSet('fc-watch-st',JSON.stringify(st))}
 
 // ---- número no ícone do app instalado: viradas e avisos que chegaram com o app em segundo plano
@@ -10188,7 +10069,7 @@ function tourMaybe(){if(S.visit!=='tour'||tourPend||TOUR||memGet('fc-tour')==='1
     if(ovAny()||S.view!=='home'||!document.querySelector('#app .h-hero')){setTimeout(go,2500);return}
     tourPend=false;tourStart()},1500)}
 function tourStart(){const st=tourSteps();if(!st.length)return;memSet('fc-tour','1');TOUR={st,i:0};tourShow()}
-function tourEnd(){TOUR=null;const el=$('#tour');el.classList.remove('on');el.innerHTML='';haFlush()}
+function tourEnd(){TOUR=null;const el=$('#tour');el.classList.remove('on');el.innerHTML=''}
 function tourShow(){if(!TOUR)return;const el=$('#tour'),s=TOUR.st[TOUR.i],tg=document.querySelector(s.sel);if(!tg)return tourNext();
   tg.scrollIntoView({block:'center'});
   setTimeout(()=>{if(!TOUR)return;const r=tg.getBoundingClientRect(),pad=6,vw=innerWidth,vh=innerHeight;
@@ -10204,6 +10085,90 @@ $('#tour').addEventListener('click',e=>{if(e.target.closest('.tour-x'))tourEnd()
 document.addEventListener('keydown',e=>{if(!TOUR)return;if(e.key==='Escape')tourEnd();else if(e.key==='ArrowRight')tourNext();else if(e.key==='Enter'||e.key===' '||e.key==='Tab')return;e.stopImmediatePropagation();e.preventDefault()},true);
 addEventListener('resize',()=>{if(TOUR)tourShow()});
 
+
+// ---- dicas de uso: de tempos em tempos, uma caixa no canto de baixo à direita ensina algo do app ou mostra um número do
+// seu time, com um botão que leva até o lugar. Uma a cada DICA_GAP (vale entre abas e ao recarregar, fica em fc-dica), nunca
+// por cima de janela, tour, lance em tela cheia ou outra caixa. Os dois tipos se alternam: 'app' (como usar, volta depois de
+// 21 dias) e 'time' (números do seu time, volta depois de 3). Dá pra desligar em Ajustes
+const DICA_GAP=45*60e3,DICA_MS=20000,DICA_VOLTA={app:21*864e5,time:3*864e5},DICA_T0=Date.now();
+// vai pra uma aba e destaca o cartão da dica. A aba pode demorar a desenhar (volta pro seu confronto antes), então procura por 6 s
+function dicaGo(v,sel){
+  if(v===S.view)render(S.model);else setView(v);
+  let n=0;(function ir(){const el=S.view===v&&!S.loading&&[...document.querySelectorAll(sel)].find(x=>x.offsetWidth);if(!el){if(++n<40)setTimeout(ir,150);return}
+    const top=innerWidth<1200?document.querySelector('.top')?.offsetHeight||0:0,r=el.getBoundingClientRect();
+    if(r.top<top||r.bottom>innerHeight-(PHONE.matches?90:0))window.scrollTo(0,Math.max(0,r.top+scrollY-top-12));
+    if(!RM())el.animate([{outline:'3px solid var(--ta)',outlineOffset:'-3px'},{outline:'3px solid transparent',outlineOffset:'-3px'}],{duration:1800,easing:'ease-in'})})()}
+function dicaMercado(id){if(id!=null)S.mkt.need=new Set([id]);S.mkt.view='season';S.open.mkf=true;dicaGo('jog',id!=null?'#mkF2':'#mkF3')}
+// números do seu time: só o que já tem semana encerrada pra medir. Primeiro as categorias em que você mais foge do meio da liga
+function dicasTime(m){
+  const out=[],me=m.teams[m.my];if(m.mode!=='cat'||!me)return out;
+  const {rk,val,n,weeks}=leagueWeekly(m),mr=rk[m.my],punt=puntGet();
+  if(weeks&&mr&&n>2)for(const id of m.catIds.filter(k=>mr[k]&&!punt.has(k)).sort((a,b)=>Math.abs(mr[b]-(n+1)/2)-Math.abs(mr[a]-(n+1)/2))){
+    const p=mr[id],pct=id===19||id===20,u=pct?'% na temporada':id===11?' por semana (menos é melhor)':' por semana',bom=p<=n/2;
+    const o=Object.keys(rk).find(t=>rk[t][id]===(p===1?2:1)),x=o&&rkFmt(id,val[o][id]);
+    out.push({k:'rk'+id,ic:'trend',t:`Seu time é o ${p}º da liga em ${CAT[id]}`,s:`${rkFmt(id,val[m.my][id])}${u}${x?`. O ${p===1?2:1}º tem ${x}`:''}.`,
+      b:bom?'Ver o ranking':'Ver quem ajuda',fn:bom?()=>{S.sortT.rk={k:String(id),d:1};S.rkCat=String(id);dicaGo('ana','.ana-rk')}:()=>dicaMercado(id)})}
+  const pos=standingsOrder(m).findIndex(t=>t.id===m.my)+1,r=me.record||{};
+  if(pos&&(r.wins||r.losses))out.push({k:'pos',ic:'trophy',t:`Seu time está em ${pos}º na liga, com ${r.wins||0}-${r.losses||0}`,s:'Na Liga tem a sua chance de ir aos playoffs e de levar o título.',b:'Ver a minha chance',fn:()=>dicaGo('liga','.lg-po')});
+  const lk=anaLuck(m),L=lk.T[m.my],luck=()=>{S.anaL='luck';memSet('fc-anaL','luck');dicaGo('ana','.ana-v')};
+  if(L&&lk.weeks>=3&&Math.abs(L.luck)>=.3){const v=dc(f1(Math.abs(L.luck)));
+    out.push({k:'sorte',ic:'shuffle',t:`Seu time tem ${v} vitória${Math.abs(L.luck)>=1.95?'s':''} de ${L.luck>0?'sorte':'azar'} na temporada`,s:'São as suas vitórias menos as que você teria enfrentando todos os times a cada semana.',b:'Ver a sorte da liga',fn:luck})}
+  const tb=L&&anaLuckFmt(lk).tb(L);if(tb)out.push({k:'tabela',ic:'calendar',t:`Sua tabela que falta é ${/^\d/.test(tb)?'a ':''}${tb} da liga`,s:'Sai da força dos adversários que você ainda enfrenta.',b:'Comparar os times',fn:luck});
+  if((m.hist?.[m.my]||[]).some(x=>x.mp===m.curMp-1))out.push({k:'rec'+(m.curMp-1),ic:'news',t:`O recap da semana ${m.curMp-1} está pronto`,s:'Quem carregou o seu time, quem ficou devendo e as categorias decididas por pouco.',b:'Ler o recap',fn:()=>openRecap()});
+  return out}
+// como usar o app: some da lista o que a pessoa já usa (cores trocadas, jogador de olho, punt ligado...)
+function dicasApp(m){
+  const cat=m.mode==='cat',H=mySide(m),pl=H&&H.players.find(p=>p.id&&p.slotId!==13),mouse=matchMedia('(hover:hover)').matches;
+  return [
+    !loadColors()&&{k:'cores',ic:'palette',t:'Sabia que dá pra trocar as cores dos times?',s:'Escolha a sua e a do adversário. Vale no app inteiro.',b:'Escolher as cores',fn:openColors},
+    cat&&{k:'simular',ic:'swap',t:'Teste uma contratação antes de fazer',s:'No Planejamento, Simular troca refaz a sua chance da semana com o jogador novo. Nada muda na ESPN.',b:'Simular agora',fn:()=>{S.planWk='cur';S.simOpen=true;dicaGo('plano','.pl-days')}},
+    pl&&!WATCH.size&&{k:'olho',ic:'star',t:'Fique de olho em qualquer jogador',s:'Aperte ★ Acompanhar na ficha e ele ganha lugar na Home, com lesão, fase e se está livre.',b:'Abrir uma ficha',fn:()=>openPlayer(pl.id)},
+    {k:'busca',ic:'search',t:'A busca acha mais que jogador',s:`Times, abas, semanas e ações também aparecem nela${mouse?'. O atalho é a tecla /':''}.`,b:'Abrir a busca',fn:findOpen},
+    cat&&!puntGet().size&&{k:'punt',ic:'target',t:'Desistiu de uma categoria?',s:'Marque em Abro mão, no Mercado. Ela sai da conta e os jogadores são reavaliados pelo que sobra.',b:'Ver no Mercado',fn:()=>dicaMercado()},
+    cat&&H&&{k:'placar',ic:'share',t:'Mande o placar no grupo da liga',s:'O Courtside monta uma imagem do seu confronto, pronta pra compartilhar.',b:'Criar a imagem',fn:()=>shareMatch()},
+    {k:'comparar',ic:'scale',t:'Na dúvida entre dois jogadores?',s:'Coloque os dois lado a lado, do seu time, de outro ou livres.',b:'Comparar',fn:()=>openPlayer(null)},
+    cat&&m.po?.rounds?.length&&{k:'playoffs',ic:'calendar',t:'Já dá pra planejar os playoffs',s:'O Planejamento mostra os adversários mais prováveis em cada fase e quem mais ajuda até lá.',b:'Ver os playoffs',fn:()=>{S.planWk='po';dicaGo('plano','.pl-days')}},
+    cat&&{k:'ese',ic:'trophy',t:'E se você perder esta semana?',s:'Na Análise, toque numa semana de O que falta pra marcar vitória ou derrota e veja a chance de playoff mudar.',b:'Testar',fn:()=>{S.anaT='sea';memSet('fc-anaT','sea');dicaGo('ana','.ana-l')}},
+    {k:'mesa',ic:'tv',t:'O Ao vivo tem dois jeitos de ver',s:'Figurinhas mostra as fotos. Mesa põe os dois elencos lado a lado, em linhas.',b:'Ir pro Ao vivo',fn:()=>dicaGo('cast','.lvseg')},
+    {k:'home',ic:'gear',t:'A Home pode ficar do seu jeito',s:'Em Ajustes você escolhe quais blocos aparecem e em que ordem.',b:'Abrir Ajustes',fn:setOpen},
+    mouse&&{k:'teclas',ic:'zap',t:'Dá pra usar o app só pelo teclado',s:'Cada aba tem a sua letra, e as setas ← → trocam o dia.',b:'Ver os atalhos',fn:()=>toggleHelp(true)}
+  ].filter(Boolean)}
+function dicaMem(){try{const x=JSON.parse(memGet('fc-dica')||'{}')||{};return {t:+x.t||0,g:x.g||'',v:x.v||{}}}catch(e){return {t:0,g:'',v:{}}}}
+// a próxima: do tipo que não saiu por último, a primeira que ainda não apareceu (ou a que apareceu há mais tempo)
+function dicaPick(m){
+  const mem=dicaMem(),now=Date.now(),L={app:dicasApp(m),time:dicasTime(m)};
+  for(const g of mem.g==='app'?['time','app']:['app','time']){
+    const l=L[g].filter(d=>now-(mem.v[d.k]||0)>DICA_VOLTA[g]).sort((a,b)=>(mem.v[a.k]||0)-(mem.v[b.k]||0));if(l.length)return {...l[0],g}}
+  return null}
+// cartão do canto: ícone, título, texto, um botão (b + fn, ou href pra abrir fora do app) e ✕
+function cantoShow(d,cls){
+  const el=document.createElement('div');el.className='toast dica '+(cls||'');el.setAttribute('role',cls==='bad'?'alert':'status');
+  el.innerHTML=`<span class="dica-ic">${ic(d.ic)}</span><b>${esc(d.t)}</b><small>${esc(d.s)}</small>${d.href?`<a class="dica-go" href="${d.href}" target="_blank" rel="noopener">${esc(d.b)}</a>`:`<button type="button" class="dica-go">${esc(d.b)}</button>`}<button type="button" class="dica-x" aria-label="Fechar" title="Fechar">${ic('x')}</button>`;
+  $('#toasts').prepend(el);
+  const bye=()=>{tm.kill();el.classList.add('out');setTimeout(()=>{el.remove();ntHoverCheck()},400)},tm=ntTimer(DICA_MS,bye);
+  el.querySelector('.dica-x').onclick=bye;
+  el.querySelector('.dica-go').onclick=()=>{buzz();bye();d.fn?.()}}
+// o canto está livre? (sem janela, tour, lance em tela cheia nem outra caixa, e com a aba à vista)
+const cantoLivre=()=>!(document.hidden||ovAny()||TOUR||tourPend||LZ.cur||tCur||$('#help').classList.contains('on')||$('#toasts .dica'));
+function dicaShow(d){
+  const mem=dicaMem(),now=Date.now();for(const k in mem.v)if(now-mem.v[k]>DICA_VOLTA.app)delete mem.v[k];
+  mem.t=now;mem.g=d.g;mem.v[d.k]=now;memSet('fc-dica',JSON.stringify(mem));cantoShow(d)}
+function dicaTick(){
+  const m=S.model;if(!m||prefs().dicas===0||Date.now()-DICA_T0<60e3||Date.now()-dicaMem().t<DICA_GAP||!cantoLivre())return;
+  const d=dicaPick(m);if(d)dicaShow(d)}
+// o único aviso automático do canto, em vermelho: escalação que rende mais jogos hoje ou titular fora. Passa na frente das
+// dicas e não desliga com elas. Cada situação aparece uma vez (volta ao abrir o app de novo) e mais uma na meia hora antes
+// do primeiro jogo. Com o canto ocupado, espera a próxima conferida
+const ESC_V=new Set();
+function escInfo(m){
+  const H=m&&m.sp===m.spToday?mySide(m):null;if(!H)return null;
+  const iss=lineupIssue(H,m),out=H.starters.filter(isOutP);if(!iss&&!out.length)return null;
+  const lr=lockReminder(m),tip=lr&&lr.mins<=120?` · primeiro jogo em ${lr.mins} min`:'',k=m.sp+(lr&&lr.mins<=30?'!':'')+':';
+  const go={b:'Abrir a escalação na ESPN',href:espnURL.team(m.my)},nm=(l,f)=>l.map(p=>`${p.name} (${f(p)})`).join(', ');
+  return iss?{...go,k:k+iss.good.map(p=>p.id)+'|'+iss.bad.map(p=>p.id),ic:'clipboard',t:`Escalação: dá pra usar mais ${iss.gain} jogo${iss.gain>1?'s':''} hoje${tip}`,s:`Coloque ${nm(iss.good,p=>iss.slotOf[p.id])}${iss.bad.length?' · tire '+nm(iss.bad,whyOut):''}`}
+    :{...go,k:k+'out'+out.map(p=>p.id),ic:'injury',t:`${out.length} titular${out.length>1?'es':''} fora${tip}`,s:nm(out,p=>injLab(p.inj))}}
+function escTick(){if(!cantoLivre())return;const d=escInfo(S.model);if(!d||ESC_V.has(d.k))return;ESC_V.add(d.k);cantoShow(d,'bad')}
+setInterval(()=>{escTick();dicaTick()},20e3);
 
 // ---- ficha: anda pelo elenco do mesmo time (‹ 3/13 ›, setas do teclado ou deslizando pro lado)
 function pcRoster(id){const m=S.model;if(!m||!id)return null;
