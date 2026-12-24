@@ -3666,11 +3666,13 @@ async function getJ(url,opt,ms){const r=await fetchT(url,opt,ms);if(!r.ok)throw 
 // jogo da NBA que conta pro fantasy: a final da NBA Cup (tipo "CC") não conta, e jogo sem time definido (TBD) ainda não existe
 const nbaCounts=ev=>{const c=ev?.competitions?.[0];if(!c||c.type?.abbreviation==='CC')return false;
   const cs=c.competitors||[];return cs.length===2&&cs.every(x=>x?.team?.abbreviation&&x.team.abbreviation!=='TBD')};
+// jogo adiado ou cancelado: a ESPN manda com estado "post", igual ao encerrado, mas ninguém joga nele
+const nbaOff=ev=>/POSTPONED|CANCEL/.test(ev?.competitions?.[0]?.status?.type?.name||'');
 // times da NBA que jogam numa data (AAAAMMDD), pelo placar da ESPN; fica guardado pra não buscar de novo
 async function fetchSched(ds){
   S.schedBusy[ds]=true;
   try{const j=await getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?limit=100&dates='+ds);
-    const set=new Set();(j.events||[]).filter(nbaCounts).forEach(ev=>ev.competitions[0].competitors.forEach(c=>set.add(norm(c.team.abbreviation))));
+    const set=new Set();(j.events||[]).filter(ev=>nbaCounts(ev)&&!nbaOff(ev)).forEach(ev=>ev.competitions[0].competitors.forEach(c=>set.add(norm(c.team.abbreviation))));
     S.sched[ds]=set}catch(e){}finally{delete S.schedBusy[ds]}
 }
 async function loadSched(m){
@@ -4988,7 +4990,7 @@ function faWeek(m){
   // candidatos: os 12 com mais valor esperado na semana (valor nas 9 categorias × jogos que faltam)
   const cand=S.fa.filter(p=>!isOutP(p)&&p.avg).map(p=>({p,g:gl(p)})).filter(x=>x.g>0)
     .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,12);
-  const drops=H.players.filter(p=>p.slotId!==13).map(p=>({p,v:isOutP(p)?-1e4:pval(p)})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
+  const drops=H.players.filter(p=>p.slotId!==13&&!outEstrela(p)).map(p=>({p,v:isOutP(p)?-1e4:pval(p)})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
   const rows=[];
   for(const {p:f,g} of cand){const a=arr(f),ad={...f,games:g,arr:a};
     const fa={id:f.id,name:f.name,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:a>m.spToday?a:null};
@@ -5041,7 +5043,7 @@ function streamPlan_(m,H,O,q){
     const cand=S.fa.filter(p=>!isOutP(p)&&p.avg&&!used.has(p.id)&&faArrive(p,m)<=d).map(p=>({p,g:gFrom(p,d)})).filter(x=>x.g>0)
       .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,6);
     // quem pode sair: os 3 de menor valor (lesionados primeiro) e os streamers que o plano já pôs; quem está em quadra agora, não
-    const live=cur.players.filter(p=>p.slotId!==13&&(p.toSp==null||p.toSp>=d)&&!(d===m.spToday&&p.state==='in'));
+    const live=cur.players.filter(p=>p.slotId!==13&&!outEstrela(p)&&(p.toSp==null||p.toSp>=d)&&!(d===m.spToday&&p.state==='in'));
     const drops=[...live.filter(p=>!added.has(p.id)).map(p=>({p,v:isOutP(p)?-1e4:pval(p)})).sort((a,b)=>a.v-b.v).slice(0,3).map(x=>x.p),...live.filter(p=>added.has(p.id))];
     const rows=[];
     for(const {p:f,g} of cand){const fa={id:f.id,name:f.name,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:d>m.spToday?d:null};
@@ -5936,6 +5938,9 @@ const mktInfo=p=>S.avg[p.id]||S.faMap?.[p.id]||null;
 // média no período escolhido (15 dias só com 3+ jogos; senão a da temporada)
 const mktAvg=(p,per)=>{const x=mktInfo(p);if(!x)return null;return per==='l15'&&x.l15&&x.l15.gp>=3?x.l15.avg:x.avg};
 const mktAct=(t,per)=>(t?.roster||[]).filter(p=>p.slotId!==13&&mktAvg(p,per));
+// trava provisória: jogador OUT que está em mais de 90% das ligas da ESPN não entra como dispensa sugerida (o OUT pode ser de um
+// jogo só, e aqui ele conta menos jogos). Troca com outro time e a montada à mão seguem livres
+const outEstrela=p=>isOutP(p)&&(+mktInfo(p)?.own||0)>90;
 function mktEngine(m){
   const per=S.mkt.per,need=S.mkt.need;
   const vec=p=>{const a=mktAvg(p,per),g=isOutP(p)?1.2:2.6,v={};for(const k of PROJ_KEYS)v[k]=a?(+a[k]||0)*g:0;return v};
@@ -5959,7 +5964,7 @@ function mktEngine(m){
   // fraco em REB/BLK); quem recebe menos fica com a vaga e pega o melhor livre. Esse livre ele pegaria mesmo sem a troca
   // (no lugar do pior do elenco), então o ganho desse lado é medido contra esse cenário (ref), e não contra o elenco de hoje:
   // assim a troca não leva o crédito do livre
-  const rost={},rostOf=i=>rost[i]||(rost[i]=mktAct(m.teams[i],per).slice().sort((a,b)=>val(a)-val(b)));
+  const rost={},rostOf=i=>rost[i]||(rost[i]=mktAct(m.teams[i],per).filter(p=>!outEstrela(p)).sort((a,b)=>val(a)-val(b)));
   let faTop1;const bestFa=()=>faTop1!==undefined?faTop1:(faTop1=(S.fa||[]).filter(p=>!isOutP(p)&&mktAvg(p,per)).sort((a,b)=>val(b)-val(a))[0]||null);
   // candidatos ao drop: os 5 de menor valor geral fora da troca; entre eles, o que deixa mais categorias ganhas em média
   // contra a liga como está hoje (você sem as do punt). Categorias esperadas em vez da chance exata do confronto: escolhe
@@ -6015,7 +6020,7 @@ function marketScan(m){
   // livres: guarda todas as trocas que ajudam (pra agrupar por quem sai); na lista geral entra a melhor de cada livre
   const faPairs=[];
   for(const f of (S.fa||[])){if(isOutP(f)||!mktAvg(f,per))continue;let best=null;
-    for(const p of mine){const r=X.swap(null,[p],[f]);const x={kind:'fa',T:null,p:f,...r,give:[p]};if(r.d>.01)faPairs.push(x);if(!best||r.d>best.d)best=x}
+    for(const p of mine){if(outEstrela(p))continue;const r=X.swap(null,[p],[f]);const x={kind:'fa',T:null,p:f,...r,give:[p]};if(r.d>.01)faPairs.push(x);if(!best||r.d>best.d)best=x}
     if(best&&best.d>.01)list.push(best)}
   // wg = quanto sobe a sua chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem é por ele
   const w0=X.win(X.base[m.my]),need=S.mkt.need.size;
@@ -6057,7 +6062,8 @@ function mktGainTxt(w1,w0,nOpp,plain){
   return txt;
 }
 // +3PM +PTS −REB −BLK: as 2 que mais melhoram (da maior pra menor) e as 2 que mais pioram (da menor pra maior)
-const mktTop4=hl=>hl.ups.map(id=>`<i class="up">+${CAT[id]}</i>`).join('')+hl.dns.map(id=>`<i class="dn">−${CAT[id]}</i>`).join('');
+// em TO menos é melhor, e "−TO" parecia coisa boa: ali vai por extenso
+const mktTop4=hl=>hl.ups.map(id=>`<i class="up">${id===11?'menos turnovers':'+'+CAT[id]}</i>`).join('')+hl.dns.map(id=>`<i class="dn">${id===11?'mais turnovers':'−'+CAT[id]}</i>`).join('');
 // livre que você mesmo soltou nos últimos 7 dias (movimentações da liga): vira o selo "você soltou 15/12" no Mercado
 function mySoltou(pid){const m=S.model;if(!m)return null;const t=(S.tx||[]).find(t=>t.teamId===m.my&&(t.items||[]).some(i=>i.pid===pid&&i.type==='DROP'));
   return t?new Date(t.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):null}
@@ -7979,7 +7985,7 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
   // rivalidade entre jogadores: hoje, num jogo da NBA, um jogador de cada lado de um confronto do fantasy (o seu primeiro)
   if(m.sp===m.spToday){let best=null;
     for(const x of m.matchups){const ta=T(x.home),tb=T(x.away);if(!ta||!tb)continue;const mine=x.home===m.my||x.away===m.my;
-      for(const g of m.games||[]){if(g.state==='post')continue;
+      for(const g of m.games||[]){if(g.state==='post'||g.state==='off')continue;
         for(const [s1,s2] of [[g.home,g.away],[g.away,g.home]]){
           const pa=(ta.roster||[]).filter(p=>p.pro===s1&&p.slotId!==13&&!isOutP(p)),pb=(tb.roster||[]).filter(p=>p.pro===s2&&p.slotId!==13&&!isOutP(p));
           for(const p of pa)for(const q of pb){const sc=(formIdx(avgOf(p))+formIdx(avgOf(q)))*(mine?1.3:1);if(!best||sc>best.sc)best={sc,p,q,ta,tb,g,mine,x}}}}}
@@ -8190,6 +8196,10 @@ function normalize(L,SB,sp,cfg){
     // quanto do jogo ainda falta (0 a 1), pelo quarto e pelo relógio; na prorrogação, só o que resta dela
     if(g.state==='in'){const per=+c.status.period||1,cl=String(c.status.displayClock||'0').split(':'),sec=cl.length>1?+cl[0]*60+parseFloat(cl[1]):parseFloat(cl[0])||0;
       g.left=Math.max(0,Math.min(1,(per<=4?(4-per)*720+sec:sec)/2880))}
+    // adiado: conta como sem jogo (não prende a vaga nem entra na chance da semana)
+    if(nbaOff(ev)){g.state='off';g.adiado=true;g.detail='Adiado'}
+    // montado sem o placar da NBA (sbTabela): sem pontos nem relógio, e o que falta do jogo sai do tempo desde o início
+    if(ev.est){g.est=true;if(g.state==='in')g.left=ev.left;else if(g.state==='post')g.detail='Encerrado'}
     games[g.home]=g;games[g.away]=g;glist.push(g);
   }catch(err){console.error('jogo da NBA ignorado',ev?.id,err)}});
   const gameState=pro=>{
@@ -8347,7 +8357,7 @@ function diffFeed(prev,cur,m,bg){
   }
   if(S.lastGames){
     for(const g of m.games){const o=S.lastGames[g.id];
-      if(o&&o.state!==g.state){
+      if(o&&!g.est&&o.state!==g.state){
         const txt=g.state==='in'?`Começou: ${g.away} @ ${g.home}`:g.state==='post'?`Final: ${g.away} ${g.as} × ${g.hs} ${g.home}`:'';
         if(!txt)continue;
         evs.push({t:Date.now(),kind:'sys',txt});
@@ -8574,6 +8584,7 @@ function chip(p){
   if(p.state==='in')c=`<span class="chip in">● ${esc(g.detail||'AO VIVO')}</span>`;
   else if(p.state==='pre')c=`<span class="chip pre">${esc(g.detail||'hoje')}</span>`;
   else if(p.state==='post')c=`<span class="chip post">Final</span>`;
+  else if(g.adiado)c='<span class="chip post">Adiado</span>';
   let inj='';
   // mesmo rótulo de lesão do resto do app (INJ_LAB)
   if(p.inj&&p.inj!=='ACTIVE'&&p.inj!=='NORMAL')inj=`<span class="chip ${isOutP(p)?'inj':'dtd'}">${esc(injLab(p.inj))}</span>`;
@@ -8824,7 +8835,7 @@ function figHTML(p,tid){
   // embaixo não cabe: nas telas baixas a foto tem uns 60px e duas linhas de chips cobrem o jogador
   const g=p.game||{};
   // logos no lugar das siglas pra caber nas figurinhas estreitas; as siglas ficam no título
-  const sc=p.state==='in'&&g.home?`<span class="chip sc" title="${esc(g.away)} ${g.as} @ ${esc(g.home)} ${g.hs}">${proLogo(g.away,'scl')}<b class="${g.as<g.hs?'lo':''}">${g.as}</b><i>@</i>${proLogo(g.home,'scl')}<b class="${g.hs<g.as?'lo':''}">${g.hs}</b></span>`:'';
+  const sc=p.state==='in'&&g.home&&!g.est?`<span class="chip sc" title="${esc(g.away)} ${g.as} @ ${esc(g.home)} ${g.hs}">${proLogo(g.away,'scl')}<b class="${g.as<g.hs?'lo':''}">${g.as}</b><i>@</i>${proLogo(g.home,'scl')}<b class="${g.hs<g.as?'lo':''}">${g.hs}</b></span>`:'';
   // sem minuto jogado (lesionado com o jogo rolando, por exemplo) não mostra "0'": é um chip a mais em cima da foto
   const live=p.state==='in'?`${+p.stats.min>0?`<span class="chip pre" title="Minutos jogados">${p.stats.min}'</span>`:''}${foul}`:'';
   const st=(chip(p)||'<span class="chip post">sem jogo</span>')+live;
@@ -8982,9 +8993,9 @@ function gamesStripHTML(m){
   if(!m.games.length)return '<div class="gstrip"><span class="gnone2">Sem jogos da NBA hoje</span></div>';
   const mine=new Set([...m.home.players,...m.away.players].map(p=>p.pro));
   const rel=g=>mine.has(g.home)||mine.has(g.away)?1:0;
-  const order={in:0,pre:1,post:2};
+  const order={in:0,pre:1,post:2,off:3};
   return '<div class="gstrip">'+[...m.games].sort((a,b)=>order[a.state]-order[b.state]||rel(b)-rel(a)).map(g=>{
-    const pre=g.state==='pre';
+    const pre=g.state==='pre'||g.adiado||g.est;   // sem pontos pra mostrar
     return `<div class="gp ${g.state} ${rel(g)?'mine':''}" title="${rel(g)?'Tem jogador deste confronto':''}">${proLogo(g.away,'')}<b class="${!pre&&g.as<g.hs?'lo':''}">${esc(g.away)}${pre?'':' '+g.as}</b><span>@</span>${proLogo(g.home,'')}<b class="${!pre&&g.hs<g.as?'lo':''}">${esc(g.home)}${pre?'':' '+g.hs}</b><em>${g.state==='in'?'● ':''}${esc(g.detail)}</em></div>`}).join('')+'</div>';
 }
 /* ---- Ao vivo em mesa: os dois elencos em linhas compactas, lado a lado na tela larga e um embaixo do outro na estreita.
@@ -9009,7 +9020,7 @@ function mesaRowHTML(p,tid){
   const sh=(mk,at,im,ia,l)=>`<span class="mc ms" title="${l}">${on?(s[at]?`${s[mk]}/${s[at]}`:'–'):a&&+a[ia]?f3(+a[im]/+a[ia]):'–'}</span>`;
   // uma linha só: relógio do jogo com os minutos dele, lesão e fogo/gelo. Em quadra = anel verde na foto
   const g=p.game||{},inj=p.inj&&p.inj!=='ACTIVE'&&p.inj!=='NORMAL'?`<span class="chip ${isOutP(p)?'inj':'dtd'}">${esc(injLab(p.inj))}</span>`:'';
-  const st=(p.state==='in'?`<span class="chip in" title="Relógio do jogo e minutos que ele jogou">● ${esc(g.detail||'ao vivo')}${+s.min>0?` · ${s.min}'`:''}</span>`:p.state==='pre'?`<span class="chip pre">${esc(g.detail||'hoje')}</span>`:p.state==='post'?'<span class="chip post">Final</span>':inj?'':'<span class="chip post">sem jogo</span>')+inj;
+  const st=(p.state==='in'?`<span class="chip in" title="Relógio do jogo e minutos que ele jogou">● ${esc(g.detail||'ao vivo')}${+s.min>0?` · ${s.min}'`:''}</span>`:p.state==='pre'?`<span class="chip pre">${esc(g.detail||'hoje')}</span>`:p.state==='post'?'<span class="chip post">Final</span>':g.adiado?'<span class="chip post">Adiado</span>':inj?'':'<span class="chip post">sem jogo</span>')+inj;
   // fogo ou gelo ao lado do nome: se faltar espaço, quem encurta é o nome, nunca o aviso
   const fmH=fm?`<span class="chip ${fm.lv>0?'hot':'cold'}" title="${esc(fm.tip)}">${fm.lv>1?'🔥🔥':fm.lv>0?'🔥':'🧊'} ${fm.pct>0?'+':''}${fm.pct}%</span>`:'';
   const dim=today&&(isOutP(p)||(p.state==='post'&&!p.played)||p.state==='off');
@@ -9122,9 +9133,27 @@ async function loadSpAnchor(){
     const ps={};for(const t of j.settings?.proTeams||[]){const ab=PRO[t.id];if(!ab)continue;
       for(const [sp,gs] of Object.entries(t.proGamesByScoringPeriod||{}))if((gs||[]).length)(ps[sp]=ps[sp]||new Set()).add(ab)}
     if(Object.keys(ps).length)S.proSched=ps;
+    // jogos de cada dia do fantasy com o horário: entram no lugar do placar da NBA quando ele não responde (sbTabela)
+    const pj={};for(const t of j.settings?.proTeams||[])for(const [sp,gs] of Object.entries(t.proGamesByScoringPeriod||{}))for(const g of gs||[])
+      if(g?.id&&g.date&&PRO[g.homeProTeamId]&&PRO[g.awayProTeamId])(pj[sp]=pj[sp]||{})[g.id]={id:String(g.id),h:PRO[g.homeProTeamId],a:PRO[g.awayProTeamId],t:g.date};
+    if(Object.keys(pj).length)S.proDay=pj;
   }catch(e){}
 }
 function spDate(sp){const a=S.spAnchor;if(!a||sp==null)return null;const d=new Date(a.date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+(sp-a.sp));return d.toISOString().slice(0,10)}
+// placar da NBA fora do ar: os jogos do dia saem da tabela da temporada (S.proDay), no mesmo formato do placar. Jogo que já tinha
+// acabado ou sido adiado na última leitura boa fica como estava; nos outros o estado sai do horário (um jogo leva umas 2h30).
+// Sem isso os jogos de hoje sumiam da chance da semana e da escalação sem ninguém saber
+const JOGO_MS=2.5*36e5;
+function sbTabela(sp){
+  const last=S.sbLast&&S.sbLast.sp===sp?S.sbLast.ev:[],day=Object.values(S.proDay?.[sp]||{});
+  if(!day.length)return {events:last,fora:true,semTabela:!S.proDay&&!last.length};
+  const by=new Map(last.map(e=>[String(e.id),e]));
+  return {fora:true,events:day.sort((a,b)=>a.t-b.t).map(g=>{
+    const o=by.get(g.id);if(o&&(o.competitions?.[0]?.status?.type?.state==='post'))return o;
+    const dt=Date.now()-g.t,state=dt<0?'pre':dt<JOGO_MS?'in':'post';
+    return {id:g.id,est:true,left:Math.max(0,Math.min(1,1-dt/JOGO_MS)),competitions:[{date:new Date(g.t).toISOString(),status:{type:{state,shortDetail:'em andamento'}},
+      competitors:[{homeAway:'home',team:{abbreviation:g.h}},{homeAway:'away',team:{abbreviation:g.a}}]}]}})};
+}
 async function refresh(){
   // trava de segurança: se uma busca ficou pendurada mais de 60 s, a próxima segue em vez de esperar pra sempre
   if(S.loading&&Date.now()-(S.loadingAt||0)<60000){S.again=true;return}S.loading=true;S.loadingAt=Date.now();
@@ -9143,7 +9172,8 @@ async function refresh(){
       // placar da NBA do MESMO dia do fantasy (o placar "de hoje" da ESPN só vira perto do meio-dia em Nova York)
       if(!S.spAnchor)await loadSpAnchor();
       const ds=spDate(S.spToday);
-      const SB=await (ds?getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?limit=100&dates='+ds.replace(/-/g,'')):api('/api/scoreboard')).catch(()=>null);
+      let SB=await (ds?getJ('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?limit=100&dates='+ds.replace(/-/g,'')):api('/api/scoreboard')).catch(()=>null);
+      if(Array.isArray(SB?.events))S.sbLast={sp:S.spToday,ev:SB.events};else SB=sbTabela(S.spToday);
       // erro aqui é dado num formato inesperado (a ESPN mudou algo), não rede fora: marca pra mensagem certa
       try{m=normalize(L,SB,S.sp,S.cfg)}catch(err){console.error(err);err.data=true;throw err}
       feedSwap(m);
@@ -9154,7 +9184,7 @@ async function refresh(){
       if(m.sp===m.spToday)checkInjuries(m);
       api('/api/push-status').then(s=>{S.pushAt=s.ageSeconds!=null?Date.now()-s.ageSeconds*1000:null;freshTick()}).catch(()=>{});
       api('/api/extra?k=st').then(x=>{S.extSt=x;freshTick()}).catch(()=>{});
-      setAlert('');
+      setAlert(SB.fora&&m.sp===m.spToday&&(SB.events.length||SB.semTabela)?`<b>Sem placar ao vivo da NBA agora.</b>${SB.semTabela?'Os jogos de hoje podem estar faltando na chance da semana.':'Os jogos de hoje seguem na conta, pelo horário marcado.'} O placar da sua liga continua normal e o app tenta de novo sozinho.`:'','info');
       // no site cada pessoa busca direto na ESPN: 30 s com jogo rolando, 60 s sem (pra não ser bloqueado)
       delay=m.games.some(g=>g.state==='in')&&m.sp===m.spToday?(WEB?30000:15000):60000;
       // quem está em quadra (figurinhas do Ao vivo): um pedido por jogo rolando com jogador do confronto
@@ -9169,7 +9199,7 @@ async function refresh(){
     diffFeed(S.prev,cur,m);
     if(ym){const k=fkey(ym.sp,ym.sel.home,ym.sel.away);if(k!==S.feedKey){const st=S.feeds[k]||(S.feeds[k]={feed:[],prev:null});const yc=snapCur(ym);diffFeed(st.prev,yc,ym,st);st.prev=yc}}
     liveSay(ym||m);
-    S.prev=cur;S.lastGames=Object.fromEntries(m.games.map(g=>[g.id,{state:g.state}]));
+    S.prev=cur;if(!m.games.some(g=>g.est))S.lastGames=Object.fromEntries(m.games.map(g=>[g.id,{state:g.state}]));
     try{sinceCalc(m);render(m)}catch(err){console.error(err);err.data=true;throw err}
     S.okAt=Date.now();freshTick();netTick();visitSave(m);lsPrune(m);weekWinCheck(m);watchAlerts(m);tourMaybe();
     try{lanceGo(m,lances)}catch(err){console.error('lance em tela cheia',err);lzStop()}
