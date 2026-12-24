@@ -998,6 +998,12 @@ body.vhome #days{display:none}
 .hh-win small{font-size:var(--f2);color:var(--dim);font-weight:700;white-space:nowrap}
 .hh-win small svg.spark{color:var(--ta)}
 .hw-top{display:flex;align-items:center;gap:18px;min-width:0}
+/* primeiro dia da semana: a chance em palavra */
+.hw-pal{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;min-width:0}
+.hw-pal b{font-size:var(--f5);font-weight:700}.hw-pal b.va{color:var(--ta-num)}.hw-pal b.vb{color:var(--tb-num)}
+.hw-pal span{font-size:var(--f3);color:var(--dim)}
+.tug.sm.pal{justify-content:center;font-size:var(--f2);color:var(--mut)}
+.apc.pal,.polw b.pal{font-size:var(--f4)}
 .tug{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px}
 .tug>b{flex:none;min-width:3.2ch;font:700 var(--f6)/1 var(--num);font-variant-numeric:tabular-nums}
 .tug>b.va{color:var(--ta-num);text-align:right}.tug>b.vb{color:var(--tb-num)}
@@ -3913,6 +3919,18 @@ function simCompare(A,B,ids,n){
 // metade da distância com nada jogado, e solta aos poucos até os 14%. g = parte da semana já jogada (0 a 1)
 const FREIO_G=.14;
 function freioSemana(c,g){const s=Math.min(1,.5+.5*Math.max(0,g||0)/FREIO_G);return s>=1?c:{...c,pWeek:c.pWeek*s+(1-s)*(1-c.pTie)/2}}
+// Primeiro dia da semana: a chance aparece em palavra ("equilibrada" ou "favorito") e a porcentagem só abre no dia seguinte (na rodada
+// de 2 semanas, no terceiro). No backtest das semanas 2 a 9, com a semana inteira pela frente o favorito levou 45% das vezes. Entre
+// 60% e 65% foram 5 em 10; de 65% pra cima, 4 em 4 (amostra pequena). Por isso FAV_P: abaixo dele é "equilibrada"
+const FAV_P=.65;
+function semanaCedo(m){const n=m?.days?.length||0,i=n?m.days.indexOf(m.spToday):-1;return m?.mode==='cat'&&m.sp===m.spToday&&m.mp===m.curMp&&i>=0&&i/n<FREIO_G}
+// quem é favorito na projeção: 'a', 'b' ou '' (equilibrada)
+const cedoFav=pj=>pj.pWeek>=FAV_P?'a':1-pj.pWeek-pj.pTie>=FAV_P?'b':'';
+const cedoTxt=(pj,you,A,B)=>{const f=cedoFav(pj);return !f?'semana equilibrada':f==='a'&&you?'você é favorito':`${f==='a'?A:B} é favorito`};
+// "abre na terça": o dia em que a porcentagem volta
+const cedoAbre=m=>{const l=dayLabel(m.days.find((d,i)=>i/m.days.length>=FREIO_G));return RC_DIA[l]||l};
+// efeito de uma mudança na chance da semana: "48% → 52%", ou só a diferença enquanto a porcentagem está fechada
+const chVar=(m,p0,p1)=>{const a=Math.round(p0*100),b=Math.round(p1*100);return semanaCedo(m)?(a===b?'não muda':`${b>a?'+':'−'}${Math.abs(b-a)} ponto${Math.abs(b-a)===1?'':'s'}`):`${a}% → ${b}%`};
 // a chance da semana usa sempre a média do Planejamento (planAvg): Home, Ao vivo, Análise, Mercado e notícias dão o mesmo número
 function projectionFor(H,A,m,opt){return withPlanAvg(()=>projectionFor_(H,A,m,opt))}
 function projectionFor_(H,A,m,opt){
@@ -4516,7 +4534,7 @@ function planChange(fn,label,nx){
   const pc=x=>Math.round(x*100),d=pc(b.pWeek)-pc(a.pWeek);
   const parts=CAT_ORDER.filter(id=>S.model.catIds.includes(id)).map(id=>{const df=(b.a.v[id]||0)-(a.a.v[id]||0),pct=id===19||id===20;
     if(Math.abs(df)<(pct?.0005:.05))return '';return `${CAT[id]} ${df>0?'+':'−'}${pct?f3(Math.abs(df)):f1(Math.abs(df))}`}).filter(Boolean).slice(0,5);
-  toast(label,d>0?'good':d<0?'bad':'',`chance ${pc(a.pWeek)}% → ${pc(b.pWeek)}% · placar ${b.wa}×${b.wb}${parts.length?' · '+parts.join(' · '):''}`,undo);
+  toast(label,d>0?'good':d<0?'bad':'',`chance ${nx?`${pc(a.pWeek)}% → ${pc(b.pWeek)}%`:chVar(S.model,a.pWeek,b.pWeek)} · placar ${b.wa}×${b.wb}${parts.length?' · '+parts.join(' · '):''}`,undo);
 }
 // esta semana: dias que faltam (remainingDays, com o seu planejamento e as simulações) e os que já foram
 function planCur(m){return withPlanAvg(()=>planCur_(m))}
@@ -4693,7 +4711,7 @@ function poPlan_(m,po){
   // livres: os 10 de mais valor × jogos nas rodadas, cada um no lugar de um dos 4 de menor valor do seu elenco (fica a melhor saída)
   const drops=mine.slice().sort((a,b)=>pval(a)-pval(b)).slice(0,4);
   const fa=[];for(const {p:f,g} of (S.fa||[]).filter(p=>!isOutP(p)&&avgOf(p)).map(p=>({p,g:gAll(p)})).sort((a,b)=>(pval(b.p)+TV0)*b.g-(pval(a.p)+TV0)*a.g).slice(0,10)){
-    let best=null;for(const dr of drops){const d=test(mine.filter(p=>p.id!==dr.id).concat(inn(f))),t=sum(d);if(!best||t>best.t)best={ad:f,dr,d,t,g,gd:gAll(dr)}}
+    let best=null;for(const dr of drops){if(posEstoura(m,mine,[dr],[f]))continue;const d=test(mine.filter(p=>p.id!==dr.id).concat(inn(f))),t=sum(d);if(!best||t>best.t)best={ad:f,dr,d,t,g,gd:gAll(dr)}}
     if(best&&best.t>=MIN)fa.push(best)}
   fa.sort((a,b)=>b.t-a.t);
   // trocas de 1 por 1: jogador de outro time com valor parecido na temporada (poValues, a mesma ordem da tabela) e mais jogos nas
@@ -4703,7 +4721,7 @@ function poPlan_(m,po){
     for(const t of Object.values(m.teams)){if(t.id===my)continue;for(const y of act(t.id)){const zy=zv(y);if(zy==null||isOutP(y))continue;const gy=gAll(y);
       if(gy>gx&&Math.abs(zy-zx)<=Math.max(1,.15*Math.abs(zx)))pairs.push({x,y,T:t.id,gx,gy,dz:Math.abs(zy-zx)})}}}
   pairs.sort((a,b)=>(b.gy-b.gx)-(a.gy-a.gx)||a.dz-b.dz);
-  let tr=[];for(const q of pairs.slice(0,40)){const d=test(mine.filter(p=>p.id!==q.x.id).concat(inn(q.y)),q.T,act(q.T).filter(p=>p.id!==q.y.id).concat(inn(q.x))),t=sum(d);if(t>=MIN)tr.push({...q,d,t})}
+  let tr=[];for(const q of pairs.filter(q=>!posEstoura(m,mine,[q.x],[q.y])&&!posEstoura(m,act(q.T),[q.y],[q.x])).slice(0,40)){const d=test(mine.filter(p=>p.id!==q.x.id).concat(inn(q.y)),q.T,act(q.T).filter(p=>p.id!==q.y.id).concat(inn(q.x))),t=sum(d);if(t>=MIN)tr.push({...q,d,t})}
   tr.sort((a,b)=>b.t-a.t);
   {const sy=new Set(),nx={};tr=tr.filter(q=>{if(sy.has(q.y.id)||(nx[q.x.id]||0)>=2)return false;sy.add(q.y.id);nx[q.x.id]=(nx[q.x.id]||0)+1;return true})}
   return {po,rounds,fa:fa.slice(0,4),tr:tr.slice(0,4),left:m.po.regEnd-m.curMp+1};
@@ -4759,8 +4777,8 @@ function planViewBase(m){
   let sum='';
   // diferença pro plano automático (o que você mexeu ganha ou perde de chance)
   const dA=r.pj&&r.auto?Math.round(r.pj.pWeek*100)-Math.round(r.auto.pWeek*100):0;
-  const dTxt=r.auto&&dA?`<em class="pld ${dA>0?'up':dA<0?'dn':''}" title="Diferença pro plano automático (sem as suas mudanças): ${pc(r.auto.pWeek)}">${dA>0?'+':dA<0?'−':'±'}${Math.abs(dA)}</em>`:'';
-  if(!r.msg&&wk==='cur')sum=`<span class="plsn">${r.pj?`<span class="plnw">Projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span><span class="plnw">Chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span>`:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span></span><span class="plsb">${r.manual?'<button class="pill btn" id="planReset" data-wk="cur" title="Desfaz as mudanças e as trocas que você simulou">Voltar pro automático</button>':''}<button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no seu elenco: a escalação, a produção e a chance se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}</span>`;
+  const dTxt=r.auto&&dA?`<em class="pld ${dA>0?'up':dA<0?'dn':''}" title="Diferença pro plano automático (sem as suas mudanças)${wk==='cur'&&semanaCedo(m)?'':`: ${pc(r.auto.pWeek)}`}">${dA>0?'+':dA<0?'−':'±'}${Math.abs(dA)}</em>`:'';
+  if(!r.msg&&wk==='cur')sum=`<span class="plsn">${r.pj?`<span class="plnw">Projeção <b>${r.pj.wa} × ${r.pj.wb}</b></span><span class="plnw">${semanaCedo(m)?`<b title="${esc(`A porcentagem abre ${cedoAbre(m)}`)}">${cap(cedoTxt(r.pj,1,'','Adversário'))}</b>`:`Chance <b>${pc(r.pj.pWeek)}</b>`}${dTxt}</span>`:''}<span class="plnw"><b>${r.left}</b> jogo${r.left===1?'':'s'} pela frente</span></span><span class="plsb">${r.manual?'<button class="pill btn" id="planReset" data-wk="cur" title="Desfaz as mudanças e as trocas que você simulou">Voltar pro automático</button>':''}<button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no seu elenco: a escalação, a produção e a chance se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}</span>`;
   if(!r.msg&&wk==='next')sum=`<span class="plsn"><span class="plnw">Contra ${lgHTML(r.opp,18)} <b>${esc(r.opp.name)}</b></span><span class="plnw">Jogos <b>${r.a.games}</b> × ${r.b.games}</span>${r.pj?`<span class="plnw">Prévia <b>${r.pj.wa} × ${r.pj.wb}</b></span><span class="plnw">Chance <b>${pc(r.pj.pWeek)}</b>${dTxt}</span>`:''}</span><span class="plsb">${r.manual?'<button class="pill btn" id="planReset" data-wk="next" title="Desfaz as mudanças que você fez na semana que vem">Voltar pro automático</button>':''}<button class="pill btn ${S.simOpen?'on':''}" id="simTg" aria-expanded="${!!S.simOpen}" title="Testa um livre ou uma troca no elenco da semana que vem: a escalação, a produção e a prévia se recalculam (nada muda na ESPN)">Simular troca</button>${espnBtn('lineup',null,'Ajustar na ESPN')}</span>`;
   const tip=wk==='cur'?'Quem joga em cada dia, pelas posições e pela média de cada jogador: a da temporada, com peso maior nos últimos 30 e 15 dias (sem jogo nos 30: só a temporada, ou a projeção). A chance da semana aqui usa essas médias, então pode ser diferente da prévia da Home. Vaga vazia (no computador, a caixa tracejada só com a posição) = ninguém com jogo. Embaixo de cada dia, o banco (quem tem jogo dá pra arrastar pra uma vaga, ou tocar no +) e a produção esperada: a soma das médias de quem está escalado (as mesmas da chance), verde onde você produz mais que o adversário no mesmo dia. Ao arrastar, a vaga mostra como a chance da semana fica. Verde hoje = mude na ESPN (o ↗ de cada dia abre aquele dia lá). Simular troca testa um livre ou uma troca. Tudo fica salvo neste navegador até o fim da semana; nada muda na ESPN.'
     :'Escalação sugerida da semana que vem com o elenco de hoje (sem OUT/IR), pela média de cada jogador (temporada, com peso maior nos últimos 30 e 15 dias) × jogos de cada time. Ajuda a decidir a waiver de domingo. Dá pra arrastar do banco pra uma vaga (ou usar o + e o −) e simular um livre ou uma troca (Simular troca), vendo como fica a prévia; fica salvo e vira o plano quando a semana começar. Embaixo de cada nome, as 3 categorias em que o jogador mais se destaca na liga, pela mesma média (com o mouse em cima aparece qual; número mais apagado = sem jogo nos últimos 30 dias, vale a temporada ou a projeção). A produção esperada de cada dia usa essas mesmas médias.';
@@ -4863,7 +4881,7 @@ function planDragInit(){
     const t=tgtAt(x,y),z=mv(t);if(!z){clear();return}if(PD.pv&&PD.pv.t===t)return;clear();t.classList.add('dov');
     const nx=S.model.nextDays?.includes(z.sp),pl=planOf(z.sp),snap=JSON.stringify(pl),a=planPj(nx);apply(z);const b=planPj(nx);
     if(nx)S.planN=JSON.parse(snap);else S.plan=JSON.parse(snap);let bd=null;
-    if(a&&b){const p1=Math.round(a.pWeek*100),p2=Math.round(b.pWeek*100);bd=document.createElement('span');bd.className='dcpv '+(p2>p1?'up':p2<p1?'dn':'');bd.textContent=`chance ${p1}% → ${p2}%`;t.appendChild(bd)}
+    if(a&&b){const p1=Math.round(a.pWeek*100),p2=Math.round(b.pWeek*100);bd=document.createElement('span');bd.className='dcpv '+(p2>p1?'up':p2<p1?'dn':'');bd.textContent=`chance ${nx?`${p1}% → ${p2}%`:chVar(S.model,a.pWeek,b.pWeek)}`;t.appendChild(bd)}
     PD.pv={t,b:bd}};
   document.addEventListener('pointerdown',e=>{if(e.button>0||PD.p)return;const el=e.target.closest&&e.target.closest('.p-plano [data-drag][data-did]');
     if(!el||e.target.closest('button,a'))return;const r=el.getBoundingClientRect();
@@ -5031,8 +5049,8 @@ function faWeek(m){
   const drops=H.players.filter(p=>p.slotId!==13&&!outEstrela(p)).map(p=>({p,v:dropVal(p)})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
   const rows=[];
   for(const {p:f,g} of cand){const a=arr(f),ad={...f,games:g,arr:a};
-    const fa={id:f.id,name:f.name,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:a>m.spToday?a:null};
-    for(const dr of drops){const sim={...H,players:H.players.filter(p=>p.id!==dr.id).concat(fa)};const pj=projectionFor(sim,O,m,{n:FA_WK_N});if(pj)rows.push({ad,dr,pj,d:pj.pWeek-base.pWeek})}}
+    const fa={id:f.id,name:f.name,pos:f.pos,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:a>m.spToday?a:null};
+    for(const dr of drops){if(posEstoura(m,H.players,[dr],[f]))continue;const sim={...H,players:H.players.filter(p=>p.id!==dr.id).concat(fa)};const pj=projectionFor(sim,O,m,{n:FA_WK_N});if(pj)rows.push({ad,dr,pj,d:pj.pWeek-base.pWeek})}}
   rows.sort((a,b)=>b.d-a.d||pval(a.dr)-pval(b.dr));
   // uma troca por livre: a de maior ganho; se outras dispensas dão quase o mesmo na semana (quem sai não joga mais), solta quem vale menos na temporada
   const best=[];{const by=new Map();for(const r of rows){if(!by.has(r.ad.id))by.set(r.ad.id,[]);by.get(r.ad.id).push(r)}
@@ -5084,8 +5102,8 @@ function streamPlan_(m,H,O,q){
     const live=cur.players.filter(p=>p.slotId!==13&&!outEstrela(p)&&(p.toSp==null||p.toSp>=d)&&!(d===m.spToday&&p.state==='in'));
     const drops=[...live.filter(p=>!added.has(p.id)).map(p=>({p,v:dropVal(p)})).sort((a,b)=>a.v-b.v).slice(0,3).map(x=>x.p),...live.filter(p=>added.has(p.id))];
     const rows=[];
-    for(const {p:f,g} of cand){const fa={id:f.id,name:f.name,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:d>m.spToday?d:null};
-      for(const dr of drops){const sim={...cur,players:cur.players.map(p=>p.id===dr.id?{...p,toSp:d-1}:p).concat(fa)};
+    for(const {p:f,g} of cand){const fa={id:f.id,name:f.name,pos:f.pos,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:d>m.spToday?d:null};
+      for(const dr of drops){if(posEstoura(m,cur.players.filter(p=>p.toSp==null||p.toSp>=d),[dr],[f]))continue;const sim={...cur,players:cur.players.map(p=>p.id===dr.id?{...p,toSp:d-1}:p).concat(fa)};
         const r=projectionFor(sim,O,m,{n});if(r)rows.push({ad:{...f,games:g},dr,pj:r,sim})}}
     if(!rows.length)continue;
     // quase empate (até 0,3 ponto): solta o streamer da véspera ou quem vale menos na temporada
@@ -5151,6 +5169,8 @@ function anaWeekP(m){
   if(H&&m.sp===m.spToday){const pj=projectionFor(H,H===m.home?m.away:m.home,m);if(pj)return pj.pWeek}
   const wp=wphLoad();return wp.length?wp[wp.length-1].p:null;
 }
+// a chance da semana em uma palavra, no primeiro dia (semanaCedo)
+const wkPal=p=>p>=FAV_P?'Favorito':1-p>=FAV_P?'Azarão':'Equilibrada';
 // cor da chance: verde a partir de 60%, vermelho abaixo de 45%, neutra no meio (pelo número que aparece na tela)
 const anaPc=p=>{if(p==null)return '';const v=Math.round(p*100);return v>=60?'fav':v<45?'dif':''};
 function anaPageHTML(m,sec){
@@ -5312,10 +5332,10 @@ function anaVsHTML(m,po){
     const nx=(m.fut||[]).filter(x=>x.mp>=m.curMp&&((x.h===m.my&&x.a===t.id)||(x.a===m.my&&x.h===t.id))).map(x=>x.mp).sort((a,b)=>a-b);
     // uma chance por confronto que falta, na ordem das semanas: a desta semana é a mesma da Home (antes saía a média dos
     // confrontos, e o "Agora" aparecia com um número diferente do resto da tela)
-    const ps=(po?.dec||[]).filter(d=>d.opp===t.id).sort((a,b)=>a.mp-b.mp).map(d=>d.mp===m.curMp&&wk!=null?wk:d.pWin);
+    const ps=(po?.dec||[]).filter(d=>d.opp===t.id).sort((a,b)=>a.mp-b.mp).map(d=>d.mp===m.curMp?(semanaCedo(m)?null:wk??d.pWin):d.pWin);
     return {t,h,nx,ps}}).sort((a,b)=>(a.nx[0]??999)-(b.nx[0]??999));
   return `<div class="avt hd"><span>Time</span><span title="Seus confrontos contra o time nesta temporada">Já foi</span><span title="Semanas em que vocês ainda se enfrentam">Próximas</span><span title="Sua chance de vencer cada confronto que falta contra ele, na ordem das semanas ao lado">Chance</span></div>`+
-    `<div class="arows">`+rows.map(({t,h,nx,ps})=>`<div class="avt" data-tid="${t.id}"><span class="dtn">${lgHTML(t,20)}<span>${esc(t.name)}</span>${t.id===riv?'<span class="tg rival" title="Quem você mais enfrentou com placar apertado">Rival</span>':''}</span><span>${h.games.length?`<b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b>`:'<span class="dimt">–</span>'}</span><span>${nx.length?nx.map(k=>k===m.curMp?'<b>Agora</b>':'S'+k).join(', '):'<span class="dimt">–</span>'}</span><span class="apcs">${ps.length?ps.map(p=>`<span class="apc ${anaPc(p)}">${pct0(p)}</span>`).join('<i>·</i>'):'–'}</span></div>`).join('')+`</div>`;
+    `<div class="arows">`+rows.map(({t,h,nx,ps})=>`<div class="avt" data-tid="${t.id}"><span class="dtn">${lgHTML(t,20)}<span>${esc(t.name)}</span>${t.id===riv?'<span class="tg rival" title="Quem você mais enfrentou com placar apertado">Rival</span>':''}</span><span>${h.games.length?`<b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b>`:'<span class="dimt">–</span>'}</span><span>${nx.length?nx.map(k=>k===m.curMp?'<b>Agora</b>':'S'+k).join(', '):'<span class="dimt">–</span>'}</span><span class="apcs">${ps.length?ps.map(p=>p==null?`<span class="dimt" title="${esc(`A porcentagem abre ${cedoAbre(m)}`)}">–</span>`:`<span class="apc ${anaPc(p)}">${pct0(p)}</span>`).join('<i>·</i>'):'–'}</span></div>`).join('')+`</div>`;
 }
 // sorte e tabela que falta, pra todos os times. Em cada semana encerrada, os totais de cada time enfrentam os de todos os
 // outros pela regra da liga (vence quem leva mais categorias; em TO, menos é melhor; FG% e FT% pela porcentagem): é a
@@ -5385,7 +5405,7 @@ function anaOppHTML(m,po){
   const rec=op.record||{};const pos=standingsOrder(m).findIndex(x=>x.id===oid)+1;const q=po?.teams[oid];
   const mp=which==='next'?m.curMp+1:m.curMp;const d=po?.dec.find(x=>x.mp===mp&&x.opp===oid);const pW=which==='cur'?(anaWeekP(m)??d?.pWin):d?.pWin;
   const h=h2h(m,m.my,oid);
-  const head=`<div class="aoh">${lgHTML(op,44)}<div class="aon"><b>${esc(op.name)}</b><small>Campanha ${rec.wins||0}-${rec.losses||0}${rec.ties?'-'+rec.ties:''} · ${pos}º na liga${q?` · playoff ${pct0(q.p)}`:''}</small></div>${pW!=null?`<div class="aop"><small>Sua chance</small><b class="apc ${anaPc(pW)}">${pct0(pW)}</b></div>`:''}</div>
+  const head=`<div class="aoh">${lgHTML(op,44)}<div class="aon"><b>${esc(op.name)}</b><small>Campanha ${rec.wins||0}-${rec.losses||0}${rec.ties?'-'+rec.ties:''} · ${pos}º na liga${q?` · playoff ${pct0(q.p)}`:''}</small></div>${pW!=null?`<div class="aop"><small>Sua chance</small>${which==='cur'&&semanaCedo(m)?`<b class="apc pal">${wkPal(pW)}</b>`:`<b class="apc ${anaPc(pW)}">${pct0(pW)}</b>`}</div>`:''}</div>
     <p class="aol">${h.games.length?`Confronto direto: <b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b> (${h.games.map(g=>`semana ${g.mp}: ${g.w}-${g.l}`).join(' · ')})`:'Vocês ainda não se enfrentaram nesta temporada.'} · <a href="#" class="tlk" data-team="${oid}">ver raio-x do time</a></p>`;
   // comparativo: posição de cada time na liga pela média dos totais semanais (mesma conta do ranking do Planejamento)
   let cmp='<div class="empty-feed">O comparativo aparece depois que a primeira semana terminar.</div>';
@@ -5606,7 +5626,7 @@ const pct0=x=>x==null?'–':Math.round(x*100)+'%';
 function anaLeftHTML(m,po){
   if(!po)return `<h5>O que falta</h5>${waitHTML('avg')}`;
   if(!po.dec.length)return '';
-  const wk=anaWeekP(m);const pw=d=>d.mp===m.curMp&&wk!=null?wk:d.pWin;
+  const wk=anaWeekP(m);const pw=d=>d.mp===m.curMp?(semanaCedo(m)?null:wk??d.pWin):d.pWin;
   const ds=po.dec.slice().sort((a,b)=>b.delta-a.delta);const flat=ds[0].delta-ds[ds.length-1].delta<.03;
   const hot=new Set(flat?[]:ds.slice(0,3).map(d=>d.mp));const avg=po.dec.reduce((s,d)=>s+d.delta,0)/po.dec.length;
   // "E se?": tocar numa semana alterna vitória → derrota → sem escolha, e a chance de playoff é refeita com essas semanas fixas
@@ -5617,7 +5637,7 @@ function anaLeftHTML(m,po){
     :'';
   return `<h5 class="h1l" title="Faltam ${po.left} semana${po.left===1?'':'s'} até a semana ${po.reg}, a última da temporada regular. Cada vitória vale cerca de +${Math.round(avg*100)} pontos na sua chance de playoff">O que falta <small>· ${po.left} semana${po.left===1?'':'s'} · vitória ≈ +${Math.round(avg*100)} no playoff</small></h5>
     <div class="afut" title="Sua chance de vencer cada semana: verde = 60% ou mais, vermelho = menos de 45%. Com borda: as semanas que mais mexem na sua chance de playoff. Toque numa semana pra simular vitória ou derrota.">${po.dec.map(d=>{const t=m.teams[d.opp];const p=pw(d),f=fx[d.mp];
-      return `<button type="button" class="aft ${f==null?anaPc(p):f?'ifw':'ifl'} ${hot.has(d.mp)?'hot':''} ${d.mp===m.curMp?'now':''}" data-ifk="${d.mp}" aria-pressed="${f!=null}" title="Semana ${d.mp} contra ${esc(t?.name||'')}: chance de vencer ${pct0(p)} · se vencer, playoff ${pct0(d.ifW)}; se perder, ${pct0(d.ifL)} · toque pra simular"><small>${d.mp===m.curMp?'Agora':'S'+d.mp}</small>${lgHTML(t||{},26)}<b>${f==null?pct0(p):f?'Vence':'Perde'}</b></button>`}).join('')}</div>${nf?(hot.size?lgdHTML('gr','Borda grossa = semana que mais pesa no playoff','l1'):''):lgdHTML('gr',(hot.size?'Borda grossa = pesa mais · ':'')+'Toque: 1 = vitória, 2 = derrota','l1')}${ifs}`;
+      return `<button type="button" class="aft ${f==null?anaPc(p):f?'ifw':'ifl'} ${hot.has(d.mp)?'hot':''} ${d.mp===m.curMp?'now':''}" data-ifk="${d.mp}" aria-pressed="${f!=null}" title="Semana ${d.mp} contra ${esc(t?.name||'')}: ${p==null?`a porcentagem abre ${cedoAbre(m)}`:`chance de vencer ${pct0(p)}`} · se vencer, playoff ${pct0(d.ifW)}; se perder, ${pct0(d.ifL)} · toque pra simular"><small>${d.mp===m.curMp?'Agora':'S'+d.mp}</small>${lgHTML(t||{},26)}<b>${f==null?pct0(p):f?'Vence':'Perde'}</b></button>`}).join('')}</div>${nf?(hot.size?lgdHTML('gr','Borda grossa = semana que mais pesa no playoff','l1'):''):lgdHTML('gr',(hot.size?'Borda grossa = pesa mais · ':'')+'Toque: 1 = vitória, 2 = derrota','l1')}${ifs}`;
 }
 /* ===== sua temporada em gráfico ===== */
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const k=t.closest('[data-ifk]'),c=t.closest('[data-ifclr]');if(!k&&!c)return;buzz();
@@ -5637,7 +5657,7 @@ function seasonHTML(m,po){
   const me=po?.teams[m.my];const rec=m.teams[m.my]?.record||{};
   // chance de vencer a semana: mais um número no topo, com a linhazinha quando já tem mais de 1h de histórico
   const wk=anaWeekP(m);const wp=wphLoad();
-  const wkK=wk!=null?`<div><small>Esta semana</small><span class="polw"><b>${pct0(wk)}</b>${wp.length>1&&wp[wp.length-1].t-wp[0].t>3600*1000?`<span class="polsp">${lineSVG(wp,96,30,true)}</span>`:''}</span></div>`:'';
+  const wkK=wk!=null?`<div><small>Esta semana</small><span class="polw"><b${semanaCedo(m)?' class="pal"':''}>${semanaCedo(m)?wkPal(wk):pct0(wk)}</b>${!semanaCedo(m)&&wp.length>1&&wp[wp.length-1].t-wp[0].t>3600*1000?`<span class="polsp">${lineSVG(wp,96,30,true)}</span>`:''}</span></div>`:'';
   const head=`<div class="pol"><div><small>Campanha</small><b>${rec.wins||0}-${rec.losses||0}${rec.ties?'-'+rec.ties:''}</b></div>${me?`<div><small>Chance de playoff</small><b>${pct0(me.p)}</b></div><div><small>Posição média no fim</small><b>${me.seed.toFixed(1).replace('.',',')}º</b></div><div><small>1º lugar</small><b>${pct0(me.top)}</b></div>`:'<div><small>Chance de playoff</small><span class="dimt">Carregando médias…</span></div>'}${wkK}</div>`;
   return head+`<div class="sea"><h5>Categorias vencidas por semana</h5>${barH}${anaLeftHTML(m,po)}</div>`;
 }
@@ -5821,7 +5841,7 @@ function oppAddCheck(m){
   for(const x of r.moves){if(x.t.date<=mx)continue;mx=Math.max(mx,x.t.date);if(seen==null)continue;nw++;
     const pts=x.dp!=null?Math.round(x.dp*100):0;
     const tit=`${r.O.team.name} contratou ${x.add.map(txName).join(' e ')}`;
-    const sub=`${x.drop.length?'no lugar de '+x.drop.map(txName).join(' e ')+' · ':''}${x.dp==null?'':pts?`sua chance ${pct0(x.p0)} → ${pct0(x.p0+x.dp)}`:'sem mexer na sua chance'}`;
+    const sub=`${x.drop.length?'no lugar de '+x.drop.map(txName).join(' e ')+' · ':''}${x.dp==null?'':pts?`sua chance ${chVar(m,x.p0,x.p0+x.dp)}`:'sem mexer na sua chance'}`;
     alertW(tit,sub);
     const e={t:Date.now(),kind:'clutch',txt:tit,sub,cls:pts<0?'bad':pts>0?'good':''};if(x.dp!=null){e.dp=x.dp;e.p0=x.p0}
     S.feed.unshift(e);evAdd(1)}
@@ -5982,6 +6002,15 @@ const outEstrela=p=>isOutP(p)&&(+mktInfo(p)?.own||0)>90;
 // troca parelha: o melhor de cada lado precisa ser do mesmo nível, senão ninguém aceita (o Shai por dois medianos passava na conta).
 // Nível = formIdx da temporada, que é como as pessoas olham o jogador. O limite saiu das 7 trocas que a liga fechou até
 // 22/12/2026: a mais desigual teve 1,18 (Edwards por Barnes)
+// limite de jogadores por posição da liga (rosterSettings.positionLimits; hoje, 4 pivôs): vale a posição principal da ESPN, e quem
+// está na vaga de IR não conta. posEstoura devolve {pos,n,max} quando a mudança passa do limite, ou null. Elenco que já está
+// acima dele só estoura se a mudança puser mais um
+function posEstoura(m,ros,out,inn){
+  for(const pos in m.posMax||{}){const c=l=>l.filter(p=>p.pos===pos).length,x=new Set(out.map(p=>p.id)),now=ros.filter(p=>p.slotId!==13);
+    const n=c(now.filter(p=>!x.has(p.id)))+c(inn);if(n>m.posMax[pos]&&n>c(now))return {pos,n,max:m.posMax[pos]}}
+  return null;
+}
+const POS_PL={PG:'armadores (PG)',SG:'alas-armadores (SG)',SF:'alas (SF)',PF:'alas-pivôs (PF)',C:'pivôs'};
 // prazo de trocas da liga (tradeSettings.deadlineDate): depois dele a ESPN não aceita proposta, e o app para de sugerir. Sem prazo, vale sempre
 const trocaOn=m=>!m?.trocaAte||Date.now()<m.trocaAte;
 const trocaDia=m=>m?.trocaAte?new Date(m.trocaAte).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
@@ -5990,9 +6019,10 @@ const mktTop=ps=>ps.reduce((t,p)=>{const v=formIdx(mktInfo(p)?.avg);return !t||v
 // maior que TROCA_MAX: quem chega é bem melhor; menor que 1/TROCA_MAX: quem sai é bem melhor
 const trocaRaz=(give,get)=>{const a=mktTop(give),b=mktTop(get);return a?.v>0&&b?.v>0?b.v/a.v:1};
 const trocaJusta=(give,get)=>{const x=trocaRaz(give,get);return x<=TROCA_MAX&&x>=1/TROCA_MAX};
-function mktEngine(m){
+// cheio = todo mundo com os mesmos jogos, sem descontar OUT nem IR (o comparador usa pra dizer quanto do ganho vem da lesão)
+function mktEngine(m,cheio){
   const per=S.mkt.per,need=S.mkt.need;
-  const vec=p=>{const a=mktAvg(p,per),g=2.6*dispo(p),v={};for(const k of PROJ_KEYS)v[k]=a?(+a[k]||0)*g:0;return v};
+  const vec=p=>{const a=mktAvg(p,per),g=2.6*(cheio?1:dispo(p)),v={};for(const k of PROJ_KEYS)v[k]=a?(+a[k]||0)*g:0;return v};
   const add=(a,b,s)=>{const v={};for(const k of PROJ_KEYS)v[k]=a[k]+s*b[k];return v};
   const ids=Object.keys(m.teams).map(Number);
   const base={};for(const i of ids){let v=Object.fromEntries(PROJ_KEYS.map(k=>[k,0]));for(const p of mktAct(m.teams[i],per))v=add(v,vec(p),1);base[i]=v}
@@ -6054,7 +6084,9 @@ function mktEngine(m){
     const r=out.map((x,j)=>[x/n,m.catIds[j]]).filter(x=>!P.has(x[1]));
     // ups: da que mais melhora pra menos; dns: da que menos piora pra que mais piora
     const ups=r.filter(x=>x[0]>.002).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]),dns=r.filter(x=>x[0]<-.002).sort((a,b)=>a[0]-b[0]).slice(0,2).map(x=>x[1]).reverse();
-    return {up:new Set(ups),dn:new Set(dns),ups,dns}};
+    // sobe/desce = quanto a chance por categoria anda no total, pra cima e pra baixo; sobe2/desce2 = só as 2 que mais andam
+    const som=ids=>r.reduce((t,x)=>t+(ids.includes(x[1])?Math.abs(x[0]):0),0);
+    return {up:new Set(ups),dn:new Set(dns),ups,dns,sobe:r.reduce((t,x)=>t+Math.max(0,x[0]),0),desce:r.reduce((t,x)=>t+Math.max(0,-x[0]),0),sobe2:som(ups),desce2:som(dns)}};
   // chance de referência (sem a troca) de cada lado: a de hoje, ou com o livre no lugar do pior quando a troca abre vaga
   const wr={},w0Me=f=>{const k='m'+!!(f&&f.inn.length);return wr[k]??(wr[k]=win(ref(m.my,f)))},
     w0T=(T,f)=>{const k=T+':'+!!(f&&f.inn.length);return wr[k]??(wr[k]=winOf(T,ref(T,f)))};
@@ -6069,7 +6101,7 @@ function marketScan(m){
   // livres: guarda todas as trocas que ajudam (pra agrupar por quem sai); na lista geral entra a melhor de cada livre
   const faPairs=[];
   for(const f of (S.fa||[])){if(isOutP(f)||!mktAvg(f,per))continue;let best=null;
-    for(const p of mine){if(outEstrela(p))continue;const r=X.swap(null,[p],[f]);const x={kind:'fa',T:null,p:f,...r,give:[p]};if(r.d>.01)faPairs.push(x);if(!best||r.d>best.d)best=x}
+    for(const p of mine){if(outEstrela(p)||posEstoura(m,m.teams[m.my].roster,[p],[f]))continue;const r=X.swap(null,[p],[f]);const x={kind:'fa',T:null,p:f,...r,give:[p]};if(r.d>.01)faPairs.push(x);if(!best||r.d>best.d)best=x}
     if(best&&best.d>.01)list.push(best)}
   // wg = quanto sobe a sua chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem é por ele
   const w0=X.win(X.base[m.my]),need=S.mkt.need.size;
@@ -6087,6 +6119,7 @@ function marketScan(m){
       // depois: o drop certo muda muito a conta deles (ex.: soltar o Jerome em vez do Barrett vira -2% em +2,5%)
       if(give.length!==get.length){if(X.win(r.nMe,T,r.nT)-X.w0Me(r.fm)<=-.01)continue;r=X.swap(T,give,get,1,1)}
       if(r.d<.02||X.dTof(r,T)<=0)continue;
+      if(posEstoura(m,m.teams[m.my].roster,give.concat(r.fm?.out||[]),get.concat(r.fm?.inn||[]))||posEstoura(m,m.teams[T].roster,get.concat(r.ft?.out||[]),give.concat(r.ft?.inn||[])))continue;
       const wg=X.win(r.nMe,T,r.nT)-X.w0Me(r.fm);if(wg<=.001)continue;
       const gT=X.winOf(T,r.nT,m.my,r.nMe)-X.w0T(T,r.ft);if(gT<.5*wg)continue;
       const sc=(need?r.d:wg)*(1-.1*(give.length+get.length-2));
@@ -6189,7 +6222,7 @@ function mktListHTML(m){
     return mktTop4({ups:d.filter(z=>z[0]>.02).sort((a,b2)=>b2[0]-a[0]).slice(0,2).map(z=>z[1]),dns:d.filter(z=>z[0]<-.02).sort((a,b2)=>a[0]-b2[0]).slice(0,2).map(z=>z[1]).reverse()})};
   const wkRow=x=>{const ss=ssOf[x.ad.id+'|'+x.dr.id],p1=wk.base.pWeek+x.d;
     return row({kind:'fa',T:null,p:x.ad,give:[x.dr]},{grp:1,g:x.d,lab:'Nesta semana',tfc:wkTfc(x),em:worth(x.ad,x.d,ss?.wg,x.dr),
-      tip:`Sua chance de vencer esta semana: ${pct0(wk.base.pWeek)} → ${pct0(p1)} · ${x.ad.games} jogo${x.ad.games===1?'':'s'} até domingo${x.ad.status==='WAIVERS'?` (waiver: chega ${faArrLab(x.ad.arr,m)})`:wk.blocked?' (a movimentação de hoje já foi: chega amanhã)':''}`,
+      tip:`Sua chance de vencer esta semana: ${chVar(m,wk.base.pWeek,p1)} · ${x.ad.games} jogo${x.ad.games===1?'':'s'} até domingo${x.ad.status==='WAIVERS'?` (waiver: chega ${faArrLab(x.ad.arr,m)})`:wk.blocked?' (a movimentação de hoje já foi: chega amanhã)':''}`,
       sub:`${x.ad.games} jogo${x.ad.games===1?'':'s'}${ss?` · temporada <b>${pc(ss.wg)}</b>`:''}`})};
   // livres agrupados por quem sai (antes quase toda linha dizia "solte o mesmo jogador"): cada livre aparece uma vez,
   // no grupo da dispensa que mais ajuda; até 5 grupos, até 8 livres em cada
@@ -6264,6 +6297,16 @@ function mktDetailHTML(m){
     return `<div class="mk-tile ${d>0&&hl.up.has(id)?'g':d<0&&hl.dn.has(id)?'r':d?'n':''}" title="Seu time (soma das médias por jogo${worst?`, antes já com ${esc(fm.inn[0].name)} no lugar de ${esc(worst.name)}`:''}): ${f(id,b1[id])} → ${f(id,a1[id])}"><b>${CAT[id]}</b>${ds}</div>`}).join('');
   const wB=r.X.w0Me(fm),wA=r.X.win(res.nMe,T?T.id:null,res.nT);
   const gain=mktGainTxt(wA,wB,Object.keys(m.teams).length-1);
+  // de onde vem o ganho, quando os quadradinhos sozinhos não explicam: a lesão de alguém da troca, ou poucas categorias que
+  // mexem muito contra várias que mexem pouco
+  const why=(()=>{const g=wA-wB,pt=x=>{const n=Math.abs(x*100).toFixed(1).replace('.',',');return `${n} ponto${Math.abs(x*100)<1.95?'':'s'}`};
+    const les=giveP.concat(getP,fm.out).filter(p=>dispo(p)<1);
+    if(les.length){const X0=mktEngine(m,1),r0=X0.swap(T?T.id:null,giveP,getP),g0=X0.win(r0.nMe,T?T.id:null,r0.nT)-X0.w0Me(r0.fm);
+      if(Math.abs(g-g0)>=.01)return ` A lesão pesa nessa conta: ${les.map(p=>`<b>${esc(mktShort(p.name))}</b> entra com uns ${Math.round(dispo(p)*10)} de cada 10 jogos`).join(' e ')}. Com todos jogando igual, seria ${Math.abs(g0)<.0005?'quase zero':`${g0>0?'ganho':'perda'} de ${pt(g0)}`}.`}
+    const L=ids=>ids.map(id=>CAT[id]).join(' e ');
+    if(g>=.005&&dn>=up&&hl.ups.length&&hl.dns.length&&hl.sobe2>hl.desce)return ` O ganho vem de ${L(hl.ups)}, que mexe${hl.ups.length>1?'m':''} mais na sua chance do que tudo o que piora.`;
+    if(g<=-.005&&up>=dn&&hl.dns.length&&hl.ups.length&&hl.desce2>hl.sobe)return ` A perda vem de ${L(hl.dns.slice().reverse())}, que mexe${hl.dns.length>1?'m':''} mais na sua chance do que tudo o que melhora.`;
+    return ''})();
   // o outro time: a chance dele de vencer um confronto, antes → depois. Boa pros dois = sobe pra ele também,
   // pelo menos metade do quanto sobe pra você (a mesma regra da lista)
   const p0=x=>Math.round(x*100)+'%';let them='';
@@ -6279,6 +6322,9 @@ function mktDetailHTML(m){
   const fill=[fm.out.length?`você solta ${nms(fm.out)} pra caber`:'',fm.inn.length?`você abre vaga e pega ${nms(fm.inn)} nos livres (o ganho conta como se você pegasse ele de qualquer jeito)`:'',
     T&&ft.out.length?`eles soltam ${nms(ft.out)}`:'',T&&ft.inn.length?`eles abrem vaga e pegam ${nms(ft.inn)} nos livres`:''].filter(Boolean);
   const warn=T&&giveP.length!==getP.length?`<div class="mk-warn">${ic('alert')} <span>${giveP.length} por ${getP.length}: ${fill.join('; ')||(giveP.length>getP.length?'você abre vaga no elenco':'você precisa soltar alguém pra caber')}.</span></div>`:'';
+  // limite de posição da liga (a ESPN recusa)
+  const pL=[[posEstoura(m,me.roster,giveP.concat(fm.out),getP.concat(fm.inn)),'você ficaria'],[T&&posEstoura(m,T.roster,getP.concat(ft.out||[]),giveP.concat(ft.inn||[])),'eles ficariam']].filter(x=>x[0])
+    .map(([x,q])=>`<div class="mk-warn">${ic('alert')} <span>A liga deixa no máximo ${x.max} ${POS_PL[x.pos]}, sem contar IR: ${q} com ${x.n}. A ESPN não aceita.</span></div>`).join('');
   const act=T?espnBtn('team',T.id,'Propor troca na ESPN'):espnBtn('add',getP[0].name,getP[0].status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN');
   // troca com 2+ jogadores de um lado: médias somadas de quem sai contra as de quem chega (FG%/FT% pelos arremessos somados)
   const cmp=multi?(()=>{const sg=sum(giveP),sr=sum(getP);
@@ -6288,7 +6334,7 @@ function mktDetailHTML(m){
       `<tr class="give"><th><span>Saem</span> ${nm(giveP)}</th>${m.catIds.map(id=>cell(id,sg[id],sr[id])).join('')}</tr>`+
       `<tr class="get"><th><span>Chegam</span> ${nm(getP)}</th>${m.catIds.map(id=>cell(id,sr[id],sg[id])).join('')}</tr></tbody></table></div>`})():'';
   return `<div class="mk-dw">`+cards+cmp+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
-    <p>${gain}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${warn}</div>${act}</div></div>`;
+    <p>${gain}${why}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${pL}${warn}</div>${act}</div></div>`;
 }
 // cliques do Mercado (filtros, lista, escolher quem sai e quem chega)
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='jog'||!S.model)return;const m=S.model;
@@ -6836,7 +6882,7 @@ const dpTxt=d=>{const n=Math.round(d*100);return (n>0?'+':n<0?'−':'')+Math.abs
 // gráfico da semana (seu confronto, semana atual): a linha da chance, o risco dos 50%, os dias, um ponto em cada atualização
 // que mexeu 2 pontos ou mais com evento conhecido (o evento aparece ao passar o mouse no ponto)
 function wpTimeHTML(m){
-  if(m.sp!==m.spToday||m.mp!==m.curMp||m.home.teamId!==m.my)return '';
+  if(m.sp!==m.spToday||m.mp!==m.curMp||m.home.teamId!==m.my||semanaCedo(m))return '';
   const a=wphAll(m),nr=a.filter(q=>q.r).length;if(a.length<2||a[a.length-1].t-a[0].t<10*60*1000)return '';
   const W=300,H=96,L=26,R=30,T=8,B=16,t0=a[0].t,t1=Math.max(a[a.length-1].t,Date.now());
   // a escala acompanha a semana (uma chance que anda entre 40% e 60% viraria uma linha reta de 0 a 100): do menor ao maior
@@ -7029,12 +7075,12 @@ function homeHTML(m){
   const contra=vira.filter(id=>pj.res[id]==='b'||(pj.res[id]==='t'&&curW(id)==='a')),favor=vira.filter(id=>!contra.includes(id));
   const catL=a=>a.map(id=>CAT[id]).join(', ');
   const oa=pj?oppAdds(m):null;   // contratações do adversário na semana e o efeito na sua chance
-  const winTip=pj?`Chance de vencer a semana: você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%${pj.pTie>.005?`, empate ${pc(pj.pTie)}%`:''}. Sai de ${SIM_N} semanas simuladas com a média de cada jogador e os jogos que faltam.${pj.freio?' Começo de semana: com quase nada jogado, a chance fica mais perto de 50%.':''}`:'';
+  const winTip=pj&&semanaCedo(m)?`Com a semana inteira pela frente, a porcentagem erra quase como um cara ou coroa. Ela abre ${cedoAbre(m)}. Até lá, favorito é quem passa de ${pc(FAV_P)}% na conta.`:pj?`Chance de vencer a semana: você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%${pj.pTie>.005?`, empate ${pc(pj.pTie)}%`:''}. Sai de ${SIM_N} semanas simuladas com a média de cada jogador e os jogos que faltam.${pj.freio?' Começo de semana: com quase nada jogado, a chance fica mais perto de 50%.':''}`:'';
   const rd=today?remainingDays(H,m):null,rdo=today?remainingDays(O,m):null;
   // linha de baixo da faixa: sempre numa linha só. Cada item tem o texto inteiro (.wl) e um curto (.ws); o fitWhy mostra o
   // inteiro se couber, senão o curto e, se nem assim couber, faz a linha passar como letreiro
   const lw=(l,s2)=>`<i class="wl">${l}</i><i class="ws">${s2}</i>`,ab=esc(O.team.abbrev||O.team.name);
-  const op0=pj?wkOpen(m):null;
+  const cedo=!!pj&&semanaCedo(m),op0=pj&&!cedo?wkOpen(m):null;
   const why=!pj?'':[
     `<span>${lw('Projeção até domingo','Projeção')} <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></span>`,
     op0?`<span title="${esc(wkOpenTip(op0))}">${lw('Começou a semana em','Começou em')} <b>${pc(op0.p)}%</b></span>`:'',
@@ -7043,13 +7089,13 @@ function homeHTML(m){
     favor.length?`<span>${lw('A seu favor:','A favor:')} <b class="va">${catL(favor)}</b></span>`:'',
     oa&&oa.txs.length?`<span title="${esc('Contratações dele desde segunda: '+oa.moves.map(x=>x.add.map(txName).join(' e ')+(x.drop.length?' no lugar de '+x.drop.map(txName).join(' e '):'')+(x.dp!=null?` (${dpTxt(x.dp)})`:'')).join('; ')+'. O número é a diferença entre a sua chance de agora e a chance com o elenco dele como estava na segunda.')}">${lw(`${esc(O.team.name)} contratou ${oa.txs.length} nesta semana`,`${ab} contratou ${oa.txs.length}`)}${oa.dp!=null&&Math.round(oa.dp*100)?`: <b class="${oa.dp<0?'vb':'va'}">${dpTxt(oa.dp)}</b><i class="wl"> na sua chance</i>`:''}</span>`:'',
     Math.abs((pj.b.uso||1)-1)>=.05&&(S.usoC?.u?.[O.teamId]?.n||0)>=3?`<span title="Jogos que os titulares dele fizeram nas semanas encerradas, sobre os jogos possíveis com o elenco de segunda, comparado com a média da liga. A chance já conta com isso.">${lw(`${esc(O.team.name)} costuma jogar`,`${ab} joga`)} <b class="vb">${Math.round(Math.abs(pj.b.uso-1)*100)}% ${pj.b.uso>1?'mais':'menos'}</b><i class="wl"> que a liga</i></span>`:'',
-    pj.freio?`<span class="dimt">${lw('Começo de semana: a chance ainda fica perto de 50%','Começo de semana: perto de 50%')}</span>`:''].join('');
+    pj.freio&&!cedo?`<span class="dimt">${lw('Começo de semana: a chance ainda fica perto de 50%','Começo de semana: perto de 50%')}</span>`:''].join('');
   const hero=`<div class="h-hero frame37">
     <div class="hh-t">${lgHTML(H.team,72)}<div><small>Seu confronto · semana ${m.mp}<span class="age"></span></small><b>${esc(H.team.name)}</b><span>contra ${esc(O.team.name)}</span></div></div>
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}<button class="hshr" type="button" title="Compartilhar o placar como imagem" aria-label="Compartilhar o placar como imagem">${ic('share')}</button></div>
     <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
-    <div class="hh-win">${pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1?lineSVG(wp,96,22,true):''}</small>
-        <div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u>${op0?`<s class="tugo" style="left:${pc(op0.p)}%" title="${esc(wkOpenTip(op0))}"></s>`:''}</i><b class="vb">${pc(pOpp)}%</b></div></div>
+    <div class="hh-win">${pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1&&!cedo?lineSVG(wp,96,22,true):''}</small>
+        ${cedo?`<div class="hw-pal"><b class="${{a:'va',b:'vb'}[cedoFav(pj)]||''}">${cap(cedoTxt(pj,1,'',esc(O.team.name)))}</b><span>A porcentagem abre ${cedoAbre(m)}.</span></div></div>`:`<div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u>${op0?`<s class="tugo" style="left:${pc(op0.p)}%" title="${esc(wkOpenTip(op0))}"></s>`:''}</i><b class="vb">${pc(pOpp)}%</b></div></div>`}
       <p class="hw-why"><span class="hwt">${why}</span></p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST<span class="hpx">${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}</span>`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
@@ -7378,7 +7424,7 @@ const NWB={
     v=>`Por que o ${v.me} deveria pegar ${v.AD} agora`,
     v=>`Coluna: ${v.AD} no lugar de ${v.DR} vale ${v.g} pontos de chance`,
     v=>`O movimento da semana pro ${v.me}: ${v.AD}`,
-    v=>`Coluna: ${v.DR} sai, ${v.AD} entra, e a chance sobe pra ${v.p1}%`,
+    v=>!v.cedo&&`Coluna: ${v.DR} sai, ${v.AD} entra, e a chance sobe pra ${v.p1}%`,
     v=>`Por que ${v.AD} é a contratação que o ${v.me} precisa`,
     v=>`Coluna: o ${v.me} não pode dormir no ${v.AD}`],
   opWeak:[
@@ -7389,10 +7435,12 @@ const NWB={
     v=>`Pequeno ajuste: ${v.AD} por ${v.DR}`,
     v=>`Coluna: dá pra esperar algo melhor que ${v.AD}?`],
   opBody:[
-    v=>`Pelas contas do Courtside, ${v.ADP} (${v.pro}, ${v.gm} jogo${v.gm===1?'':'s'} até domingo) no lugar de ${v.DRP} leva a chance de vencer a semana de <b>${v.p0}%</b> para <b>${v.p1}%</b>.`,
-    v=>`Se o ${v.me} trocar ${v.DRP} por ${v.ADP}, a chance de vencer a semana vai de <b>${v.p0}%</b> a <b>${v.p1}%</b>. ${v.gm>1?`São ${v.gm} jogos dele até domingo.`:'É um jogo dele até domingo.'}`,
-    v=>`A simulação é simples: mesma escalação, só que com ${v.ADP} (${v.pro}) no lugar de ${v.DRP}. Resultado: <b>${v.p0}% → ${v.p1}%</b>.`,
-    v=>`${v.ADP} tem ${v.gm} jogo${v.gm===1?'':'s'} até domingo pelo ${v.pro}. Encaixado no lugar de ${v.DRP}, ele leva a chance de <b>${v.p0}%</b> pra <b>${v.p1}%</b>.`],
+    v=>v.cedo&&`Pelas contas do Courtside, ${v.ADP} (${v.pro}, ${v.gm} jogo${v.gm===1?'':'s'} até domingo) no lugar de ${v.DRP} soma <b>${v.g} ponto${v.g===1?'':'s'}</b> na chance de vencer a semana.`,
+    v=>v.cedo&&`Se o ${v.me} trocar ${v.DRP} por ${v.ADP}, a chance de vencer a semana sobe <b>${v.g} ponto${v.g===1?'':'s'}</b>. ${v.gm>1?`São ${v.gm} jogos dele até domingo.`:'É um jogo dele até domingo.'}`,
+    v=>!v.cedo&&`Pelas contas do Courtside, ${v.ADP} (${v.pro}, ${v.gm} jogo${v.gm===1?'':'s'} até domingo) no lugar de ${v.DRP} leva a chance de vencer a semana de <b>${v.p0}%</b> para <b>${v.p1}%</b>.`,
+    v=>!v.cedo&&`Se o ${v.me} trocar ${v.DRP} por ${v.ADP}, a chance de vencer a semana vai de <b>${v.p0}%</b> a <b>${v.p1}%</b>. ${v.gm>1?`São ${v.gm} jogos dele até domingo.`:'É um jogo dele até domingo.'}`,
+    v=>!v.cedo&&`A simulação é simples: mesma escalação, só que com ${v.ADP} (${v.pro}) no lugar de ${v.DRP}. Resultado: <b>${v.p0}% → ${v.p1}%</b>.`,
+    v=>!v.cedo&&`${v.ADP} tem ${v.gm} jogo${v.gm===1?'':'s'} até domingo pelo ${v.pro}. Encaixado no lugar de ${v.DRP}, ele leva a chance de <b>${v.p0}%</b> pra <b>${v.p1}%</b>.`],
   opWaiver:[
     v=>v.wv?`Ele está na waiver, então só chega quando ela processar.`:`Ele está livre: dá pra pegar hoje.`,
     v=>v.wv?`O porém: está na waiver, e o jogo de hoje não conta.`:`Está livre, sem precisar esperar waiver.`,
@@ -7400,7 +7448,7 @@ const NWB={
   opVerdict:[
     v=>v.used&&`O detalhe: a contratação de hoje já foi usada. Fica pra amanhã, se ele ainda estiver lá.`,
     v=>v.used&&`Pena que a contratação do dia do ${v.me} já foi. Fica o nome pra amanhã.`,
-    v=>!v.used&&v.g>=3&&`O Courtside faria. ${v.g} pontos de chance numa semana ${v.p0>=50?'que o '+v.me+' já lidera':'apertada'} não é pouco.`,
+    v=>!v.cedo&&!v.used&&v.g>=3&&`O Courtside faria. ${v.g} pontos de chance numa semana ${v.p0>=50?'que o '+v.me+' já lidera':'apertada'} não é pouco.`,
     v=>!v.used&&v.g>=3&&`Não há o que pensar duas vezes.`,
     v=>!v.used&&v.g>=3&&`É o tipo de movimento que não deveria esperar.`,
     v=>!v.used&&v.g<3&&`O ganho é pequeno; o ${v.me} pode esperar coisa melhor.`,
@@ -7852,7 +7900,7 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
     const won=pj?m.catIds.filter(id=>pj.prob[id]>.9):[],lost=pj?m.catIds.filter(id=>pj.prob[id]<.1):[];
     const decId=pj?m.catIds.filter(id=>pj.prob[id]!=null).sort((x,y)=>Math.abs(pj.prob[x]-.5)-Math.abs(pj.prob[y]-.5))[0]:open[0];
     const gA=rd?rd.reduce((t,d)=>t+d.list.length,0):null,gB=rdo?rdo.reduce((t,d)=>t+d.list.length,0):null;
-    const v={me:N(H.team),op:N(O.team),B:B(H.team),O:B(O.team),a,b,mp:m.mp,left,pw:pj?pc(pj.pWeek):null,wa:pj?.wa,wb:pj?.wb,dec:decId!=null?CAT[decId]:null,
+    const v={me:N(H.team),op:N(O.team),B:B(H.team),O:B(O.team),a,b,mp:m.mp,left,pw:pj&&!semanaCedo(m)?pc(pj.pWeek):null,wa:pj?.wa,wb:pj?.wb,dec:decId!=null?CAT[decId]:null,
       st:a>b?`na frente, ${a} a ${b},`:a<b?`atrás, ${a} a ${b},`:`empatado em ${a} a ${b}`,
       open:open.length?nwList(open.map(id=>{const g=gapInfo(id,H,O);return `<b>${CAT[id]}</b>${g?' ('+esc(g.t)+')':''}`})):null,
       won:won.length?nwList(won.map(id=>CAT[id])):null,wonN:won.length,lost:lost.length?nwList(lost.map(id=>CAT[id])):null,lostN:lost.length,gA,gB};
@@ -7864,10 +7912,10 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       body:[say('confOpen',v,s),say('confSafe',v,s),say('confGames',v,s),say('confToday',v,s),say('confStars',v,s),say('confTable',v,s),say('confH2H',v,s)].filter(Boolean),box,verdict:pj?say('confVerdict',v,s):''})}
   // 2) coluna: a melhor contratação pra você
   if(bs&&bs.top[0]){const r=bs.top[0],g=Math.round((r.pj.pWeek-bs.base.pWeek)*100);const q=acqInfo(m);const used2=!!(q&&q.lim>0&&(q.perDay?q.today:q.week)>=q.lim);
-    const v={AD:esc(r.ad.name),DR:esc(r.dr.name),ADP:P(r.ad.id,r.ad.name),DRP:P(r.dr.id,r.dr.name),pro:esc(r.ad.pro),gm:r.ad.games,p0:pc(bs.base.pWeek),p1:pc(r.pj.pWeek),g,me:N(H.team),wv:r.ad.status==='WAIVERS',used:used2},s='o'+r.ad.id+r.dr.id;
+    const v={AD:esc(r.ad.name),DR:esc(r.dr.name),ADP:P(r.ad.id,r.ad.name),DRP:P(r.dr.id,r.dr.name),pro:esc(r.ad.pro),gm:r.ad.games,p0:pc(bs.base.pWeek),p1:pc(r.pj.pWeek),g,cedo:semanaCedo(m),me:N(H.team),wv:r.ad.status==='WAIVERS',used:used2},s='o'+r.ad.id+r.dr.id;
     {const gc=m.catIds.filter(id=>r.pj.prob[id]!=null&&bs.base.prob[id]!=null).map(id=>({id,d:r.pj.prob[id]-bs.base.prob[id]})).filter(z=>z.d>.03).sort((x,y)=>y.d-x.d).slice(0,2);
       Object.assign(v,{cats:gc.length?nwList(gc.map(z=>`<b>${CAT[z.id]}</b> (de ${pc(bs.base.prob[z.id])}% para ${pc(r.pj.prob[z.id])}%)`)):null,meB:B(H.team),opB:B(O.team),score:scoreS(m.my),a:H.wl.w,b:O.wl.w,left})}
-    const box=tbl(['','Hoje','Com a troca'],[['Chance de vencer a semana',v.p0+'%',`<b>${v.p1}%</b>`],['Placar projetado',`${bs.base.wa} × ${bs.base.wb}`,`<b>${r.pj.wa} × ${r.pj.wb}</b>`]])+(bs.top.length>1?`<div class="nart-sub">Outras opções: ${bs.top.slice(1).map(x=>`${P(x.ad.id,x.ad.name)} no lugar de ${esc(x.dr.name)} (${pc(x.pj.pWeek)}%)`).join(' · ')}</div>`:'');
+    const box=tbl(['','Hoje','Com a troca'],[...(v.cedo?[]:[['Chance de vencer a semana',v.p0+'%',`<b>${v.p1}%</b>`]]),['Placar projetado',`${bs.base.wa} × ${bs.base.wb}`,`<b>${r.pj.wa} × ${r.pj.wb}</b>`]])+(bs.top.length>1?`<div class="nart-sub">Outras opções: ${bs.top.slice(1).map(x=>`${P(x.ad.id,x.ad.name)} no lugar de ${esc(x.dr.name)}${v.cedo?'':` (${pc(x.pj.pWeek)}%)`}`).join(' · ')}</div>`:'');
     push({k:'op',w:g>=3?82:58,teams:[m.my],img:{pid:r.ad.id,team:m.my},h:say(g>=3?'opStrong':'opWeak',v,s),lede:say('opBody',v,s),body:[say('opCats',v,s),say('opWaiver',v,s),say('opCtx',v,s)].filter(Boolean),box,verdict:say('opVerdict',v,s)+(q?.lim>0?'':'')})}
   // 3) os outros confrontos
   for(const x of m.matchups){if(x.home===m.my||x.away===m.my)continue;
@@ -8029,7 +8077,7 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
         const cl=cs.map(id=>{const u=+wa.sb[id],z=+wz.sb[id];return {id,c:id===19||id===20?Math.abs(u-z)*10:Math.abs(u-z)/Math.max(1,u,z)}}).filter(z=>z.c<.08).sort((q1,q2)=>q1.c-q2.c).slice(0,3).map(z=>CAT[z.id]);
         const tA=wkTop(A.id),tZ=wkTop(Z.id),prk=powerRank(m,m.curMp-1);
         const turned=m.catIds.filter(id=>lr[id]&&wa&&wz&&wa.sb[id]!=null&&wz.sb[id]!=null&&((lr[id]==='WIN'&&bt(wz.sb[id],wa.sb[id],id))||(lr[id]==='LOSS'&&bt(wa.sb[id],wz.sb[id],id)))).map(id=>CAT[id]);
-        let pw=null;if(v.mine&&pj)pw=pc(x.home===m.my?pj.pWeek:1-pj.pWeek);
+        let pw=null;if(v.mine&&pj&&!semanaCedo(m))pw=pc(x.home===m.my?pj.pWeek:1-pj.pWeek);
         Object.assign(v,{lA:lA.length?nwList(lA):null,lZ:lZ.length?nwList(lZ):null,nA:nA.length?nwList(nA):null,nZ:nZ.length?nwList(nZ):null,cl:cl.length?nwList(cl):null,
           turned:turned.length?nwList(turned):null,sA:tA?P(tA.id,tA.name):null,sAl:tA?line(tA.st):'',sZ:tZ?P(tZ.id,tZ.name):null,sZl:tZ?line(tZ.st):'',
           pA:pos(A.id),pZ:pos(Z.id),rA:rec(A),rZ:rec(Z),ppA:ppOf(A.id),ppZ:ppOf(Z.id),prA:prk?.pos[A.id],prZ:prk?.pos[Z.id],pw,left,live});
@@ -8359,7 +8407,8 @@ function normalize(L,SB,sp,cfg){
   const wk=[];for(const x of matchups){const mm=x._m;for(const [me,op] of [[mm.home,mm.away],[mm.away,mm.home]]){const cs=cumOf(me);const sb={};for(const [k,v] of Object.entries(cs.scoreByStat||{}))sb[k]=+v.score||0;
     const pl=[];for(const e of (me.rosterForMatchupPeriod?.entries||[])){const p=e.playerPoolEntry?.player||{};const s5=(p.stats||[]).find(z=>z.statSourceId===0&&z.statSplitTypeId===5);if(s5)pl.push({id:p.id,name:p.fullName,pro:PRO[p.proTeamId]||'',st:s5.stats||{}})}
     wk.push({id:me.teamId,opp:op.teamId,w:cs.wins||0,l:cs.losses||0,t:cs.ties||0,sb,pl})}}
-  const model={trocaAte,mode:isCat?'cat':'points',sp,spToday,days,mp,curMp,matchups:mlist,teams,my,next,weeks,nextDays,hist,catrec,acq,fut,futSps,sides,po,slots,wk,sel:{home:sel.home,away:sel.away},home:H,away:A,
+  const posMax=Object.fromEntries(Object.entries(L.settings?.rosterSettings?.positionLimits||{}).filter(([k,v])=>POS[k]&&v>0).map(([k,v])=>[POS[k],v]));
+  const model={trocaAte,posMax,mode:isCat?'cat':'points',sp,spToday,days,mp,curMp,matchups:mlist,teams,my,next,weeks,nextDays,hist,catrec,acq,fut,futSps,sides,po,slots,wk,sel:{home:sel.home,away:sel.away},home:H,away:A,
     games:glist,catIds,leagueName:L.settings?.name||'Liga',scoringType:st.scoringType};
   finishModel(model);
   return model;
@@ -8393,10 +8442,13 @@ function feedSwap(m){
 // lista do SEU confronto (a aberta, ou a guardada quando outro está aberto)
 function myFeed(m){const k=myFkey(m);if(!k||k===S.feedKey)return S.feed;return (S.feeds[k]||(S.feeds[k]={feed:[],prev:null})).feed}
 // o que mudou na linha de um jogador entre duas leituras: ["+3 PTS","+1 3PM","1/2 FG"]
+// estatística só sobe durante o jogo: se alguma desceu, foi a ESPN corrigindo a súmula, e a linha inteira ganha o rótulo
+const statCor=(a,b)=>[...COLS.map(c=>c[0]),'fgm','fga','ftm','fta'].some(k=>b[k]<a[k]);
 function statDiff(a,b){const parts=[];
-  for(const [key,lab] of COLS){const d=b[key]-a[key];if(d!==0)parts.push((d>0?'+':'')+d+' '+lab)}
+  for(const [key,lab] of COLS){const d=b[key]-a[key];if(d!==0)parts.push((d>0?'+':'−')+Math.abs(d)+' '+lab)}
   // arremessos (mexem em FG% e FT% mesmo quando o chute não cai)
   for(const [mk,at,lab] of [['fgm','fga','FG'],['ftm','fta','FT']]){const dm=b[mk]-a[mk],da=b[at]-a[at];if(da>0&&dm<da)parts.push(`${dm}/${da} ${lab}`)}
+  if(parts.length&&statCor(a,b))parts.unshift('Correção da ESPN:');
   return parts}
 // bg: lista guardada de um confronto que não está aberto (o seu): sem piscar figurinha nem marcar categoria na tela
 function diffFeed(prev,cur,m,bg){
@@ -8407,7 +8459,7 @@ function diffFeed(prev,cur,m,bg){
     const a=prev.p[k],b=cur.p[k];if(!a)continue;
     const parts=statDiff(a.stats,b.stats);
     // só pisca a figurinha de quem teve estatística nova
-    if(parts.length){evs.push({t:Date.now(),kind:'play',name:b.name,side:b.side,team:b.team,txt:parts.join('  ')});if(!bg)S.flash.add(k)}
+    if(parts.length){evs.push({t:Date.now(),kind:'play',name:b.name,side:b.side,team:b.team,txt:parts.join('  ')});if(!bg&&!statCor(a.stats,b.stats))S.flash.add(k)}
   }
   // virada de categoria no confronto aberto
   if(prev.c&&cur.c){
@@ -8457,7 +8509,7 @@ const LZ_T={three:['Bola de 3!','bolas de 3!'],two:['Cesta!','cestas!'],miss:['E
 function lanceList(prev,cur,m){
   if(!prev||prev.sp!==m.sp||prev.mid!==cur.mid||m.mode!=='cat'||m.sp!==m.spToday||cur.at-prev.at>LZ_GAP)return [];
   const out=[];
-  for(const k in cur.p){const a=prev.p[k],b=cur.p[k];if(!a)continue;
+  for(const k in cur.p){const a=prev.p[k],b=cur.p[k];if(!a||statCor(a.stats,b.stats))continue;  // correção da ESPN não vira lance
     const d=x=>Math.max(0,(b.stats[x]||0)-(a.stats[x]||0)),id=+k.split(':')[1];
     const add=(kind,n,dd)=>{if(n>0)out.push({kind,n,d:dd,id,name:b.name,team:b.team,side:b.side})};
     const t3=d('tpm'),fm=d('fgm'),two=Math.max(0,fm-t3),mi=Math.max(0,d('fga')-fm),ft=d('ftm'),fx=Math.max(0,d('fta')-ft);
@@ -8524,7 +8576,7 @@ function lancePlay(e){
     <div class="lz-b"><div class="lz-ph">${e.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${e.id}.png" alt="" onerror="this.remove()">`:''}</div>
     <div class="lz-w"><small>${lgHTML(m.teams[e.team],22)}${esc(m.teams[e.team]?.name||'')}</small><b>${esc(e.name)}</b><span class="lz-t ${tx.length>15||tx.split(' ').some(w=>w.length>9)?'lng':tx.length>12?'med':''}">${tx}</span></div>
     <div class="lz-l">${e.rows.slice(0,3).map(row).join('')}</div>
-    ${dp==null?'':`<div class="lz-p"><small>${mine?'Sua chance':'Chance de '+esc(m.home.team.name)} de vencer a semana</small><b>${pct0(e.p1)}</b><span class="${cl(dp)}">${dp?`${dp>0?'▲ +':'▼ −'}${Math.abs(dp).toFixed(1)} ${Math.abs(dp)===1?'pt':'pts'}`:'não mexeu'}</span></div>`}</div>`;
+    ${dp==null?'':`<div class="lz-p"><small>${mine?'Sua chance':'Chance de '+esc(m.home.team.name)} de vencer a semana</small>${semanaCedo(m)?'':`<b>${pct0(e.p1)}</b>`}<span class="${cl(dp)}">${dp?`${dp>0?'▲ +':'▼ −'}${Math.abs(dp).toFixed(1)} ${Math.abs(dp)===1?'pt':'pts'}`:'não mexeu'}</span></div>`}</div>`;
   void el.offsetWidth;el.classList.add('on');
   const rgb=getComputedStyle(document.documentElement).getPropertyValue(home?'--ta-rgb':'--tb-rgb').trim().split(/\s+/).map(Number);
   lzScene(el.querySelector('canvas'),e.kind,rgb.length===3&&rgb.every(x=>x>=0)?rgb:[234,88,12]);
@@ -8672,7 +8724,7 @@ function feedHTML(){
   // só os eventos que chegaram desde o último desenho entram com animação
   const last=S.evDrawn||0;S.evDrawn=Math.max(last,...S.feed.map(e=>e.t));
   // quanto a chance da semana andou na atualização em que o evento chegou (wphTag); abaixo de 1 ponto não mostra
-  const dpH=e=>e.dp!=null&&Math.abs(Math.round(e.dp*100))>=1?`<div class="evdp ${e.dp>0?'up':'dn'}" title="${esc(`Sua chance de vencer a semana foi de ${pct0(e.p0)} pra ${pct0(e.p0+e.dp)} nessa atualização, somando os eventos que chegaram juntos`)}">${dpTxt(e.dp)}</div>`:'<div></div>';
+  const dpH=e=>e.dp!=null&&Math.abs(Math.round(e.dp*100))>=1?`<div class="evdp ${e.dp>0?'up':'dn'}" title="${esc(`${semanaCedo(S.model)?`Sua chance de vencer a semana mudou ${dpTxt(e.dp)} pontos`:`Sua chance de vencer a semana foi de ${pct0(e.p0)} pra ${pct0(e.p0+e.dp)}`} nessa atualização, somando os eventos que chegaram juntos`)}">${dpTxt(e.dp)}</div>`:'<div></div>';
   return S.feed.map(e=>{
     const t=new Date(e.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     const nw=e.t>last?' new':'';
@@ -8767,6 +8819,7 @@ function leagueStripHTML(m){
   // chance de vencer a semana de cada confronto (a mesma simulação do seu), em cabo de guerra pequeno: o time de cima em laranja
   const pc=v=>Math.round(v*100);
   const tugH=x=>{const a=m.sp===m.spToday&&m.mp===m.curMp?m.sides?.[x.home]:null,b=a?m.sides?.[x.away]:null,pj=a&&b?projectionFor(a,b,m):null;if(!pj)return '';
+    if(semanaCedo(m))return `<div class="tug sm pal">${cap(cedoTxt(pj,0,esc(m.teams[x.home].name),esc(m.teams[x.away].name)))}</div>`;
     const po=Math.max(0,1-pj.pWeek-pj.pTie);
     return `<div class="tug sm" title="${esc(`Chance de vencer a semana: ${m.teams[x.home].name} ${pc(pj.pWeek)}%, ${m.teams[x.away].name} ${pc(po)}%${pj.pTie>.005?`, empate ${pc(pj.pTie)}%`:''}`)}"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(po)}"></u></i><b class="vb">${pc(po)}%</b></div>`};
   return `<button type="button" class="sth sthb" data-lvstrip aria-expanded="${!stripShut()}" title="${stripShut()?'Mostrar':'Recolher'} os outros confrontos">Outros confrontos${ic('chev')}</button><div class="lstrip">${m.matchups.map(x=>{
@@ -8819,7 +8872,7 @@ function matchHeadHTML(m){
     const fl=flips.map(id=>{const r=pj.res[id];return `${CAT[id]} ${r==='a'?(you?'vira pra você':'vira pro '+H.team.name):r==='b'?(you?'vira contra':'vira pro '+A.team.name):'empata'}`});
     const miss=pj.a.miss+pj.b.miss;
     const pw=Math.round(pj.pWeek*100);
-    const tip=`Placar atual + média de cada jogador (temporada, com peso maior nos últimos 30 e 15 dias) × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''} · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
+    const tip=`Placar atual + média de cada jogador (temporada, com peso maior nos últimos 30 e 15 dias) × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''}${semanaCedo(m)?` · a porcentagem da semana abre ${cedoAbre(m)}`:` · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}`}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
     pjTxt=` · <span title="${esc(tip)}">projeção ${pj.wa} × ${pj.wb}</span>`}
   // número grande: os jogos que faltam ficam no texto ao passar o mouse
   if(bday)lead=sA>sB?'a':sB>sA?'b':'';
@@ -8827,7 +8880,7 @@ function matchHeadHTML(m){
   return `<div class="band">
     <div class="bt btl" title="${esc(rec(H.team))}">${lgHTML(H.team,64)}<div><b>${esc(H.team.name)}</b></div></div>
     <div class="bs bsl ${lead==='b'?'lo':''}" data-k="ha" title="${esc((bday?dayLab+': '+sA+' × '+sB+' nas categorias · ':'')+glT(H))}">${sA}</div>
-    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%</b>`:''}${(o=>o?` <span title="${esc(wkOpenTip(o))}">(começou em ${Math.round(o.p*100)}%)</span>`:'')(pj&&you&&m.sp===m.spToday?wkOpen(m):null)}${pjTxt}</div><div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${btog}</div>
+    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${semanaCedo(m)?cedoTxt(pj,you,esc(H.team.name),esc(A.team.name)):`${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%`}</b>`:''}${(o=>o?` <span title="${esc(wkOpenTip(o))}">(começou em ${Math.round(o.p*100)}%)</span>`:'')(pj&&you&&m.sp===m.spToday&&!semanaCedo(m)?wkOpen(m):null)}${pjTxt}</div><div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${btog}</div>
     <div class="bs bsr ${lead==='a'?'lo':''}" data-k="aa" title="${esc((bday?dayLab+': '+sA+' × '+sB+' nas categorias · ':'')+glT(A))}">${sB}</div>
     <div class="bt btr r" title="${esc(rec(A.team))}">${lgHTML(A.team,64)}<div><b>${esc(A.team.name)}</b></div></div>
   </div>`;
@@ -10084,7 +10137,7 @@ $('#setOv').addEventListener('click',async e=>{if(e.target.id==='setOv')return s
 // ---- placar fixo: rolando a Home ou o Ao vivo pra baixo, o placar do confronto fica pequeno embaixo da barra de cima
 function miniPaint(m,H,O,pj,dw){const el=$('#miniSc');if(!el)return;
   const a=dw?dw.a:H.wl.w,b=dw?dw.b:O.wl.w;
-  el.innerHTML=`${lgHTML(H.team,22)}<b class="${a>=b?'':'lo'}">${a}</b><i>×</i><b class="${b>=a?'':'lo'}">${b}</b>${lgHTML(O.team,22)}${pj?`<span>${Math.round(pj.pWeek*100)}% de chance</span>`:''}<em>↑</em>`}
+  el.innerHTML=`${lgHTML(H.team,22)}<b class="${a>=b?'':'lo'}">${a}</b><i>×</i><b class="${b>=a?'':'lo'}">${b}</b>${lgHTML(O.team,22)}${pj?`<span>${semanaCedo(m)?cedoTxt(pj,1,'',esc(O.team.name)):`${Math.round(pj.pWeek*100)}% de chance`}</span>`:''}<em>↑</em>`}
 function miniTick(){const h=document.querySelector(S.view==='home'?'#app .h-hero':S.view==='cast'?'#app .d-band':'#none'),top=document.querySelector('.top');
   const on=!!h&&innerWidth<1200&&h.getBoundingClientRect().bottom<(top?top.getBoundingClientRect().bottom:0)+4;
   document.body.classList.toggle('mini',on)}
@@ -10144,7 +10197,7 @@ async function shareMatch(btn){const m=S.model,H=m&&mySide(m);if(!H){toast('Abra
   box.innerHTML=`<div class="shc-h">Semana ${m.mp}${m.leagueName?' · '+esc(m.leagueName):''}</div>
     <div class="shc-s"><div>${lgHTML(H.team,64)}<b>${esc(H.team.name)}</b></div><strong>${H.wl.w}<i>×</i>${O.wl.w}</strong><div>${lgHTML(O.team,64)}<b>${esc(O.team.name)}</b></div></div>
     <div class="shc-c" style="grid-template-columns:repeat(${ids.length},minmax(0,1fr))">${ids.map(id=>{const r=H.cats[id].res;return `<span class="${r==='WIN'?'w':r==='LOSS'?'l':'t'}"><small>${CAT[id]}</small><b>${fmt(id,H.cats[id].v)}</b><i>${fmt(id,O.cats[id].v)}</i></span>`}).join('')}</div>
-    ${pj?`<div class="shc-p">Chance de vencer a semana: <b>${Math.round(pj.pWeek*100)}%</b> · projeção ${pj.wa} × ${pj.wb}</div>`:''}<div class="shc-f">courtside</div>`;
+    ${pj?`<div class="shc-p">${semanaCedo(m)?`<b>${cap(cedoTxt(pj,0,esc(H.team.name),esc(O.team.name)))}</b>`:`Chance de vencer a semana: <b>${Math.round(pj.pWeek*100)}%</b>`} · projeção ${pj.wa} × ${pj.wb}</div>`:''}<div class="shc-f">courtside</div>`;
   // fora do <body>: a letra maior (zoom no body) não deforma a imagem
   document.documentElement.appendChild(box);btn?.classList.add("busy");
   const name=`confronto-semana-${m.mp}.png`,text=`${H.team.name} ${H.wl.w} × ${O.wl.w} ${O.team.name} · semana ${m.mp}`;
