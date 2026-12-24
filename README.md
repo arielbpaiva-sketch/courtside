@@ -52,7 +52,7 @@ Chrome (logado na ESPN)                 Seu PC
 ```
 
 - **Extensão (`extensao/`)**: busca a liga na ESPN usando a sessão do Chrome (nenhum cookie é lido ou copiado) e manda pro servidor local a cada 15 a 30 s. Também traz médias, jogadores livres, movimentações da liga e os escudos personalizados dos times, que a ESPN só mostra pra quem está logado. Se a ESPN começar a bloquear os pedidos, ela pausa sozinha e o app avisa.
-- **Servidor (`server.ps1`)**: PowerShell puro, sem Node nem Python. Escuta em `http://localhost:8787`, guarda os dados recebidos e serve o app. Guarda os escudos em `logos/` e, em `historico/`, a chance de vencer ao longo da semana (o gráfico da Home, um arquivo por temporada). Só aceita dados da própria página, da extensão ou da aba da ESPN; se a ESPN pausar a extensão, serve o último dado guardado.
+- **Servidor (`server.ps1`)**: PowerShell puro, sem Node nem Python. Escuta em `http://localhost:8787`, guarda os dados recebidos e serve o app. Guarda os escudos em `logos/` e, em `historico/`, a chance de vencer ao longo da semana (o gráfico da Home, um arquivo por temporada). Só aceita dados da própria página, da extensão ou da aba da ESPN, e só a página do app troca a configuração (com uma chave sorteada a cada vez que o servidor liga); se a ESPN pausar a extensão, serve o último dado guardado.
 - **App (`index.html`)**: HTML, CSS e JavaScript num arquivo só. Todo pedido tem prazo: se a ESPN ou a NBA demorar, o app desiste daquele pedido e segue, sem travar.
 
 ### Instalação
@@ -100,6 +100,24 @@ Quem decide isso é o próprio código: `WEB` (está no site?) e `STAGING` (est�
 **Posição na liga em cada categoria**: sai da média do total da semana de cada time nas semanas já encerradas (o time inteiro, inclusive quem foi pro IR depois; a semana em andamento fica de fora). Em FG% e FT% é a porcentagem de todas as semanas somadas, e em TO menos é melhor. É a mesma conta no ranking, no "seu time por categoria", no relatório do adversário, no "Preciso de" do Mercado, no raio-x dos times e nas notícias. Antes da primeira semana terminar, esses cartões mostram um aviso.
 
 **Chances**: a chance de vencer a semana sai de 2000 semanas simuladas (sempre o mesmo sorteio, então o número não pula à toa). Cada jogador entra com a média da temporada, com peso maior no que é recente: cada jogo dos últimos 30 dias conta 2 vezes e cada jogo dos últimos 15 conta 4. Sem jogo nos últimos 30 dias (lesão, por exemplo), vale a da temporada, desde que ele tenha jogado pelo menos 10% dos jogos que o time dele já fez (5 de 60 não serve); abaixo disso, ou sem jogo na temporada, a projeção da ESPN pra temporada. É a mesma média do Planejamento; por isso Home, Ao vivo, Análise, Mercado, Planejamento e notícias mostram o mesmo número (só o Planejamento muda se você simular uma troca). A escalação automática dos dias que faltam também escolhe por essa média. Cada jogador entra em quadra com uma chance que depende do status (ativo, em dúvida, questionável, duvidoso), e uma semana boa ou ruim puxa todas as categorias juntas. Antes de a semana ter jogos, a chance fica mais perto de 50% (metade da distância) e vai soltando ao longo do primeiro dia, porque nesse ponto o favorito da simulação acerta pouco. A conta também leva o costume de cada time: quem contrata muito passa de 100% dos jogos possíveis com o elenco de segunda, e quem deixa vaga vazia fica em 75%. Esse uso de jogos vem das semanas já encerradas (o mesmo histórico da Corrida MVP) e vale só pros dias depois de hoje: o adversário que joga mais ganha jogos de um jogador de reposição, e o time que joga menos tem cada jogo menos provável. No seu time só vale o "menos", porque o que você contratar entra pelo Planejamento. A chance de playoff simula 3000 vezes as semanas que faltam e desempata como a liga: confronto direto e, depois, total de categorias. A vantagem de um time sobre o outro em cada categoria mistura duas medidas. Um quarto vem da força do elenco de hoje, com a mesma média (e as mesmas regras de reserva) nos jogos de verdade de cada time da NBA naquela semana. Os outros três quartos vêm do desempenho real: a média dos totais que cada time fez nas semanas já encerradas, que carrega o que o elenco de hoje não mostra, como o costume de contratar e de escalar. Na primeira semana, sem nada jogado, vale só o elenco. A chance de título (coluna Campeão na Liga e na ficha do time) continua a mesma simulação pelo mata-mata: os classificados entram na chave pela posição (1º contra o último classificado), cada fase usa a força dos times nos dias da rodada, que nos playoffs junta 2 semanas, e empate passa o de melhor campanha. O valor de cada jogador nas 9 categorias (escalação automática, força da semana, quente/frio, Mercado) é a mesma conta em todo o app.
+
+**Testes automáticos**: a automação **Testes** ([`.github/workflows/testes.yml`](.github/workflows/testes.yml)) roda a cada envio pra `staging` ou `main` e em todo PR, e o GitHub manda e-mail quando algo quebra. São quatro partes, em [`.github/testes/`](.github/testes/):
+
+- `contas.mjs`: roda o `index.html` inteiro sem navegador, com dados gravados em 24/12/2026 (times anônimos), e confere as chances, as trocas, o GM e o MVP, mais os casos que já deram problema (All-Star, jogo adiado, placar fora do ar, prazo de trocas, segunda-feira). Leva uns 10 segundos.
+- `telas.mjs`: abre as seis abas num Chrome de verdade, em tamanho de celular e de computador.
+- `servidor.mjs`: liga o `server.ps1` no Windows e testa quem pode trocar a configuração.
+- `diario.mjs`: todo dia às 08:00, com a ESPN de verdade. Confere o formato da resposta, o histórico contra o placar oficial e os números dos jogadores contra a súmula da NBA.
+
+```bash
+node --test .github/testes/contas.mjs
+node .github/testes/telas.mjs
+```
+
+Mudou uma conta de propósito? Os números novos vão pra `esperado.json`, e o `git diff` dele mostra o que mudou e quanto:
+
+```bash
+GRAVAR=1 node --test .github/testes/contas.mjs
+```
 
 **Backtest**: [`.github/scripts/backtest.mjs`](.github/scripts/backtest.mjs) confere se a chance da semana bate com o que acontece. Ele refaz cada manhã das semanas já encerradas com o histórico do site (elenco, placar parcial e médias só até a véspera), roda a simulação que está no `index.html` e compara com o resultado. Os números da simulação (peso das médias, variação de jogo pra jogo, fator do time e freio do começo da semana) saíram dele, em 21/12/2026, com as semanas 2 a 9 da liga padrão: o erro da chance da semana (Brier) caiu de 0.196 pra 0.178, contra 0.25 de quem chuta 50% sempre, e o total real passou a cair na faixa prevista na proporção certa. O uso de jogos de cada time entrou depois, pelo mesmo backtest. Antes de mexer nessas contas, rode o backtest antes e depois:
 
@@ -158,7 +176,7 @@ A automação **Novidades** ([`.github/workflows/novidades.yml`](.github/workflo
 | `iniciar.bat` | Liga o servidor e abre o app |
 | `extensao/` | Extensão do Chrome que traz os dados da ESPN |
 | `config.example.json` | Modelo do `config.json` |
-| `.github/` | Automações: publicar no site, novidades e histórico. Em `scripts/`, o backtest das chances |
+| `.github/` | Automações: publicar no site, novidades, histórico e testes. Em `scripts/`, o backtest das chances; em `testes/`, os testes automáticos |
 | `fantasycast.ico` | Ícone para o atalho |
 
 Ficam fora do Git (veja `.gitignore`): `config.json`, o histórico da chance gravado no PC (`historico/wph-*.json`), `logos/`, logs e os rascunhos de design (`mockups.html`, `estilos.html`, `fontes.html`, `figurinhas.html`).

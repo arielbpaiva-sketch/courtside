@@ -1,5 +1,5 @@
 # FantasyCast+ : servidor local (sem instalar nada). Serve a pagina e faz proxy para a API da ESPN.
-# Os cookies (espn_s2 / SWID) ficam so no config.json deste PC e nunca vao para o navegador.
+# O cookie espn_s2 fica so no config.json deste PC. O SWID so vai para a propria pagina do app (com a chave desta execucao).
 param([int]$Port = 8787, [switch]$NoBrowser)
 
 $ErrorActionPreference = 'Stop'
@@ -16,14 +16,17 @@ function Get-Cfg {
   return $d
 }
 
-function Send-Bytes($ctx, [byte[]]$bytes, [string]$type, [int]$status = 200, [string]$cache = 'no-store') {
+function Send-Bytes($ctx, [byte[]]$bytes, [string]$type, [int]$status = 200, [string]$cache = 'no-store', [bool]$cors = $true) {
   $ctx.Response.StatusCode  = $status
   $ctx.Response.ContentType = $type
   $ctx.Response.Headers.Add('Cache-Control', $cache)
-  $ctx.Response.Headers.Add('Access-Control-Allow-Origin', 'https://fantasy.espn.com')
-  $ctx.Response.Headers.Add('Access-Control-Allow-Methods', 'POST, GET, OPTIONS')
-  $ctx.Response.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
-  $ctx.Response.Headers.Add('Access-Control-Allow-Private-Network', 'true')
+  # a pagina do app leva a chave da configuracao, entao nenhum site pode ler ela (nem a aba da ESPN)
+  if ($cors) {
+    $ctx.Response.Headers.Add('Access-Control-Allow-Origin', 'https://fantasy.espn.com')
+    $ctx.Response.Headers.Add('Access-Control-Allow-Methods', 'POST, GET, OPTIONS')
+    $ctx.Response.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
+    $ctx.Response.Headers.Add('Access-Control-Allow-Private-Network', 'true')
+  }
   $ctx.Response.ContentLength64 = $bytes.Length
   $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
   $ctx.Response.OutputStream.Close()
@@ -76,6 +79,10 @@ function Get-ImgType([byte[]]$b) {
   return 'image/svg+xml'
 }
 
+# chave sorteada a cada vez que o servidor liga: vai dentro da pagina do app e volta no pedido que troca a configuracao.
+# Sem ela, ninguem troca a liga nem ve o SWID. (Um programa com acesso aos arquivos deste PC ainda pode abrir o config.json.)
+$pageKey = [Guid]::NewGuid().ToString('N') + [Guid]::NewGuid().ToString('N')
+
 $listener = New-Object Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 try { $listener.Start() } catch {
@@ -108,9 +115,11 @@ while ($listener.IsListening) {
     $qs   = $req.QueryString
 
     # POST só da própria página, da extensão ou da aba da ESPN: um site qualquer aberto no navegador não pode
-    # trocar o config.json, gravar arquivos em logos/ nem empurrar dados falsos (pedido sem Origin, como o curl, passa)
+    # trocar o config.json, gravar arquivos em logos/ nem empurrar dados falsos. Todo navegador manda a origem no POST;
+    # pedido sem ela vem de outro programa e fica de fora
     $origin = "$($req.Headers['Origin'])"
-    if ($req.HttpMethod -eq 'POST' -and $origin -and
+    $daPagina = "$($req.Headers['X-FC-Chave'])" -ceq $pageKey
+    if ($req.HttpMethod -eq 'POST' -and
         $origin -ne "http://localhost:$Port" -and $origin -ne 'https://fantasy.espn.com' -and -not $origin.StartsWith('chrome-extension://')) {
       Send-Json $ctx @{ error = 'origem nao permitida' } 403; continue
     }
@@ -200,13 +209,16 @@ while ($listener.IsListening) {
     }
     elseif ($path -eq '/api/config' -and $req.HttpMethod -eq 'GET') {
       $c = Get-Cfg
-      Send-Json $ctx @{
+      $o = @{
         leagueId = "$($c.leagueId)"; season = $c.season; teamId = "$($c.teamId)"
         hasCookies = [bool]($c.espn_s2 -and $c.swid)
-        swid = "$($c.swid)"   # SWID identifica o seu time; o espn_s2 nunca sai daqui
       }
+      # o SWID identifica o seu time e so vai para a pagina do app; o espn_s2 nunca sai daqui
+      if ($daPagina) { $o['swid'] = "$($c.swid)" }
+      Send-Json $ctx $o
     }
     elseif ($path -eq '/api/config' -and $req.HttpMethod -eq 'POST') {
+      if (-not $daPagina -or $origin -ne "http://localhost:$Port") { Send-Json $ctx @{ error = 'so a pagina do app troca a configuracao' } 403; continue }
       $body = (New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)).ReadToEnd() | ConvertFrom-Json
       $c = Get-Cfg
       foreach ($k in @('leagueId', 'season', 'teamId', 'espn_s2', 'swid')) {
@@ -251,7 +263,10 @@ while ($listener.IsListening) {
       Invoke-Espn $ctx $url $false 'scoreboard'
     }
     elseif ($path -eq '/' -or $path -eq '/index.html') {
-      Send-Bytes $ctx ([IO.File]::ReadAllBytes((Join-Path $root 'index.html'))) 'text/html; charset=utf-8'
+      $html = [IO.File]::ReadAllText((Join-Path $root 'index.html'), [Text.Encoding]::UTF8)
+      $i = $html.IndexOf('<head>', [StringComparison]::Ordinal)
+      if ($i -ge 0) { $html = $html.Insert($i + 6, "<meta name=`"fc-chave`" content=`"$pageKey`">") }
+      Send-Bytes $ctx ([Text.Encoding]::UTF8.GetBytes($html)) 'text/html; charset=utf-8' 200 'no-store' $false
     }
     elseif ($path -eq '/mockups' -or $path -eq '/mockups.html') {
       Send-Bytes $ctx ([IO.File]::ReadAllBytes((Join-Path $root 'mockups.html'))) 'text/html; charset=utf-8'
