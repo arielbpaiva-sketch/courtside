@@ -149,6 +149,17 @@ test('teste e oficial guardam os dados do aparelho separados', async () => {
   assert.equal(a.mem.get('fc-theme'), 'dark'); assert.equal(a.mem.get('stg-fc-theme'), 'light'); assert.ok(!app.js('LS').keys().some(k => k.startsWith('stg-')));
 });
 
+test('contador de uso: só a aba, sem liga nem time, e respeita quem desligou', async () => {
+  const liga = async (url, prefs) => { const a = await abre({ url, fetch: espnFalsa(dados()), guardado: { 'cs-cfg': CFG, ...prefs } });   // o init já rodou: liga o contador e refaz os passos
+    a.js("CONTA.cod='';__foi=[];Image=class{set src(v){__foi.push([v,this.referrerPolicy])}}"); await a.anda(15000); assert.equal(a.js('__foi.filter(x=>/goatcounter/.test(x[0])).length'), 0, 'sem conta não envia nada');
+    a.js("CONTA.cod='xx';CONTA.foi.clear();conta('/abriu','Abriu o app');for(const v of ['home','jog','home']){S.view=v;render(S.model)}"); return plano(a.js('__foi.filter(x=>/goatcounter/.test(x[0]))')) };
+  const foi = await liga('https://site.test/courtside/?liga=' + LIGA, {}), p = foi.map(x => new URL(x[0]));
+  assert.deepEqual(p.map(u => u.searchParams.get('p')), ['/abriu', '/aba/home', '/aba/jog']); assert.deepEqual(p.map(u => u.searchParams.get('t')), ['Abriu o app', 'Home', 'Mercado']); assert.ok(p.every(u => u.origin + u.pathname === 'https://xx.goatcounter.com/count'));
+  for (const [u, ref] of foi) { assert.equal(ref, 'no-referrer'); assert.deepEqual([...new URL(u).searchParams.keys()], ['p', 't', 'rnd']); assert.ok(!u.includes(LIGA)) }
+  assert.equal(new URL((await liga('https://site.test/courtside/staging/', {}))[0][0]).searchParams.get('p'), '/teste/abriu');
+  assert.deepEqual(await liga('https://site.test/courtside/', { 'fc-prefs': '{"conta":0}' }), []); assert.deepEqual(await liga('http://localhost/?web=1', {}), []);
+});
+
 /* ---------- histórico ---------- */
 test('semanas 1 a 9: somar os titulares dia a dia dá o placar oficial', () => {
   const d = dados(), CH = [0, 1, 2, 3, 6, 11, 13, 14, 15, 16, 17], erros = []; let n = 0;

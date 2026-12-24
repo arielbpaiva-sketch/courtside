@@ -184,7 +184,8 @@ Ficam fora do Git (veja `.gitignore`): `config.json`, o histórico da chance gra
 ## Privacidade
 
 - No PC, o app roda só em `localhost`. No site, roda inteiro no navegador e conversa direto com a ESPN. Não existe servidor de terceiros guardando nada.
-- A única exceção é a tradução: as notícias da ficha do jogador são mandadas pro tradutor do Google (só o texto da notícia, nada da sua liga). A tradução fica guardada no aparelho; se o Google recusar, a notícia aparece em inglês.
+- A primeira exceção é a tradução: as notícias da ficha do jogador são mandadas pro tradutor do Google (só o texto da notícia, nada da sua liga). A tradução fica guardada no aparelho; se o Google recusar, a notícia aparece em inglês.
+- A segunda é o contador de uso, só no site (a conta fica em `CONTA.cod`, no `index.html`; vazio, não conta nada). Ele avisa o [GoatCounter](https://www.goatcounter.com) que alguém abriu o app e quais abas usou. Liga, time e endereço da página não vão. O GoatCounter não usa cookie nem guarda o IP; fica com os totais por dia, navegador, sistema, idioma e país. Dá pra desligar em Ajustes, em **Contar o uso do app**. A versão de teste conta separado, com `/teste` na frente.
 - A extensão usa a sessão do Chrome para falar com a ESPN; ela **não lê nem guarda** os cookies `espn_s2`/`SWID`.
 - Nada é alterado na ESPN: os botões "na ESPN" só abrem a página certa para você agir.
 

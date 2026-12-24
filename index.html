@@ -8097,6 +8097,18 @@ const curSeason=()=>{const d=new Date();return d.getMonth()>=7?d.getFullYear()+1
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const STAGING=WEB&&(/\/staging\//.test(location.pathname)||(LOCAL&&/[?&]staging=1/.test(location.search)));
 if(STAGING){document.title='Courtside (teste)';document.querySelector('.brand #leagueName')?.insertAdjacentHTML('beforebegin','<span class="stg" title="Versão de teste: aqui entram as novidades antes de irem pro site">Teste</span>')}
+// contador de uso (GoatCounter): quantos abrem o app por dia e quais abas usam. Vai só o nome da aba: nada de liga, time ou endereço da
+// página. Cada item conta uma vez por dia em cada abertura. cod = nome da conta (cod.goatcounter.com); vazio, não conta nada.
+// Não conta no PC (localhost) nem pra quem desligou em Ajustes
+const CONTA={cod:'courtside-nba',dia:'',foi:new Set()};
+const contaOn=()=>!!CONTA.cod&&WEB&&!LOCAL;
+function conta(p,nome){
+  if(!contaOn()||prefs().conta===0)return;
+  const d=new Date().toDateString();if(CONTA.dia!==d){CONTA.dia=d;CONTA.foi.clear()}
+  if(CONTA.foi.has(p))return;CONTA.foi.add(p);
+  const i=new Image();i.referrerPolicy='no-referrer';i.src=`https://${CONTA.cod}.goatcounter.com/count?p=${encodeURIComponent((STAGING?'/teste':'')+p)}&t=${encodeURIComponent(nome+(STAGING?' (teste)':''))}&rnd=${Date.now().toString(36)}`}
+// quem deixa o app aberto e volta num dia novo também conta (a aba conta no render)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)conta('/abriu','Abriu o app')});
 const DEFAULT_LEAGUE='523629367';   // liga que o site abre de cara (dá pra trocar no ⚙)
 function webCfg(){try{return JSON.parse(LS.getItem('cs-cfg')||'null')||{}}catch(e){return {}}}
 function webSaveCfg(c){try{LS.setItem('cs-cfg',JSON.stringify(c))}catch(e){}}
@@ -9164,7 +9176,7 @@ function setApp(html){const ap=$('#app');if(ap._h===html)return false;daysToTop(
   return true}
 function renderCore(m){
   S.model=m;
-  if(!viewOk(S.view))S.view='home';
+  if(!viewOk(S.view))S.view='home';conta('/aba/'+S.view,VIEWS.find(([k])=>k===S.view)[1]);
   document.body.dataset.mode=m.mode;
   $('#leagueName').textContent=m.leagueName;
   m.tight=tightSet(m);
@@ -9626,6 +9638,7 @@ const RELEASES=[
     {ic:'tabela',t:'All-Star e prazo de trocas',d:'A semana do All-Star conta os 14 dias, na chance da semana e na de playoff. Depois do prazo de trocas da ESPN, as sugestões de troca somem.'},
     {ic:'aviso',t:'Jogo adiado e placar fora do ar',d:'Jogo adiado aparece como Adiado e sai da conta. Se o placar da NBA cair, os jogos do dia continuam na tela. Quando a ESPN corrige um número, o app mostra que foi correção.'},
     {ic:'ordem',t:'Mais leve no celular',d:'O app baixa bem menos dados e, com a aba escondida, atualiza só de vez em quando. As linhas da Liga ficaram maiores pro dedo.'},
+    {ic:'tabela',t:'Contagem de uso',d:'O app passou a contar quantas pessoas abrem por dia e quais abas usam, sem nome, time ou liga. Dá pra desligar em Ajustes.'},
   ]},
   {id:'2026-12-24',v:'2.4.0',nome:'Tempo técnico',data:'24 de dezembro de 2026',itens:[
     {ic:'estrela',t:'Dicas no canto da tela',d:'A cada 45 minutos aparece uma dica: como usar algo do app ou um número do seu time, tipo a posição na liga em REB. O botão leva direto pro lugar, e dá pra desligar em Ajustes.'},
@@ -10073,6 +10086,7 @@ function setHTML(){const p=prefs(),hc=homeCfg();
   ${seg('start',p.start==='home'?'home':'last',[['last','Última aba'],['home','Home']],'Abrir o app na')}
   ${sw('lance',p.lance!==0,'Lances em tela cheia','no Ao vivo, quando mexem em categoria apertada')}
   ${sw('dicas',p.dicas!==0,'Dicas de uso','uma a cada 45 minutos, no canto da tela')}
+  ${contaOn()?sw('conta',p.conta!==0,'Contar o uso do app','quantos abrem por dia e quais abas; sem nome, time ou liga'):''}
   ${'vibrate' in navigator?sw('vib',p.vib!==0,'Vibração no toque','celulares Android'):''}
   ${'Notification' in window&&!WEB&&!matchMedia('(max-width:820px)').matches?seg('notif',notifMode(),[[0,'Desligados'],[1,'Ligados'],[2,'Com som']],'Avisos do Windows'):''}
   <h5>Home <small>ordem e blocos à vista</small></h5><div class="seths">${blocks}</div>
@@ -10390,7 +10404,7 @@ function hScroll(t,stop){for(let n=t;n&&n!==stop&&n!==document.body;n=n.parentEl
   // voltando de um "atualizar": reabre na aba em que estava
   try{const v=sessionStorage.getItem('cs-view');if(v){sessionStorage.removeItem('cs-view');if(VIEWS.some(([k])=>k===v))S.view=v}}catch(e){}
   // a aba aberta vai pro endereço; enquanto os dados não chegam, a página mostra o esqueleto
-  urlView(S.view,false);
+  urlView(S.view,false);conta('/abriu','Abriu o app');
   if(!S.model)setApp(sklPage());
   // site: registra o service worker (deixa instalar na tela inicial e abrir mesmo com internet ruim)
   if(WEB&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(e=>quieto('app instalado',e));
