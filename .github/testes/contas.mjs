@@ -81,6 +81,20 @@ test('trocas sugeridas: mesmo nível, boas pros dois e sem passar do limite de p
   const m = app.js('S.model'), l = app.js('marketScan(S.model).list.filter(x=>x.kind==="tr")'); assert.ok(l.length > 0);
   for (const x of l) { assert.ok(app.js('trocaJusta')(x.give, x.get)); assert.ok(x.gT >= .5 * x.wg); assert.equal(app.js('posEstoura')(m, m.teams[m.my].roster, x.give.concat(x.fm?.out || []), x.get.concat(x.fm?.inn || [])), null) }
 });
+test('Mercado, Streaming e Pela chance partem da mesma chance da Home', async () => {
+  const base = a => plano(a.js('[projectionFor(mySide(S.model),S.model.home===mySide(S.model)?S.model.away:S.model.home,S.model),faWeek(S.model).base,streamPlan(S.model).base,lineupOpt(S.model).base].map(p=>p.pWeek)'));
+  // o histórico chega depois da primeira conta: as três refazem na hora, sem esperar os 5 min do que ficou guardado
+  const h = app.js('__h=CH.h'); app.js('CH.h=null'); let sem; try { sem = base(app) } finally { app.js('CH.h=__h') }
+  const com = base(app); assert.ok(h); assert.notEqual(sem[0], com[0], 'o histórico muda a conta'); assert.equal(new Set(com).size, 1, 'uma tela ficou com a conta antiga: ' + com);
+  for (const time of ['1', '7']) {   // no 7, a conta com menos sorteios dava 17% e a da Home 18%
+    const a = time === '1' ? app : await abreLiga(dados(), {}, { guardado: { 'cs-cfg': JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: time }) } });
+    a.js('__m=S.model;__H=mySide(__m);__O=__H===__m.home?__m.away:__m.home'); const home = a.js('projectionFor(__H,__O,__m).pWeek');
+    assert.equal(a.js('faWeek(__m).base.pWeek'), home, 'Mercado'); assert.equal(a.js('streamPlan(__m).base.pWeek'), home, 'Streaming'); assert.equal(a.js('lineupOpt(__m).base.pWeek'), home, 'Pela chance');
+    // o "depois" também: aplicar o plano de streaming no Planejamento dá o número prometido
+    a.js('__st=streamPlan(__m);S.planSim=__st.moves.map(x=>({src:"fa",add:x.ad.id,tm:0,drop:x.dr.id,from:x.sp,nm:x.ad.name}));__x=mySides(__m);__y=simSides(__m,__x.s,__x.o)');
+    assert.equal(n4(a.js('projectionFor(__y.s,__y.o,__m).pWeek')), n4(a.js('__st.pj.pWeek')), 'streaming aplicado'); a.js('S.planSim=[]');
+  }
+});
 test('5º pivô passa do limite da liga; troca de pivô por pivô não', () => {
   const p = (id, pos, slotId = 12) => ({ id, pos, slotId }), ros = [1, 2, 3, 4].map(i => p(i, 'C')).concat(p(5, 'PG')), m = { posMax: { C: 4 } }, f = app.js('posEstoura');
   assert.deepEqual(plano(f(m, ros, [ros[4]], [p(9, 'C')])), { pos: 'C', n: 5, max: 4 });
