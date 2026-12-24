@@ -12,7 +12,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2309090b'/%3E%3Cg transform='translate(32 32) scale(.9) translate(-32 -32)'%3E%3Cg transform='translate(-0.5 -2)'%3E%3Cpath d='M38.7 22.1A16 16 0 1 0 38.7 45.9' fill='none' stroke='%23f4f4f5' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='52' cy='44.5' r='7.5' fill='%23fb923c'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<script>/* aplica o tema antes de desenhar a página (evita piscar): o escolhido em Ajustes ou, sem escolha, o do aparelho */(function(){var t=null;try{t=localStorage.getItem('fc-theme')}catch(e){}
+<script>/* memória do aparelho. O site de teste mora no mesmo endereço do oficial, e o navegador guarda os dados por endereço: sem o prefixo,
+mexer no plano do teste mexia no plano do oficial. Na primeira visita o teste começa com uma cópia do que já estava guardado */
+var LS=(function(){var l=location,p=/\/staging\//.test(l.pathname)||(/^(localhost|127\.0\.0\.1)$/.test(l.hostname)&&/[?&]web=1/.test(l.search)&&/[?&]staging=1/.test(l.search))?'stg-':'';
+function keys(){var o=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(p?k.indexOf(p)===0:k.indexOf('stg-')!==0)o.push(k.slice(p.length))}return o}
+if(p)try{if(!localStorage.getItem('stg-ok')){var a=[],i,k;for(i=0;i<localStorage.length;i++){k=localStorage.key(i);if(/^(fc|cs)-/.test(k))a.push(k)}
+localStorage.setItem('stg-ok','1');a.forEach(function(k){try{localStorage.setItem(p+k,localStorage.getItem(k))}catch(e){}})}}catch(e){}
+return {getItem:function(k){return localStorage.getItem(p+k)},setItem:function(k,v){localStorage.setItem(p+k,v)},removeItem:function(k){localStorage.removeItem(p+k)},keys:keys}})()</script>
+<script>/* aplica o tema antes de desenhar a página (evita piscar): o escolhido em Ajustes ou, sem escolha, o do aparelho */(function(){var t=null;try{t=LS.getItem('fc-theme')}catch(e){}
 if(t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches){document.documentElement.dataset.theme='dark';document.querySelector('meta[name=theme-color]').content='#0a0f1c'}})()</script>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
 <style>
@@ -386,7 +393,7 @@ button.sthc{display:none}
 html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .mrow .mc .ar.dn{color:#38bdf8}
 .mrow.live{background:rgb(var(--ink) / .045)}
 .mrow.avg .mc{font-weight:400;color:var(--dim);font-size:var(--f2)}.mrow.off .mc{color:var(--dim)}
-.mrow.dim .mph,.mrow.dim .mnm b{opacity:.55}
+.mrow.dim .mph{opacity:.55}.mrow.dim .mnm b{opacity:.68}
 .mrow.mhd{padding-top:2px;border-bottom-color:var(--line)}
 .mrow.mhd .mc{font:700 var(--f1)/1.2 var(--ui);letter-spacing:.05em;color:var(--mut)}
 .mrow.mhd .mnm b{font-size:var(--f4)}
@@ -1013,7 +1020,7 @@ body.vhome #days{display:none}
 /* bolinha vazada na barra: onde a sua chance estava no começo da semana (wkOpen) */
 .tugo{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--tx);background:var(--bg);text-decoration:none;box-sizing:border-box;z-index:1}
 .tugb::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:var(--tx)}
-.tug.sm{gap:8px;margin:4px 0 6px}.tug.sm>b{font-size:var(--f3);min-width:3.4ch}.tug.sm .tugb{height:6px}.tug.sm .tugb::after{top:-3px;bottom:-3px}
+.tug.sm{gap:8px;margin:4px 0 6px}.tug.sm>b.va{color:var(--ta-ink)}.tug.sm>b.vb{color:var(--tb-ink)}.tug.sm>b{font-size:var(--f3);min-width:3.4ch}.tug.sm .tugb{height:6px}.tug.sm .tugb::after{top:-3px;bottom:-3px}
 .hw-why{margin:0;font-size:var(--f3);line-height:1.4;color:var(--mut);white-space:nowrap;overflow:hidden;min-width:0}
 .hw-why .hwt{display:inline-flex;gap:18px;white-space:nowrap}
 .hw-why i{font-style:normal}.hw-why .ws{display:none}
@@ -3161,8 +3168,9 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
   /* nome dentro do texto da notícia: cresce pra cima e pra baixo sem abrir a linha */
   :is(.hnw-fina,.nart-lede) b[data-pid]{padding:4px 0}
   .pcseg button{padding:8px 10px}.modal.find .find-in input{padding:11px 0;margin:-5px 0}
-  /* movimentações: linhas coladas, 32 px cada */
-  .txb{gap:0;margin-top:2px}.txp{padding:6px 0}.txh b{padding:8px 0 4px;margin:-8px 0 -4px}
+  /* movimentações e tabelas da Liga: linhas coladas, 40 px cada */
+  .txb{gap:0;margin-top:2px}.txp{padding:10px 0}.txh b{padding:12px 0 8px;margin:-10px 0 -4px}
+  .p-liga .stt td{height:40px;box-sizing:border-box}
   /* cartão do dia no Planejamento */
   .p-plano .dcd{overflow:visible}.dcd .dce{--tq:-16px}.dcw[data-pid]{--tq:-14px 0}.dcx{--tq:-13px -9px}.dcc .dcx{--tq:-7px -9px}.dcc b{padding:6px 0;margin:-6px 0}
   .p-plano .dcbo{row-gap:8px}.p-plano .dcav{padding-left:2px}
@@ -3523,8 +3531,8 @@ const COLOR_PRESETS=[['Laranja × Azul','#ea580c','#2563eb'],['Verde × Roxo','#
 const hexRgb=h=>{const n=parseInt(String(h).replace('#',''),16);return [(n>>16)&255,(n>>8)&255,n&255]};
 const mixRgb=(c,to,f)=>c.map((v,i)=>Math.round(v+(to[i]-v)*f));
 const rgbHex=a=>'#'+a.map(v=>v.toString(16).padStart(2,'0')).join('');
-function loadColors(){try{return JSON.parse(localStorage.getItem('cs-colors')||'null')}catch(e){return null}}
-function saveColors(c){try{if(!c||(c.a===COLOR_DEFAULT.a&&c.b===COLOR_DEFAULT.b))localStorage.removeItem('cs-colors');else localStorage.setItem('cs-colors',JSON.stringify(c))}catch(e){}}
+function loadColors(){try{return JSON.parse(LS.getItem('cs-colors')||'null')}catch(e){return null}}
+function saveColors(c){try{if(!c||(c.a===COLOR_DEFAULT.a&&c.b===COLOR_DEFAULT.b))LS.removeItem('cs-colors');else LS.setItem('cs-colors',JSON.stringify(c))}catch(e){}}
 // contraste entre duas cores (conta da WCAG)
 const lumRgb=c=>{const f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
 const contrast=(a,b)=>{const x=lumRgb(a),y=lumRgb(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
@@ -3778,14 +3786,14 @@ function remainingDays_(s,m){
 function planKey(){return 'fc-plan-w'+(S.planMp||S.model?.curMp||0)}
 // a próxima semana também pode ser mexida: fica guardada com a chave dela, e vira o plano da semana quando ela começar
 function planKeyN(){return 'fc-plan-w'+((S.planMp||S.model?.curMp||0)+1)}
-function loadPlan(){try{S.plan=JSON.parse(localStorage.getItem(planKey())||'{}')}catch(e){S.plan={}}try{S.planN=JSON.parse(localStorage.getItem(planKeyN())||'{}')}catch(e){S.planN={}}try{S.planSim=JSON.parse(localStorage.getItem(simKey())||'[]')}catch(e){S.planSim=[]}try{S.planSimN=JSON.parse(localStorage.getItem(simKeyN())||'[]')}catch(e){S.planSimN=[]}}
-function savePlan(){try{localStorage.setItem(planKey(),JSON.stringify(S.plan||{}));localStorage.setItem(planKeyN(),JSON.stringify(S.planN||{}))}catch(e){}}
+function loadPlan(){try{S.plan=JSON.parse(LS.getItem(planKey())||'{}')}catch(e){S.plan={}}try{S.planN=JSON.parse(LS.getItem(planKeyN())||'{}')}catch(e){S.planN={}}try{S.planSim=JSON.parse(LS.getItem(simKey())||'[]')}catch(e){S.planSim=[]}try{S.planSimN=JSON.parse(LS.getItem(simKeyN())||'[]')}catch(e){S.planSimN=[]}}
+function savePlan(){try{LS.setItem(planKey(),JSON.stringify(S.plan||{}));LS.setItem(planKeyN(),JSON.stringify(S.planN||{}))}catch(e){}}
 // plano do dia: o desta semana ou o da próxima
 const planOf=sp=>S.model?.nextDays?.includes(sp)?(S.planN=S.planN||{}):(S.plan=S.plan||{});
 // trocas simuladas no planejamento (livre ou troca com outro time): quem entra, quem sai e a partir de que dia; também por semana
 function simKey(){return 'fc-plansim-w'+(S.planMp||S.model?.curMp||0)}
 function simKeyN(){return 'fc-plansim-w'+((S.planMp||S.model?.curMp||0)+1)}
-function saveSim(){try{localStorage.setItem(simKey(),JSON.stringify(S.planSim||[]));localStorage.setItem(simKeyN(),JSON.stringify(S.planSimN||[]))}catch(e){}}
+function saveSim(){try{LS.setItem(simKey(),JSON.stringify(S.planSim||[]));LS.setItem(simKeyN(),JSON.stringify(S.planSimN||[]))}catch(e){}}
 function planFor(sp){const p=S.plan&&S.plan[sp];return p&&Object.keys(p).length?p:null}
 function gamesLeft(s,m){const r=remainingDays(s,m);return r?r.reduce((a,d)=>a+d.list.length,0):null}
 
@@ -3992,13 +4000,13 @@ async function loadExtra(force){
 }
 
 /* ---- notificação do Windows e som ---- */
-function notifMode(){try{return +(localStorage.getItem('fc-notif')||0)}catch(e){return 0}}
+function notifMode(){try{return +(LS.getItem('fc-notif')||0)}catch(e){return 0}}
 function setNotifBtn(){const b=$('#btnNotif');if(!b)return;const m=notifMode();b.innerHTML=ic(['bellOff','bell','bellRing'][m]);
   b.title=['Avisos do Windows desligados (tecla N)','Avisos do Windows ligados, sem som (tecla N)','Avisos do Windows ligados, com som (tecla N)'][m]}
 async function cycleNotif(){
   let m=(notifMode()+1)%3,blocked=false;
   if(m>0&&'Notification' in window&&Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){m=0;blocked=true;toast('O navegador bloqueou os avisos','', 'Libere as notificações deste site no cadeado da barra de endereço')}}
-  try{localStorage.setItem('fc-notif',String(m))}catch(e){}
+  try{LS.setItem('fc-notif',String(m))}catch(e){}
   setNotifBtn();if(m===2)beep();
   // confirma o que mudou (o ícone sozinho é sutil demais)
   popBtn($('#btnNotif'));buzz();
@@ -4157,8 +4165,8 @@ const CH_ST=[0,1,2,3,6,11,13,14,15,16,17,40];   // números guardados de cada jo
 const CH={h:null,busy:false,done:0,need:0,ext:false,err:null,last:0,ver:0,memo:null,memoM:null};
 const chObj=a=>{const o={};CH_ST.forEach((k,i)=>o[k]=a[i]||0);return o};
 const chKey=()=>`fc-corr-${S.cfg?.leagueId}-${S.cfg?.season}`;
-function chLoad(){try{const h=JSON.parse(localStorage.getItem(chKey())||'null');return h&&h.v===1?h:null}catch(e){return null}}
-function chSave(h){try{localStorage.setItem(chKey(),JSON.stringify(h))}catch(e){}}
+function chLoad(){try{const h=JSON.parse(LS.getItem(chKey())||'null');return h&&h.v===1?h:null}catch(e){return null}}
+function chSave(h){try{LS.setItem(chKey(),JSON.stringify(h))}catch(e){}}
 // pickups de um dia: [time, quem chegou, quem foi cortado], só os que valeram
 const chAdds=(j,sp)=>(j.transactions||[]).filter(t=>(t.type==='FREEAGENT'||t.type==='WAIVER')&&t.status==='EXECUTED'&&t.scoringPeriodId===sp)
   .map(t=>[t.teamId,...['ADD','DROP'].map(k=>(t.items||[]).filter(i=>i.type===k).map(i=>i.playerId))]);
@@ -5423,7 +5431,7 @@ function anaOppHTML(m,po){
   return seg+head+cmp+pl;
 }
 // ordenação das tabelas do Planejamento (fica só nesta aba aberta): k = coluna, d = 1 na ordem natural (melhor primeiro), -1 invertida
-S.sortT=(()=>{try{return JSON.parse(localStorage.getItem('fc-sort')||'{}')||{}}catch(e){return {}}})();
+S.sortT=(()=>{try{return JSON.parse(LS.getItem('fc-sort')||'{}')||{}}catch(e){return {}}})();
 const SORT_DEF={rk:'avg',cat:'rk',wk:'avg',po:'t'};
 const sortOf=t=>S.sortT[t]||{k:SORT_DEF[t],d:1};
 function sortTh(t,k,label,attrs){const s=sortOf(t),on=s.k===k;
@@ -5880,7 +5888,7 @@ const dropTag=pid=>{const k=S.txP[pid];return k?.status==='WAIVERS'?`<em class="
 let dropsOpen=true; // primeira conferida depois de abrir o app: não avisa (os soltos já estão nas movimentações)
 function checkDrops(){
   const quiet=dropsOpen;dropsOpen=false;
-  let seen={};try{seen=JSON.parse(localStorage.getItem('fc-dropseen')||'{}')}catch(e){}
+  let seen={};try{seen=JSON.parse(LS.getItem('fc-dropseen')||'{}')}catch(e){}
   // vários de uma vez (ex.: abrir o app depois de um dia de dispensas) saem num aviso só, com os nomes
   const nw=goodDrops().filter(d=>!seen[d.pid]);nw.forEach(d=>seen[d.pid]=Date.now());
   if(quiet);
@@ -5890,7 +5898,7 @@ function checkDrops(){
   else if(nw.length){const nm=nw.map(d=>d.k.name),t=`${nw.length} jogadores bons disponíveis`,b=`${nm.length>3?nm.slice(0,3).join(', ')+' e mais '+(nm.length-3):nm.slice(0,-1).join(', ')+' e '+nm[nm.length-1]} · veja em Liga, nas movimentações`;
     notify(t,b)}
   for(const k in seen)if(Date.now()-seen[k]>7*24*3600*1000)delete seen[k];
-  try{localStorage.setItem('fc-dropseen',JSON.stringify(seen))}catch(e){}
+  try{LS.setItem('fc-dropseen',JSON.stringify(seen))}catch(e){}
 }
 function txHTML(list,bare){
   const m=S.model;if(!m)return '';
@@ -5930,7 +5938,7 @@ async function refreshMyNews(m){
    A Rotowire escreve o fato na manchete e o contexto no texto: fica a manchete + as frases do texto que couberem.
    Cada notícia é traduzida uma vez e guardada no aparelho; se o tradutor falhar, aparece o resumo em inglês. */
 const NEWS_MAX=280,TRK='fc-news-pt';
-var TR=(()=>{try{return JSON.parse(localStorage.getItem(TRK)||'{}')}catch(e){return {}}})();
+var TR=(()=>{try{return JSON.parse(LS.getItem(TRK)||'{}')}catch(e){return {}}})();
 // antes de traduzir: tira os arremessos entre parênteses (já estão em "Últimos jogos") e troca a gíria do basquete
 const enPrep=t=>(t||'').replace(/\s*\([^()]*\b\d+-\d+\s*(?:FG|3Pt|FT)\b[^()]*\)/g,'')
   .replace(/\bturnovers\b/gi,'errors').replace(/\bturnover\b/gi,'error').replace(/\bboards\b/gi,'rebounds').replace(/\bdimes\b/gi,'assists')
@@ -5968,7 +5976,7 @@ async function trNewsAll(items){
     const parts=out.split(/\n\s*#{3}\s*\n/);if(parts.length!==todo.length)throw new Error('tradutor: resposta embaralhada');
     todo.forEach((n,i)=>{const [h,...rest]=parts[i].trim().split(/\n\s*\n/);TR[n.id]={h:(h||'').trim(),s:rest.join(' ').trim()}});
     const ks=Object.keys(TR);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete TR[k]);
-    try{localStorage.setItem(TRK,JSON.stringify(TR))}catch(e){}
+    try{LS.setItem(TRK,JSON.stringify(TR))}catch(e){}
   }catch(e){trWait=Date.now()+5*60*1000}  // recusou: mostra em inglês e só tenta de novo daqui a 5 min
 }
 // até 280 caracteres: a manchete e, depois, frases inteiras do texto enquanto couberem
@@ -6443,15 +6451,15 @@ let lsPruned=false;
 function lsPrune(m){
   if(lsPruned||!m||m.spToday==null)return;lsPruned=true;
   try{const del=[];
-    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);let x;
+    for(const k of LS.keys()){let x;
       if((x=k.match(/^fc-(?:lock|clutch|bd|dec)-(\d+)/))&&+x[1]<m.spToday-2)del.push(k);
       else if((x=k.match(/^fc-plan-w(\d+)$/))&&+x[1]<m.curMp-1)del.push(k);
       else if((x=k.match(/^fc-wph-(?:\d{4}-)?w(\d+)$/))&&+x[1]<m.curMp-3)del.push(k)}
-    del.forEach(k=>localStorage.removeItem(k))}catch(e){}
+    del.forEach(k=>LS.removeItem(k))}catch(e){}
 }
 function lockCheck(m){
   const r=lockReminder(m);if(!r||r.mins>30)return;
-  const k='fc-lock-'+m.sp+'-'+r.first;try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(e){}
+  const k='fc-lock-'+m.sp+'-'+r.first;try{if(LS.getItem(k))return;LS.setItem(k,'1')}catch(e){}
   const t=`Primeiro jogo em ${r.mins} min: confira a escalação`;
   const b=r.iss?`coloque ${r.iss.good.map(p=>p.name+' ('+r.iss.slotOf[p.id]+')').join(', ')}`:`titular OUT: ${r.outSt.map(p=>p.name).join(', ')}`;
   notify(t,b);
@@ -6466,7 +6474,7 @@ function clutchCheck(m){
   const opL=O.starters.filter(p=>p.state==='in'&&late(p.game));
   const fmt=(id,v)=>[19,20].includes(id)?f3(v):Math.round(+v);
   for(const id of (m.tight||[])){
-    const k=`fc-clutch-${m.sp}-${id}`;try{if(localStorage.getItem(k))continue;localStorage.setItem(k,'1')}catch(e){continue}
+    const k=`fc-clutch-${m.sp}-${id}`;try{if(LS.getItem(k))continue;LS.setItem(k,'1')}catch(e){continue}
     const nm=l=>l.map(p=>p.name.split(' ').slice(-1)[0]).join(', ');
     const t=`Momento decisivo: ${CAT[id]} ${fmt(id,H.cats[id]?.v)} × ${fmt(id,O.cats[id]?.v)}`;
     const b=`${nm(mineL)} em quadra no fim do jogo (${esc(mineL[0].game.detail)})${opL.length?' · do outro lado: '+nm(opL):' · o adversário não tem ninguém em quadra'}`;
@@ -6525,7 +6533,7 @@ const dayTot=s=>{const t={0:0,6:0,3:0,2:0,1:0,17:0,11:0,13:0,14:0,15:0,16:0};for
 const statIdx=x=>({0:x.pts,6:x.reb,3:x.ast,2:x.stl,1:x.blk,17:x.tpm,11:x.to});
 function bomDiaHTML(m){
   const y=S.yday?.m;if(!y||m.sp!==m.spToday||new Date().getHours()>=17)return '';
-  try{if(localStorage.getItem('fc-bd-'+m.sp))return ''}catch(e){}
+  try{if(LS.getItem('fc-bd-'+m.sp))return ''}catch(e){}
   const Hy=y.home.teamId===m.my?y.home:y.away.teamId===m.my?y.away:null;if(!Hy)return '';const Oy=Hy===y.home?y.away:y.home;
   const a=dayTot(Hy),b=dayTot(Oy);
   const val=(t,id)=>id===19?(t[14]?t[13]/t[14]:null):id===20?(t[16]?t[15]/t[16]:null):t[id];
@@ -6744,8 +6752,8 @@ function teamCardHTML(tid){
 function openTeam(tid){S.pc={team:tid};pcRender();$('#pov').classList.add('on')}
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;
   const lk=t.closest('a.tlk');if(lk){e.preventDefault();openTeam(+lk.dataset.team);return}
-  if(t.closest('#bdX')){const k='fc-bd-'+S.model.sp;try{localStorage.setItem(k,'1')}catch(err){}render(S.model);
-    toast('Bom dia escondido até amanhã','','',{label:'Desfazer',fn:()=>{try{localStorage.removeItem(k)}catch(err){}render(S.model)}})}});
+  if(t.closest('#bdX')){const k='fc-bd-'+S.model.sp;try{LS.setItem(k,'1')}catch(err){}render(S.model);
+    toast('Bom dia escondido até amanhã','','',{label:'Desfazer',fn:()=>{try{LS.removeItem(k)}catch(err){}render(S.model)}})}});
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const el=t.closest('[data-tid]');if(!el||t.closest('button,input,select,label,a,[data-pid]'))return;
   if(el.closest('.pcard')&&!el.closest('.tcr,.h2t,.tlink,.prz'))return;const id=+el.dataset.tid;if(id)openTeam(id)});
 
@@ -6762,24 +6770,24 @@ function pageHTML(v,m){
 /* ---- chance de vencer ao longo da semana (guardada no navegador) ---- */
 // a chave leva a temporada (a semana 1 do ano que vem não se mistura com esta); a antiga, sem temporada, é desta e migra uma vez
 function wphKey(){return S.cfg?.season?'fc-wph-'+S.cfg.season+'-w'+(S.model?.curMp||0):'fc-wph-w'+(S.model?.curMp||0)}
-function wphLoad(){try{const k=wphKey();let v=localStorage.getItem(k);
-  if(v==null&&S.cfg?.season){const old='fc-wph-w'+(S.model?.curMp||0);v=localStorage.getItem(old);if(v!=null){localStorage.setItem(k,v);localStorage.removeItem(old)}}
+function wphLoad(){try{const k=wphKey();let v=LS.getItem(k);
+  if(v==null&&S.cfg?.season){const old='fc-wph-w'+(S.model?.curMp||0);v=LS.getItem(old);if(v!=null){LS.setItem(k,v);LS.removeItem(old)}}
   return JSON.parse(v||'[]')}catch(e){return []}}
 // calibração: por semana, a primeira chance do seu confronto (a de segunda, se o app abriu no dia) e o resultado final,
 // pra medir depois se a conta acerta (semanas em que a chance passou de 70% deviam ser vencidas ~70% das vezes).
 // Só a partir da conta nova (simulação de 6/12/2026); fica em fc-calib-<temporada> no navegador
 const CALIB_FROM=Date.parse('2026-12-06T00:00:00-03:00');
-function calibLog(m){try{if(!m||m.mode!=='cat')return;const k='fc-calib-'+(S.cfg?.season||'');const c=JSON.parse(localStorage.getItem(k)||'{}');let ch=false;
+function calibLog(m){try{if(!m||m.mode!=='cat')return;const k='fc-calib-'+(S.cfg?.season||'');const c=JSON.parse(LS.getItem(k)||'{}');let ch=false;
   const wp=wphLoad();if(wp.length&&!c[m.curMp]&&wp[0].t>=CALIB_FROM){c[m.curMp]={p:wp[0].p,t:wp[0].t,sp:m.spToday};ch=true}
   for(const h of m.hist?.[m.my]||[]){const e=c[h.mp];if(e&&e.r==null){e.r=h.w>h.l?1:h.w<h.l?0:.5;e.sc=h.w+'-'+h.l+'-'+h.t;ch=true}}
-  if(ch)localStorage.setItem(k,JSON.stringify(c))}catch(e){}}
+  if(ch)LS.setItem(k,JSON.stringify(c))}catch(e){}}
 // guarda um ponto só quando a chance muda (ou 1 por hora, pra linha seguir o tempo): assim cabe a semana inteira
 // e (opcional) = o que aconteceu no confronto nessa atualização, pra linha do tempo do Ao vivo (wphTag)
 // det (opcional) = monta o detalhe do ponto (x), pro zoom da linha do tempo (wphDet)
 function wphPush(p,e,det){const a=wphLoad();const last=a[a.length-1];if(last&&Date.now()-last.t<60*60*1000&&Math.abs(last.p-p)<.005)return;
   const q={t:Date.now(),p:+p.toFixed(4)};if(e)q.e=e;const x=det&&det(last,q);if(x)q.x=x;a.push(q);while(a.length>1500)a.shift();
   // sem espaço no navegador: a linha vale mais que o detalhe, então o detalhe sai
-  try{localStorage.setItem(wphKey(),JSON.stringify(a))}catch(err){try{localStorage.setItem(wphKey(),JSON.stringify(a.map(({x,...r})=>r)))}catch(err2){}}
+  try{LS.setItem(wphKey(),JSON.stringify(a))}catch(err){try{LS.setItem(wphKey(),JSON.stringify(a.map(({x,...r})=>r)))}catch(err2){}}
   // guarda também no PC (servidor), pra não perder se trocar de navegador ou limpar os dados
   // o servidor junta com o que já tem (não apaga pontos que este navegador não conhece). Ele só guarda hora e chance
   if(!WEB)fetchT('/api/wph?mp='+(S.model?.curMp||0)+'&season='+(S.cfg?.season||''),{method:'POST',body:JSON.stringify(a.map(q=>({t:q.t,p:q.p})))}).catch(()=>{})}
@@ -6791,8 +6799,8 @@ function wphPush(p,e,det){const a=wphLoad();const last=a[a.length-1];if(last&&Da
 function wphDet(m,pj,last,q){
   const cats={};for(const id of m.catIds)if(m.home.cats[id]&&m.away.cats[id])cats[id]=[+(+m.home.cats[id].v).toFixed(4),+(+m.away.cats[id].v).toFixed(4),pj.prob?.[id]!=null?+pj.prob[id].toFixed(3):null];
   const now={t:q.t,k:wphKey()+'-'+m.away.teamId,c:cats,s:[m.home.wl.w,m.away.wl.w]},ply=S.prev?.sp===m.sp?S.prev.p:null,ply0=S.wphP;
-  let old=null;try{old=JSON.parse(localStorage.getItem('fc-wphs')||'null')}catch(e){}
-  try{localStorage.setItem('fc-wphs',JSON.stringify(now))}catch(e){}
+  let old=null;try{old=JSON.parse(LS.getItem('fc-wphs')||'null')}catch(e){}
+  try{LS.setItem('fc-wphs',JSON.stringify(now))}catch(e){}
   S.wphP={t:q.t,sp:m.sp,p:ply};
   if(!last||Math.abs(q.p-last.p)<.01)return null;
   const x={};
@@ -6859,7 +6867,7 @@ function wphRecon_(m){
 const openKey=()=>'fc-wopen-'+(S.cfg?.season||'');
 function wkOpen(m){try{
   if(!m||m.mp!==m.curMp||m.home.teamId!==m.my)return null;
-  const d=JSON.parse(localStorage.getItem(openKey())||'{}')[m.curMp];if(d&&d.opp===m.away.teamId)return {p:d.p,real:1,dom:1};
+  const d=JSON.parse(LS.getItem(openKey())||'{}')[m.curMp];if(d&&d.opp===m.away.teamId)return {p:d.p,real:1,dom:1};
   const ds=dateForSp(m.days?.[0]);if(!ds)return null;
   const tip=Date.UTC(+ds.slice(0,4),+ds.slice(4,6)-1,+ds.slice(6))+17*3600e3; // nenhum jogo da NBA começa antes do meio-dia de Nova York
   const a=wphLoad();if(a.length&&a[0].t<tip)return {p:a[0].p,real:1};
@@ -6872,9 +6880,9 @@ function openLog(m,force){try{
   if(!m||m.mode!=='cat'||!m.days?.length||!m.next?.[m.my])return;
   if(!force&&(m.spToday!==m.days[m.days.length-1]||Date.now()-(S.wopAt||0)<30*60e3))return;
   const r=planNext(m);if(!r||!r.pj)return;S.wopAt=Date.now();
-  const k=openKey(),c=JSON.parse(localStorage.getItem(k)||'{}');c[m.curMp+1]={p:+r.pj.pWeek.toFixed(4),t:Date.now(),opp:r.opp.id};
+  const k=openKey(),c=JSON.parse(LS.getItem(k)||'{}');c[m.curMp+1]={p:+r.pj.pWeek.toFixed(4),t:Date.now(),opp:r.opp.id};
   for(const mp in c)if(+mp<m.curMp-1)delete c[mp];
-  localStorage.setItem(k,JSON.stringify(c))}catch(e){}}
+  LS.setItem(k,JSON.stringify(c))}catch(e){}}
 // histórico da chance pra desenhar: os dias refeitos na frente, depois os pontos reais do aparelho
 function wphAll(m){const a=wphLoad(),r=wphRecon(m).filter(q=>!a.length||q.t<a[0].t-30*60e3);return r.concat(a)}
 // "+4" ou "−2", em pontos de chance
@@ -7008,7 +7016,7 @@ addEventListener('resize',()=>{if(S.pc?.wz)wzPaint()});
 let wphMerged=null;
 async function wphSync(m){if(wphMerged===m.curMp)return;wphMerged=m.curMp;
   try{const srv=await api('/api/wph?mp='+m.curMp+'&season='+(S.cfg?.season||''));if(!Array.isArray(srv)||!srv.length)return;const loc=wphLoad();const seen=new Set(loc.map(x=>x.t));
-    const all=loc.concat(srv.filter(x=>!seen.has(x.t))).sort((a,b)=>a.t-b.t).slice(-1500);localStorage.setItem(wphKey(),JSON.stringify(all))}catch(e){}}
+    const all=loc.concat(srv.filter(x=>!seen.has(x.t))).sort((a,b)=>a.t-b.t).slice(-1500);LS.setItem(wphKey(),JSON.stringify(all))}catch(e){}}
 // chance de levar a categoria, à vista embaixo dos dois números (no celular não existe "passar o mouse"):
 // barra dividida, o lado de cima em laranja e o de baixo em azul, e a % do lado de cima, sempre na cor dele
 const ccProb=p=>{if(p==null)return '';const n=Math.round(p*100);return `<i class="ccp" style="--p:${n}%"><u></u><em>${n}%</em></i>`};
@@ -7980,14 +7988,14 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
   //    quando muda, vira notícia por 3 dias. Mais o boletim do departamento médico (quem está fora hoje).
   {const SEV={OUT:3,INJURY_RESERVE:3,SUSPENSION:3,DOUBTFUL:2,QUESTIONABLE:1,DAY_TO_DAY:1};const norm=x=>!x||x==='NORMAL'?'ACTIVE':x;
     const STS={OUT:'fora',INJURY_RESERVE:'na lista de lesionados (IR)',SUSPENSION:'suspenso',DOUBTFUL:'duvidoso',QUESTIONABLE:'questionável',DAY_TO_DAY:'no dia a dia (DTD)',ACTIVE:'ativo'};
-    let log={};try{log=JSON.parse(localStorage.getItem('fc-injlog')||'{}')||{}}catch(e){}
+    let log={};try{log=JSON.parse(LS.getItem('fc-injlog')||'{}')||{}}catch(e){}
     const lk=(S.cfg?.leagueId||'')+'-'+(S.cfg?.season||'');if(log.k!==lk||!log.p)log={k:lk,p:{}};
     const now=Date.now();let dirty=false;const ev=[];
     for(const t of Object.values(m.teams))for(const p of t.roster||[]){if(!p.id)continue;const s2=norm(p.inj);const o=log.p[p.id];
       if(!o){log.p[p.id]={s:s2,t:0};dirty=true;continue}
       if(o.s!==s2){log.p[p.id]={s:s2,f:o.s,t:now};dirty=true}
       const c=log.p[p.id];if(c.t&&c.f&&now-c.t<72*3600*1000)ev.push({p,t,c})}
-    if(dirty)try{localStorage.setItem('fc-injlog',JSON.stringify(log))}catch(e){}
+    if(dirty)try{LS.setItem('fc-injlog',JSON.stringify(log))}catch(e){}
     const rkOf=(t,p)=>(t.roster||[]).slice().sort((x,y)=>formIdx(avgOf(y))-formIdx(avgOf(x))).findIndex(x=>x.id===p.id)+1;
     const items=ev.map(({p,t,c})=>{const a=avgOf(p);const rk=rkOf(t,p);const ret=c.s==='ACTIVE';
       const v={N:esc(p.name),NP:P(p.id,p.name),T:N(t),TB:B(t),pro:esc(p.pro||''),st:STS[c.s]||injLab(c.s),stS:STS[c.s]||injLab(c.s),from:STS[c.f]||injLab(c.f),hard:(SEV[c.s]||0)>=3,rk,
@@ -8151,8 +8159,8 @@ const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const STAGING=WEB&&(/\/staging\//.test(location.pathname)||(LOCAL&&/[?&]staging=1/.test(location.search)));
 if(STAGING){document.title='Courtside (teste)';document.querySelector('.brand #leagueName')?.insertAdjacentHTML('beforebegin','<span class="stg" title="Versão de teste: aqui entram as novidades antes de irem pro site">Teste</span>')}
 const DEFAULT_LEAGUE='523629367';   // liga que o site abre de cara (dá pra trocar no ⚙)
-function webCfg(){try{return JSON.parse(localStorage.getItem('cs-cfg')||'null')||{}}catch(e){return {}}}
-function webSaveCfg(c){try{localStorage.setItem('cs-cfg',JSON.stringify(c))}catch(e){}}
+function webCfg(){try{return JSON.parse(LS.getItem('cs-cfg')||'null')||{}}catch(e){return {}}}
+function webSaveCfg(c){try{LS.setItem('cs-cfg',JSON.stringify(c))}catch(e){}}
 const W={L:null,lAt:0,extra:{},extraAt:{}};
 async function espnGet(url,filter){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),20000);let r;
@@ -8163,12 +8171,33 @@ async function espnGet(url,filter){
   return r.json();
 }
 const leagueURL=(c,sp,views)=>`${ESPN_API}${c.season}/segments/0/leagues/${c.leagueId}?${(views||['mTeam','mSettings','mMatchup','mMatchupScore','mBoxscore','mRoster']).map(v=>'view='+v).join('&')}${sp?'&scoringPeriodId='+sp:''}`;
+// A liga em dois pedidos. O leve traz placar, números de cada jogador, times e regras (uns 28 KB) e vai em toda atualização. O do elenco
+// (mMatchup, uns 18 KB) traz vaga, lesão e posição, e vai a cada 2 minutos ou na hora em que a escalação de alguém muda. Num pedido só,
+// a ESPN junta a ficha completa de todo jogador e a resposta passa de 200 KB. Se algo vier faltando, vale o pedido completo de antes
+const ROS_TTL=2*60*1000,ROS={};
+const rosPl=e=>e.playerPoolEntry?.player,rosSig=es=>(es||[]).map(e=>e.playerId+':'+e.lineupSlotId).sort().join();
+async function webLeague(c,sp){
+  const key=c.leagueId+'-'+c.season+'-'+(sp||'');let R=ROS[key];
+  const pega=async()=>{const j=await espnGet(leagueURL(c,sp,['mMatchup']));return ROS[key]={at:Date.now(),t:new Map((j.teams||[]).map(t=>[t.id,t.roster])),s:new Map((j.schedule||[]).map(x=>[x.id,x]))}};
+  const velho=!R||Date.now()-R.at>(sp?15:1)*ROS_TTL,pr=velho?pega().catch(e=>{if(!R)throw e;return R}):null;if(pr)pr.catch(()=>{});
+  const L=await espnGet(leagueURL(c,sp,['mTeam','mSettings','mMatchupScore','mBoxscore']));
+  try{if(pr)R=await pr}catch(e){if(e.priv||e.offline)throw e;return espnGet(leagueURL(c,sp))}
+  const doDia=(L.schedule||[]).flatMap(x=>[x.home,x.away]).filter(x=>x?.rosterForCurrentScoringPeriod?.entries?.length);
+  // contratação, troca ou mudança de vaga desde a última leitura do elenco: busca de novo já
+  if(!sp&&!velho&&doDia.some(x=>rosSig(x.rosterForCurrentScoringPeriod.entries)!==rosSig(R.t.get(x.teamId)?.entries)))R=await pega().catch(()=>R);
+  let ok=doDia.length>0&&(L.teams||[]).length>0;
+  for(const t of L.teams||[]){const ro=R.t.get(t.id);if(ro?.entries)t.roster=ro;else ok=false}
+  for(const x of L.schedule||[]){const y=R.s.get(x.id);for(const k of ['home','away']){const es=x[k]?.rosterForCurrentScoringPeriod?.entries;if(!es)continue;
+    const por=new Map([...(R.t.get(x[k].teamId)?.entries||[]),...(y?.[k]?.rosterForCurrentScoringPeriod?.entries||[])].map(e=>[e.playerId,rosPl(e)]));
+    for(const e of es){const pl=rosPl(e),q=por.get(e.playerId);if(!pl||!q){ok=false;continue}if(pl.injuryStatus===undefined&&q.injuryStatus!==undefined)pl.injuryStatus=q.injuryStatus}}}
+  return ok?L:espnGet(leagueURL(c,sp));
+}
 // faz o papel do servidor local: mesmos endereços, respostas no mesmo formato
 async function webApi(path){
   const c=S.cfg&&S.cfg.leagueId?S.cfg:webCfg();const u=new URL(path,location.origin);const q=u.searchParams;
   switch(u.pathname){
     case '/api/config':return {leagueId:c.leagueId||'',season:c.season||curSeason(),teamId:c.teamId||''};
-    case '/api/league':{const sp=q.get('sp');const L=await espnGet(leagueURL(c,sp));if(!sp){W.L=L;W.lAt=Date.now()}return L}
+    case '/api/league':{const sp=q.get('sp');const L=await webLeague(c,sp);if(!sp){W.L=L;W.lAt=Date.now()}return L}
     case '/api/scoreboard':return espnGet('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard');
     case '/api/push-status':return {connected:true,ageSeconds:W.lAt?Math.round((Date.now()-W.lAt)/1000):null,extraAge:null};
     case '/api/extra':return webExtra(q.get('k'),c);
@@ -9357,7 +9386,10 @@ async function refresh(){
     delay=e.status===400?600000:e.offline||e.status===202?5000:15000;
   }finally{if(tok!==S.loadTok)return;S.loading=false;
     // um clique (confronto, dia) chegou no meio desta busca: busca de novo já, com a escolha nova
-    if(S.again){S.again=false;S.timer=setTimeout(refresh,0)}else{S.timer=setTimeout(refresh,delay);loadEnd()}}
+    if(S.again){S.again=false;S.timer=setTimeout(refresh,0)}else{
+      // aba escondida gasta pouco: 10 em 10 minutos, ou de minuto em minuto pra quem ligou os avisos
+      if(WEB&&document.hidden)delay=Math.max(delay,notifMode()&&'Notification' in window&&Notification.permission==='granted'?60000:600000);
+      S.timer=setTimeout(refresh,delay);loadEnd()}}
 }
 
 /* ============ configuração ============ */
@@ -9376,6 +9408,7 @@ async function forceRefresh(){
   try{await forceRefreshRun()}finally{b?.classList.remove('busy')}
 }
 async function forceRefreshRun(){
+  for(const k in ROS)delete ROS[k];
   clearTimeout(S.timer);refresh();
   if(WEB){W.extraAt={};toast('Atualizando médias, livres e movimentações…');await loadExtra(true);await loadTx(true);toast('Tudo atualizado','good');return}
   const t0=Date.now();
@@ -9547,9 +9580,9 @@ document.addEventListener('click',e=>{if(tipLong&&Date.now()-tipLong<1200){tipLo
 document.addEventListener('contextmenu',e=>{if(tipEl)e.preventDefault()});
 document.querySelectorAll('i[data-ic]').forEach(el=>el.outerHTML=ic(el.dataset.ic));
 // computador: barra lateral aberta ou recolhida (fc-sb = '1' aberta). Mudou a largura do conteúdo: redesenha pra tudo se reajustar
-function sbApply(){let o=false;try{o=localStorage.getItem('fc-sb')==='1'}catch(e){}document.documentElement.classList.toggle('sbx',o);const b=document.getElementById('sbTog');if(b)b.setAttribute('aria-expanded',o)}
+function sbApply(){let o=false;try{o=LS.getItem('fc-sb')==='1'}catch(e){}document.documentElement.classList.toggle('sbx',o);const b=document.getElementById('sbTog');if(b)b.setAttribute('aria-expanded',o)}
 sbApply();
-document.getElementById('sbTog').onclick=()=>{const o=!document.documentElement.classList.contains('sbx');try{localStorage.setItem('fc-sb',o?'1':'0')}catch(e){}sbApply();dispatchEvent(new Event('resize'));if(S.model)render(S.model)};
+document.getElementById('sbTog').onclick=()=>{const o=!document.documentElement.classList.contains('sbx');try{LS.setItem('fc-sb',o?'1':'0')}catch(e){}sbApply();dispatchEvent(new Event('resize'));if(S.model)render(S.model)};
 // tema: claro, escuro ou automático (segue o aparelho, inclusive quando ele muda com o app aberto). Automático é o padrão:
 // só 'light' e 'dark' ficam salvos neste navegador; sem nada salvo, vale o do aparelho
 const DARKQ=matchMedia('(prefers-color-scheme:dark)');
@@ -9557,7 +9590,7 @@ function themeMode(){const t=memGet('fc-theme');return t==='dark'||t==='light'?t
 function themeApply(){const k=themeMode(),d=k==='dark'||k==='auto'&&DARKQ.matches,h=document.documentElement;
   if(d)h.dataset.theme='dark';else delete h.dataset.theme;
   document.querySelector('meta[name=theme-color]').content=d?'#0a0f1c':'#eef1f6';applyColors()}
-function themeSet(k){if(k==='auto')try{localStorage.removeItem('fc-theme')}catch(e){}else memSet('fc-theme',k);themeApply()}
+function themeSet(k){if(k==='auto')try{LS.removeItem('fc-theme')}catch(e){}else memSet('fc-theme',k);themeApply()}
 DARKQ.addEventListener('change',()=>{if(themeMode()==='auto')themeApply()});
 function setThemeBtn(){const d=document.documentElement.dataset.theme==='dark';const b=$('#btnTheme');if(b){b.innerHTML=ic(d?'sun':'moon');b.title=d?'Mudar pro modo claro (D)':'Mudar pro modo escuro (D)'}}
 // tecla D e busca: troca pro contrário do que está na tela, e aí vira escolha (pra voltar a seguir o aparelho: Ajustes ou busca)
@@ -9799,8 +9832,8 @@ const NOV_KEY='fc-novidades';
 // compara versões pelos números ('2026-12-05.10' vem depois de '2026-12-05.9', o que a comparação de texto errava)
 const novCmp=(a,b)=>{const x=String(a).split(/[-.]/).map(Number),y=String(b).split(/[-.]/).map(Number);
   for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d}return 0};
-function novSeen(){try{return localStorage.getItem(NOV_KEY)}catch(e){return null}}
-function novMark(){try{localStorage.setItem(NOV_KEY,RELEASES[0].id)}catch(e){}}
+function novSeen(){try{return LS.getItem(NOV_KEY)}catch(e){return null}}
+function novMark(){try{LS.setItem(NOV_KEY,RELEASES[0].id)}catch(e){}}
 // o que mudou desde a última versão vista (quem nunca viu nenhuma vê só a última)
 function novRels(){const seen=novSeen();return RELEASES.filter((r,i)=>seen?novCmp(r.id,seen)>0:i===0).filter(r=>r.itens.length)}
 // todas=true: o histórico inteiro, aberto pelo botão "Ver versões anteriores", pelos Ajustes ou pela busca
@@ -9848,12 +9881,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')novClose()});
 function visitPick(){return novRels().length?'nov':memGet('fc-tour')!=='1'?'tour':''}
 function novStart(novo){if(novo||!novRels().length)novMark();S.visit=visitPick();if(S.visit==='nov')setTimeout(novShow,600)}
 // versão nova publicada com a página aberta: confere a cada 5 min e quando a aba volta a ficar visível
-let novLast=0,novOn=false;
+// (pergunta só a data da página, menos de 1 KB; a página inteira só é baixada quando essa data muda)
+let novLast=0,novOn=false,novLm='';
 async function novCheck(){
-  if(novOn||!/^https?:$/.test(location.protocol)||Date.now()-novLast<60000)return;novLast=Date.now();
+  if(novOn||document.hidden||!/^https?:$/.test(location.protocol)||Date.now()-novLast<60000)return;novLast=Date.now();
   try{
+    const h=WEB?await fetch(location.pathname,{method:'HEAD',cache:'no-store'}):null,lm=h?.ok&&h.headers.get('last-modified')||'';
+    if(lm&&(lm===novLm||Date.parse(lm)<=Date.parse(document.lastModified)+1000))return;
     const r=await fetch(location.pathname,{cache:'no-store'});if(!r.ok)return;
     const m=(await r.text()).match(/const RELEASES=\[\s*\{id:'([^']+)'/);
+    novLm=lm;
     if(m&&novCmp(m[1],RELEASES[0].id)>0){novOn=true;$('#novBar').classList.add('on')}
   }catch(e){}
 }
@@ -9873,8 +9910,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* ===================== UX, parte 3 ===================== */
 // ---- memória do aparelho: aba, ordem das tabelas e período da ficha voltam como você deixou
-function memGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
-function memSet(k,v){try{localStorage.setItem(k,String(v))}catch(e){}}
+function memGet(k){try{return LS.getItem(k)}catch(e){return null}}
+function memSet(k,v){try{LS.setItem(k,String(v))}catch(e){}}
 function memView(){if(prefs().start==='home')return null;const v=memGet('fc-view');return ['home','cast','liga','jog','plano','ana'].includes(v)?v:null}
 S.pcPer=+(memGet('fc-pcper')||0)||0;
 
@@ -9948,20 +9985,23 @@ addEventListener('popstate',()=>{
 
 // ---- sem internet / dados atrasados: faixa embaixo, que some sozinha quando volta
 const minTxt=ms=>ms<90e3?'1 min':ms<3600e3?Math.round(ms/60e3)+' min':Math.round(ms/3600e3)+' h';
+let netVis=0;   // quando a aba voltou a aparecer: o aviso de dados atrasados espera a busca da volta terminar
 function netTick(){const b=$('#netbar');if(!b)return;
   const off=navigator.onLine===false,age=S.okAt?Date.now()-S.okAt:0;
   const hm=S.okAt?new Date(S.okAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'';
   b.classList.toggle('off',off);
   if(off){$("#netTx").textContent=S.okAt?`Sem internet · dados das ${hm}`:'Sem internet';b.classList.add('on');return}
-  if(S.okAt&&age>3*60e3&&document.visibilityState==='visible'){$('#netTx').textContent=`Dados de ${minTxt(age)} atrás`;b.classList.add('on');return}
+  if(S.okAt&&age>3*60e3&&document.visibilityState==='visible'&&Date.now()-netVis>8000){$('#netTx').textContent=`Dados de ${minTxt(age)} atrás`;b.classList.add('on');return}
   b.classList.remove('on')}
 addEventListener('offline',netTick);
 addEventListener('online',()=>{netTick();if(S.model){clearTimeout(S.timer);refresh()}});
 $('#netGo').onclick=()=>{buzz();loadStart();clearTimeout(S.timer);refresh()};
 setInterval(netTick,5000);
 // voltou pro app depois de um tempo (celular bloqueado, outra aba): atualiza na hora, sem esperar o próximo ciclo
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;netTick();
-  if(S.model&&S.okAt&&Date.now()-S.okAt>60000&&!S.loading){clearTimeout(S.timer);refresh()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;netVis=Date.now();netTick();
+  if(!S.model||!S.okAt||S.loading)return;
+  // a espera longa da aba escondida não vale mais: busca já, ou no tempo que falta pro ciclo normal
+  const age=Date.now()-S.okAt;clearTimeout(S.timer);if(age>30000)refresh();else S.timer=setTimeout(refresh,30000-age)});
 
 // ---- esqueletos: o formato do que vai chegar, no lugar de "carregando…"
 function sklRows(n){return `<div class="skl-l" aria-busy="true">${Array.from({length:n},(_,i)=>`<div class="skl-r"><i class="skl o"></i><span><i class="skl" style="width:${[78,64,86,70][i%4]}%"></i><i class="skl" style="width:${[46,58,38,52][i%4]}%"></i></span></div>`).join('')}</div>`}
@@ -10066,7 +10106,7 @@ $('#fov').addEventListener('click',e=>{if(e.target.id==='fov')findClose()});
 
 // ---- ajustes: tudo o que é preferência num lugar só (fica salvo neste aparelho)
 var PREFS;
-function prefs(){if(!PREFS){try{PREFS=JSON.parse(localStorage.getItem('fc-prefs')||'{}')||{}}catch(e){PREFS={}}}return PREFS}
+function prefs(){if(!PREFS){try{PREFS=JSON.parse(LS.getItem('fc-prefs')||'{}')||{}}catch(e){PREFS={}}}return PREFS}
 function prefSet(k,v){prefs()[k]=v;memSet('fc-prefs',JSON.stringify(PREFS));prefApply()}
 // letra maior, cores pra daltônico e animações reduzidas viram classes no <html>
 function prefApply(){const h=document.documentElement.classList,p=prefs();h.toggle('cb',!!p.cb);h.toggle('big',!!p.big);h.toggle('rm',!!p.rm||RMQ.matches)}
