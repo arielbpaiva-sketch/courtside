@@ -3762,7 +3762,7 @@ function remainingDays_(s,m){
   for(const p of s.players)if(p.slotId<12&&(p.state==='in'||p.state==='post')){const i=free.indexOf(p.slotId);if(i>=0)free.splice(i,1)}
   const live=s.players.filter(p=>p.slotId<12&&p.state==='in'&&!out(p)&&inWin(p,m.spToday)).map(p=>({p,f:p.game?.left||0})).filter(x=>x.f>0);
   const res=[{sp:m.spToday,label:'hoje',cands:pool.filter(p=>p.state==='pre'&&inWin(p,m.spToday)),slots:free,live}];
-  for(const d of m.days){if(d<=m.spToday)continue;const set=S.sched[dateForSp(d)];if(!set)return null;res.push({sp:d,label:dayLabel(d),cands:pool.filter(p=>set.has(p.pro)&&inWin(p,d))})}
+  for(const d of m.days){if(d<=m.spToday)continue;const set=S.sched[dateForSp(d)];if(!set)return null;res.push({sp:d,label:dayLabel(d),cands:pool.filter(p=>set.has(p.pro)&&inWin(p,d)),outs:s.players.filter(p=>p.inj==='OUT'&&p.slotId!==13&&set.has(p.pro)&&inWin(p,d))})}
   for(const r of res){r.list=pick(r.sp,r.cands,r.slots);r.cap=r.slots?r.slots.length:cap}
   return res;
 }
@@ -3791,6 +3791,33 @@ const varOf=(k,mu)=>Math.max(mu,.15)*(k===0?3.5:1.7);
 // ACTIVE não é 100%: sempre tem descanso e lesão de última hora; no jogo de hoje, perto da hora, a chance é maior
 const PLAYQ={ACTIVE:.93,NORMAL:.93,DAY_TO_DAY:.6,QUESTIONABLE:.5,DOUBTFUL:.2,SUSPENSION:.1};
 const playQ=(p,today)=>{const q=PLAYQ[p.inj||'ACTIVE']??.93;return today&&q>.9?.97:q};
+const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
+/* ---- volta de quem está OUT ----
+   Medido nos jogos da liga até 22/12/2026 (143 jogadores com 20+ minutos de média): na ESPN, OUT quer dizer "faltou o último jogo",
+   e quem faltou 1 jogo está no seguinte em 59% das vezes. Linha = jogos seguidos que já faltou (1, 2, 3, 4, 5 ou mais);
+   coluna = 1º, 2º, 3º… próximo jogo do time. O jogo de hoje não entra: OUT no dia do jogo não joga */
+const VOLTA=[[.59,.69,.70,.70,.70,.70,.70,.71,.72,.72],[.38,.47,.52,.53,.54,.58,.60,.64,.64,.65],[.20,.31,.31,.34,.38,.46,.53,.53,.55,.61],[.18,.28,.30,.34,.38,.46,.52,.52,.55,.61],[.13,.23,.30,.40,.48,.53,.56,.59,.59,.60]];
+// jogos seguidos que ele já faltou, pelos últimos 5 jogos do time que vêm com a média (linha sem minutos = não jogou). Sem os dados: 5
+function faltas(p){if(p.faltas!=null)return Math.min(5,p.faltas);const g=(S.avg[p.id]||S.faMap?.[p.id])?.games;if(!g?.length)return 5;
+  let n=0;for(const x of g){if(x.sp>=S.spToday)continue;if(+x.st?.[40]>0)break;n++}return Math.min(5,n)}
+// chance de quem está OUT jogar no dia sp (só dias depois de hoje). IR: fora
+function outQ(p,sp){
+  const g=S.proG?.[p.pro];if(p.inj!=='OUT'||!g||!(sp>S.spToday)||!g.has(sp))return 0;
+  let k=0;for(const d of g)if(d>S.spToday&&d<=sp)k++;
+  let n=faltas(p)+(g.has(S.spToday)?1:0);if(!n){n=1;k--}   // ainda não faltou nenhum: falta o próximo e conta dali
+  return k<1?0:VOLTA[Math.min(5,n)-1][Math.min(10,k)-1]}
+// parte dos próximos 10 jogos que ele deve jogar, comparado com quem está saudável (1). IR: 0,3, como na chance de playoff
+const dispo=p=>!isOutP(p)?1:p.inj!=='OUT'?.3:VOLTA[Math.max(1,faltas(p))-1].reduce((t,q)=>t+q,0)/10/.93;
+// valor pra escolher quem soltar: o das 9 categorias (deslocado pra ficar positivo) × a parte dos jogos que ele deve jogar
+const dropVal=p=>(pval(p)+TV0)*dispo(p);
+// quem pode voltar num dia: se ele voltar, entra na vaga e tira o titular que sobrar; se não voltar, o titular joga.
+// list = escalação do dia sem os OUT; outs = quem está OUT e tem jogo. Devolve quem entra [{p,q}] e quanto resta da chance de cada titular
+function voltaDia(list,outs,sp,m){const add=[],cut=new Map();let cur=list;
+  for(const o of outs.map(p=>({p,q:avgOf(p)?outQ(p,sp):0})).filter(x=>x.q>0).sort((a,b)=>pval(b.p)-pval(a.p))){
+    const nl=fitLineup([...cur,o.p],m).players;if(!nl.some(p=>p.id===o.p.id))continue;
+    const sai=cur.find(p=>!nl.some(z=>z.id===p.id));if(sai)cut.set(sai.id,(cut.get(sai.id)??1)*(1-o.q));
+    add.push(o);cur=nl}
+  return {add,cut}}
 /* Simulação da semana (Monte Carlo) com sorteio fixo: cada sorteio decide quem joga cada jogo (pela chance acima),
    soma a produção com a variação de jogo pra jogo e aplica um fator comum do time (semana boa ou ruim puxa todas as
    categorias juntas, 15% pra cima ou pra baixo). FG% e FT% saem dos acertos ÷ tentativas sorteados. O sorteio usa sementes fixas por time e por
@@ -3860,7 +3887,11 @@ function projectSide(s,m,n){
   // costuma jogar menos e cada jogo fica menos provável; acima de 1, entram jogos a mais de um jogador de reposição.
   // No seu time só vale o "menos": o que você contratar entra pelo Planejamento, sem contar duas vezes
   const uso=usoDe(s.teamId),kq=uso<1?uso:1;let fut=0;
-  for(const d of days){const td=d.sp===m.spToday;for(const p of d.list){const q=playQ(p,td)*(td?1:kq);put(p,1,q);if(!td&&avgOf(p))fut+=q}for(const x of d.live||[])put(x.p,x.f,1)}
+  // quem está OUT pode voltar antes de domingo (voltaDia): entra com a chance dele, e o titular que ele tiraria fica com o resto
+  for(const d of days){const td=d.sp===m.spToday,v=d.outs?.length?voltaDia(d.list,d.outs,d.sp,m):null;
+    for(const p of d.list){const q=playQ(p,td)*(td?1:kq)*(v?.cut.get(p.id)??1);put(p,1,q);if(!td&&avgOf(p))fut+=q}
+    for(const x of v?.add||[]){const q=x.q*kq*(v.cut.get(x.p.id)??1);put(x.p,1,q);fut+=q}
+    for(const x of d.live||[])put(x.p,x.f,1)}
   const E=[...ent.values()];
   if(uso>1&&s.teamId!==m.my){const r=repEnt(s.teamId,s.players.filter(p=>p.inj!=='OUT'&&p.inj!=='INJURY_RESERVE'&&p.slotId!==13&&avgOf(p)),(uso-1)*fut);if(r)E.push(r)}
   return {v:simMean(cur,E),miss,uso,sim:simRun(s.teamId,cur,E,n||SIM_N)};
@@ -4537,7 +4568,7 @@ function planNext_(m){
     return {sp:m.nextDays[i],label:dayLabel(m.nextDays[i]),date:ddmm(dates[i]),rows:x.assign.map(r=>({slot:r.slot,p:r.p})),bench:x.bench,over:x.over,edit:1,
       idle:(y.me.roster||[]).filter(p=>inW(p,m.nextDays[i])&&!seen.has(p.id)).map(p=>({p,why:planWhy(p,false)})),prod:dayProd(pl(x),pl(b.days[i])),opp:opp.name}});
   const has=Object.keys(S.avg).length,manual=Object.values(S.planN||{}).some(z=>z&&Object.keys(z).length)||!!(S.planSimN||[]).length;
-  return {cards,opp,a,b,manual,pj:has?catProbs(a,b,m):null,auto:has&&manual?catProbs(rosterWeek(me,sets),rosterWeek(opp,sets),m):null};
+  return {cards,opp,a,b,manual,pj:has?catProbs(a,b,m):null,auto:has&&manual?catProbs(rosterWeek(me,sets,null,null,m.nextDays),rosterWeek(opp,sets,null,null,m.nextDays),m):null};
 }
 // semana inteira de um elenco: quem joga em cada dia (vagas e posições) e o que se espera dele.
 // q(p) = chance de jogar cada jogo (padrão: pelo status de lesão de hoje)
@@ -4545,13 +4576,16 @@ function planNext_(m){
 // quem chega ou sai no meio da semana (trocas simuladas: fromSp/toSp)
 function rosterWeek(team,sets,q,plan,sps){
   q=q||(p=>playQ(p,false));
-  const pool=(team.roster||[]).filter(p=>p.slotId!==13&&!isOutP(p));
+  const pool=(team.roster||[]).filter(p=>p.slotId!==13&&!isOutP(p)),outs=sps?(team.roster||[]).filter(p=>p.slotId!==13&&p.inj==='OUT'):[];
   let games=0;const per=[],days=[],ent=new Map();
   sets.forEach((set,i)=>{const sp=sps?sps[i]:null;const c=pool.filter(p=>set.has(p.pro)&&(sp==null||((p.fromSp==null||sp>=p.fromSp)&&(p.toSp==null||sp<=p.toSp))));let fit=fitLineup(c,S.model);const pl=plan&&sps?plan[sps[i]]:null;let pick=fit.players;
     if(pl&&Object.keys(pl).length){const auto=new Set(fit.players.map(p=>p.id));pick=c.filter(p=>p.id in pl?pl[p.id]:auto.has(p.id));fit=fitLineup(pick,S.model)}
     const play=fit.players;per.push(play.length);games+=play.length;
     const on=new Set(play.map(p=>p.id)),pk=new Set(pick.map(p=>p.id));days.push({assign:fit.assign,bench:c.filter(p=>!pk.has(p.id)),over:pick.filter(p=>!on.has(p.id))});
-    for(const p of play){if(!avgOf(p))continue;let e=ent.get(p.id);if(!e)ent.set(p.id,e={p,g:[]});e.g.push(1,q(p))}});
+    const put=(p,w)=>{if(!avgOf(p))return;let e=ent.get(p.id);if(!e)ent.set(p.id,e={p,g:[]});e.g.push(1,w)};
+    // quem está OUT hoje entra com a chance de já ter voltado (voltaDia); o desenho dos dias segue só com quem está saudável
+    const os=outs.filter(p=>set.has(p.pro)&&(p.fromSp==null||sp>=p.fromSp)&&(p.toSp==null||sp<=p.toSp)),v=os.length?voltaDia(play,os,sp,S.model):null;
+    for(const p of play)put(p,q(p)*(v?.cut.get(p.id)??1));for(const x of v?.add||[])put(x.p,x.q*(v.cut.get(x.p.id)??1))});
   const E=[...ent.values()];
   return {v:simMean({},E),ent:E,tid:team.id,games,per,days};
 }
@@ -4960,7 +4994,7 @@ function acqInfo(m){
    Cada troca (um livre entra, alguém do seu elenco sai) tem duas visões:
    - esta semana (faWeek): quanto sobe a chance de vencer o confronto atual, pela simulação da projeção com os jogos que faltam;
    - temporada (marketScan, mais abaixo): quanto sobe a sua chance média de vencer um confronto contra os outros times.
-   Quem sai: na semana, os 5 de menor valor nas 9 categorias (lesionados primeiro), pra não sugerir soltar alguém bom só
+   Quem sai: na semana, os 5 de menor valor nas 9 categorias (dropVal: OUT conta só a parte dos jogos que deve jogar), pra não sugerir soltar alguém bom só
    porque ele não joga mais nesta semana. Quem está em WAIVERS só chega quando a waiver dele processa: as waivers da liga
    processam de madrugada (entre 05h e 06h de Brasília, conferido nas transações em 5/12/2026), o jogador entra no dia do
    fantasy em que processou, e quem foi solto há menos de 24 h espera uma madrugada a mais (waiverProcessDate de cada um). */
@@ -4990,7 +5024,7 @@ function faWeek(m){
   // candidatos: os 12 com mais valor esperado na semana (valor nas 9 categorias × jogos que faltam)
   const cand=S.fa.filter(p=>!isOutP(p)&&p.avg).map(p=>({p,g:gl(p)})).filter(x=>x.g>0)
     .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,12);
-  const drops=H.players.filter(p=>p.slotId!==13&&!outEstrela(p)).map(p=>({p,v:isOutP(p)?-1e4:pval(p)})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
+  const drops=H.players.filter(p=>p.slotId!==13&&!outEstrela(p)).map(p=>({p,v:dropVal(p)})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
   const rows=[];
   for(const {p:f,g} of cand){const a=arr(f),ad={...f,games:g,arr:a};
     const fa={id:f.id,name:f.name,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:a>m.spToday?a:null};
@@ -5042,16 +5076,16 @@ function streamPlan_(m,H,O,q){
     if(d<first||budget<=0)continue;
     const cand=S.fa.filter(p=>!isOutP(p)&&p.avg&&!used.has(p.id)&&faArrive(p,m)<=d).map(p=>({p,g:gFrom(p,d)})).filter(x=>x.g>0)
       .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,6);
-    // quem pode sair: os 3 de menor valor (lesionados primeiro) e os streamers que o plano já pôs; quem está em quadra agora, não
+    // quem pode sair: os 3 de menor valor (dropVal: OUT conta só a parte dos jogos que deve jogar) e os streamers que o plano já pôs; quem está em quadra agora, não
     const live=cur.players.filter(p=>p.slotId!==13&&!outEstrela(p)&&(p.toSp==null||p.toSp>=d)&&!(d===m.spToday&&p.state==='in'));
-    const drops=[...live.filter(p=>!added.has(p.id)).map(p=>({p,v:isOutP(p)?-1e4:pval(p)})).sort((a,b)=>a.v-b.v).slice(0,3).map(x=>x.p),...live.filter(p=>added.has(p.id))];
+    const drops=[...live.filter(p=>!added.has(p.id)).map(p=>({p,v:dropVal(p)})).sort((a,b)=>a.v-b.v).slice(0,3).map(x=>x.p),...live.filter(p=>added.has(p.id))];
     const rows=[];
     for(const {p:f,g} of cand){const fa={id:f.id,name:f.name,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:d>m.spToday?d:null};
       for(const dr of drops){const sim={...cur,players:cur.players.map(p=>p.id===dr.id?{...p,toSp:d-1}:p).concat(fa)};
         const r=projectionFor(sim,O,m,{n});if(r)rows.push({ad:{...f,games:g},dr,pj:r,sim})}}
     if(!rows.length)continue;
     // quase empate (até 0,3 ponto): solta o streamer da véspera ou quem vale menos na temporada
-    const top=Math.max(...rows.map(r=>r.pj.pWeek)),rk=p=>added.has(p.id)?-1e5:isOutP(p)?-1e4:pval(p);
+    const top=Math.max(...rows.map(r=>r.pj.pWeek)),rk=p=>added.has(p.id)?-1e5:dropVal(p);
     const best=rows.filter(r=>r.pj.pWeek>=top-.003).sort((a,b)=>rk(a.dr)-rk(b.dr)||b.pj.pWeek-a.pj.pWeek)[0];
     if(best.pj.pWeek-pj.pWeek<.01)continue;
     moves.push({sp:d,ad:best.ad,dr:best.dr,from:pj.pWeek,to:best.pj.pWeek,pj:best.pj});
@@ -5932,18 +5966,26 @@ function newsBlockHTML(items,done){
    O ganho é medido em "categorias vencidas por semana" contra os outros times da liga (média de cada elenco × jogos típicos).
    Livre: testa cada jogador seu como dispensa e fica com a melhor. Trocas de 1 ou 2 jogadores de cada lado (1 por 1, 2 por 1,
    1 por 2, 2 por 2): só entram as boas pros dois, em que a chance do outro time também sobe e pelo menos metade do quanto sobe
-   a sua (senão ele não aceitaria). Em "Preciso de", as categorias marcadas pesam o dobro. */
+   a sua, com o melhor de cada lado no mesmo nível (senão ele não aceitaria). Em "Preciso de", as categorias marcadas pesam o dobro. */
 S.mkt={f:'all',per:'season',view:'season',need:new Set(),sel:null,auto:null};
 const mktInfo=p=>S.avg[p.id]||S.faMap?.[p.id]||null;
 // média no período escolhido (15 dias só com 3+ jogos; senão a da temporada)
 const mktAvg=(p,per)=>{const x=mktInfo(p);if(!x)return null;return per==='l15'&&x.l15&&x.l15.gp>=3?x.l15.avg:x.avg};
 const mktAct=(t,per)=>(t?.roster||[]).filter(p=>p.slotId!==13&&mktAvg(p,per));
-// trava provisória: jogador OUT que está em mais de 90% das ligas da ESPN não entra como dispensa sugerida (o OUT pode ser de um
-// jogo só, e aqui ele conta menos jogos). Troca com outro time e a montada à mão seguem livres
+// jogador OUT que está em mais de 90% das ligas da ESPN não entra como dispensa sugerida: a semana sem ele pode até render mais,
+// mas quem é solto não volta. A montada à mão segue livre
 const outEstrela=p=>isOutP(p)&&(+mktInfo(p)?.own||0)>90;
+// troca parelha: o melhor de cada lado precisa ser do mesmo nível, senão ninguém aceita (o Shai por dois medianos passava na conta).
+// Nível = formIdx da temporada, que é como as pessoas olham o jogador. O limite saiu das 7 trocas que a liga fechou até
+// 22/12/2026: a mais desigual teve 1,18 (Edwards por Barnes)
+const TROCA_MAX=1.2;
+const mktTop=ps=>ps.reduce((t,p)=>{const v=formIdx(mktInfo(p)?.avg);return !t||v>t.v?{p,v}:t},null);
+// maior que TROCA_MAX: quem chega é bem melhor; menor que 1/TROCA_MAX: quem sai é bem melhor
+const trocaRaz=(give,get)=>{const a=mktTop(give),b=mktTop(get);return a?.v>0&&b?.v>0?b.v/a.v:1};
+const trocaJusta=(give,get)=>{const x=trocaRaz(give,get);return x<=TROCA_MAX&&x>=1/TROCA_MAX};
 function mktEngine(m){
   const per=S.mkt.per,need=S.mkt.need;
-  const vec=p=>{const a=mktAvg(p,per),g=isOutP(p)?1.2:2.6,v={};for(const k of PROJ_KEYS)v[k]=a?(+a[k]||0)*g:0;return v};
+  const vec=p=>{const a=mktAvg(p,per),g=2.6*dispo(p),v={};for(const k of PROJ_KEYS)v[k]=a?(+a[k]||0)*g:0;return v};
   const add=(a,b,s)=>{const v={};for(const k of PROJ_KEYS)v[k]=a[k]+s*b[k];return v};
   const ids=Object.keys(m.teams).map(Number);
   const base={};for(const i of ids){let v=Object.fromEntries(PROJ_KEYS.map(k=>[k,0]));for(const p of mktAct(m.teams[i],per))v=add(v,vec(p),1);base[i]=v}
@@ -6025,12 +6067,13 @@ function marketScan(m){
   // wg = quanto sobe a sua chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem é por ele
   const w0=X.win(X.base[m.my]),need=S.mkt.need.size;
   // trocas com outros times: 1 por 1, 2 por 1, 1 por 2 e 2 por 2. Só entram as boas pros dois: a chance do outro time
-  // também sobe, e pelo menos metade do quanto sobe a sua (gT ≥ 50% de wg). Cada jogador a mais na troca custa 10% na
+  // também sobe, e pelo menos metade do quanto sobe a sua (gT ≥ 50% de wg), e o melhor de cada lado é do mesmo nível (trocaJusta). Cada jogador a mais na troca custa 10% na
   // ordem: a troca maior só passa a frente quando ganha bem mais que a simples
   const sets=a=>{const o=a.map(p=>[p]);for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)o.push([a[i],a[j]]);return o};
   const myS=sets(mine),trBy=new Map();
   for(const T of X.ids){if(T===m.my)continue;
     for(const get of sets(mktAct(m.teams[T],per)))for(const give of myS){
+      if(!trocaJusta(give,get))continue;
       let r=X.swap(T,give,get,1);if(r.d<.015)continue;
       // troca desigual: a primeira passada usa o drop rápido (menor valor geral) só pra descartar o que é ruim pra você,
       // com folga; a que passa é refeita com o drop certo (quem menos faz falta pra cada time). O lado deles só é julgado
@@ -6215,8 +6258,11 @@ function mktDetailHTML(m){
   // pelo menos metade do quanto sobe pra você (a mesma regra da lista)
   const p0=x=>Math.round(x*100)+'%';let them='';
   if(T){const t0=r.X.w0T(T.id,ft),t1=r.X.winOf(T.id,res.nT,m.my,res.nMe),gT=t1-t0,g=wA-wB;
+    const rz=trocaRaz(giveP,getP);
     them=gT<=0?`Pra eles piora: a chance deles cai de ${p0(t0)} para ${p0(t1)}. <b>Difícil aceitarem.</b>`
       :g>0&&gT<.5*g?`Pra eles melhora pouco (${p0(t0)} → ${p0(t1)}), menos da metade do seu ganho: <b>difícil aceitarem</b>.`
+      :rz>TROCA_MAX?`No papel é bom pra eles também (${p0(t0)} → ${p0(t1)}), mas ${esc(mktShort(mktTop(getP).p.name))} é bem melhor que qualquer um que você oferece: <b>difícil aceitarem</b>.`
+      :rz<1/TROCA_MAX?`Pra eles é ótimo (${p0(t0)} → ${p0(t1)}): ${esc(mktShort(mktTop(giveP).p.name))} é bem melhor que qualquer um que você recebe. <b>Dá pra pedir mais.</b>`
       :`Pra eles também é bom: a chance deles sobe de ${p0(t0)} para ${p0(t1)}. <b>Boa chance de aceitarem.</b>`}
   // troca desigual: quem cada lado solta ou pega nos livres pra fechar o elenco (é assim que a conta acima foi feita)
   const nms=l=>l.map(p=>`<b>${esc(mktShort(p.name))}</b>`).join(' e ');
@@ -8982,7 +9028,6 @@ function fitMt(){document.querySelectorAll('.d-mid.fb4 .trow .fig .pic .mt').for
 // a janela mudou de tamanho: refaz (o nome pode voltar a caber inteiro, e a figurinha pode mudar de formato)
 new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitMt();fitWhy();fitHome();fitFut();fitMk();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
 // ordem das figurinhas: em quadra → mais tarde → encerrado → sem jogo → lesionado (OUT)
-const isOutP=p=>p.inj==='OUT'||p.inj==='INJURY_RESERVE';
 const ST_ORD={in:0,pre:1,post:2,off:3};
 const stRank=p=>isOutP(p)?4:(ST_ORD[p.state]??3);
 // ordem dos cards: por status e, entre quem está em quadra, o jogo mais perto de acabar fica mais à esquerda;
