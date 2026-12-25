@@ -6786,7 +6786,8 @@ function wphTag(p){const a=wphLoad(),last=a[a.length-1],since=S.wphAt||Date.now(
 function wphRecon(m){return withPlanAvg(()=>wphRecon_(m))}
 function wphRecon_(m){
   const h=CH.h;if(!h||!S.proG||!m.days||m.mp!==m.curMp||m.home.teamId!==m.my||!Object.keys(S.avg).length)return [];
-  const key=[m.curMp,m.spToday,CH.ver,S.extraAt,m.away.teamId].join('|');if(S.wphR&&S.wphR.k===key)return S.wphR.r;
+  // as médias e os livres chegam depois do extraAt: sem eles aqui, ficava guardada a conta feita com a lista pela metade
+  const key=[m.curMp,m.spToday,CH.ver,S.extraAt,usoKey(m),m.away.teamId].join('|'),g=S.wphR;if(g&&g.k===key&&g.a===S.avg&&g.f===S.faMap)return g.r;
   const days=m.days,r=[];
   // estado de um time no fim do dia "upto" (um dia antes do primeiro = antes de a semana começar)
   const side=(tid,upto)=>{
@@ -6809,7 +6810,7 @@ function wphRecon_(m){
     const c=freioSemana(simCompare(a,b,m.catIds,SIM_N),(i+1)/days.length);
     // hora do ponto: meio-dia de Nova York no começo da semana; madrugada seguinte (jogos encerrados) no fim de cada dia
     r.push({t:t0+(i<0?16:31)*3600e3,p:+c.pWeek.toFixed(4),r:1})}
-  S.wphR={k:key,r};return r}
+  S.wphR={k:key,a:S.avg,f:S.faMap,r};return r}
 // chance no começo da semana, antes do primeiro jogo (Home e Ao vivo, ao lado da chance de agora). Pela ordem:
 // 1) a prévia guardada no domingo anterior (openLog); 2) o primeiro ponto que o aparelho guardou, se ele é de antes do
 // primeiro jogo da semana; 3) o ponto refeito do começo da semana (wphRecon: placar zerado, elenco do primeiro dia, médias

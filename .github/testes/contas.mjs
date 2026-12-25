@@ -95,6 +95,15 @@ test('Mercado, Streaming e Pela chance partem da mesma chance da Home', async ()
     assert.equal(n4(a.js('projectionFor(__y.s,__y.o,__m).pWeek')), n4(a.js('__st.pj.pWeek')), 'streaming aplicado'); a.js('S.planSim=[]');
   }
 });
+test('"começou em" se refaz quando os livres e o histórico chegam', () => {
+  const ini = () => app.js('wphRecon(S.model)[0].p'), nova = () => { app.js('S.wphR=null'); return ini() };
+  const certo = nova(); app.js('__fm=S.faMap;__av=S.avg;__ud=usoDe');
+  try {
+    app.js('S.faMap={};S.wphR=null'); ini(); app.js('S.faMap=__fm'); assert.equal(ini(), certo, 'os livres chegaram');
+    app.js('S.avg=Object.fromEntries(Object.entries(__av).slice(0,40));S.wphR=null'); const meia = ini(); app.js('S.avg=__av'); assert.notEqual(meia, certo); assert.equal(ini(), certo, 'as médias chegaram');
+    app.js('usoDe=()=>1;S.wphR=null'); const sem = ini(); app.js('usoDe=__ud'); assert.notEqual(sem, certo); assert.equal(ini(), certo, 'o ritmo de jogos chegou');
+  } finally { app.js('S.faMap=__fm;S.avg=__av;usoDe=__ud;S.wphR=null') }
+});
 test('5º pivô passa do limite da liga; troca de pivô por pivô não', () => {
   const p = (id, pos, slotId = 12) => ({ id, pos, slotId }), ros = [1, 2, 3, 4].map(i => p(i, 'C')).concat(p(5, 'PG')), m = { posMax: { C: 4 } }, f = app.js('posEstoura');
   assert.deepEqual(plano(f(m, ros, [ros[4]], [p(9, 'C')])), { pos: 'C', n: 5, max: 4 });
