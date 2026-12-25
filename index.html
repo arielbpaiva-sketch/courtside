@@ -8294,7 +8294,7 @@ function normalize(L,SB,sp,cfg){
     const c=ev.competitions[0];
     const h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');if(!h||!a||!c.status?.type)return;
     const g={id:ev.id,state:c.status.type.state,detail:c.status.type.shortDetail||c.status.type.detail,
-      clock:c.status.type.state==='in'?(c.status.displayClock&&('Q'+c.status.period+' '+c.status.displayClock)):'',
+      clock:c.status.type.name==='STATUS_HALFTIME'?'Intervalo':c.status.type.state==='in'?(c.status.displayClock&&('Q'+c.status.period+' '+c.status.displayClock)):'',
       home:norm(h.team.abbreviation),away:norm(a.team.abbreviation),hs:+h.score||0,as:+a.score||0,date:c.date};
     g.detail=g.state==='in'?(g.clock||g.detail):g.state==='pre'?new Date(g.date).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Final';
     // quanto do jogo ainda falta (0 a 1), pelo quarto e pelo relógio; na prorrogação, só o que resta dela

@@ -117,6 +117,11 @@ test('jogo adiado não conta como jogo', async () => {
   const d = noDia(dados(), 67), a = await abreLiga(d, { jogo: () => ({ state: 'post', name: 'STATUS_POSTPONED', shortDetail: 'Postponed' }) }, { agora: '2026-12-25T18:00:00-03:00' });
   assert.equal(a.js('[...S.model.home.players,...S.model.away.players].filter(p=>p.state==="in"||p.state==="pre"||p.state==="post").length'), 0); telasOk(a, 'tudo adiado');
 });
+test('no intervalo aparece Intervalo no lugar do relógio parado', async () => {
+  const jogo = name => ({ jogo: () => ({ state: 'in', name, shortDetail: 'Halftime' }) }), em = { agora: '2026-12-25T18:00:00-03:00' }, ver = a => [...new Set(plano(a.js('S.model.games.map(g=>g.detail)')))];
+  const a = await abreLiga(noDia(dados(), 67), jogo('STATUS_HALFTIME'), em); assert.deepEqual(ver(a), ['Intervalo']); assert.match(texto(telasOk(a, 'intervalo').cast), /Intervalo/);
+  assert.match(ver(await abreLiga(noDia(dados(), 67), jogo('STATUS_IN_PROGRESS'), em))[0], /^Q\d /);
+});
 test('placar da NBA fora do ar: usa a tabela da temporada', async () => {
   const a = await abreLiga(noDia(dados(), 67), { placar: () => null }, { agora: '2026-12-25T18:00:00-03:00' });
   assert.equal(a.js('S.model.games.length'), 5); assert.ok(a.js('[...S.model.home.players,...S.model.away.players].filter(p=>p.state==="in"||p.state==="pre").length') > 0); telasOk(a, 'sem placar');
