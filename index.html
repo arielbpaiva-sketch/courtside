@@ -9178,9 +9178,24 @@ function setApp(html){const ap=$('#app');if(ap._h===html)return false;daysToTop(
   ap.innerHTML=html;ap._h=html;ap._v=S.view;
   if(keep&&scrollY!==y)window.scrollTo(0,y);
   return true}
+// ---- tela acesa no Ao vivo: igual a um vídeo, o computador não apaga a tela nem entra em espera com a aba à vista.
+// O navegador solta a trava quando a página some (outra aba, minimizada); ao voltar, pede de novo. Celular fica de fora
+let WAKE=null,wakeBusy=false;
+const wakeWant=()=>S.view==='cast'&&!!S.model&&document.visibilityState==='visible'&&!matchMedia('(pointer: coarse)').matches;
+async function wakeSync(){
+  if(!navigator.wakeLock||wakeBusy)return;
+  if(!wakeWant()){const w=WAKE;WAKE=null;w?.release().catch(()=>{});return}
+  if(WAKE&&!WAKE.released)return;
+  wakeBusy=true;
+  try{WAKE=await navigator.wakeLock.request('screen')}catch(e){WAKE=null} // recusado (bateria fraca): tenta na próxima atualização
+  wakeBusy=false;
+  if(WAKE&&!wakeWant())wakeSync(); // saiu do Ao vivo enquanto o pedido estava no ar
+}
+document.addEventListener('visibilitychange',wakeSync);
 function renderCore(m){
   S.model=m;
   if(!viewOk(S.view))S.view='home';conta('/aba/'+S.view,VIEWS.find(([k])=>k===S.view)[1]);
+  wakeSync();
   document.body.dataset.mode=m.mode;
   $('#leagueName').textContent=m.leagueName;
   m.tight=tightSet(m);
