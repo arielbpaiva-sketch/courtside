@@ -6834,8 +6834,11 @@ function openLog(m,force){try{
   const k=openKey(),c=JSON.parse(LS.getItem(k)||'{}');c[m.curMp+1]={p:+r.pj.pWeek.toFixed(4),t:Date.now(),opp:r.opp.id};
   for(const mp in c)if(+mp<m.curMp-1)delete c[mp];
   LS.setItem(k,JSON.stringify(c))}catch(e){quieto('prévia da semana que vem',e)}}
-// histórico da chance pra desenhar: os dias refeitos na frente, depois os pontos reais do aparelho
-function wphAll(m){const a=wphLoad(),r=wphRecon(m).filter(q=>!a.length||q.t<a[0].t-30*60e3);return r.concat(a)}
+// histórico da chance pra desenhar: os dias refeitos na frente, depois os pontos reais do aparelho e, no fim, a chance que o
+// topo do Ao vivo mostra agora (m._pw). O histórico só guarda mudança de meio ponto ou mais, então sem ela o gráfico
+// terminava num número diferente do topo. Esse último ponto não é guardado
+function wphAll(m){const a=wphLoad(),r=wphRecon(m).filter(q=>!a.length||q.t<a[0].t-30*60e3).concat(a),p=m._pw??projection(m)?.pWeek;
+  return p==null?r:r.concat({t:Math.max(Date.now(),r[r.length-1]?.t||0),p})}
 // "+4" ou "−2", em pontos de chance
 const dpTxt=d=>{const n=Math.round(d*100);return (n>0?'+':n<0?'−':'')+Math.abs(n)};
 // gráfico da semana (seu confronto, semana atual): a linha da chance, o risco dos 50%, os dias, um ponto em cada atualização
@@ -8849,7 +8852,7 @@ function matchHeadHTML(m){
   // jogos restantes por dia + projeção até domingo
   const rdH=remainingDays(H,m),rdA=remainingDays(A,m);
   const perDay=rdH&&rdA?rdH.map((d,i)=>`${d.label} ${d.list.length}×${rdA[i]?.list.length??0}`).join(' · '):'';
-  const pj=projection(m);
+  const pj=projection(m);m._pw=pj?.pWeek;   // o gráfico da semana termina neste mesmo número (wphAll)
   const you=H.teamId===m.my;
   let pjTxt='';
   if(pj){const flips=ids.filter(id=>pj.res[id]&&pj.res[id]!==win(id)&&!(pj.res[id]==='t'&&win(id)==='t'));
@@ -9632,6 +9635,9 @@ $('#fSave').onclick=async()=>{
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-26',v:'2.5.1',nome:'Mesma régua',data:'26 de dezembro de 2026',itens:[
+    {ic:'placar',t:'Gráfico da chance igual ao placar',d:'No Ao vivo, o gráfico da semana agora termina na mesma porcentagem que aparece no topo. Antes ele podia ficar alguns pontos atrás até a próxima atualização.'},
+  ]},
   {id:'2026-12-25',v:'2.5.0',nome:'Sexto homem',data:'25 de dezembro de 2026',itens:[
     {ic:'estrela',t:'Jogador OUT agora entra na conta',d:'Quem está OUT pesa pela chance de voltar, medida com os jogos desta temporada. Quanto mais tempo fora, menos ele conta. E o Mercado parou de sugerir que você solte uma estrela machucada.'},
     {ic:'placar',t:'Segunda-feira em palavra',d:'No primeiro dia da semana, a chance aparece como semana equilibrada ou com o nome do favorito. A porcentagem abre na terça, quando ela acerta mais.'},
