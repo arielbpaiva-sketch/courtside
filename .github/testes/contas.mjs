@@ -1,0 +1,203 @@
+// Testes das contas do app. Rodar: node --test .github/testes/contas.mjs
+// Mudou uma conta de propósito? GRAVAR=1 node --test .github/testes/contas.mjs grava os números novos em esperado.json, e o git diff
+// desse arquivo mostra o que mudou e quanto.
+process.env.TZ = 'America/Sao_Paulo';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { abre, plano, INDEX } from './app.mjs';
+import { dados, espnFalsa, junta, noDia, LIGA, TEMP } from './espn-falsa.mjs';
+
+const CFG = JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '1' });
+const abreLiga = async (d = dados(), op = {}, mais = {}) => {
+  const app = await abre({ fetch: espnFalsa(d, op), ...mais, guardado: { 'cs-cfg': CFG, [`fc-corr-${LIGA}-${TEMP}`]: JSON.stringify(d.hist), ...mais.guardado } });
+  await app.anda(15000); return app;   // 15 s: dá tempo de o histórico do GM do ano pegar o dia que falta
+};
+const app = await abreLiga();   // quinta, 24/12/2026, 15h: a maioria dos testes só lê este
+
+/* ---------- números de hoje: qualquer conta que mude aparece aqui ---------- */
+const ESP = new URL('./esperado.json', import.meta.url);
+const n4 = v => Math.round(v * 1e4) / 1e4;
+function retrato(a) {
+  a.js('SIM_C.clear();S.wphR=S.poCache=S.mktCache=null');   // refaz tudo com os dados completos, sem o que ficou guardado do carregamento
+  const m = a.js('S.model'), r = { semana: {}, playoff: {}, gm: {}, mvp: {}, trocas: [], livres: [], uso: {} };
+  for (const x of m.matchups) { const p = a.js('projectionFor')(m.sides[x.home], m.sides[x.away], m);
+    r.semana[`${x.home}x${x.away}`] = { vence: n4(p.pWeek), empata: n4(p.pTie), categorias: Object.fromEntries(Object.entries(p.prob).map(([k, v]) => [k, n4(v)])), total: Object.fromEntries(m.catIds.map(k => [k, n4(p.a.v[k])])) } }
+  const po = a.js('playoffSim')(m); for (const t in po.teams) r.playoff[t] = { vai: n4(po.teams[t].p), vitorias: n4(po.teams[t].wins) };
+  for (const x of a.js('calcCorridaGM(S.model,corridaFator(S.model),CH.h,S.model.spToday)')) r.gm[x.team] = n4(x.valor);
+  for (const x of a.js('calcCorridaMVP(S.model,corridaRegua(),corridaFator(S.model),S.model.spToday)').slice(0, 10)) r.mvp[x.pid] = n4(x.valor ?? x.nota);
+  const mk = a.js('marketScan')(m);
+  r.trocas = plano(mk.list.filter(x => x.kind === 'tr').slice(0, 8)).map(x => ({ com: x.T, chega: x.get.map(p => p.id), sai: x.give.map(p => p.id), ganho: n4(x.wg), deles: n4(x.gT) }));
+  r.livres = plano(mk.list.filter(x => x.kind === 'fa').slice(0, 8)).map(x => ({ chega: x.p.id, sai: x.give[0].id, ganho: n4(x.wg) }));
+  for (const t in m.teams) r.uso[t] = n4(a.js('usoDe')(+t));
+  return r;
+}
+const agora = retrato(app);
+if (process.env.GRAVAR) fs.writeFileSync(ESP, JSON.stringify(agora, null, 1) + '\n');
+const esperado = JSON.parse(fs.readFileSync(ESP, 'utf8'));
+function difere(a, b, onde = '') {   // lista "onde: era X, veio Y"; números com folga de 0,0005
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b) <= 5e-4 ? [] : [`${onde}: era ${a}, veio ${b}`];
+  if (a && b && typeof a === 'object' && typeof b === 'object') return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap(k => difere(a[k], b[k], onde ? onde + ' · ' + k : k));
+  return a === b ? [] : [`${onde}: era ${JSON.stringify(a)}, veio ${JSON.stringify(b)}`];
+}
+for (const [k, nome] of Object.entries({ semana: 'chance da semana dos confrontos', playoff: 'chance de playoff', gm: 'GM do ano', mvp: 'corrida de MVP', trocas: 'trocas sugeridas', livres: 'jogadores livres sugeridos', uso: 'uso de jogos de cada time' }))
+  test('números: ' + nome, () => { const d = difere(esperado[k], agora[k]); assert.equal(d.length, 0, `${d.length} número(s) mudaram:\n  ` + d.slice(0, 12).join('\n  ')) });
+
+test('sem sorteio solto: abrir de novo dá os mesmos números', async () => { assert.deepEqual(retrato(await abreLiga()), agora) });
+
+/* ---------- cenários que já deram problema ---------- */
+const TELAS = ['home', 'cast', 'liga', 'jog', 'plano', 'ana'];
+const abas = a => { const r = {}; for (const v of TELAS) { a.telas.length = 0; a.js(`S.view='${v}';render(S.model)`); r[v] = a.telas.join('\n') } a.js("S.view='home'"); return r };
+// texto de uma tela sem as etiquetas
+const texto = h => h.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ');
+function telasOk(a, quando) {   // confere o HTML todo, com o que aparece ao passar o mouse
+  const t = abas(a);
+  for (const v of TELAS) { assert.ok(t[v].length > 500, `${quando}: a aba ${v} veio vazia`); const ruim = t[v].match(/.{0,40}(\bNaN\b|\bundefined\b|\[object |\bInfinity\b).{0,40}/); assert.equal(ruim, null, `${quando}: a aba ${v} mostra "${ruim?.[0]}"`) }
+  assert.deepEqual(a.avisos.filter(x => x.nivel === 'erro').map(x => x.txt.slice(0, 300)), [], quando + ': erro no console');
+  return t;
+}
+test('as seis abas desenham sem conta quebrada', () => { const t = telasOk(app, 'quinta'); assert.ok(!/Montando o histórico/.test(t.liga), 'o GM do ano não terminou de montar') });
+
+test('segunda-feira: palavra no lugar da porcentagem, e na terça ela volta', async () => {
+  const seg = await abreLiga(noDia(dados(), 70), {}, { agora: '2026-12-28T10:00:00-03:00' }), ter = await abreLiga(noDia(dados(), 71), {}, { agora: '2026-12-29T10:00:00-03:00' });
+  const f = a => a.js('semanaCedo(S.model)'); assert.equal(f(seg), true); assert.equal(f(ter), false);
+  assert.match(texto(telasOk(seg, 'segunda').home), /equilibrada|favorito/); telasOk(ter, 'terça');
+});
+test('semana do All-Star tem 14 dias e a tabela segue certa', async () => {
+  const a = await abreLiga(noDia(dados(), 119), {}, { agora: '2027-02-15T10:00:00-03:00' }), m = a.js('S.model');
+  assert.equal(m.curMp, 18); assert.deepEqual([m.days[0], m.days.at(-1), m.days.length], [119, 132, 14]);
+  assert.deepEqual([m.nextDays[0], m.nextDays.at(-1)], [133, 139]); assert.deepEqual(plano(m.po.rounds.map(r => [r.a, r.b])), [[140, 153], [154, 167]]);
+  assert.equal(app.js('S.model').futSps[18].length, 14); telasOk(a, 'All-Star');
+});
+test('depois do prazo de trocas o Mercado não sugere troca', async () => {
+  const d = dados(); d.leve.settings.tradeSettings.deadlineDate = Date.parse('2026-12-20T12:00:00Z');
+  const a = await abreLiga(d); assert.equal(a.js('trocaOn(S.model)'), false);
+  assert.equal(a.js('marketScan(S.model).list.filter(x=>x.kind==="tr").length'), 0); assert.ok(a.js('marketScan(S.model).list.length') > 0, 'os livres continuam'); telasOk(a, 'prazo passou');
+});
+test('trocas sugeridas: mesmo nível, boas pros dois e sem passar do limite de pivôs', () => {
+  const m = app.js('S.model'), l = app.js('marketScan(S.model).list.filter(x=>x.kind==="tr")'); assert.ok(l.length > 0);
+  for (const x of l) { assert.ok(app.js('trocaJusta')(x.give, x.get)); assert.ok(x.gT >= .5 * x.wg); assert.equal(app.js('posEstoura')(m, m.teams[m.my].roster, x.give.concat(x.fm?.out || []), x.get.concat(x.fm?.inn || [])), null) }
+});
+test('Mercado, Streaming e Pela chance partem da mesma chance da Home', async () => {
+  const base = a => plano(a.js('[projectionFor(mySide(S.model),S.model.home===mySide(S.model)?S.model.away:S.model.home,S.model),faWeek(S.model).base,streamPlan(S.model).base,lineupOpt(S.model).base].map(p=>p.pWeek)'));
+  // o histórico chega depois da primeira conta: as três refazem na hora, sem esperar os 5 min do que ficou guardado
+  const h = app.js('__h=CH.h'); app.js('CH.h=null'); let sem; try { sem = base(app) } finally { app.js('CH.h=__h') }
+  const com = base(app); assert.ok(h); assert.notEqual(sem[0], com[0], 'o histórico muda a conta'); assert.equal(new Set(com).size, 1, 'uma tela ficou com a conta antiga: ' + com);
+  for (const time of ['1', '7']) {   // no 7, a conta com menos sorteios dava 17% e a da Home 18%
+    const a = time === '1' ? app : await abreLiga(dados(), {}, { guardado: { 'cs-cfg': JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: time }) } });
+    a.js('__m=S.model;__H=mySide(__m);__O=__H===__m.home?__m.away:__m.home'); const home = a.js('projectionFor(__H,__O,__m).pWeek');
+    assert.equal(a.js('faWeek(__m).base.pWeek'), home, 'Mercado'); assert.equal(a.js('streamPlan(__m).base.pWeek'), home, 'Streaming'); assert.equal(a.js('lineupOpt(__m).base.pWeek'), home, 'Pela chance');
+    // o "depois" também: aplicar o plano de streaming no Planejamento dá o número prometido
+    a.js('__st=streamPlan(__m);S.planSim=__st.moves.map(x=>({src:"fa",add:x.ad.id,tm:0,drop:x.dr.id,from:x.sp,nm:x.ad.name}));__x=mySides(__m);__y=simSides(__m,__x.s,__x.o)');
+    assert.equal(n4(a.js('projectionFor(__y.s,__y.o,__m).pWeek')), n4(a.js('__st.pj.pWeek')), 'streaming aplicado'); a.js('S.planSim=[]');
+  }
+});
+test('"começou em" se refaz quando os livres e o histórico chegam', () => {
+  const ini = () => app.js('wphRecon(S.model)[0].p'), nova = () => { app.js('S.wphR=null'); return ini() };
+  const certo = nova(); app.js('__fm=S.faMap;__av=S.avg;__ud=usoDe');
+  try {
+    app.js('S.faMap={};S.wphR=null'); ini(); app.js('S.faMap=__fm'); assert.equal(ini(), certo, 'os livres chegaram');
+    app.js('S.avg=Object.fromEntries(Object.entries(__av).slice(0,40));S.wphR=null'); const meia = ini(); app.js('S.avg=__av'); assert.notEqual(meia, certo); assert.equal(ini(), certo, 'as médias chegaram');
+    app.js('usoDe=()=>1;S.wphR=null'); const sem = ini(); app.js('usoDe=__ud'); assert.notEqual(sem, certo); assert.equal(ini(), certo, 'o ritmo de jogos chegou');
+  } finally { app.js('S.faMap=__fm;S.avg=__av;usoDe=__ud;S.wphR=null') }
+});
+test('5º pivô passa do limite da liga; troca de pivô por pivô não', () => {
+  const p = (id, pos, slotId = 12) => ({ id, pos, slotId }), ros = [1, 2, 3, 4].map(i => p(i, 'C')).concat(p(5, 'PG')), m = { posMax: { C: 4 } }, f = app.js('posEstoura');
+  assert.deepEqual(plano(f(m, ros, [ros[4]], [p(9, 'C')])), { pos: 'C', n: 5, max: 4 });
+  assert.equal(f(m, ros, [ros[0]], [p(9, 'C')]), null);
+  assert.equal(f(m, [p(1, 'C', 13), ...ros.slice(1)], [ros[4]], [p(9, 'C')]), null, 'quem está na IR não conta');
+});
+test('quem está OUT vale menos, mas não some', () => {
+  const f = app.js('dispo'), p = (inj, faltas) => ({ id: -1, inj, faltas });
+  assert.equal(f(p('ACTIVE')), 1); assert.equal(f(p('INJURY_RESERVE')), .3);
+  const v = [1, 2, 3, 4, 5].map(n => f(p('OUT', n))); assert.ok(v.every(x => x > .3 && x < 1)); assert.ok(v[0] > v[1] && v[1] > v[2], 'quanto mais faltou, menos vale');
+});
+test('correção da ESPN aparece com o nome certo e não vira lance', () => {
+  const z = { min: 0, pts: 0, reb: 0, ast: 0, stl: 0, blk: 0, tpm: 0, to: 0, fgm: 0, fga: 0, ftm: 0, fta: 0 }, a = { ...z, pts: 20, reb: 8 };
+  assert.deepEqual(plano(app.js('statDiff')(a, { ...a, reb: 9 })), ['+1 REB']);
+  const c = plano(app.js('statDiff')(a, { ...a, reb: 7 })); assert.equal(c[0], 'Correção da ESPN:'); assert.equal(c[1], '−1 REB');
+  const m = { sp: 66, spToday: 66, mode: 'cat', sel: {} }, foto = s => ({ at: 0, sp: 66, mid: 'x', p: { '1:7:Fulano': { name: 'Fulano', team: 1, side: 'a', stats: s } } });
+  assert.ok(app.js('lanceList')(foto(a), foto({ ...a, pts: 23, tpm: 1, fgm: 1, fga: 1 }), m).length > 0); assert.equal(app.js('lanceList')(foto(a), foto({ ...a, pts: 18 }), m).length, 0);
+});
+test('jogo adiado não conta como jogo', async () => {
+  const d = noDia(dados(), 67), a = await abreLiga(d, { jogo: () => ({ state: 'post', name: 'STATUS_POSTPONED', shortDetail: 'Postponed' }) }, { agora: '2026-12-25T18:00:00-03:00' });
+  assert.equal(a.js('[...S.model.home.players,...S.model.away.players].filter(p=>p.state==="in"||p.state==="pre"||p.state==="post").length'), 0); telasOk(a, 'tudo adiado');
+});
+test('no intervalo aparece Intervalo no lugar do relógio parado', async () => {
+  const jogo = name => ({ jogo: () => ({ state: 'in', name, shortDetail: 'Halftime' }) }), em = { agora: '2026-12-25T18:00:00-03:00' }, ver = a => [...new Set(plano(a.js('S.model.games.map(g=>g.detail)')))];
+  const a = await abreLiga(noDia(dados(), 67), jogo('STATUS_HALFTIME'), em); assert.deepEqual(ver(a), ['Intervalo']); assert.match(texto(telasOk(a, 'intervalo').cast), /Intervalo/);
+  assert.match(ver(await abreLiga(noDia(dados(), 67), jogo('STATUS_IN_PROGRESS'), em))[0], /^Q\d /);
+});
+test('placar da NBA fora do ar: usa a tabela da temporada', async () => {
+  const a = await abreLiga(noDia(dados(), 67), { placar: () => null }, { agora: '2026-12-25T18:00:00-03:00' });
+  assert.equal(a.js('S.model.games.length'), 5); assert.ok(a.js('[...S.model.home.players,...S.model.away.players].filter(p=>p.state==="in"||p.state==="pre").length') > 0); telasOk(a, 'sem placar');
+  assert.ok(a.avisos.some(x => /placar da NBA/.test(x.txt)), 'a falha fica registrada no console');
+});
+
+/* ---------- busca na ESPN ---------- */
+const SITE = { leagueId: LIGA, season: TEMP, teamId: '1' };
+const modelo = L => { app.ctx.__L = L; const s = app.js('S.mid'); try { return plano(app.js('normalize(__L,null,66,S.cfg)')) } finally { app.ctx.__s = s; app.js('S.mid=__s') } };
+test('pedido leve e pedido completo dão o mesmo resultado', async () => {
+  const L = await app.js('webLeague')(SITE); assert.deepEqual(modelo(L), modelo(junta(dados())));
+});
+const falha = async muda => { const op = { muda }, a = await abreLiga(dados(), op); return { a, op } };
+test('elenco não veio: cai no pedido completo e o app abre', async () => {
+  const { a, op } = await falha(u => { const v = u.searchParams.getAll('view'); return v.length === 1 && v[0] === 'mMatchup' ? { status: 500 } : null });
+  assert.ok(op.log.some(x => /mMatchup&view=mMatchupScore|mSettings&view=mMatchup&/.test(x)), 'pediu o completo'); assert.deepEqual(plano(a.js('S.model.home.players.length')), plano(app.js('S.model.home.players.length')));
+});
+test('médias, livres e movimentações fora do ar: o app abre e registra o motivo', async () => {
+  const { a } = await falha(u => /kona_player_info|mTransactions2/.test(u.search) ? { status: 500 } : null);
+  assert.ok(a.js('!!S.model')); telasOk(a, 'sem médias');
+  for (const n of ['médias dos jogadores', 'jogadores livres', 'movimentações']) assert.ok(a.avisos.some(x => x.nivel === 'aviso' && x.txt.includes(n)), 'faltou registrar: ' + n);
+});
+test('atualização comum pede só o leve (28 KB no lugar de 200)', async () => {
+  const op = {}, a = await abreLiga(dados(), op); op.log.length = 0; await a.anda(61000);
+  const liga = op.log.filter(x => /\/leagues\//.test(x) && /mTeam/.test(x)); assert.equal(liga.length, 1); assert.ok(!/mRoster|view=mMatchup(&|$)/.test(liga[0]));
+});
+test('teste e oficial guardam os dados do aparelho separados', async () => {
+  const mem = { 'fc-theme': 'dark', 'cs-cfg': CFG }, a = await abre({ url: 'https://site.test/courtside/staging/', fetch: espnFalsa(dados()), guardado: mem });
+  assert.equal(a.js('LS').getItem('fc-theme'), 'dark'); a.js('LS').setItem('fc-theme', 'light');
+  assert.equal(a.mem.get('fc-theme'), 'dark'); assert.equal(a.mem.get('stg-fc-theme'), 'light'); assert.ok(!app.js('LS').keys().some(k => k.startsWith('stg-')));
+});
+
+test('contador de uso: só a aba, sem liga nem time, e respeita quem desligou', async () => {
+  const liga = async (url, prefs) => { const a = await abre({ url, fetch: espnFalsa(dados()), guardado: { 'cs-cfg': CFG, ...prefs } });   // o init já rodou: liga o contador e refaz os passos
+    a.js("CONTA.cod='';__foi=[];Image=class{set src(v){__foi.push([v,this.referrerPolicy])}}"); await a.anda(15000); assert.equal(a.js('__foi.filter(x=>/goatcounter/.test(x[0])).length'), 0, 'sem conta não envia nada');
+    a.js("CONTA.cod='xx';CONTA.foi.clear();conta('/abriu','Abriu o app');for(const v of ['home','jog','home']){S.view=v;render(S.model)}"); return plano(a.js('__foi.filter(x=>/goatcounter/.test(x[0]))')) };
+  const foi = await liga('https://site.test/courtside/?liga=' + LIGA, {}), p = foi.map(x => new URL(x[0]));
+  assert.deepEqual(p.map(u => u.searchParams.get('p')), ['/abriu', '/aba/home', '/aba/jog']); assert.deepEqual(p.map(u => u.searchParams.get('t')), ['Abriu o app', 'Home', 'Mercado']); assert.ok(p.every(u => u.origin + u.pathname === 'https://xx.goatcounter.com/count'));
+  for (const [u, ref] of foi) { assert.equal(ref, 'no-referrer'); assert.deepEqual([...new URL(u).searchParams.keys()], ['p', 't', 'rnd']); assert.ok(!u.includes(LIGA)) }
+  assert.equal(new URL((await liga('https://site.test/courtside/staging/', {}))[0][0]).searchParams.get('p'), '/teste/abriu');
+  assert.deepEqual(await liga('https://site.test/courtside/', { 'fc-prefs': '{"conta":0}' }), []); assert.deepEqual(await liga('http://localhost/?web=1', {}), []);
+});
+
+/* ---------- histórico ---------- */
+test('semanas 1 a 9: somar os titulares dia a dia dá o placar oficial', () => {
+  const d = dados(), CH = [0, 1, 2, 3, 6, 11, 13, 14, 15, 16, 17], erros = []; let n = 0;
+  for (const x of d.leve.schedule) { if (!(x.matchupPeriodId < 10)) continue;
+    for (const s of [x.home, x.away]) { const t = Object.fromEntries(CH.map(k => [k, 0]));
+      for (const sp of Object.keys(s.pointsByScoringPeriod)) for (const [pid, slot] of d.hist.days[sp]?.[s.teamId] || []) if (slot < 12) CH.forEach((k, i) => t[k] += d.hist.lines[pid]?.[sp]?.[i] || 0);
+      t[19] = t[13] / t[14]; t[20] = t[15] / t[16];
+      for (const k in s.cumulativeScore.scoreByStat) { n++; const of = s.cumulativeScore.scoreByStat[k].score; if (Math.abs(of - t[k]) > 1e-4) erros.push(`semana ${x.matchupPeriodId}, time ${s.teamId}, categoria ${k}: ESPN ${of}, soma ${t[k]}`) } } }
+  assert.equal(n, 936); assert.deepEqual(erros, []);
+});
+test('a automação Histórico e o app montam o mesmo arquivo (a conta mora nos dois lugares)', async () => {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'corr-')), saida = path.join(pasta, 'h.json');
+  const antes = `import{espnFalsa,dados}from ${JSON.stringify(new URL('./espn-falsa.mjs', import.meta.url).href)};globalThis.fetch=espnFalsa(dados());const s=setTimeout;globalThis.setTimeout=(f,ms,...a)=>s(f,0,...a)`;
+  execFileSync(process.execPath, ['--import', 'data:text/javascript,' + encodeURIComponent(antes), new URL('../scripts/historico-corr.mjs', import.meta.url).pathname, LIGA, String(TEMP), saida], { stdio: 'pipe' });
+  const robo = JSON.parse(fs.readFileSync(saida)); fs.rmSync(pasta, { recursive: true });
+  const a = await abreLiga(); a.js(`clearTimeout(S.timer);CH.h=null;CH.busy=true;LS.removeItem(chKey())`);
+  for (let i = 0; i < 12 && (i === 0 || a.js('chNeed(CH.h,S.model).length||chNeedAdds(CH.h,S.model).length||CH.h.kona<S.model.spToday-1')); i++) { a.ctx.__f = 0; a.js('chRun(S.model).then(()=>{__f=1},e=>{__f=e.message})'); await a.anda(65000); assert.equal(a.ctx.__f, 1); a.js('clearTimeout(S.timer)') }
+  const doApp = plano(a.js('CH.h')); assert.ok(Object.keys(robo.days).length >= 64); assert.ok(Object.keys(robo.lines).length > 100);
+  for (const k of new Set([...Object.keys(robo), ...Object.keys(doApp)])) assert.deepEqual(doApp[k], robo[k], 'parte diferente: ' + k);
+});
+
+/* ---------- código ---------- */
+test('nenhuma função sem uso no index.html', () => {
+  const js = [...fs.readFileSync(INDEX, 'utf8').matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
+  const usos = new Map(); for (const [w] of js.matchAll(/[A-Za-z_$][\w$]*/g)) usos.set(w, (usos.get(w) || 0) + 1);
+  assert.deepEqual([...js.matchAll(/^(?:async )?function ([\w$]+)|^(?:const|let|var) ([\w$]+)\s*=/gm)].map(m => m[1] || m[2]).filter(n => usos.get(n) < 2), []);
+});

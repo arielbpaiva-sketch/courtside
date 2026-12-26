@@ -1,0 +1,53 @@
+// Abre o site num Chrome de verdade, sem internet e com os dados gravados, no tamanho de celular e de computador, e passa pelas seis abas.
+// Falha se der erro no console, se alguma aba vier vazia ou se a página passar da largura da tela. Rodar: node .github/testes/telas.mjs
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dados, espnFalsa, LIGA, TEMP } from './espn-falsa.mjs';
+
+const RAIZ = fileURLToPath(new URL('../../', import.meta.url)), d = dados(), espn = espnFalsa(d);
+const chrome = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && fs.existsSync(p));
+if (!chrome) { console.error('não achei o Chrome (aponte com CHROME=caminho)'); process.exit(1) }
+// roda antes do app: relógio na véspera de Natal, ESPN de mentira, liga escolhida e lista de erros
+const antes = `<script>(()=>{const R=Date,dif=R.parse('2026-12-24T15:00:00-03:00')-R.now();window.Date=class Date extends R{constructor(...a){a.length?super(...a):super(R.now()+dif)}static now(){return R.now()+dif}};
+window.__erros=[];const f=window.fetch.bind(window),ce=console.error;console.error=(...a)=>{__erros.push(a.map(x=>x&&x.stack||String(x)).join(' ').slice(0,400));ce(...a)};
+addEventListener('error',e=>{if(e.message)__erros.push(e.message)});addEventListener('unhandledrejection',e=>__erros.push('promessa: '+(e.reason&&e.reason.stack||e.reason)));
+window.fetch=(u,o)=>{const s=String(u&&u.url||u);return /^https:/.test(s)?f('/__espn?u='+encodeURIComponent(s),{headers:o&&o.headers||{}}):f(u,o)};
+localStorage.setItem('cs-cfg',${JSON.stringify(JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '1' }))});localStorage.setItem('fc-corr-${LIGA}-${TEMP}',JSON.stringify(window.parent.__hist))})()</script>`;
+const quadro = `<!doctype html><meta charset="utf-8"><body><script>window.__hist=null;(async()=>{
+__hist=await (await fetch('/__hist')).json();const espera=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
+const roda=async(nome,w,h)=>{const q=document.createElement('iframe');q.width=w;q.height=h;q.style.border=0;q.src='/index.html?web=1&t='+nome;document.body.append(q);await new Promise(r=>q.onload=r);const p=q.contentWindow,js=s=>p.eval(s),r={nome,abas:{}};out.push(r);
+ for(let i=0;i<100&&!js('S.model&&Object.keys(S.avg).length&&S.tx');i++)await espera(100);
+ if(!js('!!S.model')){r.falha='o app não abriu';r.erros=p.__erros;return}
+ for(const v of ['home','cast','liga','jog','plano','ana']){js("setView('"+v+"')");await espera(350);const e=p.document.documentElement,t=p.document.querySelector('#app').innerText;r.abas[v]={letras:t.length,sobra:Math.max(0,e.scrollWidth-p.innerWidth),quebrada:(t.match(/\\bNaN\\b|\\bundefined\\b|\\[object /)||[''])[0]}}
+ r.erros=p.__erros};
+await Promise.all([roda('celular',375,812),roda('computador',1280,800)]);await fetch('/__fim',{method:'POST',body:JSON.stringify(out)})})().catch(e=>fetch('/__fim',{method:'POST',body:JSON.stringify([{nome:'teste',falha:String(e&&e.stack||e)}])}))</script>`;
+const TIPO = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.js': 'text/javascript', '.webmanifest': 'application/json' };
+const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'telas-')); let proc, avisa;
+const fim = new Promise(r => { avisa = r });
+const srv = http.createServer(async (q, r) => {
+  const u = new URL(q.url, 'http://x');
+  if (u.pathname === '/__fim') { let b = ''; for await (const c of q) b += c; r.end(); return avisa(JSON.parse(b)) }
+  if (u.pathname === '/__espn') { const x = await espn(u.searchParams.get('u'), { headers: q.headers['x-fantasy-filter'] ? { 'x-fantasy-filter': q.headers['x-fantasy-filter'] } : {} }); r.writeHead(x.status, { 'content-type': 'application/json' }); return r.end(await x.text()) }
+  if (u.pathname === '/__hist') return r.end(JSON.stringify(d.hist));
+  if (u.pathname === '/__quadro') { r.writeHead(200, { 'content-type': TIPO['.html'] }); return r.end(quadro) }
+  const a = path.normalize(path.join(RAIZ, decodeURIComponent(u.pathname)));
+  if (!a.startsWith(RAIZ) || !fs.existsSync(a) || fs.statSync(a).isDirectory()) { r.writeHead(404); return r.end() }
+  let b = fs.readFileSync(u.pathname === '/index.html' && process.env.INDEX || a); if (u.pathname === '/index.html') b = Buffer.from(b.toString().replace('<head>', '<head>' + antes));
+  r.writeHead(200, { 'content-type': TIPO[path.extname(a)] || 'application/octet-stream' }); r.end(b);
+});
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+proc = spawn(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--window-size=1700,900', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', '--user-data-dir=' + pasta, `http://127.0.0.1:${srv.address().port}/__quadro`], { stdio: 'ignore' });
+const res = await Promise.race([fim, new Promise(r => setTimeout(() => r([{ nome: 'teste', falha: 'passou de 60 s' }]), 60000))]);
+proc.kill(); srv.close(); srv.closeAllConnections(); await new Promise(r => proc.exitCode !== null || proc.signalCode ? r() : proc.once('exit', r));
+fs.rmSync(pasta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+const ruins = [];
+for (const t of res) { if (t.falha) ruins.push(`${t.nome}: ${t.falha}`); for (const e of t.erros || []) ruins.push(`${t.nome}: erro no console: ${e}`);
+  for (const [v, x] of Object.entries(t.abas || {})) { if (x.letras < 200) ruins.push(`${t.nome}: aba ${v} vazia`); if (x.sobra > 1) ruins.push(`${t.nome}: aba ${v} passa ${x.sobra} px da largura`); if (x.quebrada) ruins.push(`${t.nome}: aba ${v} mostra "${x.quebrada}"`) }
+  console.log(t.nome, JSON.stringify(t.abas)) }
+if (ruins.length) { console.error('FALHOU\n' + ruins.join('\n')); process.exit(1) }
+console.log('telas ok');
+process.exit(0);
