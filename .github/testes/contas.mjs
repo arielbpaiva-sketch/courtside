@@ -104,6 +104,19 @@ test('"começou em" se refaz quando os livres e o histórico chegam', () => {
     app.js('usoDe=()=>1;S.wphR=null'); const sem = ini(); app.js('usoDe=__ud'); assert.notEqual(sem, certo); assert.equal(ini(), certo, 'o ritmo de jogos chegou');
   } finally { app.js('S.faMap=__fm;S.avg=__av;usoDe=__ud;S.wphR=null') }
 });
+test('Ao vivo: o gráfico da chance termina no mesmo número do topo', () => {
+  const k = app.js('wphKey()'), antes = app.mem.get(k), agora = app.js('Date.now()'), real = app.js('projection(S.model).pWeek');
+  try {
+    for (const dif of [.004, -.004, .03]) {   // meio ponto pra menos não entra no histórico; 3 pontos = as médias mudaram entre duas buscas
+      app.mem.set(k, JSON.stringify([{ t: agora - 7200e3, p: .5 }, { t: agora - 60e3, p: real + dif }])); app.telas.length = 0;
+      app.js("S.view='cast';render(S.model)"); const h = app.telas.join('\n'), topo = h.match(/sua chance: (\d+)%/)?.[1];
+      assert.ok(topo, 'o topo não mostrou a chance'); assert.equal(h.match(/class="lv">(\d+)%/)?.[1], topo, 'gráfico pequeno');
+      assert.equal(app.js("S.pc={wz:1,day:null,t:null};wzChart(wphAll(S.model),[],800)").match(/class="lv">(\d+)%/)?.[1], topo, 'gráfico grande');
+      assert.equal(app.js('wphAll(S.model).at(-1).p'), real, 'sem arredondar');
+    }
+    assert.equal(JSON.parse(app.mem.get(k)).length, 2, 'o último ponto não é guardado');
+  } finally { app.js("S.view='home';S.pc=null"); antes == null ? app.mem.delete(k) : app.mem.set(k, antes) }
+});
 test('5º pivô passa do limite da liga; troca de pivô por pivô não', () => {
   const p = (id, pos, slotId = 12) => ({ id, pos, slotId }), ros = [1, 2, 3, 4].map(i => p(i, 'C')).concat(p(5, 'PG')), m = { posMax: { C: 4 } }, f = app.js('posEstoura');
   assert.deepEqual(plano(f(m, ros, [ros[4]], [p(9, 'C')])), { pos: 'C', n: 5, max: 4 });
