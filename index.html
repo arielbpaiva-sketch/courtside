@@ -9192,6 +9192,9 @@ async function wakeSync(){
   if(WAKE&&!wakeWant())wakeSync(); // saiu do Ao vivo enquanto o pedido estava no ar
 }
 document.addEventListener('visibilitychange',wakeSync);
+// Safari: o primeiro pedido só vale logo depois de um clique ou tecla. Quem abre direto no Ao vivo tem o pedido negado,
+// então cada toque na página tenta de novo até conseguir (com a trava ligada, wakeSync não faz nada)
+['pointerup','click','keydown'].forEach(t=>document.addEventListener(t,wakeSync,true));
 function renderCore(m){
   S.model=m;
   if(!viewOk(S.view))S.view='home';conta('/aba/'+S.view,VIEWS.find(([k])=>k===S.view)[1]);
