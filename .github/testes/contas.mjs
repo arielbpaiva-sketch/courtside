@@ -117,6 +117,24 @@ test('Ao vivo: o gráfico da chance termina no mesmo número do topo', () => {
     assert.equal(JSON.parse(app.mem.get(k)).length, 2, 'o último ponto não é guardado');
   } finally { app.js("S.view='home';S.pc=null"); antes == null ? app.mem.delete(k) : app.mem.set(k, antes) }
 });
+test('Ao vivo: cada evento mostra só o efeito dele na chance, e o gráfico leva o nome de quem mais pesou', () => {
+  // um roubo de bola seu e os pontos do rival chegam na mesma atualização; "antes" é a chance do ponto anterior do gráfico
+  const k = app.js('wphKey()'), antes = app.mem.get(k), real = app.js('projection(S.model).pWeek'), t = app.js('Date.now()');
+  const leva = (dif, evs) => {
+    app.mem.set(k, JSON.stringify([{ t: t - 60e3, p: real - dif }])); app.ctx.__e = evs.map(e => ({ t, kind: 'play', ...e }));
+    return { nome: app.js('S.feed=__e;S.wphAt=0;wphTag(projection(S.model).pWeek,S.model)'), dp: plano(app.js('S.feed.map(e=>e.dp)')) };
+  };
+  const meu = { name: 'Meu', side: 'a', txt: '+2 STL', d: { 2: 2 } }, dele = { name: 'Rival', side: 'b', txt: '+9 PTS  +5 REB', d: { 0: 9, 6: 5 } };
+  try {
+    assert.ok(real > .02 && real < .98, 'a semana já está decidida nos dados do teste');
+    for (const ordem of [[meu, dele], [dele, meu]]) {
+      const r = leva(-.01, ordem), i = ordem.indexOf(meu);
+      assert.ok(r.dp[i] > 0, 'roubo de bola seu não tira chance'); assert.ok(r.dp[1 - i] < 0, 'pontos do rival não dão chance');
+      assert.equal(r.nome, 'Rival: +9 PTS +5 REB', 'queda leva o nome do rival'); assert.equal(leva(.002, ordem).nome, 'Meu: +2 STL', 'subida leva o seu');
+    }
+    assert.equal(leva(-.3, [meu]).nome, 'Ritmo dos jogos', 'queda sem lance do rival'); assert.equal(leva(-.3, []).nome, '', 'sem evento, sem nome');
+  } finally { app.js('S.feed=[];S.wphAt=0'); antes == null ? app.mem.delete(k) : app.mem.set(k, antes) }
+});
 test('5º pivô passa do limite da liga; troca de pivô por pivô não', () => {
   const p = (id, pos, slotId = 12) => ({ id, pos, slotId }), ros = [1, 2, 3, 4].map(i => p(i, 'C')).concat(p(5, 'PG')), m = { posMax: { C: 4 } }, f = app.js('posEstoura');
   assert.deepEqual(plano(f(m, ros, [ros[4]], [p(9, 'C')])), { pos: 'C', n: 5, max: 4 });
