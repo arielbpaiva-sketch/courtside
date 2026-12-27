@@ -6778,13 +6778,20 @@ function evSem(m,e,evs){let H=m.home,A=m.away;
   return H===m.home&&A===m.away?null:projectionFor(H,A,m)?.pWeek??null}
 /* ---- linha do tempo da chance (Ao vivo) ----
    A cada atualização, os eventos novos do confronto (diffFeed) e a chance nova chegam juntos. wphTag põe em cada evento
-   quanto só ele mexeu na chance (dp, por evSem) e devolve um rótulo curto, que fica guardado no ponto do histórico. Assim as maiores viradas da semana seguem
+   quanto só ele mexeu na chance (dp, por evSem) e devolve um rótulo curto (wphNome), que fica guardado no ponto do histórico. Assim as maiores viradas da semana seguem
    à vista depois de recarregar, mesmo sem a lista de eventos, que só vive enquanto a página está aberta */
-function wphTag(p,m){const a=wphLoad(),last=a[a.length-1],since=S.wphAt||Date.now();S.wphAt=Date.now();
-  const evs=S.feed.filter(e=>e.t>=since&&e.dp==null&&e.kind!=='sys'&&e.kind!=='clutch');if(!evs.length||!last)return '';
-  for(const e of evs){const p0=evSem(m,e,evs);e.p0=p0??p;e.dp=p-e.p0}
-  const f=evs.find(e=>e.kind==='flip')||evs.find(e=>e.kind==='inj')||evs[evs.length-1];
+// o rótulo do ponto: entre os eventos desde o ponto anterior, o que mais puxou a chance pro lado em que ela andou. Assim uma queda
+// nunca leva o nome de um lance bom seu. Quando os eventos desse lado não explicam nem metade da mudança, quem mexeu foi o
+// relógio: o jogo andou e os jogadores fizeram menos (ou mais) do que a média deles pedia
+function wphNome(evs,dp){
+  const l=evs.filter(e=>e.dp*dp>0).sort((a,b)=>Math.abs(b.dp)-Math.abs(a.dp)),f=l[0];
+  if(!f||Math.abs(l.reduce((n,e)=>n+e.dp,0))<Math.abs(dp)/2)return 'Ritmo dos jogos';
   return String(f.kind==='play'?`${f.name}: ${f.txt||'estatística'}`:f.txt).replace(/\s+/g,' ').slice(0,64)}
+function wphTag(p,m){const a=wphLoad(),last=a[a.length-1],since=S.wphAt||Date.now();S.wphAt=Date.now();
+  const evs=S.feed.filter(e=>e.t>=since&&e.dp==null&&e.kind!=='sys'&&e.kind!=='clutch');if(!last)return '';
+  for(const e of evs){const p0=evSem(m,e,evs);e.p0=p0??p;e.dp=p-e.p0}
+  // o ponto só é guardado quando a chance anda meio ponto, então entram também os eventos das atualizações que não viraram ponto
+  const l=S.feed.filter(e=>e.t>last.t&&e.dp!=null);return l.length?wphNome(l,p-last.p):''}
 /* A linha começa sempre na segunda, mesmo pra quem abre o Courtside no meio da semana: o aparelho só guarda a chance
    enquanto a página está aberta, então os dias que já passaram são refeitos. Pra cada um (e pro começo da semana, antes do
    primeiro jogo), a conta é a mesma da chance de agora, com o que se sabia no fim daquele dia: o placar somado até ali e o
@@ -6952,7 +6959,7 @@ function wzPaint(){
     <p class="wz-n">${pc.day==null?'Eventos que mexeram 2 pontos ou mais. Escolha um dia pra ver também os de 1 ponto.':'Eventos que mexeram 1 ponto ou mais, das 6h às 6h do dia seguinte.'}${nr?' Tracejado: dias refeitos pelo placar do fim de cada dia.':''}</p>
     <div class="wz-l">${ev.slice().reverse().map(q=>{const on=q.t===pc.t;
       return `<div class="wz-e ${on?'on':''}"><button type="button" class="wz-b" data-wzt="${q.t}" aria-expanded="${on}"><span class="h">${wzHm(q.t)}</span><b>${esc(wzTitle(q))}</b><span class="pp">${pct0(q.p0)} → ${pct0(q.p)}</span><span class="evdp ${q.dp>0?'up':'dn'}">${wzDp(q)}</span></button>${on?`<div class="wz-d">${wzDetHTML(q,m)}</div>`:''}</div>`}).join('')||'<div class="empty-feed" style="margin:14px 20px">Nenhum evento registrado aqui.</div>'}</div>
-    <p class="wz-n" style="padding-top:10px">A ESPN manda os números de todos juntos a cada atualização, então a mudança na chance vale pra soma do que chegou.</p>`;
+    <p class="wz-n" style="padding-top:10px">A ESPN manda os números de todos juntos a cada atualização, então a mudança na chance vale pra soma do que chegou. O nome na linha é o do evento que mais pesou.</p>`;
   if(fk)box.querySelector(fk)?.focus({preventScroll:true})}
 // abre (ou fecha) um evento; go = rola a lista até ele
 function wzSel(t,go){S.pc.t=S.pc.t===t&&!go?null:t;wzPaint();if(go&&S.pc.t)$('#pcBody .wz-e.on .wz-b')?.scrollIntoView({block:'nearest',behavior:RM()?'auto':'smooth'})}
