@@ -4396,7 +4396,7 @@ function checkInjuries(m){
     for(const id in seen){const a=S.injPrev[id],b=seen[id];if(!a||injLab(a.inj)===injLab(b.inj))continue;
       const worse=['OUT','INJURY_RESERVE','DOUBTFUL','SUSPENSION'].includes(b.inj)||(b.inj==='DAY_TO_DAY'&&a.inj!=='OUT');
       const txt=`${b.name}: ${injLab(a.inj)} → ${injLab(b.inj)}`;const sub=`${b.team}${b.mine?' (seu time)':''}`;
-      (b.mine?myFeed(m):S.feed).unshift({t:Date.now(),kind:'inj',txt,sub,cls:b.mine?(worse?'bad':'good'):''});
+      (b.mine?myFeed(m):S.feed).unshift({t:Date.now(),kind:'inj',txt,sub,pid:+id,inj0:a.inj,cls:b.mine?(worse?'bad':'good'):''});
       notify(txt,sub);
       evAdd(1)}
   }
@@ -6767,14 +6767,22 @@ function wphDet(m,pj,last,q){
   return Object.keys(x).length?x:null}
 // quem está na frente na categoria: 1 = você, -1 = o adversário, 0 = empate
 const wzLead=(id,a,b)=>Math.abs(a-b)<1e-9?0:(id===11?a<b:a>b)?1:-1;
+// a chance de agora com um evento desfeito: o lance sai do placar do time dele, a virada desfaz tudo que chegou junto naquela
+// categoria e a lesão volta ao status de antes. O sorteio da simulação é fixo, então a diferença é só do evento: um roubo de bola
+// seu nunca aparece tirando chance porque o rival pontuou na mesma atualização
+function evSem(m,e,evs){let H=m.home,A=m.away;
+  const undo=(side,d)=>{if(side==='a')H=lzSide(H,d,-1);else A=lzSide(A,d,-1)};
+  if(e.kind==='play'&&e.d)undo(e.side,e.d);
+  else if(e.kind==='flip'){for(const q of evs)if(q.d){const d=Object.fromEntries(Object.entries(q.d).filter(([k])=>lzCat(+k)===e.cat));if(Object.keys(d).length)undo(q.side,d)}}
+  else if(e.kind==='inj'){const v=s=>s.players.some(p=>p.id===e.pid)?{...s,players:s.players.map(p=>p.id===e.pid?{...p,inj:e.inj0}:p)}:s;H=v(H);A=v(A)}
+  return H===m.home&&A===m.away?null:projectionFor(H,A,m)?.pWeek??null}
 /* ---- linha do tempo da chance (Ao vivo) ----
    A cada atualização, os eventos novos do confronto (diffFeed) e a chance nova chegam juntos. wphTag põe em cada evento
-   quanto a chance andou naquela atualização (dp, dividido por todos os eventos da mesma leva: não dá pra saber quanto foi de
-   cada um) e devolve um rótulo curto, que fica guardado no ponto do histórico. Assim as maiores viradas da semana seguem
+   quanto só ele mexeu na chance (dp, por evSem) e devolve um rótulo curto, que fica guardado no ponto do histórico. Assim as maiores viradas da semana seguem
    à vista depois de recarregar, mesmo sem a lista de eventos, que só vive enquanto a página está aberta */
-function wphTag(p){const a=wphLoad(),last=a[a.length-1],since=S.wphAt||Date.now();S.wphAt=Date.now();
+function wphTag(p,m){const a=wphLoad(),last=a[a.length-1],since=S.wphAt||Date.now();S.wphAt=Date.now();
   const evs=S.feed.filter(e=>e.t>=since&&e.dp==null&&e.kind!=='sys'&&e.kind!=='clutch');if(!evs.length||!last)return '';
-  const dp=p-last.p;for(const e of evs){e.dp=dp;e.p0=last.p}
+  for(const e of evs){const p0=evSem(m,e,evs);e.p0=p0??p;e.dp=p-e.p0}
   const f=evs.find(e=>e.kind==='flip')||evs.find(e=>e.kind==='inj')||evs[evs.length-1];
   return String(f.kind==='play'?`${f.name}: ${f.txt||'estatística'}`:f.txt).replace(/\s+/g,' ').slice(0,64)}
 /* A linha começa sempre na segunda, mesmo pra quem abre o Courtside no meio da semana: o aparelho só guarda a chance
@@ -8437,6 +8445,9 @@ function statDiff(a,b){const parts=[];
   for(const [mk,at,lab] of [['fgm','fga','FG'],['ftm','fta','FT']]){const dm=b[mk]-a[mk],da=b[at]-a[at];if(da>0&&dm<da)parts.push(`${dm}/${da} ${lab}`)}
   if(parts.length&&statCor(a,b))parts.unshift('Correção da ESPN:');
   return parts}
+// a mesma diferença em números, por id de estatística da ESPN (numa correção pode ser negativa): serve pra desfazer o lance (evSem)
+const STAT_ID={pts:0,reb:6,ast:3,stl:2,blk:1,tpm:17,to:11,fgm:13,fga:14,ftm:15,fta:16};
+const statD=(a,b)=>{const d={};for(const k in STAT_ID){const x=(b[k]||0)-(a[k]||0);if(x)d[STAT_ID[k]]=x}return d};
 // bg: lista guardada de um confronto que não está aberto (o seu): sem piscar figurinha nem marcar categoria na tela
 function diffFeed(prev,cur,m,bg){
   if(!prev||prev.sp!==m.sp||prev.mid!==cur.mid)return;
@@ -8446,7 +8457,7 @@ function diffFeed(prev,cur,m,bg){
     const a=prev.p[k],b=cur.p[k];if(!a)continue;
     const parts=statDiff(a.stats,b.stats);
     // só pisca a figurinha de quem teve estatística nova
-    if(parts.length){evs.push({t:Date.now(),kind:'play',name:b.name,side:b.side,team:b.team,txt:parts.join('  ')});if(!bg&&!statCor(a.stats,b.stats))S.flash.add(k)}
+    if(parts.length){evs.push({t:Date.now(),kind:'play',name:b.name,side:b.side,team:b.team,txt:parts.join('  '),d:statD(a.stats,b.stats)});if(!bg&&!statCor(a.stats,b.stats))S.flash.add(k)}
   }
   // virada de categoria no confronto aberto
   if(prev.c&&cur.c){
@@ -8710,8 +8721,8 @@ function feedHTML(){
   }
   // só os eventos que chegaram desde o último desenho entram com animação
   const last=S.evDrawn||0;S.evDrawn=Math.max(last,...S.feed.map(e=>e.t));
-  // quanto a chance da semana andou na atualização em que o evento chegou (wphTag); abaixo de 1 ponto não mostra
-  const dpH=e=>e.dp!=null&&Math.abs(Math.round(e.dp*100))>=1?`<div class="evdp ${e.dp>0?'up':'dn'}" title="${esc(`${semanaCedo(S.model)?`Sua chance de vencer a semana mudou ${dpTxt(e.dp)} pontos`:`Sua chance de vencer a semana foi de ${pct0(e.p0)} pra ${pct0(e.p0+e.dp)}`} nessa atualização, somando os eventos que chegaram juntos`)}">${dpTxt(e.dp)}</div>`:'<div></div>';
+  // quanto só esse evento mexeu na chance da semana (wphTag); abaixo de 1 ponto não mostra
+  const dpH=e=>e.dp!=null&&Math.abs(Math.round(e.dp*100))>=1?`<div class="evdp ${e.dp>0?'up':'dn'}" title="${esc(`${semanaCedo(S.model)?`Só esse evento mudou sua chance de vencer a semana em ${dpTxt(e.dp)} pontos`:`Com esse evento, sua chance de vencer a semana ficou em ${pct0(e.p0+e.dp)}. Sem ele, ficaria em ${pct0(e.p0)}`}`)}">${dpTxt(e.dp)}</div>`:'<div></div>';
   return S.feed.map(e=>{
     const t=new Date(e.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
     const nw=e.t>last?' new':'';
@@ -9336,7 +9347,7 @@ async function refresh(){
     if(m.mode==='cat'){loadSched(m);loadExtra();loadTx();refreshMyNews(m);
       wphSync(m);lockCheck(m);clutchCheck(m);decisiveCheck(m);oppAddCheck(m);
       // guarda a chance de vencer do seu confronto pra o gráfico da semana
-      if(m.sp===m.spToday&&m.home.teamId===m.my){const pj=projection(m);if(pj){const e=wphTag(pj.pWeek);wphPush(pj.pWeek,e,(last,q)=>wphDet(m,pj,last,q));if(S.view==='cast')panelBody();if(S.pc?.wz)wzPaint()}}
+      if(m.sp===m.spToday&&m.home.teamId===m.my){const pj=projection(m);if(pj){const e=wphTag(pj.pWeek,m);wphPush(pj.pWeek,e,(last,q)=>wphDet(m,pj,last,q));if(S.view==='cast')panelBody();if(S.pc?.wz)wzPaint()}}
       calibLog(m);openLog(m)}
     // alerta de escalação: avisa uma vez por situação
     const mine=m.home.teamId===m.my?m.home:m.away.teamId===m.my?m.away:null;
@@ -9653,6 +9664,9 @@ $('#fSave').onclick=async()=>{
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-26.4',v:'2.6.2',nome:'Revisão de lance',data:'26 de dezembro de 2026',itens:[
+    {ic:'placar',t:'Cada lance com o seu número',d:'Nos eventos do Ao vivo, o número ao lado do jogador agora é só o que aquele lance mexeu na sua chance. Antes, um roubo de bola seu podia aparecer com −2 porque o adversário pontuou na mesma atualização.'},
+  ]},
   {id:'2026-12-26.3',v:'2.6.1',nome:'Luz do ginásio',data:'26 de dezembro de 2026',itens:[
     {ic:'placar',t:'Tela acesa também no Safari',d:'No Mac, a tela ainda apagava com o Ao vivo aberto no Safari. Agora ela fica acesa. Se você abrir o app direto no Ao vivo, dê um clique na página: o Safari só libera depois disso.'},
   ]},
