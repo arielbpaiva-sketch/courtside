@@ -81,6 +81,18 @@ test('trocas sugeridas: mesmo nível, boas pros dois e sem passar do limite de p
   const m = app.js('S.model'), l = app.js('marketScan(S.model).list.filter(x=>x.kind==="tr")'); assert.ok(l.length > 0);
   for (const x of l) { assert.ok(app.js('trocaJusta')(x.give, x.get)); assert.ok(x.gT >= .5 * x.wg); assert.equal(app.js('posEstoura')(m, m.teams[m.my].roster, x.give.concat(x.fm?.out || []), x.get.concat(x.fm?.inn || [])), null) }
 });
+test('limite de contratações: 7 por semana, e pode mais de uma no mesmo dia', async () => {
+  // a ESPN manda "1 por dia" (matchupLimitPerScoringPeriod), mas o que vale é a soma da semana
+  const abreTime = (time, d, agora) => abreLiga(d, {}, { agora, guardado: { 'cs-cfg': JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: time }) } });
+  const usou = (d, time, n) => { d.leve.teams.find(t => t.id === +time).transactionCounter.matchupAcquisitionTotals[d.leve.status.currentMatchupPeriod] = n; return d };
+  assert.deepEqual(plano(app.js('acqInfo(S.model)')), { lim: 7, used: 5, left: 2 }); assert.equal(app.js('acqInfo(S.model,1).lim'), 7);
+  const a = await abreTime('7', usou(noDia(dados(), 71), '7', 0), '2026-12-29T10:00:00-03:00'), st = a.js('streamPlan(S.model)'), porDia = plano(st.days.map(d => d.mv.length));
+  assert.ok(Math.max(...porDia) > 1, 'o streaming sugere mais de um no mesmo dia: ' + porDia); assert.ok(st.moves.length <= 7);
+  assert.match(texto(telasOk(a, 'semana cheia').jog), /restam 7 movimentações nesta semana/);
+  const u = await abreTime('1', usou(dados(), '1', 7)); assert.equal(u.js('streamPlan(S.model).moves.length'), 0);
+  const t = telasOk(u, 'limite usado'); assert.match(texto(t.jog), /Você já usou 7 movimentações nesta semana/); assert.match(texto(t.plano), /limite da semana usado/);
+  const um = await abreTime('1', usou(dados(), '1', 6)); assert.equal(um.js('streamPlan(S.model).moves.length'), 1);
+});
 test('Mercado, Streaming e Pela chance partem da mesma chance da Home', async () => {
   const base = a => plano(a.js('[projectionFor(mySide(S.model),S.model.home===mySide(S.model)?S.model.away:S.model.home,S.model),faWeek(S.model).base,streamPlan(S.model).base,lineupOpt(S.model).base].map(p=>p.pWeek)'));
   // o histórico chega depois da primeira conta: as três refazem na hora, sem esperar os 5 min do que ficou guardado
