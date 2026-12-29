@@ -1301,15 +1301,6 @@ table.ana.rk td,table.ana.rk th{font-size:var(--f3)}
 @media (min-width:1200px) and (max-width:1599px){.mvt .mvc{gap:8px}.mvt .mvs{gap:7px}.mvt .mvs span{gap:2px}.mvt .mvs b{font-size:var(--f2)}.mvt .mv3 .mvs{gap:10px}
   .p-liga .stt .crk{gap:4px}}
 .p-liga .swnote{font-size:var(--f2);padding:6px 14px 8px}
-/* GM do ano: cada time em duas linhas, o nome com a nota e, embaixo, as partes em colunas iguais */
-.stt .gmh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.stt .gmh>:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.stt .gmh>b{font-weight:700}
-.gmp{display:flex;justify-content:space-between;gap:3px;font:600 var(--f1)/1.4 var(--num);color:var(--tx)}
-.gmp b{display:inline-block;min-width:3ch;font-weight:600}
-.stt td.tn2 .gmp small{margin:0;font:500 var(--f1) var(--ui);color:var(--dim)}
-.stt.gmt :is(th,td):nth-child(2){padding-left:2px;padding-right:2px}.stt.gmt :is(th,td):last-child{padding-left:6px;padding-right:8px}
-@media (min-width:1200px) and (max-height:1079px){.p-liga .gmt td{padding-top:2px;padding-bottom:2px;line-height:1.25}.p-liga .gmt .gmp{line-height:1.25}.p-liga .lg-gm .swnote{display:none}}
 /* aba Liga (tela grande), em 3 colunas: classificação sobre a chance de playoff (1ª coluna), corrida MVP sobre o
    GM do ano (2ª) e movimentações de cima a baixo na 3ª. Os prêmios da semana abrem numa janela pelo botão da classificação.
    Cada quadro divide a altura com o de baixo e rola por dentro se faltar lugar */
@@ -4354,8 +4345,7 @@ function corridaMVPHTML(m){
     now.slice(0,10).map((r,i)=>{const t=m.teams[r.team]||{};return `<tr class="${r.team===m.my?'me ':''}${i<3?'mv3':''}" data-pid="${r.pid}" title="${esc(r.name)}${r.pro?' ('+esc(r.pro)+')':''} · ${esc(t.name||'')} · ${r.gp} de ${r.tg} jogos · ${r.cats.map(c=>c.v+' '+c.l).join(', ')}"><td class="crc"><span class="crk"><b>${i+1}</b></span></td><td><span class="mvph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${r.pid}.png" alt="" loading="lazy" onerror="this.remove()"></span></td><td class="tn2"><div class="mvc"><div class="mvn">${lgHTML(t,16)}<span class="${r.name.length>17?'lgn':''}" data-ab="${esc(mktShort(r.name))}">${esc(r.name)}</span></div><div class="mvs">${r.cats.map(c=>`<span><b>${c.v}</b><small>${c.l}</small></span>`).join('')}</div></div></td></tr>`}).join('')+`</table>`;
 }
 const GM_LBL={camp:'Campanha',tr:'Trocas',pk:'Pickups',esc:'Escalação',dr:'Draft'};
-const GM_AB={camp:'Camp',tr:'Troca',pk:'Pick',esc:'Escal',dr:'Draft'};   // nome curto de cada parte, pra caber na coluna estreita
-// GM do ano: nome e nota na primeira linha, as partes na segunda, tudo à vista (o título da linha repete com o nome inteiro)
+// GM do ano: na tabela só a nota final, inteira. A nota com decimal e as partes ficam no título da linha
 function corridaGMHTML(m){
   chEnsure(m);
   const h=CH.h;
@@ -4367,12 +4357,10 @@ function corridaGMHTML(m){
   const F=corridaFator(m),key=CH.ver+'|'+m.spToday+'|'+Object.values(F).map(x=>x.f).join();
   if(CH.memo?.key!==key)CH.memo={key,now:calcCorridaGM(m,F,h,m.spToday)};
   const {now}=CH.memo;if(!now)return '<div class="empty-feed">Histórico curto demais pra calcular.</div>';
-  const ks=Object.keys(GM_LBL).filter(k=>now[0].parts[k]!=null);
-  return `<table class="stt gmt"><tr><th class="crh">#</th><th></th><th class="tn2"><span class="gmh"><span>Time</span><span>Nota</span></span></th></tr>`+
-    now.map((r,i)=>{const t=m.teams[r.team]||{};
-      const tip=`nota ${corrF1(r.valor)} · `+ks.map(k=>`${GM_LBL[k]} ${Math.round(r.parts[k])}`).join(' · ');
-      return `<tr class="${r.team===m.my?'me':''}" data-tid="${r.team}" title="${esc(t.name||'')} · ${tip}"><td class="crc"><span class="crk"><b>${i+1}</b></span></td><td>${lgHTML(t,20)}</td><td class="tn2"><div class="gmh"><span>${esc(t.name||'')}</span><b>${corrF1(r.valor)}</b></div><div class="gmp">${ks.map(k=>`<span><small>${GM_AB[k]}</small> <b>${Math.round(r.parts[k])}</b></span>`).join('')}</div></td></tr>`}).join('')+'</table>'+
-    `<div class="swnote">Nota e partes de 0 a 100: campanha 30%, trocas 25%, pickups 17.5%, escalação 17.5%, draft 10%.</div>`;
+  return `<table class="stt"><tr><th class="crh">#</th><th></th><th class="tn2">Time</th><th class="num">Nota</th></tr>`+
+    now.map((r,i)=>{const t=m.teams[r.team]||{};const ps=Object.entries(r.parts).filter(([,v])=>v!=null);
+      const tip=`nota ${corrF1(r.valor)} · `+ps.map(([k,v])=>`${GM_LBL[k]} ${Math.round(v)}`).join(' · ');
+      return `<tr class="${r.team===m.my?'me':''}" data-tid="${r.team}" title="${esc(t.name||'')} · ${tip}"><td class="crc"><span class="crk"><b>${i+1}</b></span></td><td>${lgHTML(t,20)}</td><td class="tn2">${esc(t.name||'')}</td><td class="num"><b>${Math.round(r.valor)}</b></td></tr>`}).join('')+'</table>';
 }
 // ordem da classificação: a mesma da ESPN (com os desempates dela); sem isso, por vitórias e derrotas
 function standingsOrder(m){
