@@ -315,6 +315,24 @@ test('Plano: o computador abre na Grade, uma linha por jogador e uma coluna por 
   assert.deepEqual([a.js('planVis()'), a.js('S.planDia'), a.js("memGet('fc-planvis')")], ['dia', dias.at(-1), null]);
   a.js("setView('home');setView('plano')"); assert.equal(a.js('planVis()'), 'grade');
 });
+test('Plano: a Trilha tem um degrau por jogada, termina na chance do plano e mostra um cartão por dia', async () => {
+  const a = await abreLiga(dados(), {}, { guardado: { 'fc-planvis': 'trilha' } }), tela = () => abas(a).plano;
+  const h = tela(); assert.match(h, /class="pv pv-trilha" data-wk="cur"/, 'no computador abre na visão salva');
+  a.js("S.view='plano'"); const s = plano(a.js("planJogadas(S.model,'cur').stream")); a.js("S.view='home'");
+  assert.ok(s.jogadas.length > 0, 'os dados de teste têm de dar jogada');
+  const degraus = [...h.matchAll(/class="pt-degrau" data-sp="(\d+)" data-de="([\d.]+)" data-para="([\d.]+)"/g)];
+  assert.deepEqual(degraus.map(x => +x[1]), s.jogadas.map(x => x.sp), 'um degrau por jogada, no dia dela');
+  assert.equal(degraus[0][2], s.de.toFixed(4)); assert.equal(degraus.at(-1)[3], s.para.toFixed(4));
+  assert.ok(h.includes(`>${Math.round(s.para * 100)}% até domingo</text>`));
+  assert.deepEqual([...h.matchAll(/data-ptdia="(\d+)"/g)].map(x => +x[1]), plano(a.js('S.model.days')), 'um cartão por dia');
+  // abrir um dia leva pra Dia sem mudar a escolha salva
+  a.js('ptAbreDia(S.model.spToday)'); assert.equal(a.js('planVis()'), 'dia'); assert.equal(a.mem.get('fc-planvis'), 'trilha');
+  a.js('S.planVisTmp=null'); assert.equal(a.js('planVis()'), 'trilha');
+  // segunda-feira: sem porcentagem no gráfico
+  const seg = await abreLiga(noDia(dados(), 70), {}, { agora: '2026-12-28T10:00:00-03:00', guardado: { 'fc-planvis': 'trilha' } });
+  const svg = abas(seg).plano.match(/<svg class="pt-svg"[\s\S]*?<\/svg>\s*<\/div>/)[0];
+  assert.ok(!/>[^<]*\d%[^<]*<\/text>|aria-label="[^"]*\d%/.test(svg), 'porcentagem no gráfico da segunda'); assert.match(svg, /A porcentagem abre na terça/);
+});
 
 /* ---------- novidades ---------- */
 test('novidades: a janela só abre sozinha quando há uma versão x.y.0 sem ver, e mostra tudo o que não foi visto', async () => {
