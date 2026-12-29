@@ -1051,6 +1051,18 @@ html.rm .hw-why.tk{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;
 .hw-why b{font-weight:700;color:var(--tx)}
 @media (max-width:820px){.hw-why{white-space:normal;overflow:visible}.hw-why .hwt{display:flex;flex-wrap:wrap;gap:2px 14px}.hw-why.sm .hwt{gap:2px 14px}}
 .hh-win .dimt{font-size:var(--f3);color:var(--dim)}
+/* chance ainda em "calculando" (chanceEspera), na Home e no topo do Ao vivo */
+.hw-calc{height:var(--f6)}.tug.hw-calc>b{font:700 var(--f4)/1 var(--ui);color:var(--mut)}.hw-calc .skl{flex:1;height:12px;border-radius:6px}
+.bweek i.skl{display:inline-block;vertical-align:bottom;padding:0 8px;font-style:normal;color:var(--mut)}
+/* próxima jogada (homeNextHTML), embaixo da faixa da chance: o plano, a jogada de hoje e o botão pro Planejamento */
+.hh-nx{display:flex;align-items:center;gap:12px;min-width:0;font-size:var(--f3);line-height:1.4;color:var(--mut)}
+.hh-nx p{margin:0;min-width:0;display:flex;flex-wrap:wrap;gap:2px 18px}
+.hh-nx b{font-weight:700;color:var(--tx)}.hh-nx b.va{color:var(--ta-num);white-space:nowrap}
+.hh-nx .pill.btn{flex:none;font-size:var(--f2);line-height:1.3;padding:2px 12px;cursor:pointer}
+/* PC: a Home cabe numa tela só, então o cartão tira dos próprios respiros a altura dessa linha (senão sumiam notícias) */
+@media (min-width:1200px){.h-hero:has(.hh-nx){row-gap:8px;padding-top:10px;padding-bottom:10px}.h-hero:has(.hh-nx) .hh-win{gap:4px;padding-top:8px}}
+/* celular: uma informação por linha e o botão embaixo, na largura toda */
+@media (max-width:820px){.hh-nx{flex-direction:column;align-items:stretch;gap:8px}.hh-nx p{flex-direction:column}.hh-nx .pill.btn{justify-content:center;font-size:var(--f3);padding:8px 12px}}
 /* chance de levar cada categoria (ccProb): barra dividida (você em laranja, o adversário em azul) e a sua %, sempre na cor do seu time */
 .ccp{display:block;margin:4px 2px 0;font-style:normal}
 .ccp u{display:block;height:3px;border-radius:2px;text-decoration:none;background:linear-gradient(90deg,var(--ta) 0 calc(var(--p) - 1px),transparent calc(var(--p) - 1px) calc(var(--p) + 1px),var(--tb) calc(var(--p) + 1px) 100%)}
@@ -3909,6 +3921,16 @@ function usoDe(tid){const m=S.model,h=CH.h;if(!m||!S.proG||!m.weeks)return 1;if(
   const c=S.usoC&&S.usoC.v===CH.ver&&S.usoC.h===h&&S.usoC.a===S.avg&&S.usoC.f===S.faMap&&S.usoC.mp===m.curMp?S.usoC:(S.usoC={v:CH.ver,h,a:S.avg,f:S.faMap,mp:m.curMp,
     u:usoJogos(h,m.weeks.filter(w=>w.mp<m.curMp),pid=>(S.avg[pid]||S.faMap?.[pid])?.pro||'',(pro,sp)=>!!S.proG[pro]?.has(sp),slotList(m).length)});
   return usoFator(c.u,tid)}
+// Primeira visita: sem o histórico o uso de jogos vale 1 e a chance muda quando ele chega. Até lá ela aparece como "calculando",
+// por no máximo ESPERA_MS; se o histórico não vier nesse prazo ou falhar (CH.err), mostra o número que tem. Sem semana encerrada,
+// ou já com uma inteira no histórico (o que o usoJogos usa), não espera nada
+const ESPERA_MS=8000;
+function chanceEspera(m){
+  const wk=(m.weeks||[]).filter(w=>w.mp<m.curMp),h=CH.h;
+  if(!wk.length||CH.err||(S.proG&&h&&wk.some(w=>h.days[w.sps[0]]&&w.sps.every(sp=>h.days[sp]||h.skip?.[sp]))))return false;
+  if(S.espera?.k!==chKey()){S.espera={k:chKey(),t:Date.now()};setTimeout(()=>{if(S.model)render(S.model)},ESPERA_MS+50)}
+  return Date.now()-S.espera.t<ESPERA_MS;
+}
 function projectSide(s,m,n){
   const days=remainingDays(s,m);if(!days||!Object.keys(S.avg).length)return null;
   const cur={};for(const id of SIM_CNT)cur[id]=+(s.cats[id]?.v||0);
@@ -4223,10 +4245,11 @@ async function chSeed(){const c=S.cfg;if(!c?.leagueId||c.leagueId!==DEFAULT_LEAG
   try{const r=await fetchT(`${WEB?'':SITE_URL}historico/corr-${c.leagueId}-${c.season}.json`,{cache:'no-cache'});if(!r.ok)return null;
     const h=await r.json();return h&&h.v===1&&h.days?h:null}catch(e){quieto('histórico pronto do site',e);return null}}
 async function chRun(m){
-  let h=CH.h||chLoad();if(!h){h=await chSeed();if(h)chSave(h)}
+  let h=CH.h||chLoad(),semente=false;if(!h){h=await chSeed();if(h){chSave(h);semente=true}}
   h=h||{v:1,days:{},lines:{},elig:{},names:{},pro:{},draft:null,kona:0};CH.h=h;
   // histórico guardado antes de 23/12/2026: ainda sem o time da NBA de cada um e sem os pickups; os pickups vêm do site, se já estiverem lá
   const semPro=!h.pro;h.pro=h.pro||{};if(!h.adds)h.adds=(await chSeed())?.adds||{};
+  if(semente&&S.usoWait&&S.model)render(S.model);   // primeira visita: a chance que estava em "calculando" já pode aparecer
   // no máximo 20 dias por rodada e 1,2 s entre pedidos: uma rajada de 45 a 170 pedidos seguidos é o tipo de coisa que faz a ESPN bloquear
   const all=chNeed(h,m),need=all.slice(0,20);
   // contagem da temporada toda (dia 31 de 45), pra não voltar pro zero a cada rodada
@@ -7293,17 +7316,18 @@ function homeHTML(m){
     oa&&oa.txs.length?`<span title="${esc('Contratações dele desde segunda: '+oa.moves.map(x=>x.add.map(txName).join(' e ')+(x.drop.length?' no lugar de '+x.drop.map(txName).join(' e '):'')+(x.dp!=null?` (${dpTxt(x.dp)})`:'')).join('; ')+'. O número é a diferença entre a sua chance de agora e a chance com o elenco dele como estava na segunda.')}">${lw(`${esc(O.team.name)} contratou ${oa.txs.length} nesta semana`,`${ab} contratou ${oa.txs.length}`)}${oa.dp!=null&&Math.round(oa.dp*100)?`: <b class="${oa.dp<0?'vb':'va'}">${dpTxt(oa.dp)}</b><i class="wl"> na sua chance</i>`:''}</span>`:'',
     Math.abs((pj.b.uso||1)-1)>=.05&&(S.usoC?.u?.[O.teamId]?.n||0)>=3?`<span title="Jogos que os titulares dele fizeram nas semanas encerradas, sobre os jogos possíveis com o elenco de segunda, comparado com a média da liga. A chance já conta com isso.">${lw(`${esc(O.team.name)} costuma jogar`,`${ab} joga`)} <b class="vb">${Math.round(Math.abs(pj.b.uso-1)*100)}% ${pj.b.uso>1?'mais':'menos'}</b><i class="wl"> que a liga</i></span>`:'',
     pj.freio&&!cedo?`<span class="dimt">${lw('Começo de semana: a chance ainda fica perto de 50%','Começo de semana: perto de 50%')}</span>`:''].join('');
+  const espera=!!pj&&chanceEspera(m);
+  const bs=today?planSwaps(m):null;   // o plano de streaming: próxima jogada no cartão e a coluna das notícias
   const hero=`<div class="h-hero frame37">
     <div class="hh-t">${lgHTML(H.team,72)}<div><small>Seu confronto · semana ${m.mp}<span class="age"></span></small><b>${esc(H.team.name)}</b><span>contra ${esc(O.team.name)}</span></div></div>
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}<button class="hshr" type="button" title="Compartilhar o placar como imagem" aria-label="Compartilhar o placar como imagem">${ic('share')}</button></div>
     <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
-    <div class="hh-win">${pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1&&!cedo?lineSVG(wp,96,22,true):''}</small>
+    <div class="hh-win">${espera?'<div class="hw-top"><small>Chance de vencer a semana</small><div class="tug hw-calc" aria-busy="true"><b>Calculando</b><i class="skl"></i></div></div><p class="hw-why">Juntando o histórico de jogos da temporada…</p>':pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1&&!cedo?lineSVG(wp,96,22,true):''}</small>
         ${cedo?`<div class="hw-pal"><b class="${{a:'va',b:'vb'}[cedoFav(pj)]||''}">${cap(cedoTxt(pj,1,'',esc(O.team.name)))}</b><span>A porcentagem abre ${cedoAbre(m)}.</span></div></div>`:`<div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u>${op0?`<s class="tugo" style="left:${pc(op0.p)}%" title="${esc(wkOpenTip(op0))}"></s>`:''}</i><b class="vb">${pc(pOpp)}%</b></div></div>`}
-      <p class="hw-why"><span class="hwt">${why}</span></p>`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
+      <p class="hw-why"><span class="hwt">${why}</span></p>${homeNextHTML(m,bs)}`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST<span class="hpx">${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}</span>`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
-  const bs=today?planSwaps(m):null;
   // fora da Home: a matéria do seu confronto (repete o placar e a chance do topo) e a coluna (repete a contratação do
   // Planejamento, que sai do mesmo plano de streaming)
   const news=leagueNews(m,{H,O,pj,rd,rdo,bs,today}).filter(n=>n.k!=='conf'&&n.k!=='op');
@@ -7340,6 +7364,21 @@ function homeHTML(m){
   const st=s=>mine.some(p=>p.state===s),night=today&&(st('in')||st('post')&&st('pre'));
   return `<div class="home">${hero}${homeBlocks({news:feed,mine:plist,moves,watch:watchHTML(m)},night)}</div>`;
 }
+// Home: a próxima jogada, do mesmo plano de streaming do Planejamento (planSwaps): quanto a chance sobe com o plano inteiro
+// e quem entra e sai hoje (sem jogada hoje, no primeiro dia que tiver). Sem plano, não aparece nada
+function homeNextHTML(m,bs){
+  if(!bs)return '';
+  const n=bs.top.length,p0=bs.base.pWeek,p1=bs.top[n-1].pj.pWeek;
+  if(Math.round(p1*100)<=Math.round(p0*100))return '';
+  const hoje=bs.top.filter(x=>x.sp===m.spToday),x=hoje[0]||bs.top[0],mais=hoje.length-1;   // top vem na ordem dos dias
+  return `<div class="hh-nx"><p><span>Plano com ${n} contrataç${n>1?'ões':'ão'}: <b class="va">${chVar(m,p0,p1)}</b></span><span>${hoje.length?'Hoje':cap(dayLabel(x.sp))}: entra <b>${esc(shortName(x.ad.name))}</b>, sai <b>${esc(shortName(x.dr.name))}</b>${mais>0?` e mais ${mais} troca${mais>1?'s':''}`:''}</span></p><button type="button" class="pill btn hnx-go">Ver plano</button></div>`;
+}
+document.addEventListener('click',e=>{if(!e.target.closest?.('.hnx-go'))return;buzz();S.planWk='cur';setView('plano');
+  // leva até a faixa de Streaming; no celular e no tablet, descontando a barra de cima, que fica presa no topo
+  const f=document.querySelector('#app .plopt');if(!f)return;
+  if(innerWidth<1200)window.scrollTo(0,f.getBoundingClientRect().top+scrollY-(document.querySelector('.top')?.offsetHeight||0)-8);
+  else f.scrollIntoView({block:'nearest'})});
+
 /* ===== Home · cartões de notícia no estilo revista =====
    lead = manchete (ilustração grande + título forte + linha fina), mid = destaque (ilustração + título + linha fina),
    sm = lista (escudo pequeno + chapéu + título + linha fina de uma ou duas linhas) */
@@ -9095,13 +9134,13 @@ function matchHeadHTML(m){
   const rdH=remainingDays(H,m),rdA=remainingDays(A,m);
   const perDay=rdH&&rdA?rdH.map((d,i)=>`${d.label} ${d.list.length}×${rdA[i]?.list.length??0}`).join(' · '):'';
   const pj=projection(m);m._pw=pj?.pWeek;   // o gráfico da semana termina neste mesmo número (wphAll)
-  const you=H.teamId===m.my;
+  const you=H.teamId===m.my,espera=!!pj&&chanceEspera(m);
   let pjTxt='';
   if(pj){const flips=ids.filter(id=>pj.res[id]&&pj.res[id]!==win(id)&&!(pj.res[id]==='t'&&win(id)==='t'));
     const fl=flips.map(id=>{const r=pj.res[id];return `${CAT[id]} ${r==='a'?(you?'vira pra você':'vira pro '+H.team.name):r==='b'?(you?'vira contra':'vira pro '+A.team.name):'empata'}`});
     const miss=pj.a.miss+pj.b.miss;
     const pw=Math.round(pj.pWeek*100);
-    const tip=`Placar atual + média de cada jogador (temporada, com peso maior nos últimos 30 e 15 dias) × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''}${semanaCedo(m)?` · a porcentagem da semana abre ${cedoAbre(m)}`:` · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}`}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
+    const tip=`Placar atual + média de cada jogador (temporada, com peso maior nos últimos 30 e 15 dias) × jogos que ele ainda tem${miss?` (${miss} jogos sem média ficaram de fora)`:''}${planFor(m.spToday)||Object.keys(S.plan||{}).length?' · considera o seu planejamento de escalação':''}${espera?'':semanaCedo(m)?` · a porcentagem da semana abre ${cedoAbre(m)}`:` · chance de vencer: ${pw}%${pj.pTie>.02?`, empate ${Math.round(pj.pTie*100)}%`:''}`}${fl.length?' · '+fl.join(' · '):''}${perDay?' · jogos restantes: '+perDay:''}`;
     pjTxt=` · <span title="${esc(tip)}">projeção ${pj.wa} × ${pj.wb}</span>`}
   // número grande: os jogos que faltam ficam no texto ao passar o mouse
   if(bday)lead=sA>sB?'a':sB>sA?'b':'';
@@ -9109,7 +9148,7 @@ function matchHeadHTML(m){
   return `<div class="band">
     <div class="bt btl" title="${esc(rec(H.team))}">${lgHTML(H.team,64)}<div><b>${esc(H.team.name)}</b></div></div>
     <div class="bs bsl ${lead==='b'?'lo':''}" data-k="ha" title="${esc((bday?dayLab+': '+sA+' × '+sB+' nas categorias · ':'')+glT(H))}">${sA}</div>
-    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${semanaCedo(m)?cedoTxt(pj,you,esc(H.team.name),esc(A.team.name)):`${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%`}</b>`:''}${(o=>o?` <span title="${esc(wkOpenTip(o))}">(começou em ${Math.round(o.p*100)}%)</span>`:'')(pj&&you&&m.sp===m.spToday&&!semanaCedo(m)?wkOpen(m):null)}${pjTxt}</div><div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${btog}</div>
+    <div class="bmid"><div class="bweek">Semana ${m.mp}<span class="age"></span>${ties}${pj?` · <b>${espera?`${you?'sua chance':'chance de '+esc(H.team.name)}: <i class="skl" aria-busy="true">calculando</i>`:semanaCedo(m)?cedoTxt(pj,you,esc(H.team.name),esc(A.team.name)):`${you?'sua chance':'chance de '+esc(H.team.name)}: ${Math.round(pj.pWeek*100)}%`}</b>`:''}${(o=>o?` <span title="${esc(wkOpenTip(o))}">(começou em ${Math.round(o.p*100)}%)</span>`:'')(pj&&you&&m.sp===m.spToday&&!espera&&!semanaCedo(m)?wkOpen(m):null)}${pjTxt}</div><div class="bcats">${ids.map(bday?dcol:ccol).join('')}</div>${btog}</div>
     <div class="bs bsr ${lead==='a'?'lo':''}" data-k="aa" title="${esc((bday?dayLab+': '+sA+' × '+sB+' nas categorias · ':'')+glT(A))}">${sB}</div>
     <div class="bt btr r" title="${esc(rec(A.team))}">${lgHTML(A.team,64)}<div><b>${esc(A.team.name)}</b></div></div>
   </div>`;
@@ -9713,7 +9752,7 @@ function numAnim(prev,m){if(!prev)return;
       const from=numP(a[2]),to=numP(b[2]),sep=b[2].includes(',')?',':'.',dec=(b[2].split(/[.,]/)[1]||'').length,drop0=/^[.,]/.test(b[2]);
       const fmt=v=>{let s=v.toFixed(dec);if(drop0)s=s.replace(/^0\./,'.');return b[1]+s.replace('.',sep)+b[3]};
       const t0=performance.now(),D=650;el.textContent=fmt(from);
-      const step=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=p<1?fmt(from+(to-from)*e):now;if(p<1)requestAnimationFrame(step)};
+      const step=t=>{if(!el.isConnected)return;const p=Math.max(0,Math.min(1,(t-t0)/D)),e=1-Math.pow(1-p,3);el.textContent=p<1?fmt(from+(to-from)*e):now;if(p<1)requestAnimationFrame(step)};
       requestAnimationFrame(step);
       // aba em segundo plano não anima: garante o valor certo mesmo assim
       setTimeout(()=>{if(el.isConnected)el.textContent=now},D+150)}
@@ -10411,7 +10450,7 @@ $('#setOv').addEventListener('click',async e=>{if(e.target.id==='setOv')return s
 // ---- placar fixo: rolando a Home ou o Ao vivo pra baixo, o placar do confronto fica pequeno embaixo da barra de cima
 function miniPaint(m,H,O,pj,dw){const el=$('#miniSc');if(!el)return;
   const a=dw?dw.a:H.wl.w,b=dw?dw.b:O.wl.w;
-  el.innerHTML=`${lgHTML(H.team,22)}<b class="${a>=b?'':'lo'}">${a}</b><i>×</i><b class="${b>=a?'':'lo'}">${b}</b>${lgHTML(O.team,22)}${pj?`<span>${semanaCedo(m)?cedoTxt(pj,1,'',esc(O.team.name)):`${Math.round(pj.pWeek*100)}% de chance`}</span>`:''}<em>↑</em>`}
+  el.innerHTML=`${lgHTML(H.team,22)}<b class="${a>=b?'':'lo'}">${a}</b><i>×</i><b class="${b>=a?'':'lo'}">${b}</b>${lgHTML(O.team,22)}${pj?`<span>${chanceEspera(m)?'calculando':semanaCedo(m)?cedoTxt(pj,1,'',esc(O.team.name)):`${Math.round(pj.pWeek*100)}% de chance`}</span>`:''}<em>↑</em>`}
 function miniTick(){const h=document.querySelector(S.view==='home'?'#app .h-hero':S.view==='cast'?'#app .d-band':'#none'),top=document.querySelector('.top');
   const on=!!h&&innerWidth<1200&&h.getBoundingClientRect().bottom<(top?top.getBoundingClientRect().bottom:0)+4;
   document.body.classList.toggle('mini',on)}
