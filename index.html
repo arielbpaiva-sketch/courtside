@@ -9843,10 +9843,12 @@ $('#fSave').onclick=async()=>{
    Toda entrada leva número (v) e nome. O número segue a regra: muda o do meio quando entra recurso novo, o último quando é
    só ajuste, e o primeiro numa virada grande (1.0.0 foi o site com todas as abas, 2.0.0 foi a conta das chances refeita).
    Pra subir um ajuste dentro da versão que já saiu, troque só o id dela por um maior e mantenha o número e o nome:
-   quem já viu a versão vê a janela dela mais uma vez.
+   quem já tinha visto volta a tê-la como não vista (a janela só abre sozinha de novo se for uma x.y.0).
    Uma entrada pode levar um vídeo (video: caminho do MP4 a partir da raiz do site; poster: a capa em JPG), que toca mudo e
    em repetição em cima da lista. Os arquivos ficam na pasta novidades/ do repositório courtside.
-   - quem abre ou recarrega o site vê, uma vez, a janela com o que mudou desde a última versão que viu;
+   - quem abre ou recarrega o site vê, uma vez, a janela com tudo o que mudou desde a última versão que viu, mas só quando
+     há ali uma versão x.y.0. Correção (x.y.z) não abre janela: fica no botão Novidades e conta como não vista até a próxima
+     x.y.0 abrir, ou até a pessoa abrir a lista;
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
@@ -10081,8 +10083,14 @@ $('#novOv').addEventListener('click',e=>{if(e.target.id==='novOv')novClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')novClose()});
 // primeira vez no app (escolhendo liga/time): não mostra novidades, só guarda que já está na versão atual
 // Cada visita mostra uma coisa só, nesta ordem: Novidades, tour. O que ficou de fora vem na visita seguinte
-function visitPick(){return novRels().length?'nov':memGet('fc-tour')!=='1'?'tour':''}
-function novStart(novo){if(novo||!novRels().length)novMark();S.visit=visitPick();if(S.visit==='nov')setTimeout(novShow,600)}
+// sozinha, a janela só abre se entre o que a pessoa não viu há uma x.y.0; correção espera
+const novAbre=()=>novRels().some(r=>/\.0$/.test(r.v));
+function visitPick(){return novAbre()?'nov':memGet('fc-tour')!=='1'?'tour':''}
+function novStart(novo){
+  if(novo||!novRels().length)novMark();
+  // quem não tem nada guardado e caiu numa correção: guarda a anterior, pra uma x.y.0 que venha depois não passar batida
+  else if(!novSeen()&&!novAbre())try{LS.setItem(NOV_KEY,RELEASES[1].id)}catch(e){}
+  S.visit=visitPick();if(S.visit==='nov')setTimeout(novShow,600)}
 // versão nova publicada com a página aberta: confere a cada 5 min e quando a aba volta a ficar visível
 // (pergunta só a data da página, menos de 1 KB; a página inteira só é baixada quando essa data muda)
 let novLast=0,novOn=false,novLm='';

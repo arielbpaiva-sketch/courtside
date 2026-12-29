@@ -245,6 +245,20 @@ test('notícias: matéria longa não derruba a tradução, e tradutor fora do ar
   a.js('TR={}'); modo = 'fora'; t = await traduz([curta]); assert.match(t, /Smith \(joelho\) está fora do jogo de domingo contra o Heat\./); assert.match(t, /só a manchete/); assert.ok(!/struggled/.test(t));
 });
 
+/* ---------- novidades ---------- */
+test('novidades: a janela só abre sozinha quando há uma versão x.y.0 sem ver, e mostra tudo o que não foi visto', async () => {
+  const a = await abreLiga();
+  // lista de mentira, da mais nova pra mais antiga: o teste não depende das versões de verdade
+  a.js(`RELEASES.splice(0,RELEASES.length,...[['5','9.2.2'],['4','9.2.1'],['3','9.2.0'],['2','9.1.1'],['1','9.1.0']].map(([id,v])=>({id,v,nome:v,data:'',itens:[{ic:'placar',t:v,d:''}]})));memSet('fc-tour','1')`);
+  const visita = (visto, novo = false) => { a.js(`${visto ? `LS.setItem(NOV_KEY,'${visto}')` : 'LS.removeItem(NOV_KEY)'};novStart(${novo})`);
+    return { abre: a.js('S.visit') === 'nov', naoVistas: plano(a.js('novRels().map(r=>r.v)')), guardado: a.js('novSeen()') } };
+  assert.deepEqual(visita('1'), { abre: true, naoVistas: ['9.2.2', '9.2.1', '9.2.0', '9.1.1'], guardado: '1' });
+  assert.deepEqual(visita('3'), { abre: false, naoVistas: ['9.2.2', '9.2.1'], guardado: '3' }, 'só correções: não abre e seguem como não vistas');
+  assert.deepEqual(visita('5'), { abre: false, naoVistas: [], guardado: '5' });
+  assert.deepEqual(visita(null), { abre: false, naoVistas: ['9.2.2', '9.2.1', '9.2.0', '9.1.1'].slice(0, 1), guardado: '4' }, 'sem nada guardado numa correção');
+  assert.deepEqual(visita(null, true), { abre: false, naoVistas: [], guardado: '5' }, 'primeira vez no app');
+});
+
 /* ---------- histórico ---------- */
 test('semanas 1 a 9: somar os titulares dia a dia dá o placar oficial', () => {
   const d = dados(), CH = [0, 1, 2, 3, 6, 11, 13, 14, 15, 16, 17], erros = []; let n = 0;
