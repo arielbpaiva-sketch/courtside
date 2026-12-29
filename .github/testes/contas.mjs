@@ -278,6 +278,8 @@ test('Mercado: 10 livres em páginas de 5, trocas seguem 5 e filtro novo volta p
 test('Plano: desenha a visão Dia, e abaixo de 1200 px a visão salva no aparelho é ignorada', async () => {
   const a = await abreLiga(dados(), {}, { guardado: { 'fc-planvis': 'grade' } }), tela = () => abas(a).plano;
   const dias = h => new Set([...h.matchAll(/class="pv-ficha[^"]*" data-pvdia="(\d+)"/g)].map(x => +x[1]));
+  // este teste vale pra qualquer conjunto de visões ligadas: começa só com a Dia e depois liga a Grade à mão
+  a.js("planVisoes=()=>[['dia','Dia']]");
   let h = tela();
   assert.match(h, /class="pv pv-dia" data-wk="cur"/, 'só a Dia existe: o computador abre nela, mesmo com outra salva');
   assert.ok(!h.includes('data-vis='), 'com uma visão só, o seletor fica escondido');
