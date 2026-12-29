@@ -3158,6 +3158,9 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
   .benchB{--tq:-9px}.mk-seg button,.plw button{--tq:-8px -1px}.mk-bar .mk-seg button{--tq:-10px -1px}
   .seg2 button,.plcm-s button,.plw.atg button{--tq:-7px -1px}.sseg button{--tq:-8px -1px}
   .rkdd,.mk-need button{--tq:-3px}
+  /* Ao vivo: Semana / Hoje e o título Outros confrontos, que cresce só dentro da folga de cima (12 px) e de baixo (8 px) */
+  .bdtog button{--tq:-9px -1px}
+  button.sthb{position:relative;z-index:1}button.sthb::after{content:'';position:absolute;inset:-12px 0 -8px}
   #app .pill.btn{--tq:-9px -3px}#app .awf-go .pill.btn{--tq:-6px}.modal .pill{--tq:-8px -3px}.acts button{--tq:-2px}.seth .mv{--tq:-7px -3px}#app summary{--tq:-7px 0}
   .mk-grp b{--tq:-12px -8px -14px}.mk-r .mk-ph{overflow:visible;--tq:-6px 0 -5px}
   .sw{--tq:-10px 0}.tact,.netbar button,.novbar .novx{--tq:-8px -4px}
@@ -3172,7 +3175,9 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
   .txb{gap:0;margin-top:2px}.txp{padding:10px 0}.txh b{padding:12px 0 8px;margin:-10px 0 -4px}
   .p-liga .stt td{height:40px;box-sizing:border-box}
   /* cartão do dia no Planejamento */
-  .p-plano .dcd{overflow:visible}.dcd .dce{--tq:-16px}.dcw[data-pid]{--tq:-14px 0}.dcx{--tq:-13px -9px}.dcc .dcx{--tq:-7px -9px}.dcc b{padding:6px 0;margin:-6px 0}
+  .p-plano .dcd{overflow:visible}.dcd .dce{--tq:-16px}.dcw[data-pid]{--tq:-14px 0}.dcc b{padding:6px 0;margin:-6px 0}
+  /* − e + das vagas: 40 px de toque. O − cresce pra direita, na folga do cartão; no banco o + se afasta do nome */
+  .dcx{--tq:-12px -14px -12px -8px}.dcc .dcx{--tq:-12px;margin-left:8px}
   .p-plano .dcbo{row-gap:8px}.p-plano .dcav{padding-left:2px}
   .p-plano .dcav .dcp{margin-left:6px;overflow:visible}.p-plano .dcav .dcp:first-child{margin-left:0}.p-plano .dcav .dcp img{border-radius:50%}
   .p-plano .dcav .dcp[data-pid]::after{content:'';position:absolute;inset:-5px}
