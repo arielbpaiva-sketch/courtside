@@ -261,6 +261,20 @@ test('notícias: matéria longa não derruba a tradução, e tradutor fora do ar
   a.js('TR={}'); modo = 'fora'; t = await traduz([curta]); assert.match(t, /Smith \(joelho\) está fora do jogo de domingo contra o Heat\./); assert.match(t, /só a manchete/); assert.ok(!/struggled/.test(t));
 });
 
+test('Mercado: 10 livres em páginas de 5, trocas seguem 5 e filtro novo volta pra página 1', () => {
+  const lista = muda => app.js(`${muda || ''};mktListHTML(S.model)`), livres = h => [...h.matchAll(/data-mkpick="fa\|\|(\d+)\|/g)].map(x => +x[1]);
+  const paginas = h => h.split('<div class="mk-pager">')[0].split('<div class="mk-pg"').slice(1), trocas = h => h.split('data-mkpick="tr|').length - 1;
+  const top = plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="fa"&&x.wg>.001).slice(0,10).map(x=>x.p.id)'));
+  assert.equal(top.length, 10, 'os dados de teste têm de dar 10 livres');
+  let h = lista(), [p1, p2] = paginas(h);
+  assert.equal(paginas(h).length, 2); assert.ok(!p1.startsWith(' hidden')); assert.ok(p2.startsWith(' hidden'));
+  assert.deepEqual(livres(p1).sort(), top.slice(0, 5).sort()); assert.deepEqual(livres(p2).sort(), top.slice(5).sort());
+  assert.equal(trocas(h), 5); assert.match(h, /Livres <small>10<\/small>/); assert.match(h, /Todos <small>15<\/small>/);
+  [p1, p2] = paginas(lista('S.mkt.pg=1')); assert.ok(p1.startsWith(' hidden')); assert.ok(!p2.startsWith(' hidden'), 'redesenhar mantém a página');
+  [p1] = paginas(lista("S.mkt.f='fa'")); assert.equal(app.js('S.mkt.pg'), 0); assert.ok(!p1.startsWith(' hidden'));
+  app.js("S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
+});
+
 /* ---------- novidades ---------- */
 test('novidades: a janela só abre sozinha quando há uma versão x.y.0 sem ver, e mostra tudo o que não foi visto', async () => {
   const a = await abreLiga();
