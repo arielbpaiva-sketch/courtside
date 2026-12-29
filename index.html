@@ -5919,64 +5919,216 @@ async function refreshMyNews(m){
   try{for(const p of (m.teams[m.my]?.roster||[]))await loadNews(p.id)}finally{newsBusy=false}
   if(S.model&&S.view==='home')render(S.model);
 }
-/* notícias da ficha: traduzidas pro português (tradutor do Google) e resumidas em até 280 caracteres.
-   A Rotowire escreve o fato na manchete e o contexto no texto: fica a manchete + as frases do texto que couberem.
-   Cada notícia é traduzida uma vez e guardada no aparelho; se o tradutor falhar, aparece o resumo em inglês. */
-const NEWS_MAX=280,TRK='fc-news-pt';
-var TR=(()=>{try{return JSON.parse(LS.getItem(TRK)||'{}')}catch(e){return {}}})();
-// antes de traduzir: tira os arremessos entre parênteses (já estão em "Últimos jogos") e troca a gíria do basquete
-const enPrep=t=>(t||'').replace(/\s*\([^()]*\b\d+-\d+\s*(?:FG|3Pt|FT)\b[^()]*\)/g,'')
-  .replace(/\bturnovers\b/gi,'errors').replace(/\bturnover\b/gi,'error').replace(/\bboards\b/gi,'rebounds').replace(/\bdimes\b/gi,'assists')
-  .replace(/\bswats\b/gi,'blocks').replace(/\bthrees\b/gi,'three-pointers').replace(/\btriples\b/gi,'three-pointers')
-  .replace(/\bsidelined\b/gi,'out').replace(/\bout of the (?:lineup|line-up|rotation)\b/gi,'out').replace(/\bday-to-day\b/gi,'evaluated day by day').replace(/\bquestionable\b/gi,'a doubt').replace(/\bGTD\b/g,'a game-time decision');
-// depois: termos que o tradutor erra
-const PT_DAY={Monday:'segunda-feira',Tuesday:'terça-feira',Wednesday:'quarta-feira',Thursday:'quinta-feira',Friday:'sexta-feira',Saturday:'sábado',Sunday:'domingo'};
-const ptFix=t=>t.replace(/\bbloqueios\b/g,'tocos').replace(/\bbloqueio\b/g,'toco').replace(/\breviravoltas?\b/g,'erros').replace(/\bperdas de bola\b/g,'erros')
-  .replace(/\b([Oo]) guarda\b/g,'$1 armador').replace(/\b([Oo]) atacante\b/g,'$1 ala')
-  .replace(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/g,d=>PT_DAY[d]);
+/* notícias da ficha: em português e resumidas em até 280 caracteres (a manchete + as frases do texto que couberem).
+   A manchete a Rotowire escreve sempre nos mesmos moldes ("X (knee) is out for Sunday's game against Y"): o app monta em português
+   sozinho (ptHead), sem tradutor. O texto, e a manchete fora dos moldes, vão pro tradutor do Google com a gíria do basquete já trocada.
+   Cada notícia é traduzida uma vez e guardada no aparelho. Se o tradutor falhar, fica a manchete; em inglês, só a que não tem molde. */
+const NEWS_MAX=280,TRK='fc-news-pt2';
+var TR=(()=>{try{LS.removeItem('fc-news-pt');return JSON.parse(LS.getItem(TRK)||'{}')}catch(e){return {}}})();
+// fim de frase; o ponto de "J.B. Bickerstaff" e de "Jr." não conta
+const FRASE=/(?<=[.!?]["”]?)(?<!\b(?:[A-Z]|Jr|Sr|St|Dr)\.)\s+(?=[A-ZÁÉÍÓÚÂÊÔÀÃÕÇ"“])/;
+const PT_CITY={Atlanta:'Hawks',Boston:'Celtics',Brooklyn:'Nets',Charlotte:'Hornets',Chicago:'Bulls',Cleveland:'Cavaliers',Dallas:'Mavericks',Denver:'Nuggets',Detroit:'Pistons','Golden State':'Warriors',
+  Houston:'Rockets',Indiana:'Pacers',Memphis:'Grizzlies',Miami:'Heat',Milwaukee:'Bucks',Minnesota:'Timberwolves','New Orleans':'Pelicans','New York':'Knicks','Oklahoma City':'Thunder',Orlando:'Magic',
+  Philadelphia:'76ers',Phoenix:'Suns',Portland:'Trail Blazers',Sacramento:'Kings','San Antonio':'Spurs',Toronto:'Raptors',Utah:'Jazz',Washington:'Wizards'};
+const PT_NICK=Object.assign(Object.fromEntries([...Object.values(PT_CITY),'Lakers','Clippers'].map(x=>[x,x])),{Cavs:'Cavaliers',Sixers:'76ers',Blazers:'Trail Blazers',Wolves:'Timberwolves',Mavs:'Mavericks'});
+const ptTime=s=>{s=s.replace(/^the /i,'');return PT_CITY[s]||PT_NICK[s]||null};
+const PT_DAY={Monday:'segunda',Tuesday:'terça',Wednesday:'quarta',Thursday:'quinta',Friday:'sexta',Saturday:'sábado',Sunday:'domingo'},DIA='('+Object.keys(PT_DAY).join('|')+')';
+const ptNoDia=d=>(/^S/.test(d)?'no ':'na ')+PT_DAY[d];
+const PT_NUM={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,a:1,an:1},ptNum=s=>/^\d+$/.test(s)?+s:PT_NUM[s]??null;
+// "Sunday's game against the Hawks" → "jogo de domingo contra o Hawks"; o que não reconhece devolve null
+function ptJogo(s){
+  let m=s.match(new RegExp(`^${DIA}'s (?:road |home )?(NBA Cup )?(?:game|tilt|matchup|meeting|contest|clash|bout|season finale|season opener) (?:against|versus|vs\\.?|with|at|in) (.+)$`)),cup='',tm;
+  if(m){cup=m[2]?' pela NBA Cup':'';tm=ptTime(m[3])}
+  else{m=s.match(new RegExp(`^${DIA} (?:against|versus|vs\\.?|at|in) (.+)$`));if(m)tm=ptTime(m[2]);
+    else{m=s.match(new RegExp(`^(.+?) on ${DIA}$`));if(!m)return null;tm=ptTime(m[1]);m=[0,m[2]]}}
+  return tm?`jogo de ${PT_DAY[m[1]]}${cup} contra o ${tm}`:null}
+// lesões: [nome, gênero]; o lado concorda com ele ("tornozelo esquerdo", "coxa direita")
+const PT_CORPO={ankle:'tornozelo',knee:'joelho',shoulder:'ombro',elbow:'cotovelo',wrist:'punho',finger:'dedo da mão',thumb:'polegar',foot:'pé',midfoot:'pé',heel:'calcanhar',toe:'dedo do pé',hip:'quadril',quad:'quadríceps',
+  quadriceps:'quadríceps',bicep:'bíceps',biceps:'bíceps',triceps:'tríceps',neck:'pescoço',eye:'olho',nose:'nariz',face:'rosto',abdomen:'abdômen',abdominal:'abdômen',adductor:'adutor',oblique:'músculo oblíquo',achilles:'tendão de Aquiles',
+  patellar:'tendão patelar',forearm:'antebraço',arm:'braço',glute:'glúteo',chest:'peito',hamstring:'posterior da coxa',hamstrings:'posterior da coxa',calf:'panturrilha',groin:'virilha',thigh:'coxa',leg:'perna','lower leg':'perna',
+  hand:'mão',head:'cabeça',pelvis:'pelve',rib:'costela',shin:'canela',jaw:'mandíbula',lumbar:'lombar','lumbar spine':'lombar','lower back':'lombar',back:'costas','lower body':'parte inferior do corpo'};
+const PT_FEM=new Set('posterior da coxa,panturrilha,virilha,coxa,perna,mão,cabeça,pelve,costela,canela,mandíbula,lombar,parte inferior do corpo'.split(','));
+const PT_MAL={'injury management':'controle de lesão',injury:'lesão',sprain:'entorse',strain:'estiramento',soreness:'dores',contusion:'contusão','bone bruise':'contusão óssea',bruise:'contusão',tightness:'rigidez',inflammation:'inflamação',spasm:'espasmos',
+  spasms:'espasmos',tendinitis:'tendinite',tendinopathy:'tendinopatia',hyperextension:'hiperextensão',fracture:'fratura',irritation:'irritação',discomfort:'desconforto',swelling:'inchaço',surgery:'cirurgia',
+  sprained:'entorse',strained:'estiramento',bruised:'contusão',sore:'dores',fractured:'fratura',broken:'fratura',hyperextended:'hiperextensão'};
+const PT_OUTRA={undisclosed:'lesão não revelada','undisclosed injury':'lesão não revelada',illness:'doença',personal:'motivos pessoais','personal reasons':'motivos pessoais',rest:'descanso',concussion:'concussão','concussion protocol':'protocolo de concussão',
+  'concussion-like symptoms':'sintomas de concussão',trade:'troca',suspension:'suspensão',conditioning:'condicionamento'};
+function ptLesao(s){
+  s=s.trim().replace(/^(?:an?|his) /,'');if(PT_OUTRA[s])return PT_OUTRA[s];
+  if(s.includes('/')){const v=s.split('/').map(ptLesao);return v.every(Boolean)?v.join('/'):null}
+  const MAL=Object.keys(PT_MAL).join('|'),m=s.match(new RegExp(`^(apparent )?(mild |minor |moderate )?(?:(sprained|strained|bruised|sore|fractured|broken|hyperextended) )?(left |right )?(high )?(.+?)(?: (${MAL}))?$`,'i'));
+  const c=m&&PT_CORPO[m[6].toLowerCase()];if(!c||(m[1]||m[2]||m[5])&&!(m[3]||m[7]))return null;
+  const f=PT_FEM.has(c),lado=m[4]&&c!=='costas'&&c!=='lombar'?(m[4].trim()==='left'?' esquerd':' direit')+(f?'a':'o'):'',mal=PT_MAL[m[3]||m[7]];
+  if(!mal)return c+lado;
+  return (m[1]?'aparente ':'')+mal+(m[2]?/mod/.test(m[2])?' de grau moderado':' leve':'')+(m[5]?' alta':'')+(c==='costas'?' nas ':f?' na ':' no ')+c+lado}
+const ptPor=s=>{if(!s)return '';const l=ptLesao(s);return l&&' por causa de '+l};   // null quando não reconhece a lesão
+// "at least two more weeks" → "pelo menos mais duas semanas"
+function ptPrazo(s){
+  if(/^(?:an )?extended (?:time|period|absence)$/.test(s))return 'um longo período';if(/^the (?:remainder|rest) of the season$/.test(s))return 'todo o resto da temporada';
+  const m=s.match(/^(at least |approximately |about |roughly )?(a few|several|\w+?)(?:(?:-to-|-| to )(\w+))?( more)? (day|week|month|game)s?$/);if(!m)return null;
+  const f=m[5]==='week',U={day:['dia','dias'],week:['semana','semanas'],month:['mês','meses'],game:['jogo','jogos']}[m[5]],EXT=['zero',f?'uma':'um',f?'duas':'dois','três','quatro','cinco','seis','sete','oito','nove','dez'];
+  const n=x=>{const v=ptNum(x);return v==null?null:!dig&&EXT[v]||String(v)},vago=/few|several/.test(m[2]),dig=m[3]&&ptNum(m[3])>10,a=vago?(f?'algumas':'alguns'):n(m[2]),b=m[3]&&n(m[3]);if(!a||m[3]&&!b)return null;
+  return (m[1]?m[1]==='at least '?'pelo menos ':'cerca de ':'')+(m[4]?'mais ':'')+a+(b?' a '+b:'')+' '+U[!vago&&!b&&ptNum(m[2])===1?0:1]}
+// crédito no fim ("..., Tony East of Forbes.com reports" ou "..., per Marc Stein"): devolve [frase, ", segundo Tony East (Forbes.com)"]
+function ptCredito(s){
+  let m=s.match(/^(.*?),? (?:per|according to) ([^,]+)$/)||s.match(new RegExp(`^(.*?), ([^,]+?) report(?:s|ed)?(?: ${DIA})?$`));if(!m)return [s,''];
+  let q=m[2].replace(/^(?:[\w ]+ )?(?:reporter|writer|insider|analyst) (?=[A-Z])/,''),x;
+  if(q==='the broadcast')return [m[1],', segundo a transmissão'];
+  if(x=q.match(/^the (\S+)' official injury report$/))return ptTime(x[1])?[m[1],`, segundo a lista oficial do ${ptTime(x[1])}`]:null;
+  x=q.match(/^(.+?)(?: of (.+))?$/);let [,n,v]=x;n=n.replace(/ and /g,' e ');if(/ [a-z]{2,}/.test(n))return null;
+  if(v){const o=v.match(/^the (\S+)' official site$/);v=o&&ptTime(o[1])?`site oficial do ${ptTime(o[1])}`:v.replace(/^the (?!Athletic)/i,'');if(!o&&/(?:^| )(?!of |de )[a-z]{2,} /.test(v))return null}
+  return [m[1],`, segundo ${n}${v?` (${v})`:''}`]}
+// situação pro jogo; as mesmas palavras servem pra "is questionable", "is listed as" e "has been upgraded to"
+const PT_SIT={questionable:j=>`é dúvida para o ${j}`,doubtful:j=>`tem presença improvável no ${j}`,probable:j=>`tem presença provável no ${j}`,available:j=>`está liberado para o ${j}`,out:j=>`está fora do ${j}`};
+const PT_PARTE={first:'1º',second:'2º',third:'3º',fourth:'4º',quarter:'quarto',half:'tempo'};
+// cada molde: o que vem depois do nome. A função devolve null quando não reconhece um pedaço, e aí a manchete vai pro tradutor
+const comJogo=(re,f)=>[new RegExp('^(?:'+re+') (.+?)(?: due to (.+))?$'),m=>{const j=ptJogo(m[1]),p=ptPor(m[2]);return j&&p!=null?f(j)+p:null}];
+const PT_MOLDE=[
+  comJogo("(?:has (?:already )?been (?:ruled|declared) out|is out|remains out|is listed as out|will be out|will remain on the inactive list) (?:for|of|on)|(?:won't|will not) play(?: in| on)?",PT_SIT.out),
+  [/^(?:is|remains|will be)(?: now| officially)?(?: listed as)? (questionable|doubtful|probable|available|active)(?: to (?:play|return|face))?(?: for| in| on| to)? (.+?)(?: due to (.+))?$/,m=>{const j=ptJogo(m[2]),p=ptPor(m[3]);return j&&p!=null?PT_SIT[m[1]==='active'?'available':m[1]](j)+p:null}],
+  [/^has been (up|down)graded to (questionable|doubtful|probable|available|out) for (.+)$/,m=>{const j=ptJogo(m[3]);return j&&(m[1]==='up'?'melhorou e agora ':'piorou e agora ')+PT_SIT[m[2]](j)}],
+  comJogo("(?:isn't|is not|is no longer) (?:listed )?on the (?:\\S+' )?(?:injury )?report (?:for|ahead of)",j=>`não aparece na lista de lesionados do ${j}`),
+  comJogo('has been removed from the (?:injury )?report (?:for|ahead of)',j=>`saiu da lista de lesionados do ${j}`),
+  comJogo("(?:won't|will not) start(?: in)?|(?:isn't|is not) (?:listed )?in the (?:\\S+' )?starting lineup (?:for|in)",j=>`não será titular no ${j}`),
+  comJogo("(?:will start|is starting)(?: in)?|(?:is|will be) in the (?:\\S+' )?starting lineup(?: for| in)?",j=>`será titular no ${j}`),
+  comJogo('will come off the bench (?:for|in|during)',j=>`vai sair do banco no ${j}`),
+  comJogo('will (?:operate|be|play) under a minutes restriction (?:for|in|during)',j=>`vai jogar com limite de minutos no ${j}`),
+  comJogo('is available but will be under a minutes restriction (?:for|in|during)',j=>`está liberado, mas com limite de minutos, para o ${j}`),
+  comJogo('will play(?: in)?',j=>`vai jogar no ${j}`),
+  comJogo("(?:won't|will not) return to",j=>`não volta mais no ${j}`),comJogo("(?:didn't|did not) return to",j=>`não voltou mais no ${j}`),comJogo('(?:has )?returned to',j=>`voltou ao ${j}`),
+  comJogo('(?:returned and )?started the second half of',j=>`voltou para o segundo tempo do ${j}`),comJogo('exited',j=>`deixou o ${j}`),
+  [/^(?:exited|went|went back|headed|was helped) to the locker room (?:during|in) (?:the (first|second|third|fourth) (quarter|half) of )?(.+?)(?: due to (.+))?$/,m=>{const j=ptJogo(m[3]),p=ptPor(m[4]);
+    return j&&p!=null?`foi para o vestiário ${m[1]?`no ${PT_PARTE[m[1]]} ${PT_PARTE[m[2]]} do`:'durante o'} ${j}${p}`:null}],
+  [/^(will|is expected to) miss (.+?)(?: (?:due to|with) (.+))?$/,m=>{const z=ptPrazo(m[2]),p=ptPor(m[3]);return z&&p!=null?`${m[1]==='will'?'vai':'deve'} ficar fora por ${z}${p}`:null}],
+  [/^will be re-evaluated in (.+?)(?: due to (.+))?$/,m=>{const z=ptPrazo(m[1]),p=ptPor(m[2]);return z&&p!=null?`será reavaliado em ${z}${p}`:null}],
+  [new RegExp(`^was (recalled from|assigned to) the G League's .+ on ${DIA}$`),m=>`${m[1][0]==='r'?'voltou da G League':'foi mandado para a G League'} ${ptNoDia(m[2])}`],
+];
+const PT_ITEM={point:'ponto',rebound:'rebote',assist:'assistência',steal:'roubo',block:'toco',turnover:'erro','three-pointer':'bola de três'};
+const ptItem=(n,u)=>{const x=PT_ITEM[u.replace(/s$/,'')];return x&&(u==='steals'||u==='steal'?n===1?'1 roubo de bola':n+' roubos de bola':x==='bola de três'?n===1?'1 bola de três':n+' bolas de três':`${n} ${x}${n===1?'':'s'}`)};
+const VERBO='recorded|registered|provided|notched|posted|amassed|accumulated|racked up|supplied|produced|totaled|contributed|had|logged|chipped in|tallied|accrued|compiled|dropped|delivered|collected|generated|scored|managed|(?:finished|ended|closed|closed out)(?: up)? with';
+// "Sunday's 129-123 loss to the Hornets" → "na derrota de domingo para o Hornets por 129 a 123"
+function ptPlacar(s){
+  const m=s.match(new RegExp(`^${DIA}'s (?:(\\d+)-(\\d+) )?((?:double-|triple-)?overtime )?(win|victory|loss|defeat) (?:over|to|against|versus|at|in) (.+)$`)),tm=m&&ptTime(m[6]);if(!tm)return null;
+  const v=/win|vic/.test(m[5]);return `na ${v?'vitória':'derrota'} de ${PT_DAY[m[1]]} ${v?'sobre':'para'} o ${tm}${m[2]?` por ${m[2]} a ${m[3]}`:''}${m[4]?' na prorrogação':''}`}
+function ptStat(r){
+  let m=r.match(new RegExp(`^(?:finished|ended|closed|closed out) (${DIA}'s .+?) with (.+?)(?: (?:in|across|over) (\\w+) minutes( off the bench)?)?$`)),lista,min,banco,jogo='',fim='';
+  if(m)[,jogo,,lista,min,banco]=m;
+  else{m=r.match(new RegExp(`^(?:${VERBO}) (.+?) (?:in|across|over) (\\w+) minutes( off the bench)?(?: (?:(during|in)|(before fouling out of)) (.+))?$`));if(!m)return null;[,lista,min,banco,,fim,jogo]=m}
+  const it=lista.split(/, and |, | and /).map(x=>{const k=x.match(/^(\w+) ([a-z-]+)$/),n=k&&ptNum(k[1]);return n==null?null:ptItem(n,k[2])});if(!it.length||it.some(x=>!x))return null;
+  const mn=min&&ptNum(min),pl=jogo&&ptPlacar(jogo);if(min&&mn==null||jogo&&!pl)return null;
+  return `teve ${it.length>1?it.slice(0,-1).join(', ')+' e '+it[it.length-1]:it[0]}${min?` em ${mn} minuto${mn===1?'':'s'}`:''}${banco?' vindo do banco':''}${fim?' antes de ser eliminado por faltas':''}${pl?' '+pl:''}`}
+function ptFrase(s){
+  let m;const quem=(n,l)=>{if(!l)return n;const x=ptLesao(l);return x&&`${n} (${x})`};
+  if(m=s.match(new RegExp(`^(?:\\S+ )?[Hh]ead coach ([A-Z][\\w'.-]*(?: [A-Z][\\w'.-]*)+) (?:said|stated|indicated|confirmed)(?: postgame)?(?: ${DIA})?(?: that)? (.+)$`))){const c=ptFrase(m[3]);return c&&`O técnico ${m[1]} disse ${m[2]?ptNoDia(m[2])+' ':''}que ${c}`}
+  if(m=s.match(new RegExp(`^The (.+?) announced(?: ${DIA})?(?: that)? (.+)$`))){const c=ptFrase(m[3]),q=ptTime(m[1]);return c&&q&&`O ${q} anunciou ${m[2]?ptNoDia(m[2])+' ':''}que ${c}`}
+  if(m=s.match(new RegExp(`^(?:The )?(.+?) (assigned|recalled) ([A-Z][\\w'.-]*)(?: \\(([^)]+)\\))? (?:to|from) the G League's .+ on ${DIA}$`))){const q=ptTime(m[1]),n=quem(m[3],m[4]);return q&&n&&`${n} ${m[2]==='recalled'?'voltou da G League':'foi mandado para a G League'} ${ptNoDia(m[5])}`}
+  m=s.match(/^([A-ZÀ-Ý][\wÀ-ÿ'’.-]*(?: [A-ZÀ-Ý][\wÀ-ÿ'’.-]*)*)(?: \(([^)]+)\))? (.+)$/);if(!m)return null;
+  const n=quem(m[1],m[2]);if(!n)return null;const st=ptStat(m[3]);if(st)return n+' '+st;
+  for(const [re,f] of PT_MOLDE){const k=m[3].match(re),v=k&&f(k);if(v)return n+' '+v}
+  return null}
+const semArremessos=t=>(t||'').replace(/\s*\([^()]*\b\d+-\d+\s*(?:FG|3Pt|FT)\b[^()]*\)/g,'');  // já estão em "Últimos jogos"
+function ptHead(h){const c=ptCredito(semArremessos(h).replace(/’/g,"'").trim().replace(/\.$/,'')),f=c&&ptFrase(c[0]);return f?f+c[1]+'.':null}
+
+// antes do tradutor: gíria, posição e data que ele erra ("from downtown" virava "do centro da cidade"; "guard", "guarda")
+const PT_MES={Jan:'January',Feb:'February',Mar:'March',Apr:'April',Jun:'June',Jul:'July',Aug:'August',Sept:'September',Sep:'September',Oct:'October',Nov:'November',Dec:'December'};
+const EN_TROCA=[[/\b(Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec)\. (?=\d)/g,(_,m)=>PT_MES[m]+' '],[/\bChristmas Day\b/g,'Christmas'],
+  [/\b(\d+)-(?:for|of)-(\d+)\b/g,'$1 of $2'],[/\b(\d+)-plus\b/g,'$1 or more'],
+  [/\(personal\)/g,'(personal reasons)'],[/\bwaiver wires?\b/gi,'free agent market'],[/\b(left |right )?hamstring (strain|injury|soreness|tightness)\b/gi,'$2 in the back of the $1thigh'],[/\bhamstring\b/gi,'back of the thigh'],
+  [/\bcenters\b/g,'pivots'],[/\bon the glass\b/gi,'in rebounding'],[/\bto sit (?=[A-Z])/g,'to rest '],[/\b(has|have|had|he's) fouled out\b/gi,'$1 been disqualified with six fouls'],[/\bfouled out\b/gi,'was disqualified with six fouls'],
+  [/\bfield-goal (?=attempt)/gi,'shot '],[/\bfield-goal (?=percentage)/gi,'shooting '],[/\brough timetable\b/gi,'approximate timetable'],
+  [/, per (?=[A-Z])/g,', according to '],[/\b([A-Z]{2,})-(?:like|caliber|level)\b/g,'$1'],[/\bover (?=\d+\.\d+ minutes)/g,'in '],[/\bjumper(s?)\b/gi,'jump shot$1'],
+  [/\b[Ww]ith ((?:[A-Z][\w'.-]*)(?: [A-Z][\w'.-]*)*(?: \([^)]*\))?) (?:now |also |still )?(?:sidelined|on the (?:shelf|sidelines?)|out)\b/g,(m,n)=>`${m[0]==='W'?'W':'w'}ithout ${n}`],
+  [/\bstruggled\b/g,'had difficulties'],[/\bstruggling\b/g,'having difficulties'],[/\bto struggle\b/g,'to have difficulties'],
+  [/\bmissed (?=(?:the|[A-Z][a-z]+day's|[A-Z]\w+') [^.,]{0,50}?\b(?:loss|win|victory|games?)\b)/g,"didn't play in "],[/\bcould (?:all |both )?see\b/g,'may have'],
+  [/\b(?:on )?both ends of the (?:floor|court)\b/gi,'offense and defense'],[/\bon the (offens|defens)ive end\b/gi,'on $1e'],[/\bfrom the floor\b/gi,'from the field'],[/\bhad a field day\b/gi,'had a great game on'],[/\bbrought to the table\b/gi,'offered'],
+  [/\bblowout (?=win|victor)/gi,'easy '],[/\b(season|career|game)-high and (?:season|career|game)-high\b/gi,'$1-high'],
+  [/\bsteals-plus-blocks\b|\bstocks\b/gi,'combined steals and blocks'],[/\bturnover(s?)\b/gi,'error$1'],[/\bboards\b/gi,'rebounds'],[/\bdimes\b/gi,'assists'],[/\bdime\b/gi,'assist'],[/\bswat(s?)\b/gi,'block$1'],
+  [/\b(?:threes|triples|treys)\b/gi,'three-pointers'],[/\btriple\b(?!-)/gi,'three-pointer'],
+  [/\b(?:from (?:downtown|deep|distance|long range|beyond the arc|the perimeter|three)|beyond the arc)\b/gi,'from three-point range'],[/\b(?:charity stripe|foul line|free-throw stripe|the stripe)\b/gi,m=>/^the/i.test(m)?'the free-throw line':'free-throw line'],
+  [/\bfield goals\b/gi,'shots'],[/\bknock(?:ed|ing) down\b|\bdrain(?:ed|ing)\b|\bbur(?:ied|ying)\b/gi,m=>/ing/i.test(m)?'making':'made'],[/\bknock down\b/gi,'make'],
+  [/\berupted for\b|\bexploded for\b/gi,'scored'],[/\bdish(?:ed|ing) out\b/gi,m=>/ing/i.test(m)?'recording':'recorded'],[/\bhaul(?:ed|ing) in\b/gi,m=>/ing/i.test(m)?'getting':'got'],
+  [/\btook a shot to the (\w+)/gi,'was hit in the $1'],[/\bsnapp(?:ed|ing)\b/gi,m=>/ing/i.test(m)?'ending':'ended'],
+  [/\ba (season|career|game|team)-(high|low) (\w+) (combined steals and blocks|free throws|[a-z-]+)/gi,'$3 $4 ($1 $2)'],
+  [/\b(?:straight|consecutive) game on the (?:sidelines?|shelf)\b/gi,'consecutive missed game'],[/\b(?:on the (?:sidelines?|shelf)|sidelined|out of the (?:lineup|line-up|rotation))\b/gi,'out'],
+  [/\b(first|second) leg of (?:(?:the|this|a|their) )?back-to-back(?: set)?\b/gi,'$1 of two games on consecutive days'],[/\bback-to-back set\b/gi,'pair of games on consecutive days'],[/\b(the|a) back-to-back\b(?! [a-z]+s\b)/gi,'$1 pair of games on consecutive days'],[/\bRisers and fallers\b/g,'Players rising and falling'],
+  [/\btip-?off\b/gi,'the start of the game'],[/\bsuit(?:s)? up\b|\btake the (?:court|floor)\b/gi,'play'],[/\bsuited up\b|\btook the (?:court|floor)\b/gi,'played'],
+  [/\b(?:drew|earned|got) the start\b/gi,'was in the starting lineup'],[/\b(?:draw|earn|get) the start\b/gi,'be in the starting lineup'],[/\b(?:first unit|starting five)\b/gi,'starting lineup'],[/\bburn\b/gi,'playing time'],
+  [/\b(?:considered |listed as )?(day|week)-to-(?:day|week)\b/gi,(_,d)=>`being evaluated ${d.toLowerCase()} by ${d.toLowerCase()}`],[/\bbe being\b/gi,'be'],[/\bquestionable\b/gi,'a doubt'],[/\bGTD\b/g,'a game-time decision'],
+  [/\b(?:appearances|outings|contests|showings|tilts|bouts|matchups)\b/gi,'games'],[/\b(?:appearance|outing|contest|showing|tilt|bout|matchup)\b/gi,'game'],[/\bcampaign\b/gi,'season'],[/\bhome record\b/gi,'record at home'],
+  [/\bplaymaking\b/gi,'passing'],[/\bfrontcourt\b/gi,'group of big men'],[/\bbackcourt\b/gi,'group of point guards'],[/\bfloor general\b/gi,'point guard'],[/\b(?<!point |shooting )guard(s?)\b(?! (?:against|the|him))/g,'point guard$1'],
+  [/\bbig (?:man|men)\b/gi,m=>/men/i.test(m)?'pivots':'pivot'],[/\b(star|superstar|starting|backup|veteran|All-Star|year-old|the|The|a) center\b/g,'$1 pivot'],
+  [/\bstat(?:istical)? line\b/gi,'numbers'],[/\b(?:stuff(?:ed|ing)) the stat sheet\b/gi,m=>/ing/i.test(m)?'contributing in every category':'contributed in every category']];
+const EN_CIDADE=new RegExp(`\\b(?:(in|at) )?(${Object.keys(PT_CITY).join('|')})\\b(?!'s? official| [A-Z]|-)`,'g');
+// cidade quer dizer o time: vira o apelido, que é como o app chama ("no Memphis" era ambíguo)
+const enPrep=t=>EN_TROCA.reduce((s,[re,x])=>s.replace(re,x),semArremessos(t).replace(/’/g,"'")).replace(EN_CIDADE,(m,p,c,i,s)=>p==='in'&&!/\b(?:\w+day|game|win|loss|victory|night|play|line|performance) $/i.test(s.slice(0,i))||!p&&/(?:[A-Z][\w.]*|[Tt]he) $/.test(s.slice(0,i))||/\btravel\w*\b[^.]* to $/.test(s.slice(0,i))?m:(p?'against ':'')+(i===0||/[.!?] $/.test(s.slice(0,i))&&!p?'The ':'the ')+PT_CITY[c]);
+// depois do tradutor: termos que ele ainda erra
+const PT_TROCA=[[/\b(?:bloqueio|bloco)(s?)\b/g,'toco$1'],[/\bpostou\b/g,'teve'],[/\bquarto (?:quarto|período)\b/g,'último quarto'],[/\b([dn])o G League\b/g,'$1a G League'],[/\breviravoltas?\b|\bperdas de bola\b/g,'erros'],[/\b([Oo]) guarda\b/g,'$1 armador'],[/\batacante(s?)\b/g,'ala$1'],[/\bpivots\b/g,'pivôs'],[/\bpivot\b/g,'pivô'],
+  [/seqüência/g,'sequência'],[/\s+por cento\b/g,'%'],[/\b[Dd]uplo-duplo\b|\bdobradinha\b/g,'double-double'],[/\b[Tt]riplo-duplo\b/g,'triple-double'],
+  [/\b(?:da |na |a )?(?:faixa|alcance|distância) de três pontos\b/g,m=>/^da/.test(m)?'da linha de três':/^na/.test(m)?'na linha de três':/^a /.test(m)?'a linha de três':'linha de três'],[/\b(arremessos?|cestas?|bolas?) de três pontos\b/g,'$1 de três'],
+  [/\barremessos de campo\b/g,'arremessos de quadra'],[/\bdo campo\b/g,'de quadra'],[/\bem campo\b/g,'em quadra'],[/\bfora dos gramados\b/g,'fora'],[/\bchute(s?)\b/g,'arremesso$1'],[/\bchut(ar|ando|ou)\b/g,'arremess$1'],
+  [/\bartilheiro\b/g,'cestinha'],[/\bgols\b/g,'pontos'],[/\bgol\b/g,'cesta'],[/\b(?:de |da )?fantasia\b/g,m=>/^d/.test(m)?'de fantasy':'fantasy'],
+  [/\btrimestre(s?)\b/g,'quarto$1'],[/\btiro(s?)\b/g,'arremesso$1'],[/\bcorrida\b/g,'sequência'],[/\b([dn])?as filmagens\b/g,(_,p)=>(p||'')+'os arremessos'],[/\bdisparo(s?)\b/g,'arremesso$1'],[/\bgolpes\b/g,'arremessos'],[/\bzagueiro(s?)\b/g,'defensor$1'],[/\bdefensors\b/g,'defensores'],[/\bduplas[ -]duplas\b/g,'double-doubles'],[/\bgerentes d[eo] fantasy\b/gi,'GMs de fantasy'],[/\bde campo\b/g,'de quadra'],[/\buma (?=(?:double|triple)-double)/g,'um '],[/\b([dn])o NBA\b/g,'$1a NBA'],
+  [/\brelatório de lesões\b/g,'boletim de lesões'],[/\b(armador|ala|pivô) inicial\b/g,'$1 titular'],[/\b(armador|ala|pivô) (?:estrela|superstar)\b/g,'$1'],[/\bescalação inicial\b/g,'escalação titular'],
+  [/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/g,d=>PT_DAY[d]],[/\b(segunda|terça|quarta|quinta|sexta)-feira\b/g,'$1']];
+const ptFix=t=>PT_TROCA.reduce((s,[re,x])=>s.replace(re,x),t);
 // nomes próprios (jogadores, times, jornalistas, veículos) viram um marcador que o tradutor não mexe ("Coward" virava "Covarde")
-const TR_KEEP=new Set(('Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December '+
+const TR_KEEP=new Set(('Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December Christmas '+
   'He His Him The It Its They Their Them This That These Those After Before During Despite Since While When With Without In On At Over Under Through Following According '+
   'However Although But And Or As If So Also Even Still Coach Head Expect Look Given There Here What Where Who Why How Both Either Neither Only Just Then Now Meanwhile '+
-  'Instead Overall Prior Per Across Against Into Off Out Up Down All Each Every Some Any No Not One Two Three Four Five Six Seven Eight Nine Ten Fantasy Look Considering').split(' '));
-function trMask(t,keep){
+  'Instead Overall Prior Per Across Against Into Off Out Up Down All Each Every Some Any No Not One Two Three Four Five Six Seven Eight Nine Ten Fantasy Look Considering '+
+  'Until Once Because Based Perhaps Between Among Behind Beyond Besides Like Unlike Whether Rookie Veteran Star Former Last Next Another Several Many Most More Few '+
+  'NBA MVP MRI All-Star Serbian Slovenian French German Greek Canadian Australian Turkish Spanish Lithuanian Latvian').split(' '));
+const TR_NOME="[A-ZÀ-Ý][A-Za-zÀ-ÿ\\-]*(?:\\.[A-Za-z]+)*(?:'[A-Z][A-Za-z]*)?|76ers";
+// nomes que aparecem no meio de uma frase: no começo da frase, palavra sozinha que não é nome fica pro tradutor ("Interestingly,")
+const trNomes=t=>new Set([...t.matchAll(new RegExp(`(?:[a-z,;(]|\\d) ((?:${TR_NOME})(?: (?:${TR_NOME}))*)`,'g'))].flatMap(m=>m[1].split(' ')));
+const PT_MARCA={season:'da temporada',career:'da carreira',game:'do jogo',team:'do time'};
+function trMask(t,keep,nomes){
   // crédito no fim ("..., Tony East of Forbes.com reports") sai embaralhado: vira "according to Tony East (Forbes.com)"
   t=t.replace(/,?\s+([A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*)*) of ([\w.-]+) reports\.?\s*$/,', according to $1 ($2).');
   // nome = palavras com inicial maiúscula em sequência; ponto só no meio ("Forbes.com"), nunca no fim
   // (senão "Grizzlies. The guard" virava um nome só, atravessando o fim da frase)
-  const W="[A-Z][A-Za-z\\-]*(?:\\.[A-Za-z]+)*(?:'[A-Z][A-Za-z]*)?";
-  return t.replace(new RegExp(`\\b${W}(?:[ \\t]+${W})*`,'g'),run=>{
+  return t.replace(new RegExp(`(?<![\\w])(?:${TR_NOME})(?:[ \\t]+(?:${TR_NOME}))*`,'g'),(run,pos)=>{
   const w=run.split(/\s+/);let i=0;while(i<w.length&&TR_KEEP.has(w[i]))i++;
-  if(i===w.length)return run;const name=w.slice(i).join(' ');keep.push(name);
-  return (i?w.slice(0,i).join(' ')+' ':'')+'ZQ'+(keep.length-1)+'X'})}
+  if(i===w.length||w.length===1&&!nomes.has(run)&&!PT_NICK[run]&&(!pos||/[.!?]["”]?\s+$/.test(t.slice(0,pos))))return run;const name=w.slice(i).join(' ');keep.push(name);
+  return (i?w.slice(0,i).join(' ')+' ':'')+'ZQ'+(keep.length-1)+'X'})
+    .replace(/\((season|career|game|team) (high|low)\)/gi,(_,q,h)=>`(ZQ${keep.push((/high/i.test(h)?'recorde ':'menor marca ')+PT_MARCA[q.toLowerCase()])-1}X)`)}
+// só as primeiras frases do texto: na ficha cabem 280 caracteres, e uma matéria inteira (6 a 12 mil) estourava o limite do pedido
+function trCorta(s){let o='';for(const x of (s||'').split(FRASE)){if(o&&(o+' '+x).length>500)break;o=(o+' '+x).trim()}return o.slice(0,900)}
+const trFalta=n=>!TR[n.id]&&!!(n.s||!ptHead(n.h));
 var trWait=0;
-// traduz as notícias de um jogador num pedido só (pra não esbarrar no limite do tradutor)
+async function trPede(textos,nomes){
+  const keep=[],q=textos.map(x=>trMask(enPrep(x),keep,nomes)).join('\n\n###\n\n');
+  const r=await fetchT('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q='+encodeURIComponent(q));if(!r.ok)throw new Error('tradutor '+r.status);
+  const out=ptFix(((await r.json())[0]||[]).map(x=>x[0]).join(''))
+    .replace(/(^|[.!?]\s+|\b(?:com|que|mas|enquanto|e|se)\s+)([oa])\s+(?=ZQ\s?(\d+)\s?X)/gi,(m,a,o,i)=>PT_NICK[(keep[+i]||'').split(' ')[0]]||/^Trail/.test(keep[+i])?a+(o<'a'?'O ':'o '):a)
+    .replace(/\b([dn])a (?=ZQ)/g,'$1o ').replace(/ZQ\s?(\d+)\s?X/gi,(_,i)=>keep[+i]??'').split(/\n\s*#{3}\s*\n/).map(x=>x.replace(/\s+/g,' ').trim());
+  return out.length===textos.length&&out.every(Boolean)?out:null}
+// traduz as notícias de um jogador num pedido só (pra não esbarrar no limite do tradutor). Se a resposta vier embaralhada, uma por uma
 async function trNewsAll(items){
-  const todo=(items||[]).filter(n=>!TR[n.id]);if(!todo.length||Date.now()<trWait)return;
-  const keep=[];const q=todo.map(n=>trMask(enPrep(n.h),keep)+'\n\n'+trMask(enPrep(n.s),keep)).join('\n\n###\n\n');
+  const todo=(items||[]).filter(trFalta);if(!todo.length||Date.now()<trWait)return;
+  const nomes=trNomes(todo.map(n=>n.h+' '+trCorta(n.s)).join(' ')),partes=n=>[ptHead(n.h)?'':n.h,trCorta(n.s)];
+  const guarda=(ns,out)=>{let i=0;for(const n of ns){const [h,s]=partes(n);TR[n.id]={h:h?out[i++]:'',s:s?out[i++]:''}}};
   try{
-    const r=await fetchT('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q='+encodeURIComponent(q.slice(0,5000)));
-    if(!r.ok)throw new Error('tradutor '+r.status);
-    const out=ptFix(((await r.json())[0]||[]).map(x=>x[0]).join('')).replace(/ZQ\s?(\d+)\s?X/g,(_,i)=>keep[+i]??'');
-    const parts=out.split(/\n\s*#{3}\s*\n/);if(parts.length!==todo.length)throw new Error('tradutor: resposta embaralhada');
-    todo.forEach((n,i)=>{const [h,...rest]=parts[i].trim().split(/\n\s*\n/);TR[n.id]={h:(h||'').trim(),s:rest.join(' ').trim()}});
-    const ks=Object.keys(TR);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete TR[k]);
-    try{LS.setItem(TRK,JSON.stringify(TR))}catch(e){}
-  }catch(e){trWait=Date.now()+5*60*1000}  // recusou: mostra em inglês e só tenta de novo daqui a 5 min
+    const pede=ns=>trPede(ns.flatMap(partes).filter(Boolean),nomes),tudo=await pede(todo);
+    if(tudo)guarda(todo,tudo);else for(const n of todo){const um=await pede([n]);if(um)guarda([n],um)}
+  }catch(e){trWait=Date.now()+5*60*1000}  // o tradutor recusou ou não respondeu: só tenta de novo daqui a 5 min
+  const ks=Object.keys(TR);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete TR[k]);
+  try{LS.setItem(TRK,JSON.stringify(TR))}catch(e){}
 }
 // até 280 caracteres: a manchete e, depois, frases inteiras do texto enquanto couberem
 function newsShort(h,s){
   let head=(h||'').trim();if(head&&!/[.!?]$/.test(head))head+='.';
   if(head.length>NEWS_MAX)return {h:head.slice(0,NEWS_MAX-1).replace(/\s+\S*$/,'')+'…',b:''};
   let body='';
-  for(const x of (s||'').split(/(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÂÊÔÀÃÕÇ"“])/)){if(!x)continue;if((head+' '+body+' '+x).trim().length>NEWS_MAX)break;body=(body+' '+x).trim()}
+  for(const x of (s||'').split(FRASE)){if(!x)continue;if((head+' '+body+' '+x).trim().length>NEWS_MAX)break;body=(body+' '+x).trim()}
   return {h:head,b:body}}
 function newsBlockHTML(items,done){
   if(!items)return '<div class="dimt" style="padding:4px 0">carregando…</div>';
   if(!items.length)return '<div class="dimt" style="padding:4px 0">sem notícias recentes</div>';
-  if(!done&&items.some(n=>!TR[n.id]))return '<div class="dimt" style="padding:4px 0">traduzindo…</div>';
-  return items.map(n=>{const t=TR[n.id],v=t?newsShort(t.h,t.s):newsShort(enPrep(n.h),enPrep(n.s));
-    return `<div class="nw ${isStatLine(n.h)?'':'hot'}"><p><b>${esc(v.h)}</b>${v.b?' '+esc(v.b):''}</p><small>${ago(n.t)} atrás · Rotowire via ESPN${t?'':' · em inglês (o tradutor não respondeu)'}</small></div>`}).join('');
+  return items.map(n=>{const t=TR[n.id],h=ptHead(n.h)||t?.h,falta=trFalta(n);
+    if(!h&&!done)return '<div class="dimt" style="padding:4px 0">traduzindo…</div>';
+    const v=h?newsShort(h,t?.s):newsShort(semArremessos(n.h),semArremessos(n.s)),obs=!falta?'':!done?' · traduzindo o resto…':h?' · só a manchete (o tradutor não respondeu)':' · em inglês (o tradutor não respondeu)';
+    return `<div class="nw ${isStatLine(n.h)?'':'hot'}"><p><b>${esc(v.h)}</b>${v.b?' '+esc(v.b):''}</p><small>${ago(n.t)} atrás · Rotowire via ESPN${obs}</small></div>`}).join('');
 }
 
 /* ===== MERCADO: livres e jogadores dos outros times que melhorariam o seu time =====
@@ -9661,6 +9813,9 @@ $('#fSave').onclick=async()=>{
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-29',v:'2.6.5',nome:'Coletiva de imprensa',data:'29 de dezembro de 2026',itens:[
+    {ic:'ordem',t:'Notícias do jogador em português',d:'Na ficha, as notícias às vezes ficavam em inglês ou saíam com tradução estranha, tipo "levou um tiro no olho". Agora a manchete vem com os termos do basquete e o resumo ficou mais claro. Se o tradutor sair do ar, quase toda manchete continua em português.'},
+  ]},
   {id:'2026-12-28',v:'2.6.4',nome:'Sétimo jogo',data:'28 de dezembro de 2026',itens:[
     {ic:'troca',t:'Sete contratações por semana',d:'O app achava que a liga só deixava uma contratação por dia. Agora ele conta 7 por semana, em qualquer dia. O Streaming pode sugerir mais de um jogador no mesmo dia, e o Mercado mostra quantas ainda restam.'},
   ]},
