@@ -294,6 +294,27 @@ test('Plano: desenha a visão Dia, e abaixo de 1200 px a visão salva no aparelh
   a.ctx.innerWidth = 1199; h = tela();
   assert.equal(a.js('planVis()'), 'dia'); assert.match(h, /class="pv pv-dia"/); assert.ok(!h.includes('data-vis='), 'sem seletor abaixo de 1200 px');
 });
+test('Plano: o computador abre na Grade, uma linha por jogador e uma coluna por dia, e o banco escala no plano do dia', async () => {
+  const a = await abreLiga(), tela = () => abas(a).plano;
+  let h = tela();
+  assert.equal(a.js('planVis()'), 'grade'); assert.match(h, /class="pv pv-grade" data-wk="cur"/);
+  const elenco = plano(a.js('S.model.teams[S.model.my].roster.map(p=>p.id)')), dias = plano(a.js('S.model.days'));
+  const linhas = x => x.split('role="row" class="pv-gl"').slice(1);
+  assert.equal(linhas(h).length, elenco.length, 'uma linha por jogador do elenco');
+  for (const l of linhas(h)) assert.equal(l.split('class="pv-gf"')[0].match(/role="cell"/g).length, dias.length, 'uma célula por dia');
+  assert.deepEqual([...h.matchAll(/onclick="planGradeDia\((\d+)\)"/g)].map(x => +x[1]), dias, 'um cabeçalho por dia');
+  // clicar numa célula de banco: o mesmo botão e o mesmo caminho do + da visão Dia (bindPanel)
+  const banco = h.match(/class="pv-gc bco[^"]*" data-pvx data-sp="(\d+)" data-id="(\d+)" data-on="0" data-nm="([^"]*)"/);
+  assert.ok(banco, 'tem alguém no banco com jogo'); const [, sp, id, nm] = banco;
+  a.ctx.__b = { dataset: { sp, id, on: '0', nm } };
+  a.js(`bindPanel({querySelectorAll:s=>s==='[data-pvx]'?[__b]:[],querySelector:()=>null});__b.onclick()`);
+  assert.equal(a.js(`S.plan[${sp}][${id}]`), true, 'o plano daquele dia mudou');
+  assert.ok(!new RegExp(`class="pv-gc bco[^"]*" data-pvx data-sp="${sp}" data-id="${id}"`).test(tela()), 'a célula deixou de ser banco');
+  // cabeçalho do dia: abre a visão Dia nele sem mexer na visão salva, e sair da aba volta pra Grade
+  a.js(`planGradeDia(${dias.at(-1)})`);
+  assert.deepEqual([a.js('planVis()'), a.js('S.planDia'), a.js("memGet('fc-planvis')")], ['dia', dias.at(-1), null]);
+  a.js("setView('home');setView('plano')"); assert.equal(a.js('planVis()'), 'grade');
+});
 
 /* ---------- novidades ---------- */
 test('novidades: a janela só abre sozinha quando há uma versão x.y.0 sem ver, e mostra tudo o que não foi visto', async () => {

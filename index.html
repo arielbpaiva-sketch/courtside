@@ -1771,7 +1771,94 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
   .p-plano .plsc button{width:40px;height:40px}
 }
 /* ===== visão A: Grade (.pv-grade). Só esta visão escreve aqui ===== */
-
+/* só existe a partir de 1200 px. A grade rola dentro do próprio cartão; em tela muito larga a aba para de esticar */
+.p-plano .pg:has(.pv-grade){min-width:0;width:100%;max-width:1900px;margin:0 auto}
+.pv-grade .pv-gj{--pj-item:#1e293b;--pj-mut:#cbd5e1;--pj-tit:#a8b4c8;--pj-in:#4ade80;--pj-out:#fca5a5;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 18px;border-radius:16px;background:#0f172a;color:#fff;border:1px solid transparent}
+html[data-theme="dark"] .pv-grade .pv-gj{--pj-item:#222d47;background:#151d31;border-color:rgba(255,255,255,.14)}
+html.cb .pv-grade .pv-gj{--pj-in:#c4b5fd;--pj-out:#facc15}
+.pv-grade .pv-gj h4{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--f1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--pj-tit)}
+.pv-grade .pv-gj .pli{color:var(--pj-tit);vertical-align:middle}.pv-grade .pv-gj .pli:hover{color:#fff}
+.pv-grade .pv-gjt{flex:none;font-size:var(--f3);color:var(--pj-mut)}
+.pv-grade .pv-gj ul{flex:1 1 0;min-width:0;display:flex;gap:10px;overflow-x:auto;scrollbar-width:thin;margin:0;padding:0;list-style:none}
+.pv-grade .pv-gj li{flex:none;display:flex;flex-direction:column;gap:2px;padding:7px 12px;border-radius:10px;background:var(--pj-item);font-size:var(--f3);white-space:nowrap}
+.pv-grade .pv-gj li small{font-size:var(--f1);font-weight:700;text-transform:uppercase;color:var(--pj-tit)}
+.pv-grade .pv-gj li em{margin-left:4px;font:700 var(--f1) var(--num);font-style:normal;color:var(--pj-in);text-transform:none}
+.pv-grade .pv-gj li i{margin-right:4px;font-style:normal;font-weight:700;color:var(--pj-in)}
+.pv-grade .pv-gj li i.o{margin-left:10px;color:var(--pj-out)}
+.pv-grade .pv-gj li .pv-n1{font-weight:700}
+.pv-grade .pv-gjc{flex:none;margin-left:auto;text-align:right}
+.pv-grade .pv-gjc>span{display:block;font:700 var(--f5) var(--num);white-space:nowrap}
+.pv-grade .pv-gjc>span span{color:var(--pj-tit)}.pv-grade .pv-gjc b{color:color-mix(in srgb,var(--ta) 65%,#fff)}
+.pv-grade .pv-gjc small{color:var(--pj-mut)}
+.pv-grade #stGo{flex:none;padding:10px 16px;border-radius:10px;background:var(--ta-art);color:#fff;font-size:var(--f3);font-weight:700}
+.pv-grade #stGo:disabled{opacity:.6;cursor:default}
+.pv-grade .pv-gja,.pv-grade .pv-gj.nada{font-size:var(--f2);color:var(--pj-mut)}
+.pv-grade .pv-gja{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.pv-grade .pv-gja:empty{display:none}
+.pv-grade .pv-gj.nada{padding:9px 18px}
+.pv-grade .pv-glo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.pv-grade .pv-glo b{color:#fff}
+.pv-grade #loGo{padding:2px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.35);color:#fff;font-size:var(--f2);font-weight:700}
+/* a grade */
+.pv-grade .pv-gr{--gp:350px;--gd:62px;--gst:58px;--gbg:linear-gradient(var(--panel2),var(--panel2)),var(--bg);flex:1 1 0;min-height:0;max-height:calc(var(--n) * 76px + 110px);display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;background:var(--gbg)}
+.pv-grade .pv-gtab{flex:1 0 auto;display:flex;flex-direction:column;min-width:calc(var(--gp) + var(--dias) * var(--gd) + 32px)}
+.pv-grade .pv-gtab>[role=row]{flex:none;display:grid;grid-template-columns:var(--gp) repeat(var(--dias),minmax(var(--gd),1fr));align-items:stretch;padding:0 16px}
+/* as linhas dividem a altura que sobra, até 76px; com mais de 11 (troca simulada) podem apertar mais um pouco */
+.pv-grade .pv-gtab>.pv-gl{flex:1 0 auto;min-height:40px;border-bottom:1px solid var(--hair)}
+.pv-grade .pv-gtab.cheia>.pv-gl{min-height:37px}
+.pv-grade .pv-gh,.pv-grade .pv-gf{position:sticky;z-index:2;background:var(--gbg)}
+.pv-grade .pv-gh{top:0;min-height:44px;border-bottom:1px solid var(--line);font-size:var(--f1);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.pv-grade .pv-gf{bottom:0;min-height:54px;border-top:1px solid var(--line);margin-top:-1px}
+.pv-grade .pv-gp{display:flex;align-items:center;gap:10px;min-width:0;padding-right:8px}
+.pv-grade .pv-gf>.pv-gp{font-size:var(--f2);font-weight:600;color:var(--mut)}
+.pv-grade .pv-gd{display:flex;align-items:center;justify-content:center;padding:4px 2px}
+.pv-grade .pv-gd button{width:100%;min-height:32px;border-radius:8px;font:inherit;text-transform:uppercase;letter-spacing:inherit;color:inherit;white-space:nowrap}
+.pv-grade .pv-gd b{font:500 var(--f1) var(--num)}
+.pv-grade .pv-gd button:hover{background:var(--hov);color:var(--tx)}
+.pv-grade .pv-gd.hoje button{background:var(--ta-soft);color:var(--ta-ink2)}
+.pv-grade .pv-gx,.pv-grade .pv-gt{display:flex;align-items:center;justify-content:center;min-width:0}
+.pv-grade :is(.pv-gx,.pv-gt).hoje{background:rgb(var(--ta-rgb) / .08)}
+.pv-grade .pv-gt{flex-direction:column;padding:4px 2px;text-align:center;line-height:1.25}
+.pv-grade .pv-gt b{font:700 var(--f4) var(--num);white-space:nowrap}
+.pv-grade .pv-gt small{font-size:var(--f1);color:var(--mut)}
+.pv-grade .pv-gt.n0 b{color:var(--good-ink)}.pv-grade .pv-gt.n2 b{color:var(--warn-ink)}.pv-grade .pv-gt.n3 b{color:var(--bad-ink)}.pv-grade .pv-gt.past b{color:var(--dim)}
+.pv-grade .pv-gt.n2{background:color-mix(in srgb,#f59e0b 14%,transparent)}
+.pv-grade .pv-gt.n3{background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.pv-grade .pv-gp .pv-foto{width:32px;height:32px}
+.pv-grade .pv-gn{display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.25}
+.pv-grade .pv-gn>span{display:flex;align-items:center;gap:5px;min-width:0;font-size:var(--f3);font-weight:600}
+.pv-grade .pv-gn .pv-n1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-grade .pv-gn small{font-size:var(--f1);color:var(--dim);white-space:nowrap}
+.pv-grade .dct{flex:none;display:grid;grid-template-columns:repeat(3,var(--gst));column-gap:4px;white-space:nowrap;cursor:pointer}
+.pv-grade .dct em{display:flex;flex-direction:column-reverse;font-style:normal;line-height:1.2}
+.pv-grade .dct i{font-style:normal;font-size:var(--f1);font-weight:600;letter-spacing:.04em;color:var(--dim)}
+.pv-grade .dct b{font:600 var(--f2) var(--num);color:var(--tx)}
+.pv-grade .dct.alt b{color:var(--mut)}
+/* as células: titular (vaga cheia), banco (tracejado), já foi (apagado), sem jogo (ponto) e IR */
+.pv-grade .pv-gc{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:min(64px,100% - 6px);min-height:28px;padding:3px 6px;border-radius:8px;border:1px solid transparent;font:700 var(--f2)/1.2 var(--ui);font-style:normal;white-space:nowrap}
+.pv-grade .pv-gc .ico{width:11px;height:11px}
+.pv-grade .pv-gc.in{background:var(--tx);color:var(--on-ink)}
+.pv-grade .pv-gc.trava{opacity:.6}
+.pv-grade .pv-gc.bco{border:1px dashed var(--dim);color:var(--mut);font-weight:600}
+.pv-grade .pv-gc.sobra{border:1px dashed var(--bad);color:var(--bad-ink)}
+.pv-grade .pv-gc.foi{background:var(--xbar);color:var(--mut)}
+.pv-grade .pv-gc.foi.bco{background:none}
+.pv-grade .pv-gc.ir{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad-ink)}
+.pv-grade .pv-gc.nada{color:var(--dim);font-size:var(--f5);font-weight:400}
+.pv-grade .pv-gc.mv{box-shadow:0 0 0 2px var(--good)}
+.pv-grade button.pv-gc:hover{box-shadow:0 0 0 2px var(--mut)}
+.pv-grade button.pv-gc.bco:hover{color:var(--tx);border-color:var(--tx)}
+/* 14 dias (rodada do All-Star): a coluna do nome fica parada quando a grade rola de lado */
+.pv-grade .pv-gr.longa{--gd:52px}
+.pv-grade .longa .pv-gc{min-width:min(48px,100% - 4px);padding:3px 2px}
+.pv-grade .longa .pv-gtab>[role=row]>.pv-gp{position:sticky;left:0;z-index:1;background:var(--gbg);margin-left:-16px;padding-left:16px}
+.pv-grade .pv-gleg{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 22px;padding:0 4px;font-size:var(--f2);color:var(--mut)}
+.pv-grade .pv-gleg .pv-gc{min-width:0;min-height:0;margin-right:4px;padding:1px 7px;font-size:var(--f1)}
+.pv-grade .pv-gdica{margin-left:auto}
+@media (max-width:1439px){.pv-grade .pv-gj{column-gap:12px;padding:10px 14px}.pv-grade .pv-gj ul{gap:8px}.pv-grade .pv-gj li{padding:6px 9px;font-size:var(--f2)}.pv-grade .pv-gj li i.o{margin-left:7px}}
+@media (max-height:860px){.pv-grade .pv-gf{min-height:50px}}
+@media (min-width:1440px){.pv-grade .pv-gr{--gp:376px;--gst:68px;--gd:70px}}
+@media (min-width:1800px){.pv-grade .pv-gr{--gp:440px;--gst:80px;--gd:80px}.pv-grade .pv-gp .pv-foto{width:38px;height:38px}.pv-grade .pv-gc:not(.pv-gleg .pv-gc){min-width:min(84px,100% - 6px);min-height:32px}}
 /* ===== fim da visão A ===== */
 /* ===== visão B: Dia em foco (.pv-dia) ===== */
 .pv-dia .pv-fichas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;flex:none}
@@ -4727,7 +4814,7 @@ function planVisoes(){return [PV_GRADE&&['grade','Grade'],['dia','Dia'],PV_TRILH
 // abaixo de 1200 px só existe a visão Dia; no computador vale a escolha salva no aparelho (padrão: Grade)
 function planVis(){
   if(innerWidth<1200)return 'dia';
-  const on=planVisoes().map(x=>x[0]),v=memGet('fc-planvis')||'grade';
+  const on=planVisoes().map(x=>x[0]),v=S.planVisTmp||memGet('fc-planvis')||'grade';
   return on.includes(v)?v:on.includes('grade')?'grade':'dia';
 }
 const planVisTogHTML=vis=>innerWidth<1200||planVisoes().length<2?'':`<span class="plw" role="group" aria-label="Visão">${planVisoes().map(([k,nm])=>`<button type="button" data-vis="${k}" class="${vis===k?'on':''}" aria-pressed="${vis===k}">${nm}</button>`).join('')}</span>`;
@@ -4795,8 +4882,80 @@ const pvVaga=(c,r)=>` data-slot="${r.slot}" data-dsp="${c.sp}"${r.p?` data-docc=
 const pvBotao=(sp,p,on,txt)=>`<button type="button" class="pv-x${on?'':' add'}" data-pvx data-sp="${sp}" data-id="${p.id}" data-on="${on?1:0}" data-nm="${esc(shortName(p.name))}" title="${on?'Tirar deste dia (só simula, não muda a ESPN)':'Escalar neste dia (só simula, não muda a ESPN)'}" aria-label="${on?'Tirar':'Escalar'} ${esc(p.name)} ${on?'deste':'neste'} dia (só simula)">${txt||(on?'−':'+')}</button>`;
 
 /* ===== visão A: Grade. Só esta visão escreve aqui (ligar PV_GRADE quando a função desenhar) ===== */
-const PV_GRADE=false;
-function planGradeHTML(c){return ''}
+const PV_GRADE=true;
+// jogador na linha, dia na coluna: cada um aparece uma vez e a semana inteira fica na tela
+function planGradeHTML(c){
+  const {m,r}=c,cards=r.cards,dias=cards.length;
+  // quem aparece em algum dia (elenco e quem você simulou). A ordem sai da ESPN, então a linha não pula quando você mexe no plano
+  const P=new Map();
+  for(const x of cards)if(!x.past)for(const p of [...x.rows.map(z=>z.p),...x.bench,...x.over,...x.idle.map(z=>z.p)])if(p&&!P.has(p.id))P.set(p.id,p);
+  const grupo=p=>p.slotId===13?3:isOutP(p)?2:p.slotId<12?0:1;
+  const elenco=[...P.values()].sort((a,b)=>grupo(a)-grupo(b)||(a.slotId??12)-(b.slotId??12)||pval(b)-pval(a));
+  // o app redesenha depois de cada mudança: quem está no teclado continua na mesma célula
+  const f=document.activeElement?.closest?.('.pv-grade [data-pvx]');
+  if(f){const q=`#app .pv-grade [data-pvx][data-sp="${+f.dataset.sp}"][data-id="${+f.dataset.id}"]`;queueMicrotask(()=>document.querySelector(q)?.focus({preventScroll:true}))}
+  const opp=cards.find(x=>x.opp)?.opp||'adversário';
+  const topo=cards.map(x=>{const ds=dateForSp(x.sp),fala=`Abrir ${planSemana(x.sp)}${ds?' '+ddmm(ds):''} na visão Dia`;
+    return `<span role="columnheader" class="pv-gd${x.today?' hoje':''}"><button type="button" onclick="planGradeDia(${x.sp})" aria-label="${fala}" title="${fala}">${dayLabel(x.sp)} <b>${ds?+ds.slice(6):''}</b></button></span>`}).join('');
+  const linha=p=>`<div role="row" class="pv-gl"><span role="rowheader" class="pv-gp">${pvFoto(p)}<span class="pv-gn"><span>${pvNome(p)}${pvTags(p)}</span><small>${esc([p.pro,p.pos].filter(Boolean).join(' · '))}</small></span>${plStarHTML(p,c.st)}</span>${cards.map(x=>`<span role="cell" class="pv-gx${x.today?' hoje':''}">${pvGradeCel(m,x,p,dias>7)}</span>`).join('')}</div>`;
+  const pe=cards.map(x=>{let n='',cls='past';const txt=planDiaTxt(m,x);let sub=txt;
+    if(x.past){if(x.prod){const {w,l}=planPlacar(m,x.prod);n=`${w} × ${l}`;sub=txt.split(',')[0]}}
+    else{const k=planContagem(x);n=`${k.n}/${k.total}`;cls='n'+Math.min(3,k.vazias)}
+    return `<span role="cell" class="pv-gt ${cls}${x.today?' hoje':''}" title="${esc(txt)}">${n?`<b>${n}</b>`:''}<small>${sub}</small></span>`}).join('');
+  return `${pvGradeJogadas(c)}<div class="pv-card pv-gr${dias>7?' longa':''}" data-pvrol style="--n:${elenco.length}"><div class="pv-gtab${elenco.length>11?' cheia':''}" role="table" aria-label="Semana: jogador na linha, dia na coluna" style="--dias:${dias}">
+    <div role="row" class="pv-gh"><span role="columnheader" class="pv-gp">Jogador · o que ele faz de melhor</span>${topo}</div>
+    ${elenco.map(linha).join('')}
+    <div role="row" class="pv-gf"><span role="rowheader" class="pv-gp">Vagas com jogo · categorias no dia contra ${esc(opp)}</span>${pe}</div></div></div>
+    <div class="pv-gleg"><span><i class="pv-gc in">PG</i> titular, na vaga</span><span><i class="pv-gc bco">banco</i> tem jogo e está fora</span><span><i class="pv-gc nada">·</i> sem jogo no dia</span>${cards.some(x=>x.mudar)?'<span><i class="pv-gc mv">&nbsp;</i> verde hoje: mude na ESPN</span>':''}<span class="pv-gdica">Clique em banco pra escalar e na vaga pra tirar. Só simula, nada muda na ESPN.</span></div>`;
+}
+// cabeçalho do dia: abre a visão Dia naquele dia, sem trocar a visão salva no aparelho
+function planGradeDia(sp){S.planVisTmp='dia';planDiaIr(sp)}
+// a situação de um jogador num dia: [classe, texto na célula, o que o leitor de tela ouve, botão (1 tira, 0 escala; sem = só leitura)]
+function pvGradeSit(m,x,p){
+  if(x.past){const e=(CH.h?.days?.[x.sp]?.[m.my]||[]).find(z=>z[0]===p.id);
+    if(!e)return ['nada','–','sem registro'];
+    if(e[1]===13)return ['ir','IR','na vaga de IR'];
+    const a=CH.h.lines[p.id]?.[x.sp];
+    if(!a||!(chObj(a)[40]>0))return ['nada','·','não jogou'];
+    return e[1]<12?['foi',SLOT[e[1]],`jogou na vaga ${SLOT[e[1]]}`]:['foi bco','banco','jogou no banco']}
+  const r=x.rows.find(z=>z.p?.id===p.id);
+  if(r){const v=SLOT[r.slot];
+    if(r.lock)return ['in trava',`${v} ${ic('lock')}`,`titular na vaga ${v}, já entrou em quadra`];
+    return ['in'+(r.mv?' mv':''),v,`titular na vaga ${v}${r.mv?`, mude na ESPN: hoje está em ${p.slot||''}`:''}`,1]}
+  if(x.over.some(z=>z.id===p.id))return ['sobra','sem vaga','no plano, mas não cabe nas posições que sobraram',1];
+  if(x.bench.some(z=>z.id===p.id)){const tira=x.today&&p.slotId<12;return ['bco'+(tira?' mv':''),'banco',`no banco, com jogo${tira?', tire na ESPN':''}`,0]}
+  const why=x.idle.find(z=>z.p.id===p.id)?.why;
+  if(why==='IR'||why==='OUT')return ['ir',why,why==='IR'?'na vaga de IR':'fora, lesionado'];
+  if(why==='já jogou'||why==='em quadra')return ['foi',why==='em quadra'?why:'jogou',`${why}, fora das vagas`];
+  return ['nada','·',why?'sem jogo':'fora do elenco neste dia'];
+}
+function pvGradeCel(m,x,p,comData){
+  const [cls,txt,fala,on]=pvGradeSit(m,x,p),ds=dateForSp(x.sp);
+  const nome=`${shortName(p.name)}, ${x.today?'hoje':planSemana(x.sp)}${comData&&ds?' '+ddmm(ds):''}: ${fala}`;
+  const jogo=!x.past&&(on!=null||cls.includes('trava'))?`${planJogo(m,p.pro,x.sp)} · `:'';
+  if(on==null)return `<span class="pv-gc ${cls}" aria-hidden="true" title="${esc(jogo+nome)}">${txt}</span><span class="pv-vh">${esc(nome)}</span>`;
+  const faz=on?'tirar deste dia':'escalar neste dia';
+  return `<button type="button" class="pv-gc ${cls}" data-pvx data-sp="${x.sp}" data-id="${p.id}" data-on="${on}" data-nm="${esc(shortName(p.name))}" title="${esc(`${jogo}${fala} · clique pra ${faz} (só simula, não muda a ESPN)`)}" aria-label="${esc(`${nome}. ${cap(faz)} (só simula)`)}">${txt}</button>`;
+}
+// faixa escura: as jogadas do streaming, a chance antes e depois e, embaixo, os avisos e o "Pela chance". Sem jogada, uma linha só
+function pvGradeJogadas(c){
+  const {m,jog}=c;if(!jog)return '';
+  const s=jog.stream,lo=jog.chance;if(!s&&!lo)return '';
+  const quando=sp=>sp===m.spToday?'hoje':dayLabel(sp);
+  const pts=(a,b)=>{const d=Math.round(b*100)-Math.round(a*100);return `${d>0?'+':d<0?'−':'±'}${Math.abs(d)}`};
+  const sai=(a,b)=>`<b>+ ${esc(shortName(a.name))} − ${esc(shortName(b.name))}</b>`;
+  const pela=!lo?'':lo.trocas.length?`<span class="pv-glo"><span>Pela chance ${tipI(PV_TIP_LO)}</span>${lo.trocas.map(x=>`<span>${quando(x.sp)} ${sai(x.entra,x.sai)}</span>`).join('')}<span>${semanaCedo(m)?chVar(m,lo.de,lo.para):`chance ${pts(lo.de,lo.para)}`}</span><button type="button" id="loGo">Aplicar</button></span>`
+    :`<span class="pv-glo">O plano já tem a melhor escalação${lo.mudarHoje?' · falta mudar hoje na ESPN':''} ${tipI(PV_TIP_LO)}</span>`;
+  const presos=s?s.dias.filter(z=>z.limite&&!z.jogadas.length).map(z=>quando(z.sp)):[];
+  if(!s?.jogadas.length)return `<section class="pv-gj nada" data-pvjog aria-label="Jogadas"><h4>Próximas jogadas</h4>${s?`<span>Sem jogada: ${s.dias.some(z=>z.limite)?'limite da semana usado':'nenhum livre vale'}. ${tipI(PV_TIP_ST)}</span>`:''}${pela}</section>`;
+  const sobra=jog.sobram==null?'':jog.sobram>0?`${jog.sobram} contrataç${jog.sobram>1?'ões':'ão'} sobrando`:'sem contratações sobrando';
+  const chance=semanaCedo(m)?`<b>${chVar(m,s.de,s.para)}</b>`:`<span>${Math.round(s.de*100)}% →</span> <b>${Math.round(s.para*100)}%</b>`;
+  return `<section class="pv-gj" data-pvjog aria-label="Jogadas"><div class="pv-gjt"><h4>Próximas jogadas ${tipI(PV_TIP_ST)}</h4><span>${sobra}</span></div>
+    <ul data-pvrol>${s.jogadas.map(x=>`<li><small>${quando(x.sp)} <em title="Quanto a chance de vencer sobe com esta jogada">${pts(x.de,x.para)} pts</em>${x.waiver?' · waiver':''}${x.noPlano?' · no plano':''}</small><span><i aria-hidden="true">+</i><span class="pv-vh">Entra </span>${pvNome(x.entra)}<i class="o" aria-hidden="true">−</i><span class="pv-vh">, sai </span>${esc(shortName(x.sai.name))}</span></li>`).join('')}</ul>
+    <div class="pv-gjc" title="Chance de vencer o confronto, de hoje e com o plano inteiro"><span>${chance}</span><small>com o plano inteiro</small></div>
+    <button type="button" id="stGo"${s.noPlano?' disabled':''}>${s.noPlano?'No plano':'Simular no plano'}</button>
+    <div class="pv-gja">${presos.length?`<span>Limite da semana usado: ${presos.join(', ')}</span>`:''}${pela}</div></section>`;
+}
 /* ===== fim da visão A ===== */
 /* ===== visão B: Dia em foco. Os 7 dias em fichas; o dia escolhido com escalação, banco, jogadas e o duelo de categorias ===== */
 function planDiaHTML(c){
@@ -5020,7 +5179,7 @@ function bindPanel(root){
     const sp=+b.dataset.sp,id=+b.dataset.id,on=b.dataset.on==='1',nm=b.dataset.nm;
     planChange(()=>{const p=planOf(sp);p[sp]=p[sp]||{};p[sp][id]=!on;savePlan()},`${on?'Saiu':'Entrou'} ${nm} (${dayLabel(sp)})`,S.model.nextDays?.includes(sp))});
   f.querySelectorAll('[data-pvdia]').forEach(b=>b.onclick=()=>planDiaIr(+b.dataset.pvdia));
-  f.querySelectorAll('[data-vis]').forEach(b=>b.onclick=()=>{memSet('fc-planvis',b.dataset.vis);repaint()});
+  f.querySelectorAll('[data-vis]').forEach(b=>b.onclick=()=>{S.planVisTmp=null;memSet('fc-planvis',b.dataset.vis);repaint()});
   // nome do jogador pelo teclado: Enter ou espaço abrem a ficha, como o toque
   f.querySelectorAll('.pv [data-pid][role=button]').forEach(n=>n.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();n.click()}});
   if(f.querySelector('.p-plano'))planDragInit();
@@ -7294,6 +7453,7 @@ function setView(v,fromPop){
   // aba nova abre no topo (antes herdava a rolagem da anterior e abria no meio ou no fim)
   if(v!==S.view)window.scrollTo(0,0);
   if(v==='plano'&&v!==S.view)S.planDia=null;
+  if(v==='plano'&&v!==S.view)S.planVisTmp=null;
   S.view=v;
   // Home, Mercado, Planejamento e Análise são sobre o SEU confronto: volta pra ele se outro estava aberto
   const m=S.model;
