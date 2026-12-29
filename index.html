@@ -10397,6 +10397,8 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('.hshr');if(!b|
 
 // ---- tour: na primeira vez (e quando pedir em Ajustes), balões mostram onde ficam as coisas que não aparecem na tela
 var TOUR=null,tourPend=false;
+// o alvo do passo, só se estiver na tela (no computador o #days da Home fica escondido): sem alvo visível, o passo é pulado
+const tourAlvo=sel=>[...document.querySelectorAll(sel)].find(x=>x.getClientRects().length);
 function tourSteps(){const mob=matchMedia('(pointer:coarse)').matches;
   return [
     {sel:'#btnFind',t:'Busca',d:'Ache qualquer jogador, time, aba ou ação.'+(mob?'':' Atalho: tecla /.')},
@@ -10404,14 +10406,14 @@ function tourSteps(){const mob=matchMedia('(pointer:coarse)').matches;
     {sel:'#app .h-pl .hp',t:'Ficha do jogador',d:(mob?'Toque num jogador pra abrir a ficha. Deslize pro lado pra passar pro próximo do elenco; arraste pra baixo pra fechar.':'Clique num jogador pra abrir a ficha; ← → passam pro próximo do elenco.')+' Na ficha, ★ Acompanhar coloca o jogador no bloco De olho.'},
     {sel:'#app .hshr',t:'Compartilhar',d:'Gera uma imagem do placar do seu confronto pra mandar no grupo.'},
     {sel:'#btnSet',t:'Ajustes',d:'Liga, tema, avisos, letra maior, cores pra daltônico, vibração e a ordem dos blocos da Home.'}
-  ].filter(s=>document.querySelector(s.sel))}
+  ].filter(s=>tourAlvo(s.sel))}
 function tourMaybe(){if(S.visit!=='tour'||tourPend||TOUR||memGet('fc-tour')==='1')return;tourPend=true;
   setTimeout(function go(){if(TOUR||memGet('fc-tour')==='1'){tourPend=false;return}
     if(ovAny()||S.view!=='home'||!document.querySelector('#app .h-hero')){setTimeout(go,2500);return}
     tourPend=false;tourStart()},1500)}
 function tourStart(){const st=tourSteps();if(!st.length)return;memSet('fc-tour','1');TOUR={st,i:0};tourShow()}
 function tourEnd(){TOUR=null;const el=$('#tour');el.classList.remove('on');el.innerHTML=''}
-function tourShow(){if(!TOUR)return;const el=$('#tour'),s=TOUR.st[TOUR.i],tg=document.querySelector(s.sel);if(!tg)return tourNext();
+function tourShow(){if(!TOUR)return;const el=$('#tour'),s=TOUR.st[TOUR.i],tg=tourAlvo(s.sel);if(!tg)return tourNext();
   tg.scrollIntoView({block:'center'});
   setTimeout(()=>{if(!TOUR)return;const r=tg.getBoundingClientRect(),pad=6,vw=innerWidth,vh=innerHeight;
     const below=r.bottom+200<vh||r.top<200,bw=Math.min(320,vw-24),bl=Math.max(12,Math.min(vw-bw-12,r.left+r.width/2-bw/2));
