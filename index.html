@@ -1956,9 +1956,10 @@ html[data-theme="dark"] .rkdd{background:rgba(0,0,0,.3);border-color:rgba(255,25
   .p-plano .dcs:not(.e)>.dcp{grid-column:1;grid-row:1/3;align-self:center}
   .p-plano .dcs:not(.e)>.dcw{grid-column:2;grid-row:1}
   .p-plano .dcs:not(.e)>.ico{grid-column:3;grid-row:1/3;align-self:center}
-  .p-plano .dcs>.dct{grid-column:2;grid-row:2;display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:max(4px,calc(var(--k)*2.4));justify-items:start;line-height:1.15}
+  .p-plano .dcs>.dct{grid-column:2;grid-row:2;display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-template-columns:repeat(3,minmax(max-content,1fr));column-gap:max(6px,calc(var(--k)*2.4));justify-items:start;line-height:1.15}
   .p-plano .dct i{font-size:var(--f1)}
-  .p-plano .dct b{font-size:var(--f3);text-align:left}
+  /* número acompanha a largura do cartão (menor com 7 dias cheios), pra um não encostar no outro */
+  .p-plano .dct b{font-size:clamp(var(--f2),calc((100cqi - var(--gp,72px)) / var(--nf,7) / 15),var(--f3));text-align:left}
   /* o − (tirar do dia) sai da linha e aparece no canto da foto: sobra largura pro nome */
   .p-plano .dcs>.dcx{position:absolute;left:3px;top:2px;z-index:2;width:18px;height:18px}
   .p-plano .dcbz{gap:max(4px,calc(var(--k)*2.4)) max(5px,calc(var(--k)*2.6))}
