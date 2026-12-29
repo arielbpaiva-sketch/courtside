@@ -217,6 +217,34 @@ test('contador de uso: só a aba, sem liga nem time, e respeita quem desligou', 
   assert.deepEqual(await liga('https://site.test/courtside/', { 'fc-prefs': '{"conta":0}' }), []); assert.deepEqual(await liga('http://localhost/?web=1', {}), []);
 });
 
+/* ---------- notícias da ficha ---------- */
+test('notícias: manchete em português montada no app, e null no que ela não reconhece', () => {
+  const h = app.js('ptHead');
+  for (const [en, pt] of [
+    ["Wembanyama (left ankle sprain) is questionable for Tuesday's game against the Grizzlies.", 'Wembanyama (entorse no tornozelo esquerdo) é dúvida para o jogo de terça contra o Grizzlies.'],
+    ["Davis (back) isn't listed on the injury report for Sunday's game at Cleveland.", 'Davis (costas) não aparece na lista de lesionados do jogo de domingo contra o Cavaliers.'],
+    ["Haliburton (hamstring) will be re-evaluated in approximately three weeks, Tony East of Forbes.com reports.", 'Haliburton (posterior da coxa) será reavaliado em cerca de três semanas, segundo Tony East (Forbes.com).'],
+    ["Johnson will be re-evaluated in approximately 10-14 days due to a sprained left ankle, Kevin Chouinard of the Hawks' official site reports.", 'Johnson será reavaliado em cerca de 10 a 14 dias por causa de entorse no tornozelo esquerdo, segundo Kevin Chouinard (site oficial do Hawks).'],
+    ["Avdija logged 16 points (5-17 FG, 2-9 3Pt, 4-7 FT), 12 rebounds and one steal over 40 minutes during Saturday's 119-108 overtime win over the Hornets.", 'Avdija teve 16 pontos, 12 rebotes e 1 roubo de bola em 40 minutos na vitória de sábado sobre o Hornets por 119 a 108 na prorrogação.'],
+    ["Castle ended Wednesday's 94-90 loss to Brooklyn with 14 points (4-10 FG), one rebound and two blocks across 33 minutes.", 'Castle teve 14 pontos, 1 rebote e 2 tocos em 33 minutos na derrota de quarta para o Nets por 94 a 90.'],
+    ["Curry hyperextended his right knee during Sunday's game against the Timberwolves and is out for Monday's game against the Suns, Anthony Slater of ESPN.com reports.", null],
+    ["Smith (spleen) is out for Sunday's game against the Heat.", null], ["Smith (knee) is out for Sunday's game against Real Madrid.", null]]) assert.equal(h(en), pt, en);
+});
+test('notícias: matéria longa não derruba a tradução, e tradutor fora do ar deixa a manchete em português', async () => {
+  const curta = { id: 901, r: true, h: "Smith (knee) is out for Sunday's game against the Heat.", s: 'Smith struggled from downtown. He has a season-high seven turnovers.', t: Date.now() };
+  const longa = { id: 902, r: false, h: 'Risers and fallers this week', s: 'The veteran guard is on the shelf again. '.repeat(300), t: Date.now() };
+  let modo = 'ok'; const idas = [];
+  const a = await abreLiga(dados(), {}, { fetch: (u, o) => { u = String(u); if (!u.startsWith('https://translate.googleapis.com/')) return espnFalsa(dados())(u, o);
+    if (modo === 'fora') return Promise.reject(new TypeError('Failed to fetch'));
+    const q = new URL(u).searchParams.get('q'); idas.push(q); const junta1 = modo === 'embaralha' && q.includes('###') ? q.replaceAll('###', '') : q;
+    return Promise.resolve({ ok: true, status: 200, json: async () => [[[junta1]]] }) } });
+  const traduz = async itens => { a.ctx.__i = itens; a.js('__f=0;trNewsAll(__i).then(()=>{__f=1})'); await a.anda(0); assert.equal(a.js('__f'), 1); return a.js('newsBlockHTML(__i,true)') };
+  let t = await traduz([curta, longa]); assert.equal(idas.length, 1); assert.ok(idas[0].length < 2500, 'pedido de ' + idas[0].length); assert.ok(!/tradutor não respondeu/.test(t));
+  assert.ok(!/downtown|on the shelf/.test(idas[0]), 'gíria trocada antes de ir'); assert.match(t, /recorde da temporada/); assert.ok(!/ZQ/.test(t));
+  a.js('TR={}'); modo = 'embaralha'; t = await traduz([curta, { ...longa, h: longa.h }]); assert.ok(a.js('TR[901]'), 'resposta embaralhada: tenta uma por uma'); assert.equal(a.js('trWait'), 0, 'e não trava os outros jogadores');
+  a.js('TR={}'); modo = 'fora'; t = await traduz([curta]); assert.match(t, /Smith \(joelho\) está fora do jogo de domingo contra o Heat\./); assert.match(t, /só a manchete/); assert.ok(!/struggled/.test(t));
+});
+
 /* ---------- histórico ---------- */
 test('semanas 1 a 9: somar os titulares dia a dia dá o placar oficial', () => {
   const d = dados(), CH = [0, 1, 2, 3, 6, 11, 13, 14, 15, 16, 17], erros = []; let n = 0;
