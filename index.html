@@ -9668,7 +9668,7 @@ function numAnim(prev,m){if(!prev)return;
       const from=numP(a[2]),to=numP(b[2]),sep=b[2].includes(',')?',':'.',dec=(b[2].split(/[.,]/)[1]||'').length,drop0=/^[.,]/.test(b[2]);
       const fmt=v=>{let s=v.toFixed(dec);if(drop0)s=s.replace(/^0\./,'.');return b[1]+s.replace('.',sep)+b[3]};
       const t0=performance.now(),D=650;el.textContent=fmt(from);
-      const step=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/D),e=1-Math.pow(1-p,3);el.textContent=p<1?fmt(from+(to-from)*e):now;if(p<1)requestAnimationFrame(step)};
+      const step=t=>{if(!el.isConnected)return;const p=Math.max(0,Math.min(1,(t-t0)/D)),e=1-Math.pow(1-p,3);el.textContent=p<1?fmt(from+(to-from)*e):now;if(p<1)requestAnimationFrame(step)};
       requestAnimationFrame(step);
       // aba em segundo plano não anima: garante o valor certo mesmo assim
       setTimeout(()=>{if(el.isConnected)el.textContent=now},D+150)}
