@@ -1926,7 +1926,90 @@ html.cb .pv-dia .pv-jog{--pj-in:#c4b5fd;--pj-out:#facc15}
 @media (max-width:600px){.pv-dia .pv-acoes{margin-left:0;width:100%;justify-content:space-between}}
 /* ===== fim da visão B ===== */
 /* ===== visão C: Trilha (.pv-trilha). Só esta visão escreve aqui ===== */
-
+.pv-trilha .pt{position:relative;display:flex;gap:16px;flex:1;min-width:0;min-height:0}
+.p-plano .pg:has(.pv-trilha){min-width:0}   /* sem isto a rodada de 14 dias alargava o cartão da aba */
+.pv-trilha .pt-fundo{position:absolute;left:0;right:0;top:0;height:calc(var(--pt-gh) + 24px)}
+.pv-trilha .pt-lado{position:relative;display:flex;flex-direction:column;gap:14px;flex:none;width:208px;min-height:0;padding-left:20px}
+.pv-trilha .pt-nums{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;flex:none;height:calc(var(--pt-gh) + 24px)}
+.pv-trilha .pt-nums h5{margin:0;font-size:var(--f1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.pv-trilha .pt-com h5{color:var(--ta-ink)}
+.pv-trilha .pt-de{display:block;font:700 var(--f7)/1.1 var(--num);color:var(--mut)}
+.pv-trilha .pt-para{display:block;font:700 var(--f8)/1.05 var(--num);color:var(--ta-ink)}
+.pv-trilha .pt-de.txt{font:700 var(--f5)/1.2 var(--ui)}
+.pv-trilha .pt-para.txt{font:700 var(--f6)/1.2 var(--num)}
+.pv-trilha .pt-sim{padding:8px 16px;border:1px solid transparent;border-radius:10px;background:var(--ta-art);color:#fff;font-size:var(--f3);font-weight:700}
+.pv-trilha .pt-sim:disabled{background:var(--inset);border-color:var(--line);color:var(--mut);cursor:default}
+.pv-trilha .pt-nada{margin:0;font-size:var(--f3);color:var(--mut)}
+.pv-trilha .pt-como{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;font-size:var(--f3);color:var(--mut)}
+.pv-trilha .pt-como>*{flex:none;margin:0}
+.pv-trilha .pt-como h4{font-size:var(--f3);color:var(--tx)}
+.pv-trilha .pt-leg{display:flex;align-items:center;gap:8px}
+.pv-trilha :is(.pt-leg,.pt-bolas) i{box-sizing:border-box;width:11px;height:11px;border-radius:50%;border:2px solid var(--tx);background:var(--tx)}
+.pv-trilha :is(.pt-leg,.pt-bolas) i.v{border-color:var(--bad);background:none}
+.pv-trilha .pt>.pt-lado .pt-como .pt-ir{margin-top:auto;padding-bottom:4px;color:var(--bad-ink)}
+.pv-trilha .pt-aviso{flex:none;margin:0;padding:12px 20px;font-size:var(--f3);color:var(--mut)}
+/* a linha do tempo: gráfico e dias na mesma largura, pra coluna de cima cair no cartão de baixo */
+.pv-trilha .pt-tl{position:relative;flex:1;min-width:0;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;overscroll-behavior-x:contain}
+.pv-trilha .pt-in{display:flex;flex-direction:column;gap:12px;height:100%;min-width:var(--pt-min)}
+.pv-trilha .pt-graf{flex:none;padding:12px 0}
+.pv-trilha .pt-svg{display:block;overflow:visible;font-family:var(--num)}
+.pv-trilha .pt-hj{fill:rgb(var(--ta-rgb) / .08)}
+.pv-trilha .pt-g{stroke:var(--hair);stroke-width:1}
+.pv-trilha .pt-svg path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.pv-trilha .pt-real{stroke:var(--mut);stroke-width:3}
+.pv-trilha .pt-svg .pt-sem{stroke:var(--dim);stroke-width:2;stroke-dasharray:5 6}
+.pv-trilha .pt-degrau{stroke:var(--ta);stroke-width:4}
+.pv-trilha .pt-b0{fill:var(--mut)}.pv-trilha .pt-bp{fill:var(--ta)}
+.pv-trilha .pt-ba{fill:var(--panel2);stroke:var(--tx);stroke-width:3}
+.pv-trilha .pt-eixo{font-size:11px;fill:var(--dim)}
+.pv-trilha .pt-t0{font-size:13px;font-weight:600;fill:var(--mut)}
+.pv-trilha .pt-ta{font-size:13px;font-weight:700;fill:var(--tx)}
+.pv-trilha .pt-tp{font-size:13px;font-weight:700;fill:var(--ta-ink)}.pv-trilha .pt-tp.fim{font-size:15px}
+.pv-trilha .pt-ts{font-size:12px;fill:var(--dim)}
+/* os dias */
+.pv-trilha .pt-dias{display:grid;grid-template-columns:repeat(var(--pt-n),minmax(0,1fr));grid-template-rows:minmax(0,1fr);flex:1;min-height:0;padding-bottom:2px}
+.pv-trilha .pt-dia{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;margin:0 4px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);cursor:pointer;container-type:inline-size}
+.pv-trilha .pt-dia:hover{border-color:var(--mut)}
+.pv-trilha .pt-dia.hoje{border-color:rgb(var(--ta-rgb) / .7);background:linear-gradient(rgb(var(--ta-rgb) / .08),rgb(var(--ta-rgb) / .08)),var(--panel2)}
+.pv-trilha .pt-abre{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex:none;width:100%;text-align:left}
+.pv-trilha .pt-abre b{font-size:var(--f4);white-space:nowrap}
+.pv-trilha .pt-abre span{font:600 var(--f3) var(--num);color:var(--good-ink)}
+.pv-trilha .pt-dia.n1 .pt-abre span,.pv-trilha .pt-dia.n1 .pt-pe{color:var(--tx)}
+.pv-trilha .pt-dia.n2 .pt-abre span,.pv-trilha .pt-dia.n2 .pt-pe{color:var(--warn-ink)}
+.pv-trilha .pt-dia.n3 .pt-abre span,.pv-trilha .pt-dia.n3 .pt-pe{color:var(--bad-ink)}
+.pv-trilha .pt-dia.past .pt-abre :is(b,span),.pv-trilha .pt-dia.past li{color:var(--dim)}
+.pv-trilha .pt-dia.past .pt-bolas i:not(.v){border-color:var(--dim);background:var(--dim)}
+.pv-trilha .pt-dia.past .pt-bolas i.v{opacity:.5}
+.pv-trilha .pt-bolas{display:flex;flex-wrap:wrap;gap:4px;flex:none}
+.pv-trilha .pt-meio{display:flex;flex-direction:column;gap:8px;flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
+.pv-trilha .pt-meio>*{flex:none}
+.pv-trilha .pt-meio ul{list-style:none;margin:0;padding:0;font-size:var(--f3);line-height:1.6}
+.pv-trilha .pt-meio li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-trilha .pt-pe{flex:none;margin:0;font-size:var(--f2);font-weight:600;color:var(--good-ink)}
+.pv-trilha .pt-dia.past .pt-pe{color:var(--dim)}
+.pv-trilha .pt-mv{--pj-mut:#cbd5e1;--pj-in:#4ade80;--pj-out:#fca5a5;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 6px;padding:7px 8px;border:1px solid transparent;border-radius:10px;background:#0f172a;color:#fff;font-size:var(--f3);line-height:1.35}
+html[data-theme="dark"] .pv-trilha .pt-mv{background:#151d31;border-color:rgba(255,255,255,.14)}
+html.cb .pv-trilha .pt-mv{--pj-in:#c4b5fd;--pj-out:#facc15}
+.pv-trilha .pt-mv i{margin-right:4px;font-style:normal;font-weight:700;color:var(--pj-in)}
+.pv-trilha .pt-mv .pt-out i{color:var(--pj-out)}
+.pv-trilha :is(.pt-in1,.pt-out){min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pv-trilha .pt-in1{font-weight:700}
+.pv-trilha .pt-ganho{font-family:var(--num);color:var(--pj-in)}
+.pv-trilha .pt-out,.pv-trilha .pt-mv small{grid-column:1/-1;color:var(--pj-mut)}
+.pv-trilha .pt-mv .pill.btn.espn{grid-column:1/-1;justify-content:center;gap:5px;margin-top:4px;padding:3px 6px;border:0;border-radius:7px;background:var(--ta-art);color:#fff;font-size:var(--f1);font-weight:700;text-decoration:none;white-space:nowrap}
+.pv-trilha .pt-mv .pill.btn .ico{width:12px;height:12px}
+/* dia estreito (notebook e rodada de 14 dias): o bloco da jogada aperta e o botão fica sem o ícone */
+@container (max-width:112px){
+  .pv-trilha .pt-bolas{gap:3px}.pv-trilha .pt-bolas i{width:10px;height:10px}
+  .pv-trilha .pt-mv{margin:0 -4px;padding:6px;font-size:var(--f2)}
+  .pv-trilha .pt-mv i{margin-right:3px}
+  .pv-trilha .pt-mv .pill.btn .ico{display:none}
+}
+@media (min-width:1200px) and (max-height:860px){
+  .pv-trilha .pt-como{gap:7px;font-size:var(--f2)}
+  .pv-trilha .pt-dia{gap:6px;padding:8px}
+  .pv-trilha .pt-meio{gap:6px}.pv-trilha .pt-meio ul{line-height:1.5}
+}
 /* ===== fim da visão C ===== */
 /* seu time por categoria: barra de força (sai da média dos times; direita = acima, esquerda = abaixo), posição, número por semana e chance */
 table.plc{width:calc(100% - 28px);margin:6px 14px 0;border-collapse:collapse;font-size:var(--f3)}
@@ -4727,6 +4810,7 @@ function planVisoes(){return [PV_GRADE&&['grade','Grade'],['dia','Dia'],PV_TRILH
 // abaixo de 1200 px só existe a visão Dia; no computador vale a escolha salva no aparelho (padrão: Grade)
 function planVis(){
   if(innerWidth<1200)return 'dia';
+  if(S.planVisTmp)return S.planVisTmp;   // a Trilha abriu um dia na visão Dia, sem mudar a escolha salva
   const on=planVisoes().map(x=>x[0]),v=memGet('fc-planvis')||'grade';
   return on.includes(v)?v:on.includes('grade')?'grade':'dia';
 }
@@ -4877,9 +4961,143 @@ function pvDiaDuelo(m,x){
   return `<section class="pv-card pv-duelo" aria-label="${tit}">${topo(`<span class="pv-placar" title="Categorias em que a sua escalação deste dia produz mais × menos que a do adversário (${pr.n} × ${pr.on} jogadores)"><span class="pv-pa">${w}</span> × <span class="pv-pb">${l}</span></span>`)}<ul class="pv-cats">${cats.map(linha).join('')}</ul></section>`;
 }
 /* ===== fim da visão B ===== */
-/* ===== visão C: Trilha. Só esta visão escreve aqui (ligar PV_TRILHA quando a função desenhar) ===== */
-const PV_TRILHA=false;
-function planTrilhaHTML(c){return ''}
+/* ===== visão C: Trilha. Só esta visão escreve aqui =====
+   A semana como um caminho: em cima, a chance de vencer em degraus; embaixo, cada dia com a jogada que cria o degrau.
+   O gráfico é SVG sem largura fixa: a horizontal é medida em colunas (uma por dia, em %), a vertical em px */
+const PV_TRILHA=true;
+const PT_MIN=128;   // largura mínima de um dia na rodada de 14 dias (a fileira rola junto com o gráfico)
+const ptAltura=()=>Math.round(Math.max(170,Math.min(330,innerHeight*.235)));
+const ptPc=p=>Math.round(p*100)+'%';
+const ptJogadasTxt=n=>n===1?'a jogada':`as ${n} jogadas`;
+// por que não há jogada pra mostrar
+function ptSemJogada(jog){
+  const s=jog?.stream;
+  if(!s)return S.fa?.length?'sem jogada que valha 1 ponto':'procurando jogadas entre os livres…';
+  return jog.sobram===0||s.dias.some(d=>d.limite)?'sem jogada: limite da semana usado':'sem jogada que valha 1 ponto';
+}
+// os dois números do cartão de cima e o botão do plano
+function ptNumeros(c,agora,cedo){
+  const {m,r,jog}=c,s=jog?.stream,n=s?.jogadas.length||0;
+  const de=cedo?`<b class="pt-de txt">${cap(cedoTxt(r.pj,1,'','Adversário'))}</b>`:`<b class="pt-de">${ptPc(agora)}</b>`;
+  return `<div class="pt-nums"><div><h5>Do jeito que está</h5>${de}</div>${n?`<div class="pt-com"><h5>Com ${ptJogadasTxt(n)}</h5><b class="pt-para${cedo?' txt':''}">${cedo?chVar(m,s.de,s.para):ptPc(s.para)}</b></div><button type="button" class="pill btn pt-sim" id="stGo"${s.noPlano?' disabled':''}>${s.noPlano?'No plano':'Simular no plano'}</button>`:`<p class="pt-nada">${cap(ptSemJogada(jog))}</p>`}</div>`;
+}
+// a linha de verdade, de segunda até agora: "começou em", os pontos guardados pelo app e a chance de agora. x em colunas
+function ptHistorico(m,cards,i0,agora){
+  const ds=dateForSp(cards[0].sp),base=ds?Date.UTC(+ds.slice(0,4),+ds.slice(4,6)-1,+ds.slice(6)):null;
+  const fim={x:i0+.5,p:agora},ini=i0?.5:.12,op=wkOpen(m);
+  let h=[];
+  if(base!=null&&m.home.teamId===m.my){h=wphAll(m);if((m._pw??projection(m)?.pWeek)!=null)h.pop()}   // o último é a chance de agora, que já é o fim
+  // o meio da coluna de um dia é a noite dele (21h de Brasília); um ponto a cada 1/16 de dia basta
+  const cesta=new Map();
+  for(const q of h){const x=(q.t-base)/864e5-.5;if(x>(op?ini:0)&&x<fim.x-.05)cesta.set(Math.round(x*16),{x,p:q.p})}
+  const meio=[...cesta.values()];
+  return {op,pts:(op?[{x:ini,p:op.p}]:[]).concat(meio,fim)};
+}
+// a linha encosta na caixa do rótulo? (recorte de segmento por retângulo)
+function ptCruza(a,b){let t0=0,t1=1;const dx=a[2]-a[0],dy=a[3]-a[1];
+  for(const [p,q] of [[-dx,a[0]-b[0]],[dx,b[2]-a[0]],[-dy,a[1]-b[1]],[dy,b[3]-a[1]]]){
+    if(!p){if(q<0)return false;continue}const t=q/p;if(p<0){if(t>t0)t0=t}else if(t<t1)t1=t;if(t0>t1)return false}
+  return true}
+// o gráfico. Os rótulos só entram onde não cobrem linha nem outro rótulo: o que não cabe em lugar nenhum fica de fora
+function ptGrafico(c,agora,cedo,H){
+  const {m,r,jog}=c,cards=r.cards,n=cards.length,s=jog?.stream,mvs=s?.jogadas||[];
+  const i0=Math.max(0,cards.findIndex(x=>x.today)),xa=i0+.5,fimX=n-.5;
+  const {op,pts}=cedo?{op:null,pts:[{x:xa,p:agora}]}:ptHistorico(m,cards,i0,agora);
+  // um degrau por jogada, na coluna do dia dela; duas ou mais no mesmo dia ficam lado a lado
+  const degraus=mvs.map(x=>{const i=cards.findIndex(z=>z.sp===x.sp),g=mvs.filter(z=>z.sp===x.sp),k=g.indexOf(x);
+    return {sp:x.sp,i,x:i+.5+k*(g.length>1?Math.min(.22,.4/(g.length-1)):0),de:x.de,para:x.para}});
+  // escala pelos valores da semana (no mínimo 12 pontos de altura) e 2 ou 3 linhas de grade em números redondos
+  const vals=[agora,...pts.map(q=>q.p),...degraus.flatMap(d=>[d.de,d.para])];
+  let lo=Math.min(...vals)-.015,hi=Math.max(...vals)+.015;
+  if(hi-lo<.12){const meio=(hi+lo)/2;lo=meio-.06;hi=meio+.06}
+  if(lo<0){hi-=lo;lo=0}if(hi>1){lo=Math.max(0,lo-(hi-1));hi=1}
+  const topo=34,base=34,Y=p=>+(topo+(hi-p)/(hi-lo)*(H-topo-base)).toFixed(1);
+  const marcas=passo=>{const out=[];for(let v=Math.ceil(lo/passo-1e-9)*passo;v<=hi+1e-9;v+=passo)out.push(+v.toFixed(2));return out};
+  const grade=[.02,.05,.1,.2,.25,.5].map(marcas).find(g=>g.length<=3)||[.5];
+  // largura estimada de uma coluna, por baixo: nas telas maiores só sobra mais espaço entre os rótulos
+  const cw=Math.max(n>7?PT_MIN:115,(innerWidth-420)/n),W=cw*n;
+  const segs=[],caixas=[],liga=(ps)=>{for(let i=1;i<ps.length;i++)segs.push([ps[i-1][0]*cw,ps[i-1][1],ps[i][0]*cw,ps[i][1]])};
+  const bola=(x,p,raio,cls)=>{caixas.push([x*cw-raio,Y(p)-raio,x*cw+raio,Y(p)+raio]);return `<circle class="${cls}" cx="${(x/n*100).toFixed(2)}%" cy="${Y(p)}" r="${raio}"/>`};
+  // cada tentativa é [x em colunas, linha de base em px, alinhamento, desvio em px]; vale a primeira livre
+  const rotulo=(txt,cls,tam,tentativas)=>{const larg=txt.length*tam*.61;
+    for(const [x,y,al='middle',dx=0] of tentativas){const e=x*cw+dx-(al==='middle'?larg/2:al==='end'?larg:0),cx=[e-3,y-tam*.85-2,e+larg+3,y+tam*.25+2];
+      if(e<2||e+larg>W-2||cx[1]<0||cx[3]>H||caixas.some(b=>cx[0]<b[2]&&cx[2]>b[0]&&cx[1]<b[3]&&cx[3]>b[1])||segs.some(g=>ptCruza(g,cx)))continue;
+      caixas.push(cx);return `<text class="${cls}" x="${(x/n*100).toFixed(2)}%" dx="${dx}" y="${+y.toFixed(1)}" text-anchor="${al}">${esc(txt)}</text>`}
+    return ''};
+  // linhas
+  const d=ps=>ps.map(([x,y],i)=>(i?'L':'M')+(x*100).toFixed(1)+' '+y).join(' ');
+  const real=pts.map(q=>[q.x,Y(q.p)]);liga(real);
+  let linhas=real.length>1?`<path class="pt-real" d="${d(real)}"/>`:'';
+  if(degraus.length){const reta=[[xa,Y(agora)],[fimX,Y(agora)]];if(fimX>xa){liga(reta);linhas+=`<path class="pt-sem" d="${d(reta)}"/>`}
+    degraus.forEach((g,i)=>{const ate=i<degraus.length-1?degraus[i+1].x:Math.max(fimX,g.x);
+      const ps=(i?[]:[[xa,Y(g.de)]]).concat([[g.x,Y(g.de)],[g.x,Y(g.para)],[ate,Y(g.para)]]);liga(ps);
+      linhas+=`<path class="pt-degrau" data-sp="${g.sp}" data-de="${g.de.toFixed(4)}" data-para="${g.para.toFixed(4)}" d="${d(ps)}"/>`})}
+  // números da grade, à direita
+  const eixo=cedo?'':grade.map(v=>rotulo(ptPc(v),'pt-eixo',11,[[n,Y(v)-5,'end',-6]])).join('');
+  // bolinhas: o começo, o fim de cada dia com jogada e a de agora
+  const ult=degraus.filter((g,i)=>degraus[i+1]?.sp!==g.sp);
+  let bolas=(op&&pts.length>1?bola(pts[0].x,pts[0].p,5,'pt-b0'):'')+ult.map(g=>bola(g.x,g.para,5,'pt-bp')).join('')+bola(xa,agora,7,'pt-ba');
+  // rótulos, do mais importante pro menos
+  let txt='';
+  const final=degraus[degraus.length-1];
+  const meioFim=final?(fimX-final.x>1.2?Math.min((final.x+fimX)/2,final.x+1.6):fimX):0,alFim=final&&fimX-final.x>1.2?'middle':'end',dxFim=alFim==='end'?Math.round(cw*.4):0;
+  if(final){const y=Y(final.para),v=cedo?chVar(m,s.de,s.para):ptPc(s.para);
+    txt+=rotulo(`${v} até domingo`,'pt-tp fim',15,[y-12,y-24,y+24,y+38].map(z=>[meioFim,z,alFim,dxFim]).concat([[final.x,y-12,'end',-8],[final.x,y+5,'end',-12]]))}
+  {const y=Y(agora);txt+=rotulo(cedo?'agora':`agora ${ptPc(agora)}`,'pt-ta',13,[[xa,y+27],[xa,y-16],[xa,y+5,'end',-13],[xa,y+27,'end',-6],[xa,y+44],[xa,y-32]])}
+  if(op){const q=pts[0],y=Y(q.p),al=i0?'middle':'start',dx=i0?0:-8;txt+=rotulo(`começou em ${ptPc(q.p)}`,'pt-t0',13,[[q.x,y-14,al,dx],[q.x,y+25,al,dx],[q.x,y-28,al,dx],[q.x,y+40,al,dx]])}
+  for(const g of ult.slice(0,-1)){const y=Y(g.para);
+    txt+=rotulo(cedo?chVar(m,s.de,g.para):ptPc(g.para),'pt-tp',13,[[g.x,y-9,'start',8],[g.x,y-12],[g.x,y-9,'end',-8],[g.x,y+20,'start',9]])}
+  if(final&&!cedo&&fimX>xa){const y=Y(agora),x=Math.max(meioFim,xa+.6);txt+=rotulo(`sem mexer: ${ptPc(agora)}`,'pt-ts',12,[[x,y+18],[x,y-9],[fimX,y+18,'end',20],[fimX,y-9,'end',20]])}
+  const aviso=cedo?rotulo(`A porcentagem abre ${cedoAbre(m)}`,'pt-ts av',12,[[0,18,'start',8],[n,18,'end',-8],[0,H-8,'start',8],[n,H-8,'end',-8]]):'';
+  const fala=cedo?`Chance de vencer a semana: a porcentagem abre ${cedoAbre(m)}.${mvs.length?` Com ${ptJogadasTxt(mvs.length)} do plano, ${chVar(m,s.de,s.para)}.`:''}`
+    :`Chance de vencer a semana, dia a dia: ${op?`começou em ${ptPc(op.p)}, `:''}está em ${ptPc(agora)}${mvs.length?` e vai a ${ptPc(s.para)} até domingo com ${ptJogadasTxt(mvs.length)} do plano`:''}.`;
+  return `<svg class="pt-svg" role="img" aria-label="${esc(fala)}" width="100%" height="${H}">
+    <rect class="pt-hj" x="${(i0/n*100).toFixed(2)}%" width="${(100/n).toFixed(2)}%" height="${H}"/>
+    ${grade.map(v=>`<line class="pt-g" x1="0" x2="100%" y1="${Y(v)}" y2="${Y(v)}"/>`).join('')}
+    <svg width="100%" height="${H}" viewBox="0 0 ${n*100} ${H}" preserveAspectRatio="none">${linhas}</svg>
+    ${bolas}${eixo}${txt}${aviso}</svg>`;
+}
+// quem foi titular num dia que já passou e entrou em quadra (o mesmo histórico da produção do dia)
+function ptJogaram(m,sp){const h=CH.h,es=h?.days?.[sp]?.[m.my]||[];
+  return es.filter(([pid,slot])=>{const l=slot<12&&h.lines?.[pid]?.[sp];return l&&chObj(l)[40]>0})
+    .map(([pid])=>({id:pid,name:h.names?.[pid]||S.avg[pid]?.name||S.faMap?.[pid]?.name||'Jogador'}))}
+// o bloco escuro de uma jogada, com o mesmo botão que a visão Dia dá pra ela
+const ptJogada=x=>{const g=Math.round(x.para*100)-Math.round(x.de*100),obs=[x.waiver?'Waiver':'',x.noPlano?'já no plano':''].filter(Boolean).join(' · ');
+  return `<div class="pt-mv"><span class="pt-in1"><i aria-hidden="true">+</i><span class="pv-vh">Entra </span>${pvNome(x.entra)}</span><b class="pt-ganho" title="Quanto a chance de vencer sobe com esta jogada">${g>0?'+':g<0?'−':'±'}${Math.abs(g)}</b><span class="pt-out" title="${esc(x.sai.name)}"><i aria-hidden="true">−</i><span class="pv-vh">Sai </span>${esc(shortName(x.sai.name))}</span>${obs?`<small>${obs}</small>`:''}${espnBtn('add',x.entra.name,x.waiver?'Pedir na waiver':'Contratar')}</div>`};
+// um dia: vagas, jogadas, titulares e como o dia fica
+function ptDia(c,x,mvs){
+  const {m}=c,semDado=x.past&&!x.prod,total=x.past?slotList(m).length:x.rows.length,cheias=x.past?Math.min(total,x.prod?.n||0):planContagem(x).n;
+  const cor=x.past?'past':'n'+Math.min(3,total-cheias),txt=planDiaTxt(m,x),nome=`${cap(x.label)} ${parseInt(x.date,10)||''}`.trim();
+  const quem=x.past?ptJogaram(m,x.sp):x.rows.filter(z=>z.p).map(z=>z.p);
+  const fala=`Abrir ${cap(planSemana(x.sp))} ${x.date} na visão Dia: ${semDado?'':`${cheias} de ${total} vagas com jogo, `}${txt}`;
+  return `<article class="pt-dia ${cor}${x.today?' hoje':''}" data-ptdia="${x.sp}">
+    <button type="button" class="pt-abre" aria-label="${esc(fala)}" title="${esc(fala)}"><b>${nome}</b><span>${semDado?'':`${cheias}/${total}`}</span></button>
+    <span class="pt-bolas" aria-hidden="true">${semDado?'':Array.from({length:total},(_,i)=>`<i${i<cheias?'':' class="v"'}></i>`).join('')}</span>
+    <div class="pt-meio" data-pvrol>${mvs.map(ptJogada).join('')}<ul>${quem.map(p=>`<li>${pvNome(p)}</li>`).join('')}</ul></div>
+    <p class="pt-pe">${cap(txt)}</p></article>`;
+}
+function planTrilhaHTML(c){
+  const {m,wk,r,jog}=c,cards=r.cards,n=cards.length,atual=wk==='cur',cedo=atual&&semanaCedo(m),H=ptAltura();
+  if(!n)return '';
+  const s=jog?.stream,mvs=s?.jogadas||[],agora=s?s.de:r.pj?.pWeek,graf=atual&&agora!=null;
+  const ir=(mySides(m)?.s.players||m.teams[m.my]?.roster||[]).filter(p=>p.slotId===13);
+  const como=!atual?'Cada dia mostra quem está escalado e quantas vagas ficam sem jogo.':mvs.length?'Cada jogada fica presa no dia em que vale, embaixo do degrau que ela cria no gráfico.':'O gráfico mostra como a chance andou até agora. Embaixo, a escalação de cada dia.';
+  return `${graf?'':`<p class="pv-card pt-aviso">${atual?'A chance da semana ainda está carregando.':'A chance dia a dia e as jogadas são só da semana atual. Abaixo, as vagas da semana que vem com o elenco de hoje.'}</p>`}
+  <div class="pt${graf?' graf':''}" style="--pt-gh:${H}px;--pt-n:${n};--pt-min:${n>7?n*PT_MIN:0}px">
+    ${graf?'<div class="pv-card pt-fundo" aria-hidden="true"></div>':''}
+    <div class="pt-lado">${graf?ptNumeros(c,agora,cedo):''}
+      <div class="pt-como"><h4>A semana, dia a dia</h4><p>${como}</p><p class="pt-leg"><i></i>vaga com jogo</p><p class="pt-leg"><i class="v"></i>vaga vazia</p><p>Um clique no dia abre a escalação completa, com banco e produção.</p>${ir.length?`<p class="pt-ir">IR: ${ir.map(p=>pvNome(p)).join(', ')}</p>`:''}</div></div>
+    <div class="pt-tl" data-pvrol><div class="pt-in">
+      ${graf?`<div class="pt-graf">${ptGrafico(c,agora,cedo,H)}</div>`:''}
+      <div class="pt-dias" data-pvjog>${cards.map(x=>ptDia(c,x,mvs.filter(z=>z.sp===x.sp))).join('')}</div></div></div>
+  </div>`;
+}
+// clicar num dia (ou Enter nele) abre a visão Dia naquele dia, sem mudar a visão salva: voltando pra aba, é a Trilha de novo
+function ptAbreDia(sp){S.planDia=sp;S.planVisTmp='dia';buzz();repaint();document.querySelector(`#app .pv [data-pvdia="${sp}"][aria-pressed]`)?.focus()}
+document.addEventListener('click',e=>{const el=e.target.closest?.('.pv-trilha [data-ptdia]');
+  if(el&&(e.target.closest('.pt-abre')||!e.target.closest('a,button,[data-pid]')))ptAbreDia(+el.dataset.ptdia)});
+// escolher uma visão no seletor encerra a ida temporária pra Dia (em captura: antes de o botão redesenhar)
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-vis]'))S.planVisTmp=null},true);
 /* ===== fim da visão C ===== */
 // no modo Playoffs o título é o do calendário (o resto da página é o mesmo)
 function planViewHTML(m){const pl=planViewBase(m);if(planWeek(m)==='po')pl.title=poHeadHTML(m);return pl}
@@ -7294,6 +7512,7 @@ function setView(v,fromPop){
   // aba nova abre no topo (antes herdava a rolagem da anterior e abria no meio ou no fim)
   if(v!==S.view)window.scrollTo(0,0);
   if(v==='plano'&&v!==S.view)S.planDia=null;
+  if(v==='plano'&&v!==S.view)S.planVisTmp=null;
   S.view=v;
   // Home, Mercado, Planejamento e Análise são sobre o SEU confronto: volta pra ele se outro estava aberto
   const m=S.model;
@@ -10693,6 +10912,7 @@ $('#pcPos').addEventListener('click',e=>{const b=e.target.closest('[data-step]')
 
 // ---- dia anterior / seguinte (setas do teclado e deslizar pro lado); na ponta da semana, passa de semana
 function dayStep(d){const m=S.model;if(!m)return false;
+  if(S.view==='plano'&&document.querySelector('#app .pv-trilha'))return false;   // na Trilha não há dia escolhido: seta e deslizar não mudam o dia do app
   if(S.view==='plano'){const fs=[...document.querySelectorAll('#app .pv [data-pvdia][aria-pressed]')];
     if(fs.length){const i=fs.findIndex(x=>x.getAttribute('aria-pressed')==='true'),nx=fs[i+d];if(nx)planDiaIr(+nx.dataset.pvdia);return true}}
  const i=m.days.indexOf(m.sp),nx=m.days[i+d];
