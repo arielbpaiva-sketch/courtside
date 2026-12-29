@@ -21,6 +21,10 @@
 // Limites: os mesmos do backtest.mjs (sem a etiqueta de lesão nem a projeção da ESPN; quem faltou aos 2 últimos jogos do time
 // conta como OUT). Uma liga e poucas semanas: cada confronto aparece várias vezes (visto de N diferentes) e os erros andam
 // juntos, então diferença pequena é ruído. Os confrontos de playoff, que valem 2 semanas, ainda não têm resultado pra medir.
+//
+// Trava (a mesma do backtest.mjs): semana encerrada com dia faltando no histórico, ou com confronto que não bate com o placar
+// da ESPN, fica fora de todas as contas, com aviso no começo e no fim da saída. Sobrando menos de 3 semanas, sai com erro.
+// O histórico só é atualizado na main: em outra branch, pegue o de lá (git show origin/main:historico/corr-<liga>-<temporada>.json).
 import fs from 'node:fs';
 import vm from 'node:vm';
 
@@ -74,7 +78,7 @@ for (const e of L.schedule) {
   const sps = Object.keys(e.home.pointsByScoringPeriod || {}).map(Number).sort((a, b) => a - b);
   if (!sps.length || sps[sps.length - 1] >= spToday) continue;
   let w = weeks.find(x => x.mp === e.matchupPeriodId); if (!w) weeks.push(w = { mp: e.matchupPeriodId, sps, games: [] });
-  w.games.push({ h: e.home.teamId, a: e.away.teamId });
+  w.games.push({ h: e.home.teamId, a: e.away.teamId, hw: e.home.cumulativeScore.wins, hl: e.home.cumulativeScore.losses });
 }
 weeks.sort((a, b) => a.mp - b.mp);
 const proDays = {}, proSched = {};
@@ -112,6 +116,31 @@ function totals(tid, sps) { // soma dos titulares nos dias dados
   v[19] = v[14] ? v[13] / v[14] : 0; v[20] = v[16] ? v[15] / v[16] : 0; return v;
 }
 const catRes = (x, y, id) => Math.abs(x - y) < 1e-9 ? .5 : (id === 11 ? x < y : x > y) ? 1 : 0;
+// trava: só entra a semana com todos os dias no histórico (dia em "skip" é dia que a ESPN devolveu vazio) e com o placar
+// reconstruído igual ao da ESPN em todos os confrontos. Semana pela metade estraga os números sem dar outro sinal
+const fora = []; let ok = 0, tot = 0;
+for (const w of weeks) {
+  const faltam = w.sps.filter(sp => !H.days[sp] && !H.skip?.[sp]), difs = [];
+  for (const g of w.games) { const fa = totals(g.h, w.sps), fb = totals(g.a, w.sps); let cw = 0, cl = 0; for (const id of CATS) { const r = catRes(fa[id], fb[id], id); if (r === 1) cw++; else if (r === 0) cl++ } tot++; if (cw === g.hw && cl === g.hl) ok++; else difs.push(`${teams[g.h]} x ${teams[g.a]}: reconstruído ${cw}-${cl}, ESPN ${g.hw}-${g.hl}`) }
+  if (faltam.length || difs.length) fora.push({ mp: w.mp, faltam, difs, jogos: w.games.length });
+}
+for (const f of fora) weeks.splice(weeks.findIndex(w => w.mp === f.mp), 1);
+function avisoFora() {
+  if (!fora.length) return;
+  const barra = '!'.repeat(100);
+  console.log(`\n${barra}\n!!! ATENÇÃO: ${fora.length === 1 ? '1 semana ficou' : fora.length + ' semanas ficaram'} FORA de todas as contas: ${fora.map(f => 'S' + f.mp).join(', ')}`);
+  for (const f of fora) {
+    if (f.faltam.length) console.log(`!!!   S${f.mp}: faltam no histórico os dias ${f.faltam.join(', ')} (número do dia na temporada)`);
+    if (f.difs.length) console.log(`!!!   S${f.mp}: ${f.difs.length} de ${f.jogos} confrontos não batem com a ESPN`);
+    for (const d of f.difs) console.log(`!!!       ${d}`);
+  }
+  console.log('!!! O histórico só é atualizado na main, em outra branch ele fica velho. Pra pegar o atual:');
+  console.log(`!!!   git fetch origin && git show origin/main:historico/corr-${leagueId}-${season}.json > /tmp/corr.json`);
+  console.log(`!!! e passe /tmp/corr.json como historico.json.\n${barra}\n`);
+}
+console.log(`conferência do placar: ${ok}/${tot} confrontos batem com a ESPN`);
+avisoFora();
+if (weeks.length < 3) { console.error(`ERRO: sobraram ${weeks.length} semanas encerradas com o histórico completo e o backtest precisa de 3 ou mais. Nada foi calculado.`); process.exit(1); }
 const real = {};   // totais de verdade de cada time em cada semana encerrada
 for (const w of weeks) for (const t of ids) real[t + '-' + w.mp] = totals(t, w.sps);
 const outcome = (h, a, mp) => { const fa = real[h + '-' + mp], fb = real[a + '-' + mp], c = {}; let cw = 0, cl = 0; for (const id of CATS) { c[id] = catRes(fa[id], fb[id], id); if (c[id] === 1) cw++; else if (c[id] === 0) cl++ } return { c, y: cw > cl ? 1 : cw < cl ? 0 : .5 } };
@@ -197,7 +226,7 @@ const variantes = {
   'contas de antes com encolhimento 0.5': { enc: .5, rumo: .3, hist: 0 },
   'contas de antes com rumo 0.5': { enc: .7, rumo: .5, hist: 0 },
 };
-const out = { geradoEm: new Date().toISOString(), semanas: weeks.map(w => w.mp), app: ap, resumo: [], pareado: [] };
+const out = { geradoEm: new Date().toISOString(), semanas: weeks.map(w => w.mp), fora, conferencia: { ok, tot }, app: ap, resumo: [], pareado: [] };
 const det = {}, detP = {};
 for (const [name, opt] of Object.entries(variantes)) {
   const rows = det[name] = run(opt), rp = detP[name] = run(opt, true);
@@ -218,4 +247,5 @@ console.log('APP · por distância (Brier do confronto):'); console.table(out.di
 console.log('APP · calibração da chance do confronto (favorito, todos os pares):'); console.table(out.calibConfronto);
 console.log('APP · calibração da chance por categoria (favorito, todos os pares):'); console.table(out.calibCategoria);
 console.log('diferença de Brier contra o app (negativo = a variante erra menos; melhoraEm = em quantas reamostragens ela ganhou):'); console.table(out.pareado);
+avisoFora();
 if (fOut) { out.detalhe = Object.fromEntries(Object.entries(det).map(([k, rows]) => [k, rows.map(r => ({ N: r.N, M: r.M, h: r.h, a: r.a, p: +r.p.toFixed(3), y: r.y }))])); fs.writeFileSync(fOut, JSON.stringify(out)); }
