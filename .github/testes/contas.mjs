@@ -93,6 +93,22 @@ test('limite de contratações: 7 por semana, e pode mais de uma no mesmo dia', 
   const t = telasOk(u, 'limite usado'); assert.match(texto(t.jog), /Você já usou 7 movimentações nesta semana/); assert.match(texto(t.plano), /limite da semana usado/);
   const um = await abreTime('1', usou(dados(), '1', 6)); assert.equal(um.js('streamPlan(S.model).moves.length'), 1);
 });
+test('streaming: acha o livre bom pra semana mesmo fora dos 6 de maior valor geral', async () => {
+  // sexta 01/01: Ace Bailey é o 7º em valor nas 9 categorias × jogos e é a melhor contratação. Testando só 6, o plano parava em 78%
+  const a = await abreLiga(noDia(dados(), 74), {}, { agora: '2027-01-01T10:00:00-03:00' });
+  const r = plano(a.js(`(()=>{const m=S.model,st=streamPlan(m),x=st.moves[0];
+    const jogos=p=>(m.games.some(g=>g.state==='pre'&&(g.home===p.pro||g.away===p.pro))?1:0)+m.days.filter(d=>d>x.sp&&S.sched[dateForSp(d)]?.has(p.pro)).length;
+    const geral=S.fa.filter(p=>!isOutP(p)&&p.avg&&faArrive(p,m)<=x.sp&&jogos(p)>0).sort((a,b)=>(val9(b.avg)+TV0)*jogos(b)-(val9(a.avg)+TV0)*jogos(a));
+    return {nome:x.ad.name,dia:x.sp,posto:geral.findIndex(p=>p.id===x.ad.id)+1,ganho:x.to-x.from,fim:st.pj.pWeek}})()`));
+  assert.equal(r.dia, 74, 'a primeira troca é hoje'); assert.equal(r.nome, 'Ace Bailey'); assert.ok(r.posto > 6, 'posto em valor geral: ' + r.posto);
+  assert.ok(r.ganho > .05 && r.fim > .81, JSON.stringify(r));
+});
+test('streaming: olhar mais livres não pode piorar o plano', async () => {
+  // sexta 01/01, time 4: olhando 100 livres, o plano troca a troca parava em 50%. O que olha os 6 de maior valor geral chega a 61%
+  const a = await abreLiga(noDia(dados(), 74), {}, { agora: '2027-01-01T10:00:00-03:00', guardado: { 'cs-cfg': JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '4' }) } });
+  const st = plano(a.js('(()=>{const s=streamPlan(S.model);return {fim:s.pj.pWeek,n:s.moves.length}})()'));
+  assert.ok(st.fim > .6 && st.n <= 7, JSON.stringify(st));
+});
 test('Mercado, Streaming e Pela chance partem da mesma chance da Home', async () => {
   const base = a => plano(a.js('[projectionFor(mySide(S.model),S.model.home===mySide(S.model)?S.model.away:S.model.home,S.model),faWeek(S.model).base,streamPlan(S.model).base,lineupOpt(S.model).base].map(p=>p.pWeek)'));
   // o histórico chega depois da primeira conta: as três refazem na hora, sem esperar os 5 min do que ficou guardado
