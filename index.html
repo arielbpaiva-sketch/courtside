@@ -4315,7 +4315,7 @@ function calcCorridaGM(m,F,h,upto){
   return tids.map(t=>({team:t,valor:Object.keys(W).reduce((s,k)=>s+(N[k]?N[k][t]*W[k]:0),0)/ws,parts:Object.fromEntries(Object.keys(W).map(k=>[k,N[k]?N[k][t]:null])),raw:{tr:P.tr[t],pk:P.pk[t],esc:P.esc[t],dr:hasDr?P.dr[t]:null}}))
     .sort((a,b)=>b.valor-a.valor);
 }
-const corrF1=x=>x.toFixed(1).replace(/^-0\.0$/,'0.0');
+const corrF1=x=>dc(x.toFixed(1)).replace(/^-0,0$/,'0,0');
 const chReady=()=>CH.h&&!CH.busy&&Object.keys(CH.h.days).length>=2;
 function corridaMVPHTML(m){
   const R=corridaRegua();if(!R)return waitHTML('avg');
