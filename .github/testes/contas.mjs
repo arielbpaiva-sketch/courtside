@@ -103,6 +103,12 @@ test('streaming: acha o livre bom pra semana mesmo fora dos 6 de maior valor ger
   assert.equal(r.dia, 74, 'a primeira troca é hoje'); assert.equal(r.nome, 'Ace Bailey'); assert.ok(r.posto > 6, 'posto em valor geral: ' + r.posto);
   assert.ok(r.ganho > .05 && r.fim > .81, JSON.stringify(r));
 });
+test('streaming: olhar mais livres não pode piorar o plano', async () => {
+  // sexta 01/01, time 4: olhando 100 livres, o plano troca a troca parava em 50%. O que olha os 6 de maior valor geral chega a 61%
+  const a = await abreLiga(noDia(dados(), 74), {}, { agora: '2027-01-01T10:00:00-03:00', guardado: { 'cs-cfg': JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '4' }) } });
+  const st = plano(a.js('(()=>{const s=streamPlan(S.model);return {fim:s.pj.pWeek,n:s.moves.length}})()'));
+  assert.ok(st.fim > .6 && st.n <= 7, JSON.stringify(st));
+});
 test('Mercado, Streaming e Pela chance partem da mesma chance da Home', async () => {
   const base = a => plano(a.js('[projectionFor(mySide(S.model),S.model.home===mySide(S.model)?S.model.away:S.model.home,S.model),faWeek(S.model).base,streamPlan(S.model).base,lineupOpt(S.model).base].map(p=>p.pWeek)'));
   // o histórico chega depois da primeira conta: as três refazem na hora, sem esperar os 5 min do que ficou guardado

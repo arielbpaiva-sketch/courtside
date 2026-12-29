@@ -5062,11 +5062,14 @@ function planSwaps(m){
 /* ---- plano de streaming (Plano e Home): do dia de hoje até domingo, dentro do limite da semana ----
    Mesmo motor dos livres (faArrive, projectionFor: procura com FA_WK_N sorteios e confere com SIM_N, val9 × jogos, pval). Dia a dia: testa os livres que já
    podem jogar naquele dia (em WAIVERS, só a partir do dia em que a waiver processa) no lugar de quem vale menos no elenco
-   ou do streamer da véspera, e fica com a troca que mais sobe a chance de vencer o confronto. Testa os ST_FA livres de maior valor em duas passadas: a
-   triagem (triSemana, sem sorteio) ordena todas as trocas e só as ST_TOP melhores ganham os FA_WK_N sorteios. Repete no mesmo dia enquanto a
-   próxima troca também valer 1 ponto e sobrar limite na semana: dia sem troca boa fica sem. A conta é pesada: fica guardada 5 min (ou até o elenco, o plano ou os livres mudarem) */
+   ou do streamer da véspera, e fica com a troca que mais sobe a chance de vencer o confronto. Repete no mesmo dia enquanto a
+   próxima troca também valer 1 ponto e sobrar limite na semana: dia sem troca boa fica sem.
+   São dois planos montados assim (streamRota_), e fica o que termina com a maior chance. Um olha só os ST_CURTO livres de maior valor.
+   O outro olha os ST_FA, em duas passadas: a triagem (triSemana, sem sorteio) ordena todas as trocas e só as ST_TOP melhores ganham os
+   FA_WK_N sorteios. Como o plano escolhe uma troca de cada vez, olhar mais livres às vezes pega uma que sobe mais na hora e fecha um
+   caminho melhor depois. A conta é pesada: fica guardada 5 min (ou até o elenco, o plano ou os livres mudarem) */
 const ST_TTL=5*60*1000;
-const ST_FA=100,ST_TOP=12;
+const ST_CURTO=6,ST_FA=100,ST_TOP=12;
 // triagem do streaming: a chance da semana estimada pela média e pela variância do que falta de cada lado, as mesmas do simRun, sem
 // sortear nada, por uma fração do custo. Só serve pra ordenar as trocas: o que decide e o que vai pra tela continua sendo a simulação
 function triLado(x){const nk=PROJ_KEYS.length,mu=new Float64Array(nk),vr=new Float64Array(nk);
@@ -5098,7 +5101,18 @@ function streamPlan(m){
   const res=streamPlan_(m,H,O,q);if(res)S.stPl={key,fa:S.fa,at:Date.now(),res};return res;
 }
 function streamPlan_(m,H,O,q){
-  const n=FA_WK_N,base=projectionFor(H,O,m);if(!base)return null;
+  const base=projectionFor(H,O,m);if(!base)return null;
+  // os dois planos testam muita troca igual: cada elenco é simulado uma vez só
+  const feito=new Map(),proj=(s,n)=>{const k=n+'|'+s.players.map(p=>p.id+','+(p.toSp??'')+','+(p.fromSp??'')).join(';');let r=feito.get(k);
+    if(r===undefined)feito.set(k,r=projectionFor(s,O,m,{n}));return r};
+  const curto=streamRota_(m,H,O,q,base,proj,ST_CURTO,Infinity),largo=streamRota_(m,H,O,q,base,proj,ST_FA,ST_TOP);
+  // até 0,3 ponto de diferença é empate: fica o de menos contratações e, se ainda empatar, o que olhou mais livres
+  const d=largo.pj.pWeek-curto.pj.pWeek;
+  return d>.003||(d>=-.003&&largo.moves.length<=curto.moves.length)?largo:curto;
+}
+// um plano, troca a troca: os nFA livres de maior valor; das trocas possíveis, só as nTop da triagem são simuladas (Infinity: todas)
+function streamRota_(m,H,O,q,base,proj,nFA,nTop){
+  const n=FA_WK_N;
   let budget=q?.left??99;   // o que sobra do limite da semana
   const lado=s=>withPlanAvg(()=>triLado(projectSide(s,m,0))),adv=lado(O);
   const future=m.days.filter(d=>d>m.spToday).map(d=>({d,s:S.sched[dateForSp(d)]})).filter(x=>x.s);
@@ -5106,34 +5120,34 @@ function streamPlan_(m,H,O,q){
   const gState=pro=>{const g=m.games.find(x=>x.home===pro||x.away===pro);return g?g.state:'off'};
   const gFrom=(p,d)=>(d<=m.spToday&&todayPre.has(p.pro)?1:0)+future.filter(x=>x.d>=d&&x.s.has(p.pro)).length;
   const empty=s=>Object.fromEntries((remainingDays(s,m)||[]).map(r=>[r.sp,Math.max(0,r.cap-r.list.length)]));
-  let cur=H,pj=base,busca=projectionFor(H,O,m,{n});const moves=[],used=new Set(),added=new Set(),emp={},semLim=new Set();
+  let cur=H,pj=base,busca=proj(H,n);const moves=[],used=new Set(),added=new Set(),emp={},semLim=new Set();
   for(const d of m.days.filter(x=>x>=m.spToday)){
     emp[d]=empty(cur)[d]??null;if(budget<=0)semLim.add(d);
     const doDia=new Set();   // quem o plano já pôs neste dia não sai no mesmo dia
     while(budget>0){
       const cand=S.fa.filter(p=>!isOutP(p)&&p.avg&&!used.has(p.id)&&faArrive(p,m)<=d).map(p=>({p,g:gFrom(p,d)})).filter(x=>x.g>0)
-        .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,ST_FA);
+        .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,nFA);
       // quem pode sair: os 3 de menor valor (dropVal: OUT conta só a parte dos jogos que deve jogar) e os streamers que o plano já pôs; quem está em quadra agora, não
       const live=cur.players.filter(p=>p.slotId!==13&&!doDia.has(p.id)&&!outEstrela(p)&&(p.toSp==null||p.toSp>=d)&&!(d===m.spToday&&p.state==='in'));
       const drops=[...live.filter(p=>!added.has(p.id)).map(p=>({p,v:dropVal(p)})).sort((a,b)=>a.v-b.v).slice(0,3).map(x=>x.p),...live.filter(p=>added.has(p.id))];
       const trocas=[];
       for(const {p:f,g} of cand){const fa={id:f.id,name:f.name,pos:f.pos,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:d>m.spToday?d:null};
         for(const dr of drops){if(posEstoura(m,cur.players.filter(p=>p.toSp==null||p.toSp>=d),[dr],[f]))continue;const sim={...cur,players:cur.players.map(p=>p.id===dr.id?{...p,toSp:d-1}:p).concat(fa)};
-          trocas.push({i:trocas.length,ad:{...f,games:g},dr,sim,tri:triSemana(lado(sim),adv,m.catIds)})}}
-      trocas.sort((a,b)=>b.tri-a.tri);
-      const rows=[],conta=t=>{const r=projectionFor(t.sim,O,m,{n});if(r)rows.push({...t,pj:r})};
-      trocas.slice(0,ST_TOP).forEach(conta);
+          trocas.push({i:trocas.length,ad:{...f,games:g},dr,sim})}}
+      if(trocas.length>nTop){for(const t of trocas)t.tri=triSemana(lado(t.sim),adv,m.catIds);trocas.sort((a,b)=>b.tri-a.tri)}
+      const rows=[],conta=t=>{const r=proj(t.sim,n);if(r)rows.push({...t,pj:r})};
+      trocas.slice(0,nTop).forEach(conta);
       if(!rows.length)break;
       // o desempate abaixo escolhe quem sai: os livres que ficaram na frente têm as outras dispensas contadas também
       const frente=Math.max(...rows.map(r=>r.pj.pWeek))-.003,ids=new Set(rows.filter(r=>r.pj.pWeek>=frente).map(r=>r.ad.id));
-      trocas.slice(ST_TOP).filter(t=>ids.has(t.ad.id)).forEach(conta);
+      trocas.slice(nTop).filter(t=>ids.has(t.ad.id)).forEach(conta);
       rows.sort((a,b)=>a.i-b.i);   // empate exato é comum com FA_WK_N sorteios: desempata o de maior valor geral, como se todas fossem contadas
       // quase empate (até 0,3 ponto): solta o streamer da véspera ou quem vale menos na temporada
       const top=Math.max(...rows.map(r=>r.pj.pWeek)),rk=p=>added.has(p.id)?-1e5:dropVal(p);
       const best=rows.filter(r=>r.pj.pWeek>=top-.003).sort((a,b)=>rk(a.dr)-rk(b.dr)||b.pj.pWeek-a.pj.pWeek)[0];
       // achou com menos sorteios; só entra no plano se com todos eles também valer 1 ponto
       if(best.pj.pWeek-busca.pWeek<.01)break;
-      const r=projectionFor(best.sim,O,m);if(r.pWeek-pj.pWeek<.01)break;
+      const r=proj(best.sim,SIM_N);if(r.pWeek-pj.pWeek<.01)break;
       moves.push({sp:d,ad:best.ad,dr:best.dr,from:pj.pWeek,to:r.pWeek,pj:r});
       cur=best.sim;pj=r;busca=best.pj;used.add(best.ad.id);added.add(best.ad.id);doDia.add(best.ad.id);budget--;
     }
