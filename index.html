@@ -414,7 +414,7 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
   .d-mid.is-mesa .mbar,.d-mid.is-mesa .lalert{flex:none}
   .d-mid.is-mesa .mesa{flex:1 1 auto;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
   .d-mid.is-mesa .mteam{min-height:0;max-height:1160px;display:grid;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);align-content:stretch}
-  .d-mid.is-mesa .mrow{--mc:clamp(32px,2.6cqw,60px);--ms:clamp(46px,3.7cqw,86px)}
+  .d-mid.is-mesa .mrow{--mc:clamp(34px,2.9cqw,60px);--ms:clamp(44px,3.7cqw,86px)}
   .d-mid.is-mesa .mrow{min-height:0;padding-top:0;padding-bottom:0;overflow:hidden}
   .d-mid.is-mesa .mrow.mhd{padding-bottom:5px}
   .d-mid.is-mesa .mrow .mpl{align-self:stretch;padding:4px 0}
@@ -425,12 +425,20 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
   .d-mid.is-mesa .mrow:not(.mhd) .mpl{gap:clamp(10px,12cqh,16px)}
   .d-mid.is-mesa .mrow:not(.mhd) .mnm b{font-size:clamp(var(--f3),min(17cqh,3.4cqw),19px)}
   .d-mid.is-mesa .mrow:not(.mhd) .mnm small{font-size:clamp(var(--f2),15cqh,14px)}
-  .d-mid.is-mesa .mrow:not(.mhd) .mc{font-size:clamp(var(--f3),calc(var(--mc)*.44),22px)}
+  .d-mid.is-mesa .mrow:not(.mhd) .mc{font-size:clamp(var(--f2),calc(var(--mc)*.37),22px)}
   .d-mid.is-mesa .mrow:not(.mhd) .mc.ms{font-size:clamp(var(--f2),calc(var(--ms)*.27),18px)}
-  .d-mid.is-mesa .mrow.avg .mc{font-size:clamp(var(--f2),calc(var(--mc)*.4),19px)}
+  .d-mid.is-mesa .mrow.avg .mc{font-size:clamp(var(--f2),calc(var(--mc)*.37),19px)}
 }
-/* linha alta: o nome pode ocupar duas linhas (nome em cima, sobrenome embaixo) em vez de ser cortado */
-@container mrow (min-height:70px){.d-mid.is-mesa .mrow:not(.mhd) .mnm b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}}
+/* linha alta: o nome pode ocupar duas linhas (nome em cima, sobrenome embaixo) em vez de ser cortado, e a vaga com o
+   horário e o status também quebram */
+@container mrow (min-height:70px){.d-mid.is-mesa .mrow:not(.mhd) .mnm b{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15}.d-mid.is-mesa .mrow:not(.mhd) .mnm small{flex-wrap:wrap;row-gap:1px}}
+/* elencos lado a lado com pouca largura: foto menor e status mais justo, pra sobrar lugar pro nome e pro "sem jogo" */
+@container mrow (max-width:560px){
+  .d-mid.is-mesa .mrow .mph{width:min(42px,calc(100cqh - 10px));height:min(42px,calc(100cqh - 10px))}
+  .d-mid.is-mesa .mrow:not(.mhd) .mpl{gap:6px}
+  .d-mid.is-mesa .mrow.mtot .mpl{padding-left:calc(min(42px,100cqh - 10px) + 6px)}
+  .d-mid.is-mesa .mrow .mnm small .chip{font-size:var(--f1);padding:0 4px}
+}
 @container mrow (max-height:46px){
   .d-mid.is-mesa .mrow .mpl{padding:1px 0}
   .d-mid.is-mesa .mrow .mnm{gap:0}
@@ -440,7 +448,14 @@ html[data-theme="dark"] .mrow .mc .ar.up{color:#fb923c}html[data-theme="dark"] .
   .d-mid.is-mesa .mrow .mph{width:calc(100cqh - 4px);height:calc(100cqh - 4px)}
 }
 @container mrow (max-height:33px){.d-mid.is-mesa .mrow .mnm small{display:none}}
-@media (min-width:1200px) and (max-width:1439px){.d-mid.is-mesa .mrow{--mc:28px;--ms:40px}.d-mid.is-mesa .mrow .mc.ms,.d-mid.is-mesa .mrow .mnm small .chip{font-size:var(--f1)}}
+@media (min-width:1200px) and (max-width:1439px){.d-mid.is-mesa .mrow{--mc:31px;--ms:36px;padding-left:3px;padding-right:3px}.d-mid.is-mesa .mrow .mc.ms,.d-mid.is-mesa .mrow .mnm small .chip{font-size:var(--f1)}}
+/* computador estreito (dois elencos em uns 420px cada): número um ponto menor e foto pequena, pro nome não sumir */
+@media (min-width:1200px) and (max-width:1439px){
+  .d-mid.is-mesa .mesa .mrow:not(.mhd) .mc{font-size:var(--f1)}
+  .d-mid.is-mesa .mesa .mrow .mph{width:min(30px,calc(100cqh - 4px));height:min(30px,calc(100cqh - 4px))}
+  .d-mid.is-mesa .mesa .mrow:not(.mhd) .mpl{gap:5px}
+  .d-mid.is-mesa .mesa .mrow.mtot .mpl{padding-left:35px}
+}
 /* mesa estreita (celular): cada jogador é um cartão. Em cima, foto, nome, vaga e status; embaixo, os 9 números em
    caixinhas com a sigla em cima de cada um (a sigla vem do title da célula), 5 na primeira linha e 4 na segunda.
    Antes do jogo as caixinhas são vazadas e mostram a média; quem não joga hoje fica só com o nome e o status */
