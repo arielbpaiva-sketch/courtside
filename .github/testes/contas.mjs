@@ -275,6 +275,24 @@ test('Mercado: 10 livres em páginas de 5, trocas seguem 5 e filtro novo volta p
   app.js("S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
 });
 
+test('Plano: desenha a visão Dia, e abaixo de 1200 px a visão salva no aparelho é ignorada', async () => {
+  const a = await abreLiga(dados(), {}, { guardado: { 'fc-planvis': 'grade' } }), tela = () => abas(a).plano;
+  const dias = h => new Set([...h.matchAll(/class="pv-ficha[^"]*" data-pvdia="(\d+)"/g)].map(x => +x[1]));
+  let h = tela();
+  assert.match(h, /class="pv pv-dia" data-wk="cur"/, 'só a Dia existe: o computador abre nela, mesmo com outra salva');
+  assert.ok(!h.includes('data-vis='), 'com uma visão só, o seletor fica escondido');
+  assert.deepEqual([...dias(h)], plano(a.js('S.model.days')), 'uma ficha por dia');
+  assert.match(texto(h), /Hoje, quinta[\s\S]*vagas com jogo/);
+  a.js('S.planDia=S.model.days[0]'); assert.match(texto(tela()), /Como foi segunda/, 'dia que já foi mostra o resultado');
+  a.js("S.planDia=null;S.planWk='next'"); tela(); await a.anda(5000);   // o calendário da semana que vem chega depois
+  assert.match(tela(), /class="pv pv-dia" data-wk="next"/); a.js("S.planWk='cur'");
+  // quando as outras visões existirem: no computador vale a escolha salva; no celular e no tablet, sempre a Dia
+  a.js("planVisoes=()=>[['grade','Grade'],['dia','Dia']]");
+  assert.equal(a.js('planVis()'), 'grade'); assert.match(tela(), /data-vis="grade" class="on"/);
+  a.ctx.innerWidth = 1199; h = tela();
+  assert.equal(a.js('planVis()'), 'dia'); assert.match(h, /class="pv pv-dia"/); assert.ok(!h.includes('data-vis='), 'sem seletor abaixo de 1200 px');
+});
+
 /* ---------- novidades ---------- */
 test('novidades: a janela só abre sozinha quando há uma versão x.y.0 sem ver, e mostra tudo o que não foi visto', async () => {
   const a = await abreLiga();
