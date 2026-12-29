@@ -1547,8 +1547,6 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 /* legenda de uma linha: o desenho do sinal e o que ele quer dizer */
 .lgd{display:flex;align-items:center;justify-content:center;gap:6px;font-size:var(--f1);font-weight:400;line-height:1.3;color:var(--dim);margin-top:6px}
 .lgd i{flex:none;width:16px;height:10px;border-radius:3px;border:1.5px dashed var(--dim)}
-.dc .lgd{display:none}.dcl{flex:none}
-@media (max-width:820px){.dc .lgd{display:flex}.dcl{display:none}}
 .lgd.l1,.sea h5.h1l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:820px){.sea h5.h1l{white-space:normal}}
 /* cartão estreito (notebook): o título do O que falta aperta a letra pra continuar numa linha */
@@ -1702,7 +1700,7 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .hh.sub{padding-top:18px}
 .h-col h6 small{color:var(--dim);font-weight:400}
 .chip.nwc{padding:0 4px;background:rgb(var(--ink) / 0.078);color:var(--tx)}.chip.nwc .ico{width:11px;height:11px;vertical-align:-1px}
-/* Planejamento: um cartão por dia (seu time por categoria e o ranking da liga foram pra Análise) */
+/* Planejamento (seu time por categoria e o ranking da liga foram pra Análise) */
 .p-plano{grid-template-columns:none;grid-template-rows:minmax(0,1fr)}
 .pl-bot{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:10px;min-height:0}
 .p-plano .pgh{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
@@ -1711,80 +1709,6 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .plsm{margin-left:auto;font-weight:400;color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .plsn,.plsb{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}.plsb{gap:6px}
 .plsm b{color:var(--tx)}.plsm .lg{display:inline-grid}.plsm .pill.btn{font-size:var(--f3);padding:3px 10px;border:1px solid var(--line);border-radius:6px}
-/* dias que já foram ficam estreitos, pra sobrar largura pros que faltam */
-.dcards{display:grid;grid-template-columns:var(--dcc,repeat(var(--nd,7),minmax(0,1fr)));gap:10px;padding:12px 14px;align-items:start}
-.dc{border:1px solid var(--line);border-radius:10px;background:var(--panel2);display:flex;flex-direction:column;min-width:0;container-type:inline-size}
-.dc h4{margin:0;padding:8px 12px;font-size:var(--f3);display:flex;justify-content:space-between;align-items:baseline;gap:6px;border-bottom:1px solid var(--line);color:var(--tx)}
-.dc h4 small{font-size:var(--f2);font-weight:400;color:var(--mut);white-space:nowrap}.dc h4 small b{color:var(--tx)}
-.dc.today{border-color:var(--tx)}
-.dcpp{display:flex;flex-direction:column;gap:8px;text-align:left}.dcpp .dcph{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--f1);text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
-.dcpp .dcph b{font:700 var(--f5) var(--num);color:var(--tx);letter-spacing:0}.dcpp .dcph b.w{color:var(--good-ink)}.dcpp .dcph b.l{color:var(--bad-ink)}
-.dcpl{display:flex;flex-wrap:wrap;gap:3px}.dcpl small{flex:0 0 100%;font-size:var(--f1);color:var(--mut)}.dcpl i{font:600 var(--f1) var(--num);font-style:normal;padding:1px 4px;border-radius:3px}
-.dcpl.up i{background:#16a34a1f;color:var(--good-ink2)}.dcpl.dn i{background:#dc26261c;color:var(--bad-ink)}
-.dc.past{background:none}.dc.past h4{color:var(--mut);flex-direction:column;align-items:flex-start;gap:1px;padding:8px 10px}.dc.past .dcg{padding:10px}.dcg{padding:12px;color:var(--dim);font-size:var(--f3)}
-.dcs{display:flex;align-items:center;gap:9px;padding:5px 10px 5px 12px;border-bottom:1px solid var(--hair);font-size:var(--f4);min-height:52px}
-.dcs>i{font-style:normal;font-family:var(--num);font-size:var(--f2);color:var(--dim);width:34px;flex:none}
-/* nome grande; no canto direito, as médias da temporada nas 3 categorias em que ele mais se destaca na liga (uma por linha, sem fundo) */
-.dcw{flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer}
-.dcw>b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15;color:var(--tx)}
-.dcs.e .dcw{color:var(--dim);font-weight:400;font-style:italic;font-size:var(--f3);cursor:default}
-.dcs.e{min-height:36px}.dcs.e .dcp{width:28px;height:28px;margin:0 7px;opacity:.6}
-.dcs.mv{box-shadow:inset 3px 0 0 var(--good)}.dcs.mv .dcw>b{color:var(--good-ink)}
-.dcs .ico{color:var(--dim)}
-.dct{flex:none;display:grid;grid-template-columns:auto auto;column-gap:5px;align-items:baseline;cursor:pointer;line-height:14px;white-space:nowrap}
-.dct em{display:contents;font-style:normal}
-.dct i{font-style:normal;font-size:var(--f1);font-weight:700;letter-spacing:.03em;color:var(--dim)}
-.dct b{font-family:var(--num);font-size:var(--f2);font-weight:600;color:var(--tx);text-align:right}
-.dct.alt b{color:var(--mut)}
-/* cartão estreito (7 dias lado a lado no computador): a vaga vira um selo em cima da foto e as médias ficam mais justas */
-@container (max-width:250px){
-  .dcs{position:relative;padding-left:8px;gap:7px}
-  .dcs>i{position:absolute;left:27px;bottom:2px;transform:translateX(-50%);width:auto;z-index:1;font-size:var(--f1);line-height:12px;padding:0 3px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
-  .dcs:not(.e) .dcp{width:38px;height:38px}.dcs.e .dcp{margin:0 5px}
-  .dcs.e>i{bottom:auto;top:50%;transform:translate(-50%,-50%)}
-  .dcs>.dcw>b{font-size:var(--f3)}
-  .dct{column-gap:3px;line-height:12.5px}.dct i{font-size:var(--f1)}.dct b{font-size:var(--f2)}
-}
-.dcp{flex:none;width:44px;height:44px;border-radius:50%;background:var(--inset);overflow:hidden;display:inline-block;border:1px solid var(--line)}.dcp img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}.dcn .dcp{width:30px;height:30px}
-.dcn{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;margin-right:6px}.dcn b{font-weight:600}
-.dcx{width:20px;height:20px;border-radius:4px;border:1px solid var(--line);background:var(--inset);color:var(--mut);font-weight:700;line-height:1;flex:none;opacity:0;padding:0}
-.dc:hover .dcx,.dcx:focus-visible{opacity:1}.dcx:hover{color:var(--tx);border-color:var(--mut)}
-@media (hover:none){.dcx{opacity:1}}
-/* banco do dia: todo mundo fora da escalação; quem tem jogo dá pra arrastar pra uma vaga */
-.dcs,.dcbz{position:relative}
-.dcbz{flex:none;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px 5px;padding:6px 10px 8px;border-top:1px solid var(--line)}
-.dcbh{width:100%;display:flex;justify-content:space-between;gap:6px;font-size:var(--f1);color:var(--dim)}
-.dcbh small{font-size:var(--f1)}
-.dcbe{font-size:var(--f2);color:var(--dim);font-style:italic}
-.dcbo{width:100%;font-size:var(--f2);line-height:1.45;color:var(--mut)}
-.dcbw{margin-right:8px}.dcbw i{font-style:normal;color:var(--dim)}.dcbw b{font-weight:600;cursor:pointer}.dcbw b.sim{color:var(--ta-ink)}
-.dcc{margin:0;max-width:100%;min-width:0;padding:2px 6px 2px 2px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:var(--f3)}
-.dcc b{overflow:hidden;text-overflow:ellipsis;min-width:0}
-.dcn.dcc .dcp{width:22px;height:22px}
-.dcc .tg{font-size:var(--f1);color:var(--dim);margin-left:2px;white-space:nowrap}
-.dcc .tg.sim,.dcw .tg.sim{color:var(--ta-ink)}.dcw .tg{font-size:var(--f1)}
-.dcc.ok .tg{color:var(--good-ink)}.dcc.bad{border-color:var(--bad)}.dcc.bad .tg{color:var(--bad-ink)}.dcc.off b{color:var(--mut)}.dcc.off .dcp{opacity:.62}
-.dcc .dcx{opacity:1;width:18px;height:18px;margin-left:2px}
-[data-drag].dcc,[data-drag].dcs{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.dcp img{-webkit-user-drag:none;pointer-events:none}
-.pl-dragging,.pl-dragging *{cursor:grabbing!important;user-select:none}
-.pl-dragging .dcs[data-dsp]:not([data-lk]),.pl-dragging .dcbz[data-sp]{outline:1px dashed var(--mut);outline-offset:-2px}
-.dgh{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;margin:0;opacity:.92;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgb(0 0 0 / .22)}
-.dcards .dov{background:var(--hov);outline:2px solid var(--good)!important;outline-offset:-2px}
-.drg{opacity:.35}
-.dcpv{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:2;pointer-events:none;white-space:nowrap;padding:2px 7px;border-radius:6px;background:var(--tx);color:var(--bg);font:700 var(--f2) var(--num)}
-.dcpv.up{background:var(--good-ink);color:var(--on-ink)}.dcpv.dn{background:var(--bad-ink);color:var(--on-ink)}.dcbz .dcpv{top:5px;transform:none}
-/* produção esperada do dia: soma das médias de quem está escalado; verde = mais que o adversário no mesmo dia */
-.dcpr{flex:none;padding:6px 10px 8px;border-top:1px solid var(--line)}
-.dcph{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px;font-size:var(--f1);color:var(--dim)}
-.dcph small{font:700 var(--f1) var(--num);color:var(--mut)}
-.dcpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 8px}
-.dcpg span{display:flex;justify-content:space-between;align-items:baseline;gap:3px;white-space:nowrap;min-width:0}
-.dcpg i{font-style:normal;font-size:var(--f1);font-weight:700;color:var(--dim)}
-.dcpg b{font:600 var(--f2) var(--num);color:var(--tx)}.dcpg .w b{color:var(--good-ink)}.dcpg .l b{color:var(--bad-ink)}
-@container (max-width:210px){.dcpg{grid-template-columns:repeat(2,minmax(0,1fr))}.dcpx{display:none}}.dcph small{white-space:nowrap}
-.dc h4>span{display:inline-flex;align-items:center;gap:4px}
-.dce{display:inline-flex;color:var(--dim)}.dce:hover{color:var(--tx)}.dce .ico{width:13px;height:13px}
 /* simular troca: livre ou troca com outro time */
 .plsim{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 14px 0;font-size:var(--f3);color:var(--mut)}
 .plsim select{max-width:250px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);color:var(--tx);font:inherit;font-size:var(--f3)}
@@ -1793,27 +1717,11 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
 .plsc b{color:var(--good-ink)}.plsc b.o{color:var(--bad-ink)}.plsc small{color:var(--dim)}
 .plsc button{width:22px;height:22px;border-radius:50%;color:var(--mut);font-size:var(--f4);line-height:1}.plsc button:hover{background:var(--hov);color:var(--tx)}
 .plsl{font-size:var(--f2);color:var(--dim)}
-/* streaming e escalação pela chance (Plano, esta semana) */
-.plopt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 14px 0;font-size:var(--f3);color:var(--mut)}
-.plot{display:inline-flex;align-items:center;gap:4px;color:var(--tx);font-weight:600}
-.plsd{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);font-size:var(--f3)}
-.plsd i{font-style:normal;font-weight:600;color:var(--tx)}.plsd b{color:var(--good-ink)}.plsd b.o{color:var(--bad-ink)}.plsd small{color:var(--dim)}.plsd.nm{background:none}.plsd.nm i{color:var(--mut)}
-.plopt .pill.btn{font-size:var(--f3);padding:3px 10px;border:1px solid var(--line);border-radius:6px}.plopt .pill.btn.on{background:var(--tx);color:var(--bg)}
 .plsm .pill.btn.on{background:var(--tx);color:var(--bg)}
 .pld{margin-left:4px;font:700 var(--f2) var(--num);font-style:normal;color:var(--mut)}.pld.up{color:var(--good-ink)}.pld.dn{color:var(--bad-ink)}
-/* PC até 1799 de largura (notebook de 14): Streaming numa linha. Some o que se repete em todo dia ("vazias", "sem vaga
-   vazia", o "nenhum livre vale": tudo continua na dica do dia) e ficam o dia, as vagas e quem entra no lugar de quem, com a letra um degrau menor.
-   Pela chance, logo abaixo, usa as mesmas pílulas mais justas */
-@media (min-width:1200px) and (max-width:1799px){
-  .p-plano .plopt,.p-plano .plsd,.p-plano .plopt .pill.btn{font-size:var(--f2)}
-  .p-plano .plopt{padding-top:6px;gap:4px 6px}.p-plano .plopt:first-child{padding-top:8px}
-  .p-plano .plsd{padding:1px 8px;gap:4px}
-  .p-plano .plsd .plsx,.p-plano .plsd .plsv.z,.p-plano .plsd .plsr{display:none}
-  .p-plano .plopt .pill.btn{padding:2px 10px}
-}
-/* até 1599 (notebook de 14): nos dias com sugestão sai também a contagem de vagas, pra semana cheia de trocas caber */
-@media (min-width:1200px) and (max-width:1599px){.p-plano .plsd:not(.nm) .plsv{display:none}}
-.dcf{padding:8px 12px;margin-top:auto}
+/* etiqueta de uma jogada (quem entra, quem sai): a Home usa na faixa da próxima jogada */
+.plsd{display:inline-flex;align-items:center;gap:5px;padding:2px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);font-size:var(--f3)}
+.plsd i{font-style:normal;font-weight:600;color:var(--tx)}.plsd b{color:var(--good-ink)}.plsd b.o{color:var(--bad-ink)}.plsd small{color:var(--dim)}
 /* ===== Planejamento, bloco comum das três visões (.pv-) =====
    Nas semanas (Esta semana / Próxima) a aba não usa o cartão grande: o título fica solto e cada bloco é um cartão de vidro.
    Playoffs e as telas de aviso continuam no cartão de sempre */
@@ -2161,7 +2069,6 @@ html[data-theme="dark"] .rkdd{background:rgba(0,0,0,.3);border-color:rgba(255,25
 @media (min-width:1200px) and (max-height:730px){.p-ana,.p-plano{zoom:.9}}
 @media (min-width:1200px) and (max-height:680px){.p-ana,.p-plano{zoom:.85}}
 @media (min-width:1200px) and (max-height:620px){.p-ana,.p-plano{zoom:.78}}
-@media (min-width:1200px) and (max-height:820px){.p-plano .dcs{min-height:36px}.p-plano .dcs .dcp{width:32px;height:32px}.dcbz,.dcpr{padding-top:4px;padding-bottom:5px}}
 @container (max-width:760px){.ana-rk table.ana.rk{display:none}.ana-rk .rkm{display:block;padding:2px 12px 12px}}
 /* PC: o ranking fica embaixo, ao lado de "contra cada time", numa coluna só, com o nome do time inteiro. Em tela baixa os
    times vão em duas colunas (1º ao 4º na primeira) pra caber sem rolar, e aí o nome vira a sigla */
@@ -2170,161 +2077,8 @@ html[data-theme="dark"] .rkdd{background:rgba(0,0,0,.3);border-color:rgba(255,25
   .ana-rk .rkm-r>span{font-size:0}.ana-rk .rkm-r>span::after{content:attr(data-ab);font-size:var(--f3)}}}
 @media (min-width:1200px){.p-plano table.ana.rk td.tn2{font-size:var(--f4)}}
 @media (min-width:1200px) and (max-height:900px){.p-plano table.ana.rk td.tn2{font-size:var(--f4)}.p-plano table.ana.rk td{padding-top:3px;padding-bottom:3px}}
-/* tela grande: cartões e tabelas esticam pra ocupar a altura toda, sem sobrar espaço embaixo */@media (min-width:1200px){.p-plano .pgb{display:flex;flex-direction:column}.dcards{flex:1;align-items:stretch}.dc.past{align-self:start}.dcs{flex:1}  .p-plano .pgb>table{flex:1 0 auto}table.plc td.c,table.plc td.plv,table.plc td .plp{font-size:var(--f4)}}
-@media (min-width:1200px) and (max-height:900px){table.plc td.c,table.plc td.plv,table.plc td .plp{font-size:var(--f3)}.dcs{min-height:44px;padding-top:3px;padding-bottom:3px;font-size:var(--f3)}.dcs .dcp{width:38px;height:38px}.dc h4{padding:6px 12px}.dcards{padding:10px 14px}table.plc td{padding:4px 6px}table.plc th{padding:4px 6px}}
-/* PC, Planejamento: tudo no cartão do dia (foto, nome, médias, banco, produção) cresce com a largura do cartão,
-   limitado pela altura da tela pra continuar sem rolagem. --k ≈ 1,8px em 1366×768, 2,1px em 1600×900, 2,55px em 1920×1080 (cartões largos: até 0,27% da altura) */
-@media (min-width:1200px){
-  .p-plano .dc{--k:min(1cqi,.27vh);--ph:clamp(38px,calc(var(--k)*24),62px)}
-  .p-plano .dc h4{font-size:var(--f3)}
-  .p-plano .dc h4 small{font-size:var(--f2)}
-  .p-plano .dce .ico{width:max(13px,calc(var(--k)*6.6));height:max(13px,calc(var(--k)*6.6))}
-  .p-plano .dcs{position:relative;gap:max(7px,calc(var(--k)*3.6));padding:3px 8px}
-  .p-plano .dcs>i{position:absolute;left:calc(8px + var(--ph)/2);bottom:2px;transform:translateX(-50%);width:auto;z-index:1;font-size:var(--f1);line-height:1.2;padding:0 3px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);color:var(--mut)}
-  .p-plano .dcs.e>i{left:calc(8px + max(26px,calc(var(--k)*14))/2 + 5px);bottom:auto;top:50%;transform:translate(-50%,-50%)}
-  .p-plano .dcs:not(.e) .dcp{width:var(--ph);height:var(--ph)}
-  .p-plano .dcs.e .dcp{width:max(26px,calc(var(--k)*14));height:max(26px,calc(var(--k)*14));margin:0 5px}
-  .p-plano .dcs>.dcw>b{font-size:var(--f4)}
-  .p-plano .dcs.e .dcw{font-size:var(--f2)}
-  /* janela baixa (planFit): Streaming numa linha e, se ainda faltar, os dias sem o bloco Produção */
-  .p-plano .pgb.pc1 .plsd.nm,.p-plano .pgb.pc1 .plsd>i+small{display:none}
-  .p-plano .pgb.pc2 .dcpr,.p-plano .pgb.pc2 .dcl{display:none}
-  /* vaga vazia: a palavra "Vazia" se repetia em várias linhas por dia. Fica só a posição numa caixa tracejada (a linha
-     continua do mesmo tamanho: as posições ficam alinhadas entre os dias e a vaga segue aceitando jogador arrastado) */
-  .p-plano .dcs.e .dcw,.p-plano .dcs.e .dcp{display:none}
-  .p-plano .dcs.e{background:none;border:1px dashed rgb(var(--ink) / .16);justify-content:center}
-  .p-plano .dcs.e>i{position:static;transform:none;width:auto;background:none;border:0;color:var(--dim);font-size:var(--f2)}
-  .p-plano .dcw .tg{font-size:var(--f1)}
-  /* nome em cima, com a largura toda; as médias embaixo dele (sigla em cima do número) */
-  .p-plano .dcs:not(.e){display:grid;grid-template-columns:var(--ph) minmax(0,1fr) auto;grid-template-rows:auto auto;align-content:center;row-gap:max(4px,calc(var(--k)*2.6))}
-  .p-plano .dcs:not(.e)>.dcw>b{line-height:1.05}
-  .p-plano .dcs>.dct em>i{margin-bottom:1px}
-  .p-plano .dcs:not(.e)>.dcp{grid-column:1;grid-row:1/3;align-self:center}
-  .p-plano .dcs:not(.e)>.dcw{grid-column:2;grid-row:1}
-  .p-plano .dcs:not(.e)>.ico{grid-column:3;grid-row:1/3;align-self:center}
-  .p-plano .dcs>.dct{grid-column:2;grid-row:2;display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-template-columns:repeat(3,minmax(max-content,1fr));column-gap:max(6px,calc(var(--k)*2.4));justify-items:start;line-height:1.15}
-  .p-plano .dct i{font-size:var(--f1)}
-  /* número acompanha a largura do cartão (menor com 7 dias cheios), pra um não encostar no outro */
-  .p-plano .dct b{font-size:clamp(var(--f2),calc((100cqi - var(--gp,72px)) / var(--nf,7) / 15),var(--f3));text-align:left}
-  /* o − (tirar do dia) sai da linha e aparece no canto da foto: sobra largura pro nome */
-  .p-plano .dcs>.dcx{position:absolute;left:3px;top:2px;z-index:2;width:18px;height:18px}
-  .p-plano .dcbz{gap:max(4px,calc(var(--k)*2.4)) max(5px,calc(var(--k)*2.6))}
-  .p-plano .dcbh,.p-plano .dcbh small,.p-plano .dcph,.p-plano .dcph small{font-size:var(--f1)}
-  .p-plano .dcc{font-size:var(--f2)}
-  .p-plano .dcn.dcc .dcp{width:max(22px,calc(var(--k)*13));height:max(22px,calc(var(--k)*13))}
-  .p-plano .dcc .tg{font-size:var(--f1)}
-  .p-plano .dcc .dcx{width:max(18px,calc(var(--k)*9));height:max(18px,calc(var(--k)*9))}
-  .p-plano .dcbo,.p-plano .dcbe{font-size:var(--f2)}
-  .p-plano .dcpg{grid-template-columns:repeat(2,minmax(0,1fr));gap:max(1px,calc(var(--k)*.8)) max(8px,calc(var(--k)*5))}
-  .p-plano .dcpg i{font-size:var(--f1)}
-  .p-plano .dcpg b{font-size:var(--f3)}
-  .p-plano .dcg{font-size:var(--f3)}
-}
-/* ===== Planejamento, visual: cartões de vidro com zonas (vagas · banco · produção), vagas como peças e produção em fichas ===== */
-.p-plano .dcards{gap:12px}
-.p-plano .dc{border:var(--gborder);border-radius:14px;background:var(--panel2);box-shadow:var(--gshadow);overflow:hidden}
-.p-plano .dc.today{border-color:rgb(var(--ta-rgb) / .6);box-shadow:var(--gshadow),0 0 0 1px rgb(var(--ta-rgb) / .35)}
-.p-plano .dc.past{background:none;box-shadow:none}
-.p-plano .dc h4{position:relative;border-bottom:0;padding:10px 12px 11px;align-items:center;gap:6px}
-/* barrinha embaixo do dia: enche conforme as vagas com jogo */
-.p-plano .dc:not(.past) h4::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--good) calc(var(--f,0)*100%),var(--hair) 0)}
-.p-plano .dcd{display:inline-flex;align-items:baseline;gap:6px;min-width:0;overflow:hidden;white-space:nowrap}
-.p-plano .dcd>b{font-weight:700}
-.p-plano .dc.today .dcd>b{color:var(--ta-ink,var(--ta))}
-.p-plano .dc h4 .dcd small{font-family:var(--num);color:var(--dim)}
-.p-plano .dc.past h4{flex-direction:row}
-.p-plano .dcq{flex:none;font:700 var(--f2) var(--num);padding:2px 8px;border-radius:999px;background:var(--inset);color:var(--tx);white-space:nowrap}
-.p-plano .dc h4 .dcq small{font:600 var(--f2) var(--num);color:var(--dim)}
-.p-plano .dcq.full{background:color-mix(in srgb,var(--good) 16%,transparent);color:var(--good-ink2)}
-.p-plano .dcq.full small{color:var(--good-ink2)!important}
-.p-plano .dcq.none{background:transparent;border:1px dashed var(--line);color:var(--dim)}
-/* vagas: peças arredondadas em vez de linhas de tabela; vazia = contorno tracejado */
-.p-plano .dcs{border-bottom:0;margin:2px 6px;border-radius:10px;background:var(--inset);transition:background .15s}
-.p-plano .dcs[data-drag]:hover{background:var(--hov)}
-.p-plano .dcs.mv{box-shadow:inset 3px 0 0 var(--good)}
-.p-plano .dcs.e{background:transparent;border:1px dashed var(--line);gap:8px}
-.p-plano .dcs.e .dcp{display:none}
-.p-plano .dcs.e>i{position:static;transform:none;background:none;border:0;padding:0 0 0 4px;width:auto;font:700 var(--f1) var(--num);letter-spacing:.04em;color:var(--dim)}
-.p-plano .dcs.e .dcw{font-style:normal;font-size:var(--f2);color:var(--dim)}
-.p-plano .dcs .dcp{border:2px solid var(--panel2);box-shadow:0 1px 3px rgba(15,23,42,.12)}
-.p-plano .dcp.noimg{display:inline-grid;place-items:center;background:var(--xbar)}
-.p-plano .dcp.noimg::before{content:attr(data-i);font:700 var(--f3) var(--ui);color:var(--mut);letter-spacing:.02em}
-.p-plano .dcc .dcp.noimg::before{font-size:var(--f1)}
-.p-plano .dct i{letter-spacing:.04em}
-/* dia sem ninguém seu jogando: um aviso só, no lugar das vagas */
-.p-plano .dcz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:2px 6px;padding:18px 10px;min-height:140px;border:1px dashed var(--line);border-radius:12px;text-align:center;color:var(--dim)}
-.p-plano .dcz b{font-size:var(--f3);color:var(--mut)}
-.p-plano .dcz small{font-size:var(--f2);line-height:1.35}
-/* banco: zona própria, em vidro mais fundo */
-.p-plano .dcbz{border-top:0;margin:8px 6px 0;padding:8px 10px 9px;border-radius:12px;background:var(--inset)}
-.p-plano .dcbh{font-weight:700}
-.p-plano .dcbh small{font-weight:400}
-.p-plano .dcbw{display:inline}
-.p-plano .dcbw i{display:inline-block;font-size:var(--f1);font-weight:700;padding:0 5px;margin-right:2px;border-radius:4px;background:var(--hair);color:var(--dim)}
-.p-plano .dcbw b{font-weight:600;color:var(--mut)}
-.p-plano .dcc{background:var(--panel2);box-shadow:0 1px 2px rgba(15,23,42,.06)}
-/* produção esperada: fichas (sigla em cima, número embaixo), verde onde você produz mais, vermelho onde menos */
-.p-plano .dcpr{border-top:0;margin:6px 6px 8px;padding:6px 4px 0}
-.p-plano .dcph{align-items:center;font-weight:700}
-.p-plano .dcph small{padding:1px 8px;border-radius:999px;background:var(--inset);color:var(--mut)}
-.p-plano .dcpg{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.p-plano .dcpg span{flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px 5px;border-radius:8px;background:var(--inset)}
-.p-plano .dcpg i{letter-spacing:.04em}
-.p-plano .dcpg .w{background:color-mix(in srgb,var(--good) 13%,transparent)}
-.p-plano .dcpg .l{background:color-mix(in srgb,var(--bad) 11%,transparent)}
-.p-plano .dcpz{padding:8px 4px 2px;font-size:var(--f2);line-height:1.35;color:var(--dim);text-align:center}
-.p-plano .dcpz b{color:var(--mut)}
-.p-plano .dcpr.z{padding-bottom:0}
-.p-plano .dcf{padding:4px 10px 10px}
-/* PC: cada cartão é uma "subgrade" da mesma grade, então banco e produção ficam na mesma altura em todos os dias */
-@media (min-width:1200px){
-  .p-plano .dcards{grid-template-rows:auto repeat(var(--ns,8),1fr) auto auto auto;align-items:stretch;container-type:inline-size}
-  /* rodada de 2 semanas (All-Star e playoffs): cartões do tamanho de uma semana normal, e a fileira rola de lado */
-  .p-plano .dcards.sem2{overflow-x:auto;flex:1 0 auto;scrollbar-width:thin}
-  /* a subgrade não funciona dentro de um "container", então quem mede a largura é a grade: --k = largura de um cartão ÷ 100 */
-  .p-plano .dc{container-type:normal;--k:calc(min(calc((100cqi - var(--gp,72px)) / var(--nf,7) / 100),.24vh) * var(--kf,1))}
-  .p-plano .dc{--ph:clamp(38px,calc(var(--k)*22),58px)}
-  .p-plano .dcpg span{padding:2px 2px 3px;line-height:1.12}
-  .p-plano .dcbo{line-height:1.4}.p-plano .dc h4{padding-top:8px;padding-bottom:10px}
-  .p-plano .dc,.p-plano .dc.past{display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr);grid-row:1/-1;align-self:stretch;row-gap:0}
-  .p-plano .dc.past .dcg{grid-row:2/-1}
-  .p-plano .dcz{grid-row:span var(--ns,8);min-height:0}
-}
-/* PC com tela estreita: cartão fino, o título vira só "Produção"; tela baixa: tudo mais justo pra caber sem rolagem */
-@media (min-width:1200px) and (max-width:1500px){.p-plano .dcpx{display:none}}
-@media (min-width:1200px) and (max-width:1300px){.p-plano .dcbo{font-size:var(--f1);line-height:1.3}.p-plano .dcbz{padding:5px 7px 6px}.p-plano .dcs{margin:1px 4px}.p-plano .dc{--ph:clamp(34px,calc(var(--k)*22),58px)}.p-plano .dcpg span{padding:1px 2px 2px}}
-@media (min-width:1200px) and (max-height:820px){
-  .p-plano .dcs{margin:1px 5px;padding-top:2px;padding-bottom:2px}
-  .p-plano .dc h4{padding-top:6px;padding-bottom:9px}
-  .p-plano .dcbz{margin-top:5px;padding:6px 8px 7px}
-  .p-plano .dcbo{font-size:var(--f2);line-height:1.3}
-  .p-plano .dcpr{margin:3px 5px 5px;padding-top:4px}
-  .p-plano .dcpg{gap:3px}.p-plano .dcph{margin-bottom:2px}
-  .p-plano .dcs:not(.e){row-gap:3px}
-}
-/* banco v2: separado por uma linha fina; quem tem jogo continua em ficha (dá pra arrastar), quem não pode jogar vira fotinhos agrupadas pelo motivo */
-.p-plano .dcbz{background:transparent;border-top:1px solid var(--line);border-radius:0;margin:6px 10px 0;padding:8px 0 4px;gap:6px}
-.p-plano .dcbh{color:var(--dim)}
-.p-plano .dcbo{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;line-height:1}
-.p-plano .dcbw{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin:0;max-width:100%;cursor:default}
-.p-plano .dcav{display:inline-flex;padding-left:8px}
-.p-plano .dcav .dcp{width:22px;height:22px;margin-left:-7px;border:2px solid #fff;box-shadow:none;background:var(--xbar);filter:grayscale(.9);opacity:.8;cursor:pointer;transition:filter .15s,opacity .15s,transform .15s;position:relative}
-html[data-theme="dark"] .p-plano .dcav .dcp{border-color:#1a2233}
-.p-plano .dcav .dcp:hover{filter:none;opacity:1;transform:translateY(-2px);z-index:2}
-.p-plano .dcav .dcp.sim{border-style:dashed;border-color:var(--ta)}
-.p-plano .dcav .dcp.noimg::before{font-size:var(--f1)}
-.p-plano .dcmore{display:inline-grid;place-items:center;font:700 var(--f1) var(--num);color:var(--mut);filter:none!important;opacity:1!important}
-.p-plano .dcbw small{font-size:var(--f1);color:var(--dim);white-space:nowrap}
-.p-plano .dcbw small b{font:700 var(--f2) var(--num);color:var(--mut)}
-.p-plano .dcbw.inj small b{color:var(--bad-ink)}
-.p-plano .dcc{border:1px solid rgb(var(--ta-rgb) / .45);background:var(--panel2);padding:2px 8px 2px 2px;gap:5px;box-shadow:none}
-.p-plano .dcc.ok .tg{color:var(--ta-ink,var(--ta))}
-/* produção esperada v2: números neutros; as categorias que você ganharia no dia ficam circuladas na sua cor */
-.p-plano .dcpg span,.p-plano .dcpg .w,.p-plano .dcpg .l{background:transparent;border:1.5px solid transparent;border-radius:10px}
-.p-plano .dcpg .w,.p-plano .dcpg .l{background:transparent}
-.p-plano .dcpg .w b,.p-plano .dcpg .l b{color:var(--tx)}
-.p-plano .dcpg .w{border-color:var(--ta)}
-.p-plano .dcph small,.p-plano .dcph small.l{background:var(--inset);color:var(--mut)}
+/* tela grande: cartões e tabelas esticam pra ocupar a altura toda, sem sobrar espaço embaixo */@media (min-width:1200px){.p-plano .pgb{display:flex;flex-direction:column}.p-plano .pgb>table{flex:1 0 auto}table.plc td.c,table.plc td.plv,table.plc td .plp{font-size:var(--f4)}}
+@media (min-width:1200px) and (max-height:900px){table.plc td.c,table.plc td.plv,table.plc td .plp{font-size:var(--f3)}table.plc td{padding:4px 6px}table.plc th{padding:4px 6px}}
 /* regra de cores: verde = bom pra você · vermelho = ruim pra você · branco = neutro / ação */
 .chip.in{background:rgb(var(--ink) / 0.122);color:var(--tx)}
 .fig .pic .mt .chip.in{background:#000d;color:var(--tx)}
@@ -2582,12 +2336,10 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .page,.p-liga,.p-jog,.p-plano,.p-ana{display:flex;flex-direction:column;height:auto}
   .pcol{display:flex;flex-direction:column}
   .pl-bot{display:flex;flex-direction:column}
-  .dcards{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
   .plsm{margin-left:0}
   /* Planejamento: números numa linha, botões na de baixo. No streaming, a chance sobe pra linha do título */
   .plsm:has(.plsb){flex-direction:column;align-items:flex-start;width:100%;gap:8px}
   .plsd{flex-wrap:wrap;row-gap:0;border-radius:14px}.plsd>*{white-space:nowrap}
-  .plopt .plot{order:-2}.plopt>.plnw{order:-1}.plopt .plsb{flex-basis:100%}
   .pgb{overflow-x:auto;overflow-y:visible;max-height:none}
   .tcg{grid-template-columns:1fr}
   /* Análise: casinhas das semanas quebram em mais linhas; etiqueta da categoria vai pra linha de baixo no celular */
@@ -2674,17 +2426,6 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   .hw-top{flex-direction:column;align-items:stretch;gap:6px}
   .hh-win small svg.spark{display:none}
   .tug{gap:10px}.tug>b{font-size:var(--f5)}
-  /* Planejamento: um cartão de dia por vez, rolando de lado (o próximo aparece na beirada); os dias que já foram somem */
-  .p-plano .pl-days .pgb{overflow:visible}
-  .dcards{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;transition:height .2s ease;scroll-snap-type:x mandatory;scroll-padding:0 14px;overscroll-behavior-x:contain;scrollbar-width:none}
-  .dcards::-webkit-scrollbar{display:none}
-  .dc{flex:0 0 88%;scroll-snap-align:start}.dc.past{display:none}
-  .dcs{gap:8px;padding:5px 8px 5px 10px;font-size:var(--f4)}.dcs>i{width:28px}.dcs:not(.e) .dcp{width:42px;height:42px}
-  /* celular: um pouco maior também (foto, nome, médias, banco e produção) */
-  .dcs:not(.e) .dcp{width:50px;height:50px}.dcs>.dcw>b{font-size:var(--f4)}.dc h4{font-size:var(--f4)}
-  .dct{line-height:16px}.dct i{font-size:var(--f1)}.dct b{font-size:var(--f3)}
-  .dcc{font-size:var(--f4)}.dcn.dcc .dcp{width:28px;height:28px}.dcc .tg{font-size:var(--f1)}.dcbo{font-size:var(--f3)}.dcbh,.dcbh small,.dcph,.dcph small{font-size:var(--f2)}
-  .dcpg i{font-size:var(--f1)}.dcpg b{font-size:var(--f4)}
   /* seu time por categoria: a mesma tabela, mais justa */
   table.plc{width:calc(100% - 20px);margin:4px 10px 0}
   table.plc th,table.plc td{padding-left:4px;padding-right:4px}
@@ -2833,8 +2574,7 @@ html[data-theme="dark"] .d-strip .lm.on{border-color:rgba(255,255,255,.25);box-s
 html[data-theme="dark"] .toast,html[data-theme="dark"] .helpbox{background:rgba(17,24,39,.92);box-shadow:0 12px 34px rgba(0,0,0,.5)}
 html[data-theme="dark"] .modal{background:rgba(17,24,39,.9)}
 /* cartão dentro de cartão clareia o fundo: o cinza do texto sobe junto, pra continuar legível na beirada, onde o brilho é mais forte */
-html[data-theme="dark"] :is(.dc,.txr,.fig,.gp,.mk-card,.plsd,.day,.mk-grp,.mk-need){--dim:#b7c2d1}
-html[data-theme="dark"] .dc :is(.dcs,.dcq,.dcph){--dim:var(--mut)}html[data-theme="dark"] .dcx{color:var(--tx)}
+html[data-theme="dark"] :is(.txr,.fig,.gp,.mk-card,.plsd,.day,.mk-grp,.mk-need,.pv-card){--dim:#b7c2d1}
 /* cartões internos: borda clara bem fina (no claro era branca forte) */
 html[data-theme="dark"] .fig,html[data-theme="dark"] .txr,html[data-theme="dark"] .hc{border-color:rgba(255,255,255,.08);box-shadow:0 2px 10px rgba(0,0,0,.25)}
 html[data-theme="dark"] .d-mid .trow:nth-child(1) .fig{border-top-color:var(--ta)}
@@ -2882,7 +2622,7 @@ button,a,.tab,.pill.btn,.day,.lm,.hnw,.hp[data-pid],.hlr[data-tid],.fig[data-pid
   tr[data-pid]:hover>td,tr[data-tid]:hover>td,td[data-tid]:hover{box-shadow:inset 0 0 0 999px var(--hov)}
   th.srt:hover{background:var(--hov)}
   /* nomes clicáveis soltos no texto */
-  .dcw[data-pid]:hover,.dct[data-pid]:hover,.nx[data-tid]:hover,.tlk:hover{text-decoration:underline;text-underline-offset:3px}
+  .dct[data-pid]:hover,.nx[data-tid]:hover,.tlk:hover{text-decoration:underline;text-underline-offset:3px}
   /* cartões clicáveis: sobem um pouco e ganham sombra */
   @media (prefers-reduced-motion:no-preference){
     .lm:where(:not(.on)):hover,.fig:where([data-pid]):hover,.mk-card:where(:not(.none)):hover,.aft:hover{transform:translateY(-2px)}
@@ -2894,7 +2634,7 @@ button,a,.tab,.pill.btn,.day,.lm,.hnw,.hp[data-pid],.hlr[data-tid],.fig[data-pid
 /* apertado (mouse e dedo): botões afundam, cartões encolhem de leve, linhas escurecem */
 @media (prefers-reduced-motion:no-preference){
   :where(button:not(:disabled):not([aria-disabled]),.pill.btn):active{transform:scale(.95)}
-  .day:where(:not([aria-disabled])):active,.tab:active,.pc:active,.benchB:active,.mk-av:active,.onbt:active,.pill.btn:active,.dcx:active{transform:scale(.94)}
+  .day:where(:not([aria-disabled])):active,.tab:active,.pc:active,.benchB:active,.mk-av:active,.onbt:active,.pill.btn:active{transform:scale(.94)}
   .lm:active,.fig:where([data-pid]):active,.mk-card:where(:not(.none)):active,.aft:active,.hnw:active{transform:scale(.98);box-shadow:none}
 }
 .hp[data-pid]:active,.hlr[data-tid]:active,.mk-r:active,.avt:where(:not(.hd)):active,.trp:active,th.srt:active{background:var(--press)}
@@ -3320,7 +3060,7 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
 }
 /* ficha: o "‹ 2/11 ›" ficava em cima do nome do jogador */
 .pcard:has(#pcPos:not(:empty)) .pch1 .pi{padding-right:96px}
-.aws,.plcm,.dcnav{display:none}
+.aws,.plcm{display:none}
 @media (max-width:480px){.awl{display:none}.aws{display:inline}}  /* era 340px: em 360 a 430 o botão saía cortado pela borda do cartão */
 /* Planejamento: "jogos 19 × 16" e "prévia 6 × 3" não quebram no meio */
 .plnw{white-space:nowrap}
@@ -3346,17 +3086,6 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
   /* Liga: "Prêmios da semana" do lado de "Classificação", sem descer de linha (em tela estreita vira "Prêmios · S7") */
   .lg-st>.pgh{display:flex;align-items:center;gap:8px;white-space:nowrap}
   .lg-st>.pgh .cmpB{float:none;flex:none;margin:-5px -6px -5px auto;font-size:var(--f3);padding:5px 10px;white-space:nowrap}
-  /* Planejamento: fileira de dias em cima dos cartões (que rolam de lado) */
-  .dcnav{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 2px;scrollbar-width:none;scroll-behavior:smooth}
-  .dcnav::-webkit-scrollbar{display:none}
-  .dcnav .day{flex:1 0 auto;min-width:44px;padding:6px 8px;cursor:pointer;font-family:inherit}
-  .dcnav .day small{font-family:var(--num)}
-  /* Planejamento, cartões do dia: só a foto, sem a vaga em cima dela; vaga vazia = etiqueta tracejada com a sigla, no lugar da foto */
-  .dcs:not(.e)>i{display:none}
-  .dcs{position:relative}
-  .dcs.e>i{position:static;transform:none;flex:none;width:42px;height:26px;display:flex;align-items:center;justify-content:center;padding:0;margin:0;border:1.5px dashed var(--line);border-radius:999px;background:none;font:700 var(--f1)/1 var(--ui);letter-spacing:.03em;color:var(--dim);z-index:auto}
-  .dcs.e .dcp{display:none}
-  .dcs.e{gap:8px}
   /* Planejamento, seu time por categoria: lista própria do celular no lugar da tabela */
   table.plc{display:none}
   .plcm{display:block;padding:6px 12px 2px}
@@ -3382,8 +3111,8 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
    Meta de 44 px, piso de 28 onde há vizinho colado. Uma área nunca entra no desenho do botão do lado */
 @media (max-width:820px){
   .tools{gap:0;margin:-3px -3px -3px auto}.tools .pill.ic{padding:13px}
-  :is(.benchB,#awOpen,#app .pill.btn,.modal .pill,.acts button,.seth .mv,#app summary,.mk-seg button,.plw button,.seg2 button,.sseg button,.plcm-s button,.rkdd,.mk-need button,.mk-grp b,.mk-r .mk-ph,.hmv-all,.nwmore,#days .day,.dcw[data-pid],.dcd .dce,.dcx,.sw,.tact,.netbar button,.novbar .novx,.setr .pill){position:relative}
-  :is(.benchB,#awOpen,#app .pill.btn,.modal .pill,.acts button,.seth .mv,#app summary,.mk-seg button,.plw button,.seg2 button,.sseg button,.plcm-s button,.rkdd,.mk-need button,.mk-grp b,.mk-r .mk-ph,.hmv-all,.nwmore,#days .day,.dcw[data-pid],.dcd .dce,.dcx,.sw,.tact,.netbar button,.novbar .novx,.setr .pill,.hshr,.pcx)::after{content:'';position:absolute;inset:var(--tq,-6px)}
+  :is(.benchB,#awOpen,#app .pill.btn,.modal .pill,.acts button,.seth .mv,#app summary,.mk-seg button,.plw button,.seg2 button,.sseg button,.plcm-s button,.rkdd,.mk-need button,.mk-grp b,.mk-r .mk-ph,.hmv-all,.nwmore,#days .day,.sw,.tact,.netbar button,.novbar .novx,.setr .pill){position:relative}
+  :is(.benchB,#awOpen,#app .pill.btn,.modal .pill,.acts button,.seth .mv,#app summary,.mk-seg button,.plw button,.seg2 button,.sseg button,.plcm-s button,.rkdd,.mk-need button,.mk-grp b,.mk-r .mk-ph,.hmv-all,.nwmore,#days .day,.sw,.tact,.netbar button,.novbar .novx,.setr .pill,.hshr,.pcx)::after{content:'';position:absolute;inset:var(--tq,-6px)}
   .hshr,.setr .pill{--tq:-5px}.hmv-all{--tq:-4px 0}.nwmore{--tq:-2px 0}.pcx{--tq:-5px -6px}
   .benchB{--tq:-9px}.mk-seg button,.plw button{--tq:-8px -1px}.mk-bar .mk-seg button{--tq:-10px -1px}
   .seg2 button,.plcm-s button,.plw.atg button{--tq:-7px -1px}.sseg button{--tq:-8px -1px}
@@ -3404,13 +3133,6 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
   /* movimentações e tabelas da Liga: linhas coladas, 40 px cada */
   .txb{gap:0;margin-top:2px}.txp{padding:10px 0}.txh b{padding:12px 0 8px;margin:-10px 0 -4px}
   .p-liga .stt td{height:40px;box-sizing:border-box}
-  /* cartão do dia no Planejamento */
-  .p-plano .dcd{overflow:visible}.dcd .dce{--tq:-16px}.dcw[data-pid]{--tq:-14px 0}.dcc b{padding:6px 0;margin:-6px 0}
-  /* − e + das vagas: 40 px de toque. O − cresce pra direita, na folga do cartão; no banco o + se afasta do nome */
-  .dcx{--tq:-12px -14px -12px -8px}.dcc .dcx{--tq:-12px;margin-left:8px}
-  .p-plano .dcbo{row-gap:8px}.p-plano .dcav{padding-left:2px}
-  .p-plano .dcav .dcp{margin-left:6px;overflow:visible}.p-plano .dcav .dcp:first-child{margin-left:0}.p-plano .dcav .dcp img{border-radius:50%}
-  .p-plano .dcav .dcp[data-pid]::after{content:'';position:absolute;inset:-5px}
 }
 /* ===================== revisão do celular (22/12) ===================== */
 @media (max-width:820px){
@@ -3444,8 +3166,8 @@ html.rm *,html.rm *::before,html.rm *::after{animation:none!important;transition
 html.rm body.loading::after{animation:ldbar 1.1s ease-in-out infinite!important}
 html.rm #btnRefresh.busy svg,html.rm .hshr.busy .ico,html.rm .ptr.vai svg,html.rm .empty-feed.load::before{animation:spin .8s linear infinite!important}
 /* títulos em maiúsculo (cartões, seções, cabeçalhos de tabela); botões e campos dentro deles ficam como estão */
-:is(.mid h3,.card>h4,.d-ev .evh b,.sth,.bweek,.mk-need>span,.mk-avs h6,.stt th,table.plan th,.swap h6,#feed h6,table.ana th,.hh-t small,.hh-win small,.hh,.h-col h6,.hnw-sec,.nart-t th,.nart-more h5,.pgh,.txd,.awh,.aw small,.pol small,.sea h5,.awf h6,.awr-hd,.awt th,.avt.hd,.avs.hd,.aop small,.aoh5,.pcs h5,.dc h4,.dcbh,.dcph,table.plc th,.awmv-i small,.prz-h small,.hpk small,.colm h5,.novbd h5,.pcd summary,.find-h,.shc-h,.setm h5,.tour-b small,.tcf-l,.mk-cmp thead th:first-child){text-transform:uppercase;letter-spacing:.05em}
-:is(.mid h3,.card>h4,.d-ev .evh b,.sth,.bweek,.mk-need>span,.mk-avs h6,.stt th,table.plan th,.swap h6,#feed h6,table.ana th,.hh-t small,.hh-win small,.hh,.h-col h6,.hnw-sec,.nart-t th,.nart-more h5,.pgh,.txd,.awh,.aw small,.pol small,.sea h5,.awf h6,.awr-hd,.awt th,.avt.hd,.avs.hd,.aop small,.aoh5,.pcs h5,.dc h4,.dcbh,.dcph,table.plc th,.awmv-i small,.prz-h small,.hpk small,.colm h5,.novbd h5,.pcd summary,.find-h,.shc-h,.setm h5,.tour-b small,.tcf-l,.mk-cmp thead th:first-child) :is(button,a,.pill,input,select,textarea){text-transform:none;letter-spacing:normal}
+:is(.mid h3,.card>h4,.d-ev .evh b,.sth,.bweek,.mk-need>span,.mk-avs h6,.stt th,table.plan th,.swap h6,#feed h6,table.ana th,.hh-t small,.hh-win small,.hh,.h-col h6,.hnw-sec,.nart-t th,.nart-more h5,.pgh,.txd,.awh,.aw small,.pol small,.sea h5,.awf h6,.awr-hd,.awt th,.avt.hd,.avs.hd,.aop small,.aoh5,.pcs h5,table.plc th,.awmv-i small,.prz-h small,.hpk small,.colm h5,.novbd h5,.pcd summary,.find-h,.shc-h,.setm h5,.tour-b small,.tcf-l,.mk-cmp thead th:first-child){text-transform:uppercase;letter-spacing:.05em}
+:is(.mid h3,.card>h4,.d-ev .evh b,.sth,.bweek,.mk-need>span,.mk-avs h6,.stt th,table.plan th,.swap h6,#feed h6,table.ana th,.hh-t small,.hh-win small,.hh,.h-col h6,.hnw-sec,.nart-t th,.nart-more h5,.pgh,.txd,.awh,.aw small,.pol small,.sea h5,.awf h6,.awr-hd,.awt th,.avt.hd,.avs.hd,.aop small,.aoh5,.pcs h5,table.plc th,.awmv-i small,.prz-h small,.hpk small,.colm h5,.novbd h5,.pcd summary,.find-h,.shc-h,.setm h5,.tour-b small,.tcf-l,.mk-cmp thead th:first-child) :is(button,a,.pill,input,select,textarea){text-transform:none;letter-spacing:normal}
 /* Ao vivo: tarja de TV no pé da foto quando o jogo dele está rolando. Verde com o ponto piscando: em quadra agora
    (pelo boxscore da ESPN). Neutra: no banco. Os chips do relógio e dos minutos sobem pra dar lugar */
 .fig .pic .tj{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 0;font-family:var(--num);font-size:var(--f1);font-weight:800;line-height:1.4;letter-spacing:.08em;text-transform:uppercase}
