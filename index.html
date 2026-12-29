@@ -741,6 +741,7 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 .mk-tile b{display:block;font-size:var(--f3);font-family:inherit;color:var(--tx)}
 .mk-tile.g{background:#16a34a1f;color:var(--good-ink2)}.mk-tile.g b{color:var(--good-ink2)}
 .mk-tile.r{background:#dc26261a;color:var(--bad-ink)}.mk-tile.r b{color:var(--bad-ink)}
+.mk-ref{padding:0 14px 6px;font-size:var(--f2);line-height:1.35;color:var(--mut)}.mk-ref b{color:var(--tx)}
 /* comparativo de médias somadas (troca com 2+ de um lado): melhor valor de cada categoria em verde */
 .mk-cmp{padding:0 14px 12px;overflow-x:auto}
 .mk-cmp table{width:100%;border-collapse:separate;border-spacing:0;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:var(--f2)}
@@ -6495,6 +6496,8 @@ function mktDetailHTML(m){
   // limite de posição da liga (a ESPN recusa)
   const pL=[[posEstoura(m,me.roster,giveP.concat(fm.out),getP.concat(fm.inn)),'você ficaria'],[T&&posEstoura(m,T.roster,getP.concat(ft.out||[]),giveP.concat(ft.inn||[])),'eles ficariam']].filter(x=>x[0])
     .map(([x,q])=>`<div class="mk-warn">${ic('alert')} <span>A liga deixa no máximo ${x.max} ${POS_PL[x.pos]}, sem contar IR: ${q} com ${x.n}. A ESPN não aceita.</span></div>`).join('');
+  // na troca que abre vaga, os quadradinhos comparam com o cenário de referência, diferente da tabela de quem sai e chega
+  const refTxt=worst?`<div class="mk-ref">Comparado com o seu time já com ${nms([...new Set(fm.inn)])} no lugar de <b>${esc(mktShort(worst.name))}</b>.</div>`:'';
   const act=T?espnBtn('team',T.id,'Propor troca na ESPN'):espnBtn('add',getP[0].name,getP[0].status==='WAIVERS'?'Pedir na waiver':'Contratar na ESPN');
   // troca com 2+ jogadores de um lado: médias somadas de quem sai contra as de quem chega (FG%/FT% pelos arremessos somados)
   const cmp=multi?(()=>{const sg=sum(giveP),sr=sum(getP);
@@ -6503,7 +6506,7 @@ function mktDetailHTML(m){
     return `<div class="mk-cmp"><table><thead><tr><th>Médias<span class="mk-cmpl"> somadas</span></th>${m.catIds.map(id=>`<th>${CAT[id]}</th>`).join('')}</tr></thead><tbody>`+
       `<tr class="give"><th><span>Saem</span> ${nm(giveP)}</th>${m.catIds.map(id=>cell(id,sg[id],sr[id])).join('')}</tr>`+
       `<tr class="get"><th><span>Chegam</span> ${nm(getP)}</th>${m.catIds.map(id=>cell(id,sr[id],sg[id])).join('')}</tr></tbody></table></div>`})():'';
-  return `<div class="mk-dw">`+cards+cmp+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
+  return `<div class="mk-dw">`+cards+cmp+refTxt+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
     <p>${gain}${why}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${pL}${warn}</div>${act}</div></div>`;
 }
 // cliques do Mercado (filtros, lista, escolher quem sai e quem chega)
