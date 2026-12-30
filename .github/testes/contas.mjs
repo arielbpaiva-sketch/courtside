@@ -334,6 +334,26 @@ test('Plano: a Trilha tem um degrau por jogada, termina na chance do plano e mos
   assert.ok(!/>[^<]*\d%[^<]*<\/text>|aria-label="[^"]*\d%/.test(svg), 'porcentagem no gráfico da segunda'); assert.match(svg, /A porcentagem abre na terça/);
 });
 
+test('Liga: no computador uma tabela só com classificação e chance de playoff; abaixo de 1200 px, o seletor Campanha / Playoffs', async () => {
+  const a = await abreLiga(), cartao = () => abas(a).liga.match(/<section class="pg frame37 lg-cl[\s\S]*?<\/section>/)[0];
+  const ths = h => [...h.matchAll(/<th\b[^>]*>([^<]*)<\/th>/g)].map(x => x[1]).filter(Boolean);
+  const times = h => [...h.matchAll(/class="tn2" data-tid="(\d+)"/g)].map(x => +x[1]), ordem = plano(a.js('standingsOrder(S.model).map(t=>t.id)'));
+  let h = cartao();
+  assert.equal(h.match(/<table/g).length, 1, 'uma tabela só');
+  assert.deepEqual(ths(h), ['Chance de playoff', '#', 'Time', 'V-D-E', 'Seq.', 'Semana', 'Próx.', 'Playoffs', 'Proj.', '1º', 'Campeão']);
+  assert.deepEqual(times(h), ordem, 'uma linha por time, na ordem da classificação');
+  assert.ok(!h.includes('data-liga='), 'sem seletor no computador');
+  // médias ainda carregando: a tabela fica inteira, com o aviso no lugar da previsão
+  a.js('__av=S.avg;S.avg={}'); const esp = cartao(); a.js('S.avg=__av');
+  assert.deepEqual(times(esp), ordem); assert.deepEqual(ths(esp), ths(h)); assert.match(esp, /class="po1 lg-wait" colspan="4" rowspan="8"/); assert.ok(!esp.includes('class="pob"'));
+  // abaixo de 1200 px: a mesma lista de antes em cada lado do seletor, e a escolha fica salva
+  a.ctx.innerWidth = 1199; h = cartao();
+  assert.match(h, /data-liga="camp" class="on"[^>]*>Campanha<\/button><button[^>]*data-liga="po"[^>]*>Playoffs</);
+  assert.equal(h.match(/<table/g).length, 1); assert.deepEqual(times(h), ordem); assert.deepEqual(ths(h), ['#', 'Time', 'V-D-E', 'Seq.', 'Semana', 'Próx.']);
+  a.js("ligaTabSet('po')"); h = cartao();
+  assert.equal(a.mem.get('fc-ligatab'), 'po'); assert.match(h, /lg-cl lg-po/); assert.deepEqual(ths(h), ['Time', 'Playoffs', 'Proj.', '1º', 'Campeão']); assert.equal(times(h).length, ordem.length);
+});
+
 /* ---------- novidades ---------- */
 test('novidades: a janela só abre sozinha quando há uma versão x.y.0 sem ver, e mostra tudo o que não foi visto', async () => {
   const a = await abreLiga();
