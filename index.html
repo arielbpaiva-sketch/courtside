@@ -4346,6 +4346,7 @@ async function loadExtra(force){
   if(!ok)S.extraAt=Date.now()-4*60*1000; // ainda não chegou: tenta de novo em 1 min
   if(S.model)render(S.model);
   findRefresh();
+  loadWatch(force);
 }
 
 /* ---- todos os jogadores da NBA, só com o básico: a busca usa pra achar quem não está em elenco nem entre os livres ---- */
@@ -4363,17 +4364,32 @@ async function loadNomes(){
     N.at=Date.now();N.m=nomesDe(v);try{LS.setItem(k,JSON.stringify({at:N.at,v}))}catch(e){quieto('nomes no aparelho',e)}
     findRefresh()}catch(e){quieto('nomes dos jogadores',e)}
 }
-// jogador que nenhuma lista do app traz (um livre fora dos 80 mais escalados): os números dele são pedidos quando a ficha abre
+// jogador que nenhuma lista do app traz (um livre fora dos 80 mais escalados): os números dele são pedidos quando a ficha abre,
+// quando entra numa comparação ou enquanto está De olho
 S.um={};S.umSt={};
-async function loadUm(id){
-  const c=S.cfg;if(!id||!c?.leagueId||S.avg[id]||S.faMap?.[id]||S.txP?.[id])return;
-  if(Object.values(S.model?.teams||{}).some(t=>(t.roster||[]).some(p=>p.id===id)))return;
-  const st=S.umSt[id];if(st&&(st.pend||(!st.erro&&Date.now()-st.at<15*60*1000)))return;
-  const umSt=S.umSt,um=S.um,yr=String(c.season);umSt[id]={pend:1};
-  try{const j=await espnGet(ESPN_API+yr+'/segments/0/leagues/'+c.leagueId+'?view=kona_player_info',{players:{filterIds:{value:[id]},filterStatsForTopScoringPeriodIds:{value:5,additionalValue:['00'+yr,'10'+yr,'01'+yr,'02'+yr,'03'+yr]}}});
-    const k=parseKonaAvg(j,true)[id];if(k)um[id]=k;umSt[id]={at:Date.now()}}
-  catch(e){umSt[id]={erro:1};quieto('números do jogador',e)}
-  if(S.pc&&(S.pc.a===id||S.pc.b===id)&&!S.pc.mk)pcRender();
+const naListas=id=>!!(S.avg[id]||S.faMap?.[id]||S.txP?.[id])||Object.values(S.model?.teams||{}).some(t=>(t.roster||[]).some(p=>p.id===id));
+async function loadUm(quais){
+  const c=S.cfg;if(!c?.leagueId)return;
+  const ids=[quais].flat().filter(id=>{if(!id||naListas(id))return false;const st=S.umSt[id];return !(st&&(st.pend||(!st.erro&&Date.now()-st.at<15*60*1000)))});
+  if(!ids.length)return;
+  const umSt=S.umSt,um=S.um,yr=String(c.season);for(const id of ids)umSt[id]={pend:1};
+  try{const j=await espnGet(ESPN_API+yr+'/segments/0/leagues/'+c.leagueId+'?view=kona_player_info',{players:{filterIds:{value:ids},filterStatsForTopScoringPeriodIds:{value:5,additionalValue:['00'+yr,'10'+yr,'01'+yr,'02'+yr,'03'+yr]}}});
+    const k=parseKonaAvg(j,true);for(const id of ids){if(k[id])um[id]=k[id];umSt[id]={at:Date.now()}}}
+  catch(e){for(const id of ids)umSt[id]={erro:1};quieto('números do jogador',e)}
+  if(S.pc&&!S.pc.mk&&(ids.includes(S.pc.a)||ids.includes(S.pc.b))){
+    // redesenhar não pode apagar o que a pessoa está digitando no campo de comparar
+    const v=$('#cmpB')?.value,foco=document.activeElement?.id==='cmpB';pcRender();
+    const el=$('#cmpB');if(el&&!S.pc.b){if(v)el.value=v;if(foco)el.focus()}}
+}
+// De olho: quem está fora das listas do app precisa do nome (a lista guardada no aparelho serve) e dos números, pra continuar na Home
+// depois de recarregar. Só pede a lista da NBA se faltar alguém
+async function loadWatch(force){
+  const ids=[...WATCH].filter(id=>!naListas(id));if(!ids.length)return;
+  if(force)for(const id of ids)if(!S.umSt[id]?.pend)delete S.umSt[id];
+  const repinta=()=>{if(S.model&&S.view==='home')render(S.model)};
+  const nomes=loadNomes(),numeros=loadUm(ids);repinta();
+  await Promise.all([nomes,numeros]);
+  if(S.model){watchAlerts(S.model);repinta()}
 }
 
 /* ---- notificação do Windows e som ---- */
@@ -6513,7 +6529,10 @@ function playerCmpHTML(a,b){
   const ga=glPro(A.pro,m),gb=glPro(B.pro,m);
   const nm=x=>esc(x.name.split(' ').slice(-1)[0]);
   const cp=Math.min(S.cmpPer||0,cols.length-1);
+  const falta=[[a,A],[b,B]].map(([id,X])=>{const um=X.k?null:S.umSt[id];
+    return um?.pend?`<p class="cmpg">Buscando os números de ${esc(X.name)} na ESPN…</p>`:um?.erro?`<p class="cmpg">Não consegui buscar os números de ${esc(X.name)} agora. Abra a ficha de novo pra tentar.</p>`:''}).join('');
   return `<div class="cmph"><div>${pHeadC(A,m)}</div><div>${pHeadC(B,m)}</div></div>
+    ${falta}
     <div class="pcs"><h5>Lado a lado <small>média por jogo, em negrito quem é melhor (em TO, menos é melhor)</small></h5>
     <div class="pcseg cmps">${cols.map((c,j)=>`<button data-cper="${j}" class="${j===cp?'on':''}">${c.l}</button>`).join('')}</div>
     <table class="pct cmpt" data-p="${cp}"><tr class="cmpl"><th></th>${cols.map((c,j)=>`<th colspan="2" class="${j?'cs':''}" style="text-align:center">${c.l}</th>`).join('')}</tr>
@@ -6521,13 +6540,20 @@ function playerCmpHTML(a,b){
       <tr class="sep"><td>Categorias</td>${score.map(([a,b],j)=>`<td data-c="${j}" class="${a>b?'cbest':'cwk'} ${j?'cs':''}">${a}</td><td data-c="${j}" class="${b>a?'cbest':'cwk'}">${b}</td>`).join('')}</tr></table>
       ${ga&&gb?`<p class="cmpg">Jogos que restam na semana: ${nm(A)} <b class="${ga.length>gb.length?'cbest':''}">${ga.length}</b> · ${nm(B)} <b class="${gb.length>ga.length?'cbest':''}">${gb.length}</b></p>`:''}</div>`;
 }
-function playerIndex(){
+function playerIndex(soListas){   // nome -> id. soListas: só quem o app já carregou, sem o resto da NBA
   const map=new Map();
   for(const [id,v] of Object.entries(S.avg||{}))if(v.name)map.set(v.name,+id);
   for(const v of S.fa||[])if(v.name&&!map.has(v.name))map.set(v.name,v.id);
   for(const t of Object.values(S.model?.teams||{}))for(const p of t.roster||[])if(p.name&&!map.has(p.name))map.set(p.name,p.id);
+  if(!soListas)for(const v of Object.values(S.nomes?.m||{}).sort((a,b)=>b.own-a.own))if(!map.has(v.name))map.set(v.name,v.id);
   return map;
 }
+// sugestões dos campos de comparar: sem nada digitado, quem o app já carregou; digitando, a NBA inteira na ordem da busca (só 20,
+// porque mais de mil nomes numa lista suspensa pesam e atrapalham)
+function cmpNomes(q){
+  const qs=fold(q).trim().split(/\s+/).filter(Boolean);
+  return qs.length?findTop(findPool(),qs,20).map(x=>x.p.name):[...playerIndex(true).keys()].sort((a,b)=>a.localeCompare(b))}
+const cmpOpts=q=>cmpNomes(q).map(n=>`<option value="${esc(n)}">`).join('');
 function pcRender(){
   const pc=S.pc;if(!pc)return;
   // um jogador só: janela estreita; comparação, time e notícia continuam largos
@@ -6545,16 +6571,19 @@ function pcRender(){
   if(pc.news){$('#pcBody').innerHTML=newsArticleHTML(pc.news);return}
   // as notícias que não couberam no cartão da Home (fitHome): lista de chamadas, cada uma abre a matéria
   if(pc.nwl){const f=S.nwFeed||[];$('#pcBody').innerHTML=`<article class="nart"><h2>Mais notícias da liga</h2><div class="nart-more">${pc.nwl.map(i=>f[i]?`<button class="nart-l" data-nw="${i}"><span class="hnw-tag t-${f[i].k}">${NW_TAG[f[i].k]||''}</span>${f[i].h}</button>`:'').join('')}</div></article>`;return}
-  const body=$('#pcBody');const idx=playerIndex();
-  const opts=[...idx.keys()].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">`).join('');
+  const body=$('#pcBody');
   const main=pc.a&&pc.b?playerCmpHTML(pc.a,pc.b):pc.a?playerCardHTML(pc.a):`<div class="pch" style="padding-bottom:16px"><div class="pi"><h2>Comparar jogadores</h2><div class="pm">Digite o nome de dois jogadores (do seu time, de outros times ou livres).</div></div></div>`;
   const inputs=pc.a?`<input id="cmpB" list="plist" placeholder="Comparar com outro jogador…" value="${pc.b?esc(pInfo(pc.b,true)?.name||''):''}">${pc.b?'<button class="b" id="cmpX">Só este</button>':''}`
     :`<input id="cmpA" list="plist" placeholder="Jogador 1"><input id="cmpB" list="plist" placeholder="Jogador 2">`;
-  body.innerHTML=main+`<div class="pcmp">${inputs}<datalist id="plist">${opts}</datalist></div>`;
-  const pick=(el,k)=>{if(!el)return;el.oninput=()=>{const id=idx.get(el.value.trim());if(id){if(k==='b'&&!pc.a)return;pc[k]=id;pcRender()}}};
-  pick($('#cmpA'),'a');pick($('#cmpB'),pc.a?'b':'b');
+  body.innerHTML=main+`<div class="pcmp">${inputs}<datalist id="plist">${cmpOpts('')}</datalist></div>`;
+  // a lista da NBA só é carregada quando alguém vai usar um dos campos
+  const campo=(el,escolhe)=>{if(!el)return;const sugere=()=>{const l=$('#plist');if(l)l.innerHTML=cmpOpts(el.value)};
+    el.onfocus=()=>{loadNomes().then(sugere);sugere()};
+    el.oninput=()=>{sugere();const id=playerIndex().get(el.value.trim());if(id)escolhe(id)}};
+  const ia=$('#cmpA'),ib=$('#cmpB');
   // no modo "comparar do zero": escolheu o 1º, foca o 2º
-  const ia=$('#cmpA'),ib=$('#cmpB');if(ia&&ib){ia.oninput=()=>{const id=idx.get(ia.value.trim());if(id){pc.a=id;pcRender();$('#cmpB')?.focus()}}}
+  campo(ia,id=>{pc.a=id;loadUm(id);pcRender();$('#cmpB')?.focus()});
+  campo(ib,id=>{if(!pc.a)return;pc.b=id;loadUm(id);pcRender()});
   const x=$('#cmpX');if(x)x.onclick=()=>{pc.b=null;pcRender()};
   // notícias chegam depois (busca na ESPN)
   if(pc.a&&!pc.b){const id=pc.a;const put=(items,done)=>{if(S.pc&&S.pc.a===id&&!S.pc.b){const el=$('#pcNews');if(el)el.innerHTML=newsBlockHTML(items,done)}};
@@ -11128,11 +11157,12 @@ function weekGo(mp){const m=S.model,w=m?.weeks.find(x=>x.mp===mp);if(!w)return;
 function findScore(f,qs,full){const ws=f.split(/[\s.'-]+/);let sc=0;
   for(const t of qs){if(ws.some(w=>w.startsWith(t)))sc+=2;else if(f.includes(t))sc+=1;else return 0}
   return sc+(f.startsWith(full)?3:0)}
-function findRank(q){const qs=fold(q).trim().split(/\s+/).filter(Boolean);if(!qs.length)return null;const full=qs.join(' ');
-  // com a NBA inteira na busca, quem casa pelo sobrenome empata com quem casa pelo nome, e o mais escalado na ESPN vem antes
+// com a NBA inteira na busca, quem casa pelo sobrenome empata com quem casa pelo nome, e o mais escalado na ESPN vem antes
+function findTop(arr,qs,n){const full=qs.join(' ');
   const sobre=p=>!p.cmd&&!p.f.startsWith(full)&&p.f.slice(p.f.indexOf(' ')+1).startsWith(full)?3:0;
-  const top=(arr,n)=>arr.map(p=>{const sc=findScore(p.f,qs,full);return {p,sc,ord:sc+sobre(p)}}).filter(x=>x.sc).sort((a,b)=>b.ord-a.ord||(b.p.own||0)-(a.p.own||0)||String(a.p.name||a.p.label).localeCompare(b.p.name||b.p.label)).slice(0,n);
-  const c=top(FIND.cmds,5),p=top(FIND.pool,8);
+  return arr.map(p=>{const sc=findScore(p.f,qs,full);return {p,sc,ord:sc+sobre(p)}}).filter(x=>x.sc).sort((a,b)=>b.ord-a.ord||(b.p.own||0)-(a.p.own||0)||String(a.p.name||a.p.label).localeCompare(b.p.name||b.p.label)).slice(0,n)}
+function findRank(q){const qs=fold(q).trim().split(/\s+/).filter(Boolean);if(!qs.length)return null;
+  const c=findTop(FIND.cmds,qs,5),p=findTop(FIND.pool,qs,8);
   // o que casar melhor vem primeiro (ação/time/aba quando o nome bate inteiro, senão jogadores)
   return (c.length&&(!p.length||c[0].sc>=Math.max(...p.map(x=>x.sc)))?[...c,...p]:[...p,...c]).map(x=>x.p)}
 function findPaint(keep){const q=$('#fIn').value,m=S.model;let list=findRank(q);const mine=list===null;
@@ -11250,12 +11280,13 @@ function watchToggle(id){const nm=pInfo(id,true)?.name||'Jogador';
   watchRepaint()}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-star]');if(!b)return;buzz();watchToggle(+b.dataset.star)});
 function watchHTML(m){if(!WATCH.size)return '';
-  const rows=[...WATCH].map(id=>{const I=pInfo(id);if(!I)return '';const t=I.team;
-    const tag=t?(t.id===m.my?'<em class="me">Seu</em>':`<em>${esc(t.abbrev||t.name)}</em>`):I.status==='WAIVERS'?'<em class="wv">Waiver</em>':'<em class="fa">Livre</em>';
-    const x=S.avg[id]||S.faMap?.[id],rec=x?.l15&&x.l15.gp>=3,a=rec?x.l15.avg:x?.avg;
-    const nums=a?`${f1(a[0])} PTS · ${f1(a[6])} REB · ${f1(a[3])} AST${rec?' · 15 dias':''}`:'sem médias ainda';
+  const rows=[...WATCH].map(id=>{const I=pInfo(id,true);if(!I)return '';const t=I.team;
+    // só o nome, ainda sem os números: não dá pra dizer se está livre
+    const tag=t?(t.id===m.my?'<em class="me">Seu</em>':`<em>${esc(t.abbrev||t.name)}</em>`):!I.k?'':I.status==='WAIVERS'?'<em class="wv">Waiver</em>':'<em class="fa">Livre</em>';
+    const x=S.avg[id]||S.faMap?.[id]||S.um[id],um=I.k?null:S.umSt[id],rec=x?.l15&&x.l15.gp>=3,a=rec?x.l15.avg:x?.avg;
+    const nums=a?`${f1(a[0])} PTS · ${f1(a[6])} REB · ${f1(a[3])} AST${rec?' · 15 dias':''}`:um?.pend?'Buscando os números dele na ESPN…':um?.erro?'Não consegui buscar os números dele agora':'sem médias ainda';
     const inj=I.inj&&I.inj!=='ACTIVE'&&I.inj!=='NORMAL'?`<span class="chip ${isOutP(I)?'inj':'dtd'}">${esc(injLab(I.inj))}</span>`:'';
-    return `<div class="hw" data-pid="${id}"><div class="hw-ph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="hw-i"><b>${esc(I.name)}</b><small>${esc(I.pro)}${I.pos?' · '+esc(I.pos):''} ${inj} ${trendChip(id)}</small><small>${nums}</small></div>${tag}</div>`}).join('');
+    return `<div class="hw" data-pid="${id}"><div class="hw-ph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="hw-i"><b>${esc(I.name)}</b><small>${esc([I.pro,I.pos].filter(Boolean).join(' · '))} ${inj} ${trendChip(id)}</small><small>${nums}</small></div>${tag}</div>`}).join('');
   return `<div class="h-col frame37 h-watch"><h4 class="hh">De olho<span>${WATCH.size} jogador${WATCH.size>1?'es':''} · ★ na ficha pra tirar</span></h4><div class="hw-l">${rows}</div></div>`}
 // alertQuiet: o que mudou com o app fechado não avisa ao abrir (já está no De olho, no placar e nos eventos);
 // só o que acontece com o app aberto avisa. AQ guarda quem já fez a primeira conferida desta abertura
@@ -11270,7 +11301,10 @@ function watchAlerts(m){if(!WATCH.size)return;let st;try{st=JSON.parse(memGet('f
     st.tx=mx||Date.now();alertQuiet=false}
   alertQuiet=!AQ.wst;AQ.wst=1;
   const out=x=>['OUT','INJURY_RESERVE','SUSPENSION','DOUBTFUL'].includes(x);
+  const quieto1=alertQuiet;
   for(const id of WATCH){const I=pInfo(id);if(!I)continue;const inj=I.inj||'ACTIVE',was=st.inj[id];
+    // quem só está em S.um chega depois do app aberto: a primeira conferida dele também é calada
+    alertQuiet=quieto1||(!!S.um[id]&&!AQ['um'+id]);if(S.um[id])AQ['um'+id]=1;
     if(was&&out(was)&&!out(inj))alertW(`${I.name} voltou`,`estava ${injLab(was)}, agora ${injLab(inj)}`);
     else if(was&&!out(was)&&out(inj))alertW(`${I.name} está ${injLab(inj)}`,'jogador de olho');
     st.inj[id]=inj;
