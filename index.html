@@ -785,6 +785,7 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
   .mkm .mk-card{width:clamp(190px,calc(var(--ph)*1.3),360px)}
   .mkm .mk-card.none{height:calc(var(--ph) + 160px)}
   .mkm .mk-cards.multi{--ph:clamp(72px,calc(92vh - 760px),170px)}
+  .mkm .mk-cards.multi .mk-cph{height:var(--ph)}  /* mesma altura dos dois lados, também no 2 por 1 */
   .mkm .mk-cards.multi .mk-side:not(.two) .mk-card{width:min(230px,100%)}
   .mkm .mk-cards.multi .mk-side.two{grid-template-columns:repeat(2,minmax(0,210px))}
   .mkm .mk-cards.multi .mk-side.two .mk-card{width:auto}
@@ -800,6 +801,7 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
   .mkm .mk-av{width:52px;padding:0}.mkm .mk-avi{width:38px;height:38px}
   .mkm .mk-res{padding:8px 14px}
   .mkm .mk-cards.multi .mk-cs div:not(.g3){display:none}
+  .mkm .mk-cards.multi .mk-cph img{object-fit:contain;object-position:50% 100%}  /* foto baixa: o rosto inteiro */
 }
 @media (max-width:1199px){.mk-top{position:static;backdrop-filter:none}}
 /* lista: no tablet e no celular é uma coluna só, num cartão. Os blocos de livres e de trocas vêm um embaixo do outro */
