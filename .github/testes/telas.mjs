@@ -1,7 +1,7 @@
 // Abre o site num Chrome de verdade, sem internet e com os dados gravados, no tamanho de celular e de computador, e passa pelas seis abas.
 // Falha se der erro no console, se alguma aba vier vazia, se a página passar da largura da tela ou se, no Mercado, clicar numa
 // sugestão não abrir a janela com aquela troca (e fechar não devolver o foco). No computador, a barra de filtros do Mercado tem de
-// ficar numa linha só em 1440 px. Rodar: node .github/testes/telas.mjs
+// ficar numa linha só em 1280 e em 1440 px. Rodar: node .github/testes/telas.mjs
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -38,11 +38,15 @@ const janela=async r=>{const p=r.p;delete r.p;if(!p)return;const js=s=>p.eval(s)
   if(lado('get')!==ordem(x[2])||lado('give')!==ordem(x[3]))r.janela='a janela não abriu com a troca '+k+' (veio '+lado('give')+' por '+lado('get')+')';
   else{um('#pcx').click();await espera(300);if(um('#pov.on'))r.janela='a janela não fechou no ✕';
    else if(p.document.activeElement?.closest('.mk-r')?.dataset.mkpick!==k)r.janela='fechou e o foco não voltou pra linha'}}
- // a barra numa linha: seletores, "Preciso de" e o botão "Abro mão" na mesma altura, sem estourar. Mede em 1440 px (em 1280 ela ainda
- // quebra), primeiro sem nada marcado e depois com as 9 categorias marcadas, que é quando o botão fica mais largo
+ // a barra numa linha: seletores, "Preciso de" e o botão "Abro mão" na mesma altura, sem estourar. Mede em 1280 (o tamanho deste quadro)
+ // e em 1440 px, primeiro sem nada marcado e depois com 2 e com as 9 categorias marcadas, que é quando o botão fica mais largo
  if(pc){const torta=()=>{const t=um('.mk-top'),m=[...p.document.querySelectorAll('.mk-top>.mk-bar,.mk-top>#mkF2,.mk-pb')].filter(e=>e.offsetWidth).map(e=>{const b=e.getBoundingClientRect();return b.top+b.height/2});return m.length<3||Math.max(...m)-Math.min(...m)>6||t.scrollWidth>t.clientWidth};
-  p.frameElement.width=1440;await espera(600);if(torta())r.barra='a barra do Mercado quebrou a linha em 1440 px';
-  else{for(const id of [...p.document.querySelectorAll('#mkF3 [data-punt]')].map(b=>b.dataset.punt))um('#mkF3 [data-punt="'+id+'"]').click();await espera(300);if(torta())r.barra='a barra do Mercado quebrou a linha em 1440 px com as categorias marcadas'}}
+  const ids=[...p.document.querySelectorAll('#mkF3 [data-punt]')].map(b=>b.dataset.punt),ruim=[];
+  const marca=async xs=>{for(const id of xs)um('#mkF3 [data-punt="'+id+'"]').click();await espera(300)};
+  for(const w of [1280,1440]){p.frameElement.width=w;await espera(600);
+   let de=0;for(const n of [0,2,9]){await marca(ids.slice(de,n));de=n;if(torta())ruim.push(w+' px com '+n+' marcadas')}
+   await marca(ids)}
+  if(ruim.length)r.barra='a barra do Mercado quebrou a linha em '+ruim.join(', ')}
  r.erros=p.__erros};
 await Promise.all([roda('celular',375,812),roda('computador',1280,800)]);for(const r of out)await janela(r);await fetch('/__fim',{method:'POST',body:JSON.stringify(out)})})().catch(e=>fetch('/__fim',{method:'POST',body:JSON.stringify([{nome:'teste',falha:String(e&&e.stack||e)}])}))</script>`;
 const TIPO = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.js': 'text/javascript', '.webmanifest': 'application/json' };

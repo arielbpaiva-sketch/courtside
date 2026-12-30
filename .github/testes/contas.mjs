@@ -289,7 +289,7 @@ test('Mercado: abaixo de 1200 px, 10 livres e 10 trocas em páginas de 5, e filt
   let h = lista(), [p1, p2] = paginas(h);
   assert.equal(paginas(h).length, 2); assert.ok(!p1.startsWith(' hidden')); assert.ok(p2.startsWith(' hidden'));
   assert.deepEqual(livres(p1).sort(), top.slice(0, 5).sort()); assert.deepEqual(livres(p2).sort(), top.slice(5).sort());
-  assert.equal(trocas(h), 10); assert.match(h, /Livres <small>10<\/small>/); assert.match(h, /De outros times <small>10<\/small>/); assert.match(h, /Todos <small>20<\/small>/);
+  assert.equal(trocas(h), 10); assert.match(h, /Livres <small>10<\/small>/); assert.match(h, /aria-label="De outros times 10"/); assert.match(h, /Todos <small>20<\/small>/);
   [p1, p2] = paginas(lista('S.mkt.pg=1')); assert.ok(p1.startsWith(' hidden')); assert.ok(!p2.startsWith(' hidden'), 'redesenhar mantém a página');
   [p1] = paginas(lista("S.mkt.f='fa'")); assert.equal(app.js('S.mkt.pg'), 0); assert.ok(!p1.startsWith(' hidden'));
   app.js("S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
