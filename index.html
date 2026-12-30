@@ -7045,6 +7045,9 @@ function mktListHTML(m){
   const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}" aria-pressed="${S.mkt[k]===v}" aria-label="${l.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}">${l}</button>`).join('')}</span>`;
   // os 10 melhores livres (cada um com a dispensa que mais ajuda) e as 5 melhores trocas com outros times
   const MK_N=5,faTop=r.list.filter(x=>x.kind==='fa'&&x.wg>.001).slice(0,2*MK_N),trTop=r.list.filter(x=>x.kind==='tr').slice(0,MK_N);
+  // trocas: a média harmônica escolhe as 5, e a tela mostra as 5 pelo seu ganho, que é o número que você vê. Com "Preciso de",
+  // fica a ordem das categorias marcadas
+  if(!S.mkt.need.size)trTop.sort((a,b)=>b.wg-a.wg);
   const nf=faTop.length,nt=trTop.length;
   // visão do ganho: contra a liga (temporada) ou contra o adversário desta semana (só livres, pela simulação da semana)
   const wk=faWeek(m),view=S.mkt.view==='week'&&wk?'week':'season';
