@@ -1771,8 +1771,8 @@ table.cmpt td,table.cmpt th{width:13%}table.cmpt td:first-child,table.cmpt th:fi
   .p-plano .plsc button{width:40px;height:40px}
 }
 /* ===== visão A: Grade (.pv-grade). Só esta visão escreve aqui ===== */
-/* só existe a partir de 1200 px. A grade rola dentro do próprio cartão; em tela muito larga a aba para de esticar */
-.p-plano .pg:has(.pv-grade){min-width:0;width:100%;max-width:1900px;margin:0 auto}
+/* só existe a partir de 1200 px. Ocupa a largura e a altura que houver; quando não cabe, a grade rola dentro do próprio cartão */
+.p-plano .pg:has(.pv-grade){min-width:0}
 .pv-grade .pv-gj{--pj-item:#1e293b;--pj-mut:#cbd5e1;--pj-tit:#a8b4c8;--pj-in:#4ade80;--pj-out:#fca5a5;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:12px 18px;border-radius:16px;background:#0f172a;color:#fff;border:1px solid transparent}
 html[data-theme="dark"] .pv-grade .pv-gj{--pj-item:#222d47;background:#151d31;border-color:rgba(255,255,255,.14)}
 html.cb .pv-grade .pv-gj{--pj-in:#c4b5fd;--pj-out:#facc15}
@@ -1800,10 +1800,10 @@ html.cb .pv-grade .pv-gj{--pj-in:#c4b5fd;--pj-out:#facc15}
 .pv-grade .pv-glo b{color:#fff}
 .pv-grade #loGo{padding:2px 12px;border-radius:6px;border:1px solid rgba(255,255,255,.35);color:#fff;font-size:var(--f2);font-weight:700}
 /* a grade */
-.pv-grade .pv-gr{--gp:350px;--gd:62px;--gst:58px;--gbg:linear-gradient(var(--panel2),var(--panel2)),var(--bg);flex:1 1 0;min-height:0;max-height:calc(var(--n) * 76px + 110px);display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;background:var(--gbg)}
+.pv-grade .pv-gr{--gp:350px;--gd:62px;--gst:58px;--gbg:linear-gradient(var(--panel2),var(--panel2)),var(--bg);flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin;background:var(--gbg)}
 .pv-grade .pv-gtab{flex:1 0 auto;display:flex;flex-direction:column;min-width:calc(var(--gp) + var(--dias) * var(--gd) + 32px)}
 .pv-grade .pv-gtab>[role=row]{flex:none;display:grid;grid-template-columns:var(--gp) repeat(var(--dias),minmax(var(--gd),1fr));align-items:stretch;padding:0 16px}
-/* as linhas dividem a altura que sobra, até 76px; com mais de 11 (troca simulada) podem apertar mais um pouco */
+/* as linhas dividem a altura que sobra; com mais de 11 (troca simulada) podem apertar mais um pouco */
 .pv-grade .pv-gtab>.pv-gl{flex:1 0 auto;min-height:40px;border-bottom:1px solid var(--hair)}
 .pv-grade .pv-gtab.cheia>.pv-gl{min-height:37px}
 .pv-grade .pv-gh,.pv-grade .pv-gf{position:sticky;z-index:2;background:var(--gbg)}
@@ -1858,7 +1858,28 @@ html.cb .pv-grade .pv-gj{--pj-in:#c4b5fd;--pj-out:#facc15}
 @media (max-width:1439px){.pv-grade .pv-gj{column-gap:12px;padding:10px 14px}.pv-grade .pv-gj ul{gap:8px}.pv-grade .pv-gj li{padding:6px 9px;font-size:var(--f2)}.pv-grade .pv-gj li i.o{margin-left:7px}}
 @media (max-height:860px){.pv-grade .pv-gf{min-height:50px}}
 @media (min-width:1440px){.pv-grade .pv-gr{--gp:376px;--gst:68px;--gd:70px}}
-@media (min-width:1800px){.pv-grade .pv-gr{--gp:440px;--gst:80px;--gd:80px}.pv-grade .pv-gp .pv-foto{width:38px;height:38px}.pv-grade .pv-gc:not(.pv-gleg .pv-gc){min-width:min(84px,100% - 6px);min-height:32px}}
+/* tela grande: a coluna do jogador cresce um pouco (com teto) e os dias dividem o resto. Tudo dentro da linha cresce junto com
+   ela, como na Mesa do Ao vivo: --lh é a altura de cada linha, tirada do cartão; o piso de cada medida é o tamanho de sempre */
+@media (min-width:1800px){
+  .pv-grade .pv-gr{container-type:size;--gp:clamp(510px,27.5cqw,710px);--gst:clamp(70px,4cqw,108px);--gd:80px}
+  .pv-grade .pv-gtab{--lh:calc((100cqh - 120px) / var(--n))}
+  .pv-grade .pv-gh{min-height:clamp(44px,var(--lh) * .6,64px);font-size:clamp(var(--f1),var(--lh) * .15,var(--f3))}
+  .pv-grade .pv-gd b{font-size:inherit}
+  .pv-grade .pv-gd button{min-height:clamp(32px,var(--lh) * .44,46px)}
+  .pv-grade .pv-gp{gap:clamp(10px,var(--lh) * .16,18px)}
+  .pv-grade .pv-gp .pv-foto{width:clamp(38px,var(--lh) * .68,76px);height:clamp(38px,var(--lh) * .68,76px)}
+  /* nome comprido não corta: a etiqueta (DTD, OUT) desce pra linha de baixo */
+  .pv-grade .pv-gn>span{flex-wrap:wrap;row-gap:1px;font-size:clamp(var(--f3),var(--lh) * .21,var(--f5))}
+  .pv-grade .pv-gn small,.pv-grade .pv-gn .pv-tag,.pv-grade .dct i{font-size:clamp(var(--f1),var(--lh) * .14,var(--f3))}
+  .pv-grade .dct b{font-size:clamp(var(--f2),var(--lh) * .2,var(--f5))}
+  .pv-grade .pv-gtab .pv-gc{min-width:min(clamp(84px,var(--lh) * 1.4,156px),100% - 6px);min-height:clamp(32px,var(--lh) * .5,56px);border-radius:clamp(8px,var(--lh) * .11,12px);font-size:clamp(var(--f2),var(--lh) * .19,var(--f5))}
+  .pv-grade .pv-gtab .pv-gc.nada{font-size:clamp(var(--f5),var(--lh) * .3,var(--f6))}
+  .pv-grade .pv-gtab .pv-gc .ico{width:.9em;height:.9em}
+  .pv-grade .pv-gf{min-height:clamp(54px,var(--lh) * .8,100px)}
+  .pv-grade .pv-gt b{font-size:clamp(var(--f4),var(--lh) * .26,var(--f6))}
+  .pv-grade .pv-gt small,.pv-grade .pv-gf>.pv-gp{font-size:clamp(var(--f1),var(--lh) * .15,var(--f3))}
+}
+@media (min-width:2200px){.pv-grade .pv-gleg{font-size:var(--f3)}.pv-grade .pv-gleg .pv-gc{font-size:var(--f2)}}
 /* ===== fim da visão A ===== */
 /* ===== visão B: Dia em foco (.pv-dia) ===== */
 .pv-dia .pv-fichas{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;flex:none}
