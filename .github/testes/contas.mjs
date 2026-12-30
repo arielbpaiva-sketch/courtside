@@ -309,6 +309,18 @@ test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de p�
   app.js("DESK.matches=ULTRA.matches=false;S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
 });
 
+test('Mercado: a tela mostra as 5 trocas escolhidas pelo seu ganho, do maior pro menor', () => {
+  const chave = (T, get, give) => `${T}:${get.map(Number).sort()}>${give.map(Number).sort()}`;
+  const tela = need => [...app.js(`S.mkt.need=new Set(${JSON.stringify(need)});mktListHTML(S.model)`).matchAll(/data-mkpick="tr\|(\d+)\|([\d,]+)\|([\d,]+)"/g)].map(x => chave(x[1], x[2].split(','), x[3].split(',')));
+  const cinco = () => plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="tr").slice(0,5).map(x=>({T:x.T,get:x.get.map(p=>p.id),give:x.give.map(p=>p.id),wg:x.wg}))'));
+  const chaves = l => l.map(x => chave(x.T, x.get, x.give));
+  const desenhadas = tela([]), escolhidas = cinco(), porGanho = chaves([...escolhidas].sort((a, b) => b.wg - a.wg));
+  assert.equal(desenhadas.length, 5); assert.deepEqual(desenhadas, porGanho);
+  assert.notDeepEqual(porGanho, chaves(escolhidas), 'os dados de teste têm de separar a ordem da tela da ordem que escolhe as 5');
+  const comPreciso = tela([17]); assert.deepEqual(comPreciso, chaves(cinco()), 'com "Preciso de", fica a ordem das categorias marcadas');
+  app.js("S.mkt.need=new Set();S.mkt.pgDe=''");
+});
+
 test('Plano: desenha a visão Dia, e abaixo de 1200 px a visão salva no aparelho é ignorada', async () => {
   const a = await abreLiga(dados(), {}, { guardado: { 'fc-planvis': 'grade' } }), tela = () => abas(a).plano;
   const dias = h => new Set([...h.matchAll(/class="pv-ficha[^"]*" data-pvdia="(\d+)"/g)].map(x => +x[1]));
