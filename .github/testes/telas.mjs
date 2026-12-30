@@ -1,6 +1,7 @@
 // Abre o site num Chrome de verdade, sem internet e com os dados gravados, no tamanho de celular e de computador, e passa pelas seis abas.
 // Falha se der erro no console, se alguma aba vier vazia, se a página passar da largura da tela ou se, no Mercado, clicar numa
-// sugestão não abrir a janela com aquela troca (e fechar não devolver o foco). Rodar: node .github/testes/telas.mjs
+// sugestão não abrir a janela com aquela troca (e fechar não devolver o foco). No computador, a barra de filtros do Mercado tem de
+// ficar numa linha só em 1440 px. Rodar: node .github/testes/telas.mjs
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -37,6 +38,11 @@ const janela=async r=>{const p=r.p;delete r.p;if(!p)return;const js=s=>p.eval(s)
   if(lado('get')!==ordem(x[2])||lado('give')!==ordem(x[3]))r.janela='a janela não abriu com a troca '+k+' (veio '+lado('give')+' por '+lado('get')+')';
   else{um('#pcx').click();await espera(300);if(um('#pov.on'))r.janela='a janela não fechou no ✕';
    else if(p.document.activeElement?.closest('.mk-r')?.dataset.mkpick!==k)r.janela='fechou e o foco não voltou pra linha'}}
+ // a barra numa linha: seletores, "Preciso de" e o botão "Abro mão" na mesma altura, sem estourar. Mede em 1440 px (em 1280 ela ainda
+ // quebra), primeiro sem nada marcado e depois com as 9 categorias marcadas, que é quando o botão fica mais largo
+ if(pc){const torta=()=>{const t=um('.mk-top'),m=[...p.document.querySelectorAll('.mk-top>.mk-bar,.mk-top>#mkF2,.mk-pb')].filter(e=>e.offsetWidth).map(e=>{const b=e.getBoundingClientRect();return b.top+b.height/2});return m.length<3||Math.max(...m)-Math.min(...m)>6||t.scrollWidth>t.clientWidth};
+  p.frameElement.width=1440;await espera(600);if(torta())r.barra='a barra do Mercado quebrou a linha em 1440 px';
+  else{for(const id of [...p.document.querySelectorAll('#mkF3 [data-punt]')].map(b=>b.dataset.punt))um('#mkF3 [data-punt="'+id+'"]').click();await espera(300);if(torta())r.barra='a barra do Mercado quebrou a linha em 1440 px com as categorias marcadas'}}
  r.erros=p.__erros};
 await Promise.all([roda('celular',375,812),roda('computador',1280,800)]);for(const r of out)await janela(r);await fetch('/__fim',{method:'POST',body:JSON.stringify(out)})})().catch(e=>fetch('/__fim',{method:'POST',body:JSON.stringify([{nome:'teste',falha:String(e&&e.stack||e)}])}))</script>`;
 const TIPO = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.js': 'text/javascript', '.webmanifest': 'application/json' };
@@ -59,7 +65,7 @@ const res = await Promise.race([fim, new Promise(r => setTimeout(() => r([{ nome
 proc.kill(); srv.close(); srv.closeAllConnections(); await new Promise(r => proc.exitCode !== null || proc.signalCode ? r() : proc.once('exit', r));
 fs.rmSync(pasta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 const ruins = [];
-for (const t of res) { if (t.falha) ruins.push(`${t.nome}: ${t.falha}`); if (t.janela) ruins.push(`${t.nome}: ${t.janela}`); if (t.paginas) ruins.push(`${t.nome}: ${t.paginas}`); for (const e of t.erros || []) ruins.push(`${t.nome}: erro no console: ${e}`);
+for (const t of res) { if (t.falha) ruins.push(`${t.nome}: ${t.falha}`); if (t.janela) ruins.push(`${t.nome}: ${t.janela}`); if (t.paginas) ruins.push(`${t.nome}: ${t.paginas}`); if (t.barra) ruins.push(`${t.nome}: ${t.barra}`); for (const e of t.erros || []) ruins.push(`${t.nome}: erro no console: ${e}`);
   for (const [v, x] of Object.entries(t.abas || {})) { if (x.letras < 200) ruins.push(`${t.nome}: aba ${v} vazia`); if (x.sobra > 1) ruins.push(`${t.nome}: aba ${v} passa ${x.sobra} px da largura`); if (x.quebrada) ruins.push(`${t.nome}: aba ${v} mostra "${x.quebrada}"`) }
   console.log(t.nome, JSON.stringify(t.abas)) }
 if (ruins.length) { console.error('FALHOU\n' + ruins.join('\n')); process.exit(1) }

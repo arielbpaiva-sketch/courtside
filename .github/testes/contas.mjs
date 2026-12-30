@@ -281,7 +281,7 @@ test('notícias: matéria longa não derruba a tradução, e tradutor fora do ar
   a.js('TR={}'); modo = 'fora'; t = await traduz([curta]); assert.match(t, /Smith \(joelho\) está fora do jogo de domingo contra o Heat\./); assert.match(t, /só a manchete/); assert.ok(!/struggled/.test(t));
 });
 
-test('Mercado: abaixo de 1200 px, 10 livres em páginas de 5, trocas seguem 5 e filtro novo volta pra página 1', () => {
+test('Mercado: abaixo de 1200 px, 10 livres e 10 trocas em páginas de 5, e filtro novo volta pra página 1', () => {
   const lista = muda => app.js(`${muda || ''};mktListHTML(S.model)`), livres = h => [...h.matchAll(/data-mkpick="fa\|\|(\d+)\|/g)].map(x => +x[1]);
   const paginas = h => h.split('<div class="mk-pager">')[0].split('<div class="mk-pg"').slice(1), trocas = h => h.split('data-mkpick="tr|').length - 1;
   const top = plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="fa"&&x.wg>.001).slice(0,10).map(x=>x.p.id)'));
@@ -289,10 +289,17 @@ test('Mercado: abaixo de 1200 px, 10 livres em páginas de 5, trocas seguem 5 e 
   let h = lista(), [p1, p2] = paginas(h);
   assert.equal(paginas(h).length, 2); assert.ok(!p1.startsWith(' hidden')); assert.ok(p2.startsWith(' hidden'));
   assert.deepEqual(livres(p1).sort(), top.slice(0, 5).sort()); assert.deepEqual(livres(p2).sort(), top.slice(5).sort());
-  assert.equal(trocas(h), 5); assert.match(h, /Livres <small>10<\/small>/); assert.match(h, /Todos <small>15<\/small>/);
+  assert.equal(trocas(h), 10); assert.match(h, /Livres <small>10<\/small>/); assert.match(h, /De outros times <small>10<\/small>/); assert.match(h, /Todos <small>20<\/small>/);
   [p1, p2] = paginas(lista('S.mkt.pg=1')); assert.ok(p1.startsWith(' hidden')); assert.ok(!p2.startsWith(' hidden'), 'redesenhar mantém a página');
   [p1] = paginas(lista("S.mkt.f='fa'")); assert.equal(app.js('S.mkt.pg'), 0); assert.ok(!p1.startsWith(' hidden'));
   app.js("S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
+  // as trocas têm as suas duas páginas, com a página guardada à parte
+  const dasTrocas = muda => paginas(lista(muda).split('<div class="mk-col">')[2]);
+  let [t1, t2] = dasTrocas(); assert.equal(trocas(t1), 5); assert.equal(trocas(t2), 5); assert.ok(!t1.startsWith(' hidden')); assert.ok(t2.startsWith(' hidden'));
+  assert.match(lista(), /aria-label="Páginas das trocas"/);
+  [t1, t2] = dasTrocas('S.mkt.pgT=1'); assert.ok(t1.startsWith(' hidden')); assert.ok(!t2.startsWith(' hidden'), 'redesenhar mantém a página das trocas'); assert.equal(app.js('S.mkt.pg'), 0, 'a dos livres não anda junto');
+  lista("S.mkt.f='tr'"); assert.equal(app.js('S.mkt.pgT'), 0, 'filtro novo volta pra página 1');
+  app.js("S.mkt.f='all';S.mkt.pgT=0;S.mkt.pgDe=''");
 });
 
 test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de página; no ultrawide voltam as duas colunas', () => {
@@ -302,6 +309,7 @@ test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de p�
     const h = lista(`DESK.matches=true;S.mkt.f='${f}'`);
     assert.ok(!h.includes('mk-pager') && !h.includes('class="mk-pg"'), 'sem páginas no computador');
     assert.deepEqual(livres(h).sort(), [...top].sort());
+    assert.equal(h.split('data-mkpick="tr|').length - 1, f === 'all' ? 10 : 0, 'as 10 trocas de uma vez');
     const quem = [...h.matchAll(/<div class="mk-grp">Solte <b data-pid="(\d+)"/g)].map(x => x[1]);
     assert.ok(quem.length); assert.equal(new Set(quem).size, quem.length, 'cada "Solte" aparece uma vez');
   }
@@ -309,15 +317,15 @@ test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de p�
   app.js("DESK.matches=ULTRA.matches=false;S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
 });
 
-test('Mercado: a tela mostra as 5 trocas escolhidas pelo seu ganho, do maior pro menor', () => {
+test('Mercado: a tela mostra as 10 trocas escolhidas pelo seu ganho, do maior pro menor', () => {
   const chave = (T, get, give) => `${T}:${get.map(Number).sort()}>${give.map(Number).sort()}`;
   const tela = need => [...app.js(`S.mkt.need=new Set(${JSON.stringify(need)});mktListHTML(S.model)`).matchAll(/data-mkpick="tr\|(\d+)\|([\d,]+)\|([\d,]+)"/g)].map(x => chave(x[1], x[2].split(','), x[3].split(',')));
-  const cinco = () => plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="tr").slice(0,5).map(x=>({T:x.T,get:x.get.map(p=>p.id),give:x.give.map(p=>p.id),wg:x.wg}))'));
+  const dez = () => plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="tr").slice(0,10).map(x=>({T:x.T,get:x.get.map(p=>p.id),give:x.give.map(p=>p.id),wg:x.wg}))'));
   const chaves = l => l.map(x => chave(x.T, x.get, x.give));
-  const desenhadas = tela([]), escolhidas = cinco(), porGanho = chaves([...escolhidas].sort((a, b) => b.wg - a.wg));
-  assert.equal(desenhadas.length, 5); assert.deepEqual(desenhadas, porGanho);
-  assert.notDeepEqual(porGanho, chaves(escolhidas), 'os dados de teste têm de separar a ordem da tela da ordem que escolhe as 5');
-  const comPreciso = tela([17]); assert.deepEqual(comPreciso, chaves(cinco()), 'com "Preciso de", fica a ordem das categorias marcadas');
+  const desenhadas = tela([]), escolhidas = dez(), porGanho = chaves([...escolhidas].sort((a, b) => b.wg - a.wg));
+  assert.equal(desenhadas.length, 10); assert.deepEqual(desenhadas, porGanho);
+  assert.notDeepEqual(porGanho, chaves(escolhidas), 'os dados de teste têm de separar a ordem da tela da ordem que escolhe as 10');
+  const comPreciso = tela([17]); assert.deepEqual(comPreciso, chaves(dez()), 'com "Preciso de", fica a ordem das categorias marcadas');
   app.js("S.mkt.need=new Set();S.mkt.pgDe=''");
 });
 

@@ -841,6 +841,29 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 @media (min-width:1200px) and (max-width:1439px){
   .mk-hd .mk-need{gap:3px}.mk-hd .mk-need button{padding:2px 5px;font-size:var(--f2)}.mk-hd .mk-top{column-gap:14px}
 }
+/* barra do Mercado numa linha só, de 1200 px pra cima. O fitMk() mede depois de desenhar e aperta um degrau de cada vez: p1 = "15 dias"
+   e grupos mais juntos; p2 = Abro mão vira um botão, com os 9 num painel embaixo dele; p3 = botões mais justos, "Preciso de" em duas
+   linhas e o nome das categorias cortado com reticências quando passa de 160 px;
+   p4 = letra menor nos seletores. Se nem assim couber, nenhum degrau liga e a barra quebra em linhas, com tudo à vista */
+.mk-pb{display:none}.mk-pw{display:contents}
+.mk-top.f1l{flex-wrap:nowrap}.mk-top.f1l :is(.mk-bar,.mk-need){flex:none;flex-wrap:nowrap;white-space:nowrap}
+.mk-top.p1 .mk-ult{display:none}.mk-top.p1 .mk-bar{column-gap:6px}.mk-hd .mk-top.p1{column-gap:10px}
+.mk-top.p2 .mk-pw{display:block;position:relative;flex:none}
+.mk-top.p2 .mk-pb{display:inline-flex;align-items:center;gap:6px;max-width:230px;padding:2px 8px;border:1px solid var(--line);border-radius:5px;background:none;font:600 var(--f3)/1.5 var(--ui);color:var(--mut);cursor:pointer;white-space:nowrap}
+.mk-top.p2 .mk-pb span{overflow:hidden;text-overflow:ellipsis}
+.mk-top.p2 .mk-pb.on{border-color:var(--tx);color:var(--tx)}
+.mk-top.p2 .mk-pb .ico{width:12px;height:12px;flex:none;transform:rotate(90deg)}.mk-top.p2 .po .mk-pb .ico{transform:rotate(-90deg)}
+.mk-top.p2 .mk-punt{display:none}
+.mk-top.p2 .po .mk-punt{display:grid;grid-template-columns:repeat(3,minmax(64px,1fr));gap:4px;position:absolute;right:0;top:calc(100% + 6px);padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 12px 32px rgb(15 23 42 / .22),0 2px 6px rgb(15 23 42 / .10)}
+.mk-top.p2 .po .mk-punt>span{grid-column:1/-1}.mk-top.p2 .po .mk-punt button{justify-content:center;padding:5px 8px}
+html[data-theme="dark"] .mk-top.p2 .mk-pb{color:#d6deea;border-color:rgba(255,255,255,.16);background:rgba(0,0,0,.3)}
+html[data-theme="dark"] .mk-top.p2 .mk-pb.on{color:#eef2f8;border-color:#eef2f8}
+html[data-theme="dark"] .mk-top.p2 .po .mk-punt{background:#182033;border-color:rgba(255,255,255,.16);box-shadow:0 14px 36px rgb(0 0 0 / .55)}
+.mk-hd:has(.po){position:relative;z-index:5;overflow:visible}  /* o painel passa da borda do cartão */
+.mk-hd .mk-top.p3{column-gap:8px}.mk-top.p3 .mk-bar{column-gap:4px}.mk-top.p3 .mk-seg button{padding:4px 7px}
+.mk-top.p3 #mkF2{gap:2px}.mk-top.p3 #mkF2>span{width:min-content;margin-right:2px;line-height:1.05;white-space:normal}
+.mk-top.p3 #mkF2 button{gap:2px;padding:2px 4px;font-size:var(--f2)}.mk-top.p3 .mk-pb{font-size:var(--f2);max-width:160px}
+.mk-top.p4 .mk-seg button{padding:4px 6px;font-size:var(--f2)}.mk-top.p4 .mk-seg button small{font-size:var(--f1)}
 /* PC com tela baixa: cabeçalhos numa linha só e linhas mais juntas, pra caber mais livres sem rolar */
 @media (min-width:1200px) and (max-height:900px){
   .mk-hd .pgh{padding:9px 16px}.mk-hd .mk-top{padding:8px 14px;row-gap:6px}
@@ -6865,7 +6888,7 @@ function newsBlockHTML(items,done){
    1 por 2, 2 por 2): só entram as boas pros dois, em que a chance do outro time também sobe e pelo menos metade do quanto sobe
    a sua, com o melhor de cada lado no mesmo nível (senão ele não aceitaria). Sem "Preciso de", a ordem puxa pra cima as que os dois
    ganham bem. Com ele, as categorias marcadas pesam o dobro. */
-S.mkt={f:'all',per:'season',view:'season',need:new Set(),sel:null,pg:0,pgDe:''};   // pg: página dos livres; pgDe: a que lista ela se refere
+S.mkt={f:'all',per:'season',view:'season',need:new Set(),sel:null,pg:0,pgT:0,pgDe:''};   // pg: página dos livres; pgT: das trocas; pgDe: a que lista elas se referem
 const mktInfo=p=>S.avg[p.id]||S.faMap?.[p.id]||null;
 // média no período escolhido (15 dias só com 3+ jogos; senão a da temporada)
 const mktAvg=(p,per)=>{const x=mktInfo(p);if(!x)return null;return per==='l15'&&x.l15&&x.l15.gp>=3?x.l15.avg:x.avg};
@@ -7043,9 +7066,9 @@ function mktListHTML(m){
   // as 2 piores categorias do seu time (maior posição na liga): o título do botão avisa
   const worst2=new Set(m.catIds.filter(id=>rk[id]).sort((a,b)=>rk[b]-rk[a]).slice(0,2));
   const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}" aria-pressed="${S.mkt[k]===v}" aria-label="${l.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}">${l}</button>`).join('')}</span>`;
-  // os 10 melhores livres (cada um com a dispensa que mais ajuda) e as 5 melhores trocas com outros times
-  const MK_N=5,faTop=r.list.filter(x=>x.kind==='fa'&&x.wg>.001).slice(0,2*MK_N),trTop=r.list.filter(x=>x.kind==='tr').slice(0,MK_N);
-  // trocas: a média harmônica escolhe as 5, e a tela mostra as 5 pelo seu ganho, que é o número que você vê. Com "Preciso de",
+  // os 10 melhores livres (cada um com a dispensa que mais ajuda) e as 10 melhores trocas com outros times
+  const MK_N=5,faTop=r.list.filter(x=>x.kind==='fa'&&x.wg>.001).slice(0,2*MK_N),trTop=r.list.filter(x=>x.kind==='tr').slice(0,2*MK_N);
+  // trocas: a média harmônica escolhe as 10, e a tela mostra as 10 pelo seu ganho, que é o número que você vê. Com "Preciso de",
   // fica a ordem das categorias marcadas
   if(!S.mkt.need.size)trTop.sort((a,b)=>b.wg-a.wg);
   const nf=faTop.length,nt=trTop.length;
@@ -7054,14 +7077,14 @@ function mktListHTML(m){
   // filtros ligados: no celular eles ficam recolhidos, então o botão conta quantos são e o resumo diz quais
   const need=S.mkt.need,punt=puntGet(),catL=x=>m.catIds.filter(id=>x.has(id)).map(id=>CAT[id]).join(', ');
   const nFil=(S.mkt.per==='l15')+(S.mkt.f!=='all')+need.size+punt.size;
-  // a página dos livres volta pra 1 (e a rolagem do cartão pro começo) quando muda o que está sendo listado
+  // as páginas voltam pra 1 (e a rolagem do cartão pro começo) quando muda o que está sendo listado
   const pgDe=[S.mkt.view,S.mkt.per,S.mkt.f,[...need].sort(),[...punt].sort()].join('|');
-  if(S.mkt.pgDe!==pgDe){S.mkt.pgDe=pgDe;S.mkt.pg=0;S.mkt.topo=1}
+  if(S.mkt.pgDe!==pgDe){S.mkt.pgDe=pgDe;S.mkt.pg=S.mkt.pgT=0;S.mkt.topo=1}
   const filTxt=[S.mkt.per==='l15'?'últimos 15 dias':'',S.mkt.f==='fa'?'só livres':S.mkt.f==='tr'?'só de outros times':'',need.size?`preciso de <b>${catL(need)}</b>`:'',punt.size?`abro mão de <b>${catL(punt)}</b>`:''].filter(Boolean).join(' · ');
   const filBtn=`<button type="button" class="mk-fb ${nFil?'has':''}" data-mkfil aria-expanded="${!!S.open.mkf}" aria-controls="mkF1 mkF2 mkF3" aria-label="Filtros${nFil?`: ${nFil} ativo${nFil>1?'s':''}`:''}">${ic('filtro')}<span>Filtros</span>${nFil?`<b>${nFil}</b>`:''}${ic('chev')}</button>`;
   const head=`<div class="mk-top ${S.open.mkf?'fo':''}"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','Nesta semana']]):''}${view==='season'?filBtn+`<span class="mk-fx" id="mkF1">`+seg('per',[['season','Temporada'],['l15','<span class="mk-ult">Últimos </span>15 dias']])+(!tOn?'':seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]]))+'</span>':''}</div>
     ${view==='season'?`${nFil?`<div class="mk-fs">Filtrando: ${filTxt}</div>`:''}<div class="mk-need" id="mkF2"><span title="As categorias marcadas pesam o dobro na ordem da lista. O número ao lado é a posição do seu time na liga em cada uma.">Preciso de</span>${m.catIds.map(id=>{const on=need.has(id);return `<button class="${on?'on':''}${punt.has(id)?' pz':''}" data-need="${id}" aria-pressed="${on}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${worst2.has(id)?' (uma das suas 2 piores)':''}${on?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}${rk[id]?` <small>${rk[id]}º</small>`:''}</button>`}).join('')}</div>
-    <div class="mk-need mk-punt" id="mkF3"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=punt.has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
+    <div class="mk-pw${S.open.punt?' po':''}"><button type="button" class="mk-pb${punt.size?' on':''}" data-mkpb aria-expanded="${!!S.open.punt}" aria-controls="mkF3"><span>Abro mão${punt.size?`: <b>${catL(punt)}</b>`:''}</span>${ic('chev')}</button><div class="mk-need mk-punt" id="mkF3"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=punt.has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div></div>`:''}</div>`;
   // a linha que abriu a janela fica marcada enquanto ela está aberta (também com a ficha de um jogador por cima)
   const aberta=(S.pc?.volta||S.pc)?.key;
   const w0=r.X.win(r.X.base[m.my]),nOpp=Object.keys(m.teams).length-1;
@@ -7119,20 +7142,22 @@ function mktListHTML(m){
   const groups=(pairs,dropOf,gainOf,mk)=>{const by=new Map();for(const x of pairs){const d=dropOf(x);if(!by.has(d.id))by.set(d.id,{d,xs:[]});by.get(d.id).xs.push(x)}
     return [...by.values()].filter(g=>gainOf(g.xs[0])>.001).map(g=>{const a=avgOf(g.d);const ip=m.teams[m.my]?.roster?.find(p=>p.id===g.d.id)||g.d;
       return `<div class="mk-grp">${view==='week'?'Soltando':'Solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.map(mk).join('')}).join('')};
-  // abaixo de 1200 px, os livres em páginas de 5, cada uma com os seus cabeçalhos "Solte": todas ficam desenhadas e o botão só
-  // troca a que aparece. No computador é uma lista só, e no ultrawide as duas páginas viram colunas lado a lado
-  const pages=(xs,html)=>{
-    if(DESK.matches&&!ULTRA.matches)return html(xs);
+  // abaixo de 1200 px, livres e trocas em páginas de 5 (as dos livres, cada uma com os seus cabeçalhos "Solte"): todas ficam
+  // desenhadas e o botão só troca a que aparece. No computador cada bloco é uma lista só, e no ultrawide as duas páginas dos
+  // livres viram colunas lado a lado. k = onde a página fica guardada em S.mkt
+  const pages=(xs,html,k,nome,inteira)=>{
+    if(inteira)return html(xs);
     const pgs=[];for(let i=0;i<xs.length;i+=MK_N){const h=html(xs.slice(i,i+MK_N));if(h)pgs.push(h)}
     if(pgs.length<2)return pgs.join('');
-    const on=Math.min(S.mkt.pg,pgs.length-1);
-    return pgs.map((h,i)=>`<div class="mk-pg"${i===on?'':' hidden'}>${h}</div>`).join('')+`<div class="mk-pager"><span>Página</span><span class="mk-seg" role="group" aria-label="Páginas dos livres">${pgs.map((_,i)=>`<button type="button" class="${i===on?'on':''}" data-mkpg="${i}" aria-pressed="${i===on}" aria-label="Página ${i+1} de ${pgs.length}">${i+1}</button>`).join('')}</span></div>`};
+    const on=Math.min(S.mkt[k],pgs.length-1);
+    return pgs.map((h,i)=>`<div class="mk-pg"${i===on?'':' hidden'}>${h}</div>`).join('')+`<div class="mk-pager"><span>Página</span><span class="mk-seg" role="group" aria-label="Páginas ${nome}">${pgs.map((_,i)=>`<button type="button" class="${i===on?'on':''}" data-mkpg="${i}" data-mkk="${k}" aria-pressed="${i===on}" aria-label="Página ${i+1} de ${pgs.length}">${i+1}</button>`).join('')}</span></div>`};
+  const faPgs=(xs,html)=>pages(xs,html,'pg','dos livres',DESK.matches&&!ULTRA.matches);
   // livres e trocas em blocos separados (mk-col): numa lista larga eles ficam lado a lado, numa estreita um embaixo do outro
   let rows='';const cols=[];
-  if(view==='week')cols.push(['',pages(wk.best.filter(x=>x.d>.003).slice(0,2*MK_N),xs=>groups(xs,x=>x.dr,x=>x.d,wkRow))]);
+  if(view==='week')cols.push(['',faPgs(wk.best.filter(x=>x.d>.003).slice(0,2*MK_N),xs=>groups(xs,x=>x.dr,x=>x.d,wkRow))]);
   else{const both=S.mkt.f==='all'&&faTop.length&&trTop.length;
-    if(S.mkt.f!=='tr'){const g=pages(faTop,xs=>groups(xs,x=>x.give[0],x=>x.wg,x=>ssRow(x,1)));if(g)cols.push([both?'<div class="mk-grp mk-gh mk-gfa">Livres <small>pickups, agrupados por quem você solta</small></div>':'',g])}
-    if(S.mkt.f!=='fa'&&trTop.length)cols.push([both?`<div class="mk-grp mk-gh">De outros times <small>trocas de 1 ou 2 jogadores, boas pros dois${m.trocaAte?` · até ${trocaDia(m)}`:''}</small></div>`:'',trTop.map(x=>ssRow(x,0)).join('')])}
+    if(S.mkt.f!=='tr'){const g=faPgs(faTop,xs=>groups(xs,x=>x.give[0],x=>x.wg,x=>ssRow(x,1)));if(g)cols.push([both?'<div class="mk-grp mk-gh mk-gfa">Livres <small>pickups, agrupados por quem você solta</small></div>':'',g])}
+    if(S.mkt.f!=='fa'&&trTop.length)cols.push([both?`<div class="mk-grp mk-gh">De outros times <small>trocas de 1 ou 2 jogadores, boas pros dois${m.trocaAte?` · até ${trocaDia(m)}`:''}</small></div>`:'',pages(trTop,xs=>xs.map(x=>ssRow(x,0)).join(''),'pgT','das trocas',DESK.matches)])}
   rows=cols.filter(c=>c[1]).map(([tit,c])=>`<div class="mk-col">${tit}<div class="pgb">${c}</div></div>`).join('');
   const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca melhora você e o outro time ao mesmo tempo.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':waitTxt('fa')):'Ninguém no mercado melhora o seu time agora.';
   const nota=acqNote&&S.mkt.f!=='tr'?acqNote:'';
@@ -7243,13 +7268,15 @@ function mktPaint(){const b=$('#pcBody'),m=S.model;if(!m)return;
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='jog'||!S.model)return;const m=S.model;
   // celular: abre e fecha os filtros no lugar, sem redesenhar (o foco fica no botão)
   const fb=t.closest('[data-mkfil]');if(fb){S.open.mkf=!S.open.mkf;fb.closest('.mk-top').classList.toggle('fo',S.open.mkf);fb.setAttribute('aria-expanded',S.open.mkf);return}
-  // páginas dos livres: já estão todas na tela, então só troca a que aparece, sem refazer conta nem tirar o foco do botão
-  const pg=t.closest('[data-mkpg]');if(pg){S.mkt.pg=+pg.dataset.mkpg;const col=pg.closest('.mk-col');
-    col.querySelectorAll('.mk-pg').forEach((el,i)=>el.hidden=i!==S.mkt.pg);
-    col.querySelectorAll('[data-mkpg]').forEach((b,i)=>{b.classList.toggle('on',i===S.mkt.pg);b.setAttribute('aria-pressed',i===S.mkt.pg)});return}
+  // computador apertado: o botão Abro mão abre e fecha o painel no lugar, sem redesenhar
+  const pb=t.closest('[data-mkpb]');if(pb){S.open.punt=!S.open.punt;pb.parentNode.classList.toggle('po',S.open.punt);pb.setAttribute('aria-expanded',S.open.punt);return}
+  // páginas dos livres e das trocas: já estão todas na tela, então só troca a que aparece, sem refazer conta nem tirar o foco do botão
+  const pg=t.closest('[data-mkpg]');if(pg){const n=S.mkt[pg.dataset.mkk]=+pg.dataset.mkpg,col=pg.closest('.mk-col');
+    col.querySelectorAll('.mk-pg').forEach((el,i)=>el.hidden=i!==n);
+    col.querySelectorAll('[data-mkpg]').forEach((b,i)=>{b.classList.toggle('on',i===n);b.setAttribute('aria-pressed',i===n)});return}
   const b=t.closest('[data-mk]');if(b){S.mkt[b.dataset.mk]=b.dataset.v;repaint();return}
-  const pu=t.closest('[data-punt]');if(pu){const id=+pu.dataset.punt;puntToggle(id);buzz();const on=puntGet().has(id);
-    toast(on?`Punt em ${CAT[id]}`:`${CAT[id]} volta a contar`,on?'':'good',puntGet().size?`peso zero em ${puntTxt()} · valor dos jogadores e Mercado`:'modo punt desligado');repaint();return}
+  const pu=t.closest('[data-punt]');if(pu){const id=+pu.dataset.punt,foco=document.activeElement===pu;puntToggle(id);buzz();const on=puntGet().has(id);
+    toast(on?`Punt em ${CAT[id]}`:`${CAT[id]} volta a contar`,on?'':'good',puntGet().size?`peso zero em ${puntTxt()} · valor dos jogadores e Mercado`:'modo punt desligado');repaint();if(foco)document.querySelector(`#mkF3 [data-punt="${id}"]`)?.focus({preventScroll:true});return}
   const nd=t.closest('[data-need]');if(nd){const id=+nd.dataset.need;S.mkt.need.has(id)?S.mkt.need.delete(id):S.mkt.need.add(id);repaint();return}
   const tm=t.closest('[data-mkteam]');if(tm){const T=+tm.dataset.mkteam;const s=mktSel(m);S.mkt.sel={kind:'tr',T,get:[],give:s&&s.kind==='tr'&&(s.T===T||s.T==null)?s.give.slice():[]};if(s&&s.kind==='tr'&&s.T===T)S.mkt.sel.get=s.get.slice();repaint();return}
   const gv=t.closest('[data-mkgive]');if(gv){const id=+gv.dataset.mkgive;const s=mktSel(m);if(!s)return;const n={...s,give:s.give.slice(),get:s.get.slice()};
@@ -7259,6 +7286,10 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='
     mktOpen(pk.dataset.mkpick,{kind:k,T:T?+T:null,get:id.split(',').map(Number),give:g?g.split(',').map(Number):[]});return}
   if(t.closest('[data-mkopen]'))mktOpen(null,{kind:'tr',T:null,get:[],give:[]});
 });
+// painel do Abro mão: fecha com Esc (o foco volta pro botão), clicando fora ou quando o foco sai dele
+function mkPuntClose(){S.open.punt=false;const w=document.querySelector('.mk-pw');if(!w)return;w.classList.remove('po');w.querySelector('.mk-pb')?.setAttribute('aria-expanded',false)}
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!S.open.punt)return;const b=document.querySelector('.mk-pb');if(!b?.offsetWidth)return;e.stopImmediatePropagation();mkPuntClose();b.focus()},true);
+for(const ev of ['pointerdown','focusin'])document.addEventListener(ev,e=>{if(S.open.punt&&!e.target.closest?.('.mk-pw'))mkPuntClose()},true);
 
 /* ===== prêmios da semana ===== */
 // janela dos prêmios, no jeito das fichas de jogador e de time: troféu no cabeçalho, o MVP em destaque (foto e números)
@@ -9952,6 +9983,14 @@ function fitFut(){
   for(let r=Math.ceil(n/7)-1;r>=1;r--){const c=Math.ceil(n/r);if(c>max)break;g.classList.add('t2');g.style.setProperty('--fc',c);if(!cut())return}
   g.classList.add('t3');
 }
+// barra do Mercado numa linha só no computador (os degraus estão explicados no CSS, em ".mk-pb"): mede e aperta só o necessário
+function fitMk(){
+  const t=document.querySelector('.p-jog .mk-top');if(!t)return;
+  const degraus=['f1l','p1','p2','p3','p4'];t.classList.remove(...degraus);
+  if(!DESK.matches)return;
+  for(const d of degraus){t.classList.add(d);if(t.scrollWidth<=t.clientWidth)return}
+  t.classList.remove(...degraus);
+}
 // Home no computador: nenhum cartão rola por dentro. Mede depois de desenhar e mostra só o que cabe inteiro; o que não
 // coube fica a um toque, num botão no pé do cartão. Roda a cada desenho da Home e quando a janela muda de tamanho.
 // Jogadores: linha mais justa (c1), depois nome e time na mesma linha (c2); se ainda faltar, os últimos da ordem (quem
@@ -10005,7 +10044,7 @@ function fitHomeIn(hm){
 document.addEventListener('click',e=>{const t=e.target.closest?.('.hp-rest,.nw-rest');if(!t)return;buzz();
   if(t.classList.contains('hp-rest')){setView('cast');return}
   S.pc={nwl:(t.dataset.l||'').split(',').filter(Boolean).map(Number)};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0});
-document.fonts?.ready.then(()=>{if(S.view==='home'){fitWhy();fitHome()}});
+document.fonts?.ready.then(()=>{if(S.view==='home'){fitWhy();fitHome()}fitMk()});
 // figurinhas do Ao vivo no computador: escolhe o formato medindo, depois de desenhar. Começa pelo de sempre (foto grande);
 // se a foto fica com menos de 110px ou alguma coisa é cortada, liga os formatos baixos um a um e para no primeiro em que
 // tudo cabe (as classes estão explicadas no CSS, em ".d-mid.fb"). Roda a cada desenho e quando a janela muda de tamanho
@@ -10034,7 +10073,7 @@ function fitFigs(){
 // quando não cabe, o aviso fica só com o número
 function fitMt(){document.querySelectorAll('.d-mid.fb4 .trow .fig .pic .mt').forEach(t=>{t.classList.remove('tight');if(t.scrollWidth>t.clientWidth+1)t.classList.add('tight')})}
 // a janela mudou de tamanho: refaz (o nome pode voltar a caber inteiro, e a figurinha pode mudar de formato)
-new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitMt();fitWhy();fitHome();fitFut();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
+new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitMt();fitWhy();fitHome();fitFut();fitMk();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
 // ordem das figurinhas: em quadra → mais tarde → encerrado → sem jogo → lesionado (OUT)
 const ST_ORD={in:0,pre:1,post:2,off:3};
 const stRank=p=>isOutP(p)?4:(ST_ORD[p.state]??3);
@@ -10139,6 +10178,7 @@ document.addEventListener('visibilitychange',wakeSync);
 function renderCore(m){
   S.model=m;
   if(!viewOk(S.view))S.view='home';
+  if(S.view!=='jog')S.open.punt=false;
   if(S.pc?.mk&&S.view!=='jog')closePlayer();conta('/aba/'+S.view,VIEWS.find(([k])=>k===S.view)[1]);
   wakeSync();
   document.body.dataset.mode=m.mode;
@@ -10155,7 +10195,7 @@ function renderCore(m){
   if(['liga','jog','plano','ana'].includes(S.view)){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop),opg=$('#app .page'),pgY=opg?.scrollTop||0,pgC=opg?.className;
-    if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));fitFut();
+    if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));fitFut();fitMk();
       [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i]&&!(S.view==='jog'&&S.mkt.topo))x.scrollTop=sc[i]});S.mkt.topo=0;
       const pg=$('#app .page');if(pg&&pgY&&pg.className===pgC)pg.scrollTop=pgY}
     if(S.pc?.mk)pcRender();
@@ -11235,7 +11275,7 @@ function dicaGo(v,sel){
     const top=innerWidth<1200?document.querySelector('.top')?.offsetHeight||0:0,r=el.getBoundingClientRect();
     if(r.top<top||r.bottom>innerHeight-(PHONE.matches?90:0))window.scrollTo(0,Math.max(0,r.top+scrollY-top-12));
     if(!RM())el.animate([{outline:'3px solid var(--ta)',outlineOffset:'-3px'},{outline:'3px solid transparent',outlineOffset:'-3px'}],{duration:1800,easing:'ease-in'})})()}
-function dicaMercado(id){if(id!=null)S.mkt.need=new Set([id]);S.mkt.view='season';S.open.mkf=true;dicaGo('jog',id!=null?'#mkF2':'#mkF3')}
+function dicaMercado(id){if(id!=null)S.mkt.need=new Set([id]);else S.open.punt=true;S.mkt.view='season';S.open.mkf=true;dicaGo('jog',id!=null?'#mkF2':'#mkF3')}
 // números do seu time: só o que já tem semana encerrada pra medir. Primeiro as categorias em que você mais foge do meio da liga
 function dicasTime(m){
   const out=[],me=m.teams[m.my];if(m.mode!=='cat'||!me)return out;
