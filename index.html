@@ -2032,6 +2032,62 @@ html.cb .pv-dia .pv-jog{--pj-in:#c4b5fd;--pj-out:#facc15}
   .pv-dia .pv-mv{flex-wrap:wrap}.pv-dia .pv-mt{flex-basis:60%}.pv-dia .pv-mv .pill.btn{margin-left:auto}
 }
 @media (max-width:600px){.pv-dia .pv-acoes{margin-left:0;width:100%;justify-content:space-between}}
+/* tela grande (1800 px pra cima): as linhas dividem a altura do cartão, como na Grade, e o que está dentro cresce junto.
+   --lh é a altura de cada linha e --ch a de cada categoria do duelo; o piso de cada medida é o tamanho de sempre.
+   As três categorias vêm logo depois do nome e a sobra da linha fica antes do botão de tirar */
+@media (min-width:1800px){
+  .pv-dia .pv-corpo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+  .pv-dia .pv-esc>.pv-linhas{flex:1 1 0;min-height:calc(var(--n) * 46px);container-type:size}
+  .pv-dia .pv-linhas>.pv-lin{--lh:calc(100cqh / var(--n));flex:1 1 0;min-height:0;max-height:none;padding-inline:8px;gap:clamp(14px,1.2cqw,26px)}
+  .pv-dia .pv-lin>.pv-vg{width:clamp(46px,var(--lh) * .46,72px);padding:clamp(5px,var(--lh) * .07,11px) 0;font-size:clamp(var(--f1),var(--lh) * .11,var(--f3))}
+  .pv-dia .pv-linhas .pv-foto{width:clamp(36px,var(--lh) * .66,104px);height:clamp(36px,var(--lh) * .66,104px)}
+  .pv-dia .pv-lin>.pv-nm{flex:0 1 clamp(230px,30cqw,480px)}
+  .pv-dia .pv-n0{font-size:clamp(var(--f4),var(--lh) * .19,var(--f6))}
+  .pv-dia .pv-nm small{font-size:clamp(var(--f2),var(--lh) * .13,var(--f4))}
+  .pv-dia .pv-linhas .pv-tag{font-size:clamp(var(--f1),var(--lh) * .11,var(--f3))}
+  .pv-dia .dct{grid-template-columns:repeat(3,clamp(70px,10cqw,160px));column-gap:clamp(8px,1cqw,20px)}
+  .pv-dia .dct i{font-size:clamp(var(--f1),var(--lh) * .11,var(--f3))}
+  .pv-dia .dct b{font-size:clamp(var(--f4),var(--lh) * .2,var(--f6))}
+  .pv-dia .pv-linhas .pv-x{min-height:clamp(28px,var(--lh) * .34,46px);padding-inline:clamp(10px,var(--lh) * .14,20px);font-size:clamp(var(--f2),var(--lh) * .12,var(--f4))}
+  .pv-dia .pv-lin>.ico{width:clamp(16px,var(--lh) * .16,24px);height:clamp(16px,var(--lh) * .16,24px)}
+  .pv-dia .pv-lin.e{margin:4px 0;font-size:clamp(var(--f3),var(--lh) * .14,var(--f5))}
+  .pv-dia .pv-esc>.pv-vazio+.pv-bc{margin-top:auto}
+  .pv-dia .pv-cats{flex:1 1 0;min-height:calc(var(--n) * 24px);container-type:size}
+  .pv-dia .pv-cat{--ch:calc(100cqh / var(--n));min-height:0;grid-template-columns:3.2em 4.2em minmax(0,1fr) 4.2em;gap:clamp(10px,1cqw,20px);font-size:clamp(var(--f2),var(--ch) * .24,var(--f5))}
+  .pv-dia .pv-ck{font-size:.85em}
+  .pv-dia .pv-bar2{height:clamp(8px,var(--ch) * .2,18px);border-radius:9px}
+}
+/* os cartões em volta crescem um degrau quando a tela também tem altura */
+@media (min-width:1800px) and (min-height:941px){
+  .pv-dia .pv-fichas{gap:12px}
+  .pv-dia .pv-ficha{gap:9px;padding:13px 18px}
+  .pv-dia .pv-fh b{font-size:var(--f5)}
+  .pv-dia .pv-fh small,.pv-dia .pv-ft{font-size:var(--f3)}
+  .pv-dia .pv-bar{height:8px;border-radius:4px}
+  .pv-dia .pv-esc,.pv-dia .pv-jog,.pv-dia .pv-duelo{padding:18px 22px}
+  .pv-dia .pv-h h4{font-size:var(--f6)}
+  .pv-dia :is(.pv-cont,.pv-espn){font-size:var(--f4)}
+  .pv-dia .pv-acoes .pill.btn{font-size:var(--f3)}
+  .pv-dia .pv-vazio{font-size:var(--f4)}
+  .pv-dia .pv-bc{gap:14px;margin-top:14px}
+  .pv-dia :is(.pv-banco,.pv-fora){padding:14px 18px}
+  .pv-dia .pv-bh{font-size:var(--f2)}
+  .pv-dia .pv-bd,.pv-dia .pv-cn small{font-size:var(--f3)}
+  .pv-dia :is(.pv-fora,.pv-cn){font-size:var(--f4)}
+  .pv-dia .pv-chip .pv-foto{width:calc(var(--f4) * 2.5);height:calc(var(--f4) * 2.5)}
+  .pv-dia .pv-chip .pv-x.add{width:calc(var(--f4) * 2.1);min-width:calc(var(--f4) * 2.1);height:calc(var(--f4) * 2.1)}
+  .pv-dia .pv-jog :is(h4,h5){font-size:var(--f2)}
+  .pv-dia .pv-jch{font-size:var(--f6)}
+  .pv-dia .pv-mv{margin-top:10px;padding:12px 16px;font-size:var(--f4)}
+  .pv-dia .pv-g{font-size:var(--f4)}
+  .pv-dia .pv-jog .pill.btn{padding:8px 16px;font-size:var(--f3)}
+  .pv-dia :is(.pv-jn,.pv-lo,.pv-dp,.pv-dp button){font-size:var(--f3)}
+  .pv-dia .pv-jog.nada p{font-size:var(--f4)}
+  .pv-dia .pv-dh h4{font-size:var(--f5)}
+  .pv-dia .pv-placar{font-size:var(--f6)}
+  .pv-dia .pv-vl{gap:8px;margin-top:14px;font-size:var(--f4)}
+  .pv-dia .pv-vl i{padding:4px 10px;font-size:var(--f3)}
+}
 /* ===== fim da visão B ===== */
 /* ===== visão C: Trilha (.pv-trilha). Só esta visão escreve aqui ===== */
 .pv-trilha .pt{position:relative;display:flex;gap:16px;flex:1;min-width:0;min-height:0}
@@ -5089,7 +5145,7 @@ function pvDiaEscalacao(c,x){
     const p=r.p,onde=r.mv?`Mude na ESPN: hoje ele está em ${p.slot}`:'';
     return `<li class="pv-lin${r.mv?' mv':''}"${pvVaga(x,r)}${onde?` title="${esc(onde)}"`:''}>${vg}${pvFoto(p)}<span class="pv-nm"><span class="pv-n0">${pvNome(p)}${pvTags(p)}</span><small>${esc(planJogo(m,p.pro,x.sp))}${r.mv?` · mude na ESPN<span class="pv-vh">, hoje ele está em ${esc(p.slot||'')}</span>`:''}</small></span>${plStarHTML(p,st)}${r.lock?`<span class="pv-vh">Já entrou em quadra, travado nesta vaga</span>${ic('lock')}`:pvBotao(x.sp,p,1,'tirar')}</li>`};
   return `<section class="pv-card pv-esc" aria-label="${esc(pvDiaTit(x))}" data-pvrol>${topo(`<span class="pv-cont n${Math.min(3,vazias)}">${n} de ${total} vagas com jogo</span>`,mudar)}
-    ${zero?'<p class="pv-vazio">Sem jogos seus: ninguém do seu time joga neste dia.</p>':`<ul class="pv-linhas">${x.rows.map(linha).join('')}</ul>`}${pvDiaBanco(c,x)}</section>`;
+    ${zero?'<p class="pv-vazio">Sem jogos seus: ninguém do seu time joga neste dia.</p>':`<ul class="pv-linhas" style="--n:${x.rows.length}">${x.rows.map(linha).join('')}</ul>`}${pvDiaBanco(c,x)}</section>`;
 }
 // embaixo da escalação: quem tem jogo e está fora (dá pra arrastar ou usar o +) e, numa caixa discreta, quem não pode jogar no dia
 function pvDiaBanco(c,x){
@@ -5138,7 +5194,7 @@ function pvDiaDuelo(m,x){
   if(!pr.n)return `<section class="pv-card pv-duelo" aria-label="${tit}">${topo('')}<p class="pv-vl">${pr.on?`${nome} tem ${pr.on} em quadra, e você ninguém.`:'Ninguém joga dos dois lados.'}</p></section>`;
   const linha=z=>{const tot=(z.a||0)+(z.b||0),parte=tot?(z.id===11?z.b||0:z.a||0)/tot:0;
     return `<li class="pv-cat"><span class="pv-ck">${CAT[z.id]}</span><b class="pv-ca${z.res>0?' w':''}"><span class="pv-vh">você </span>${rkFmt(z.id,z.a)}</b><span class="pv-bar2${tot?'':' z'}" aria-hidden="true"><i style="width:${(parte*100).toFixed(1)}%"></i></span><b class="${z.res<0?'w':''}"><span class="pv-vh">adversário </span>${rkFmt(z.id,z.b)}</b></li>`};
-  return `<section class="pv-card pv-duelo" aria-label="${tit}">${topo(`<span class="pv-placar" title="Categorias em que a sua escalação deste dia produz mais × menos que a do adversário (${pr.n} × ${pr.on} jogadores)"><span class="pv-pa">${w}</span> × <span class="pv-pb">${l}</span></span>`)}<ul class="pv-cats">${cats.map(linha).join('')}</ul></section>`;
+  return `<section class="pv-card pv-duelo" aria-label="${tit}">${topo(`<span class="pv-placar" title="Categorias em que a sua escalação deste dia produz mais × menos que a do adversário (${pr.n} × ${pr.on} jogadores)"><span class="pv-pa">${w}</span> × <span class="pv-pb">${l}</span></span>`)}<ul class="pv-cats" style="--n:${cats.length}">${cats.map(linha).join('')}</ul></section>`;
 }
 /* ===== fim da visão B ===== */
 /* ===== visão C: Trilha. Só esta visão escreve aqui =====
