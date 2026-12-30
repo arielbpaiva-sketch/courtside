@@ -333,6 +333,27 @@ test('Plano: a Trilha tem um degrau por jogada, termina na chance do plano e mos
   const svg = abas(seg).plano.match(/<svg class="pt-svg"[\s\S]*?<\/svg>\s*<\/div>/)[0];
   assert.ok(!/>[^<]*\d%[^<]*<\/text>|aria-label="[^"]*\d%/.test(svg), 'porcentagem no gráfico da segunda'); assert.match(svg, /A porcentagem abre na terça/);
 });
+test('Análise: um cartão só embaixo, com três opções; Ranking da liga traz o menu de categoria', async () => {
+  const a = await abreLiga(), tela = () => abas(a).ana;
+  const cartao = h => { const s = h.match(/<section class="pg frame37 ana-v\b[\s\S]*?<\/section>/g); assert.equal(s?.length, 1, 'um cartão só'); assert.equal(h.match(/<section /g).length, 3); return s[0] };
+  const opcoes = c => [...c.matchAll(/data-av="anaL:(\w+)" class="\w*" aria-pressed="(true|false)">([^<]+)</g)].map(x => [x[1], x[2] === 'true', x[3]]);
+  let c = cartao(tela());
+  assert.deepEqual(opcoes(c), [['vs', true, 'Contra cada time'], ['luck', false, 'Sorte e tabela'], ['rk', false, 'Ranking da liga']]);
+  assert.ok(!/data-rkdd|class="rkm"/.test(c), 'sem o ranking enquanto ele não é o escolhido');
+  // escolher no seletor: o mesmo caminho do clique (bindPanel)
+  a.ctx.__b = { dataset: { av: 'anaL:rk' } };
+  a.js(`bindPanel({querySelectorAll:s=>s==='button[data-av]'?[__b]:[],querySelector:()=>null});__b.onclick()`);
+  c = cartao(tela()); assert.equal(a.mem.get('fc-anaL'), 'rk');
+  assert.deepEqual(opcoes(c).map(x => x[1]), [false, false, true]);
+  assert.match(c, /data-rkdd[^>]*><small>Ver<\/small><b>Média<\/b>/); assert.match(c, /ana-rk rk-avg/);
+  assert.equal(c.match(/class="rkm-r /g).length, Object.keys(a.js('S.model.teams')).length, 'um bloco por time');
+  // numa categoria: o menu mostra a escolhida e a tabela destaca a coluna dela
+  a.js("S.rkCat='6'"); c = cartao(tela());
+  assert.match(c, /<b>REB<\/b>/); assert.match(c, /ana-rk rk-cat/); assert.equal(c.match(/<td class="kc"/g).length, Object.keys(a.js('S.model.teams')).length);
+  // quem já tinha uma das duas opções salva continua vendo a mesma
+  const b = await abreLiga(dados(), {}, { guardado: { 'fc-anaL': 'luck' } });
+  assert.deepEqual(opcoes(cartao(abas(b).ana)).map(x => x[1]), [false, true, false]);
+});
 
 /* ---------- novidades ---------- */
 test('novidades: a janela só abre sozinha quando há uma versão x.y.0 sem ver, e mostra tudo o que não foi visto', async () => {
