@@ -296,6 +296,37 @@ test('ficha de quem só está na lista: busca os números na hora, e sem respost
   }
 });
 
+const respUm = (u, inj = 'ACTIVE') => u.searchParams.get('view') === 'kona_player_info' ? { players: [{ id: 900001, status: 'FREEAGENT', player: { id: 900001, fullName: 'Zé Forafora', proTeamId: 13, defaultPositionId: 1, injuryStatus: inj, stats: [{ id: `00${TEMP}`, averageStats: { 0: 7, 3: 2, 6: 3 }, stats: { 42: 4 } }] } }] } : null;
+// a ESPN de mentira responde os números do Zé só quando o pedido é só dele
+const comZe = (inj, log) => { const base = espnFalsa(dados()), ze = espnFalsa(dados(), { muda: u => respUm(u, inj) });
+  return (u, o) => { const ids = JSON.parse(o?.headers?.['x-fantasy-filter'] || '{}').players?.filterIds?.value; log?.push(String(u) + ' ' + (ids || '')); return ids?.includes(900001) ? ze(u, o) : base(u, o) } };
+test('De olho: quem está fora das listas continua na Home depois de recarregar, sem aviso falso', async () => {
+  const log = [], mem = { 'fc-watch': '[900001]', 'fc-watch-st': JSON.stringify({ inj: { 900001: 'OUT' }, hot: {} }) };
+  const a = await abreLiga(dados(), {}, { fetch: comZe('ACTIVE', log), guardado: mem });
+  const h = a.js('watchHTML(S.model)'), t = texto(h); assert.match(t, /Zé Forafora/); assert.match(t, /LAL · PG/); assert.match(t, /7[.,]0 PTS/); assert.match(h, /<em class="fa">Livre<\/em>/);
+  assert.equal(log.filter(x => /players_wl/.test(x)).length, 1); assert.equal(log.filter(x => / 900001$/.test(x)).length, 1);
+  assert.equal(JSON.parse(a.mem.get('fc-watch-st')).inj[900001], 'ACTIVE');
+  // outra abertura em que os números chegam depois da primeira conferida: o que mudou com o app fechado não avisa
+  const estado = inj => a.js(`S.um={};S.umSt={};delete AQ.um900001;memSet('fc-watch-st',JSON.stringify({inj:{900001:'${inj}'},hot:{}}))`);
+  a.js('__n=[];notify=t=>__n.push(t)'); estado('OUT'); a.js('watchAlerts(S.model);loadWatch()'); await a.anda(0);
+  assert.deepEqual(plano(a.js('__n')), []);
+  a.js("memSet('fc-watch-st',JSON.stringify({inj:{900001:'OUT'},hot:{}}));watchAlerts(S.model)");
+  assert.deepEqual(plano(a.js('__n')), ['Zé Forafora voltou'], 'com o app aberto, avisa');
+  const semNada = []; await abreLiga(dados(), {}, { fetch: comZe('ACTIVE', semNada) });
+  assert.ok(!semNada.some(x => /players_wl/.test(x)), 'sem ninguém De olho, não pede a NBA inteira');
+  a.js('S.umSt={};S.um={}'); assert.match(texto(a.js('watchHTML(S.model)')), /Zé Forafora/); assert.ok(!/<em/.test(a.js('watchHTML(S.model)')), 'sem os números, não diz que está livre');
+});
+test('comparar: oferece a NBA inteira e mostra os números de quem está fora das listas', async () => {
+  const a = await abreLiga(dados(), {}, { fetch: comZe() }); a.js('loadNomes()'); await a.anda(0);
+  assert.equal(a.js("playerIndex().get('Zé Forafora')"), 900001);
+  assert.deepEqual(plano(a.js("cmpNomes('forafora')")), ['Zé Forafora', 'Forafora Silva']); assert.ok(a.js("cmpNomes('a').length") <= 20);
+  assert.ok(!a.js("cmpNomes('').includes('Zé Forafora')"), 'sem digitar, só quem o app já carregou');
+  const eu = a.js('S.model.teams[1].roster[0].id'); a.telas.length = 0; a.js(`openPlayer(${eu},900001)`);
+  assert.match(texto(a.telas.join('\n')), /Buscando os números de Zé Forafora na ESPN…/); a.telas.length = 0; await a.anda(0);
+  const t = texto(a.telas.join('\n')); assert.match(t, /Lado a lado/); assert.match(t, /7\.0/); assert.ok(!/Buscando os números de/.test(t));
+  assert.equal(t.match(/\bNaN\b|\bundefined\b/), null); assert.deepEqual(a.avisos.filter(x => x.nivel === 'erro'), []);
+});
+
 /* ---------- notícias da ficha ---------- */
 test('notícias: manchete em português montada no app, e null no que ela não reconhece', () => {
   const h = app.js('ptHead');
