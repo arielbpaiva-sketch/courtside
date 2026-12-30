@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { abre, plano, INDEX } from './app.mjs';
-import { dados, espnFalsa, junta, noDia, LIGA, TEMP } from './espn-falsa.mjs';
+import { dados, espnFalsa, junta, noDia, LIGA, TEMP, FORA } from './espn-falsa.mjs';
 
 const CFG = JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '1' });
 const abreLiga = async (d = dados(), op = {}, mais = {}) => {
@@ -251,6 +251,49 @@ test('contador de uso: só a aba, sem liga nem time, e respeita quem desligou', 
   for (const [u, ref] of foi) { assert.equal(ref, 'no-referrer'); assert.deepEqual([...new URL(u).searchParams.keys()], ['p', 't', 'rnd']); assert.ok(!u.includes(LIGA)) }
   assert.equal(new URL((await liga('https://site.test/courtside/staging/', {}))[0][0]).searchParams.get('p'), '/teste/abriu');
   assert.deepEqual(await liga('https://site.test/courtside/', { 'fc-prefs': '{"conta":0}' }), []); assert.deepEqual(await liga('http://localhost/?web=1', {}), []);
+});
+
+/* ---------- busca (lupa): qualquer jogador da NBA ---------- */
+// campo de busca e lista de mentira, pra digitar e ler o que foi desenhado
+const busca = a => { a.js(`__in={value:'',focus(){},blur(){}};__ls={innerHTML:''};{const q=document.querySelector;document.querySelector=s=>s==='#fIn'?__in:s==='#fList'?__ls:q(s)}`);
+  return { abre: () => a.js('findOpen()'), digita: q => a.js(`__in.value=${JSON.stringify(q)};FIND.sel=0;findPaint()`), lista: () => plano(a.js('FIND.list.map(x=>x.id)')), html: () => a.js('__ls.innerHTML') } };
+test('busca: acha quem não está em elenco nem entre os livres, com time, posição e Livre', async () => {
+  const op = {}, a = await abreLiga(dados(), op), b = busca(a);
+  b.abre(); await a.anda(0); b.digita('forafora');
+  assert.deepEqual(b.lista(), [900001, 900003], 'sobrenome empata com nome, e o mais escalado vem antes'); assert.match(texto(b.html()), /Zé Forafora\s+LAL · PG\s+Livre/);
+  b.digita('semtime'); assert.match(texto(b.html()), /Tuca Semtime\s+C\s+Livre/);
+  assert.equal(a.js('S.fa.some(p=>p.id===900001)'), false, 'os dados do Mercado não mudam');
+  a.js('findClose()'); b.abre(); await a.anda(0);
+  assert.equal(op.log.filter(x => /players_wl/.test(x)).length, 1, 'um pedido só: a lista fica guardada');
+  const g = await abreLiga(dados(), op, { guardado: { [`fc-nomes-${TEMP}`]: a.mem.get(`fc-nomes-${TEMP}`) } }), bg = busca(g); op.log.length = 0;
+  bg.abre(); bg.digita('forafora'); assert.deepEqual(bg.lista(), [900001, 900003], 'vale a guardada, sem esperar'); await g.anda(0); assert.ok(!op.log.some(x => /players_wl/.test(x)));
+});
+test('busca aberta antes dos dados chegarem se refaz, com o texto e a seleção', async () => {
+  let solta; const trava = new Promise(r => { solta = r }), falsa = espnFalsa(dados());
+  const a = await abreLiga(dados(), {}, { fetch: async (u, o) => { if (/players_wl/.test(String(u))) await trava; return falsa(u, o) } }), b = busca(a);
+  b.abre(); b.digita('j'); const antes = b.lista();
+  // marca o mais escalado abaixo do topo: ele continua entre os 8 quando os outros nomes chegam
+  const i = a.js('FIND.list.map((x,i)=>[i>0&&!x.cmd?S.avg[x.id]?.own??-1:-1,i]).sort((a,b)=>b[0]-a[0])[0][1]'); assert.ok(i > 0); a.js(`FIND.sel=${i};findPaint()`); const marcado = antes[i];
+  assert.ok(!antes.includes(900001)); solta(); await a.anda(0);
+  assert.equal(a.js('FIND.pool.some(p=>p.id===900001)'), true); assert.equal(a.js('__in.value'), 'j'); assert.ok(b.lista().includes(marcado)); assert.equal(a.js('FIND.list[FIND.sel].id'), marcado, 'a seleção continua no mesmo jogador');
+  b.digita('forafora'); a.js("S.nomes.m={};FIND.pool=findPool();findPaint()"); assert.deepEqual(b.lista(), []);
+  a.js('S.nomes.at=0;S.nomes.try=0;loadNomes()'); await a.anda(0); assert.deepEqual(b.lista(), [900001, 900003], 'redesenhou sozinha'); assert.match(texto(b.html()), /Forafora/);
+});
+test('busca: quem está no elenco e na lista de nomes aparece uma vez só', async () => {
+  const a = await abreLiga(), b = busca(a); b.abre(); await a.anda(0);
+  const p = plano(a.js('S.model.teams[1].roster[0]')); b.digita(p.name);
+  assert.equal(b.lista().filter(id => id === p.id).length, 1); assert.equal(a.js('FIND.pool.length'), a.js('new Set(FIND.pool.map(x=>x.id)).size'));
+  assert.match(b.html(), /<em class="me">Seu<\/em>/);
+});
+test('ficha de quem só está na lista: busca os números na hora, e sem resposta mostra um aviso decente', async () => {
+  const stats = { id: `00${TEMP}`, averageStats: { 0: 7, 6: 3 }, stats: { 42: 4 } };
+  const resp = u => u.searchParams.get('view') === 'kona_player_info' ? { players: [{ id: 900001, status: 'WAIVERS', player: { id: 900001, fullName: 'Zé Forafora', proTeamId: 13, defaultPositionId: 1, stats: [stats] } }] } : null;
+  for (const [muda, esperado] of [[resp, /Na waiver/], [u => /kona_player_info/.test(u.search) ? { status: 500 } : null, /Não consegui buscar os números/]]) {
+    const a = await abreLiga(dados(), {}), b = busca(a); b.abre(); await a.anda(0); a.js('findClose()');
+    a.ctx.__f = espnFalsa(dados(), { muda }); a.js('fetch=__f'); a.telas.length = 0; a.js('openPlayer(900001)'); await a.anda(0);
+    const t = texto(a.telas.join('\n')); assert.match(t, /Zé Forafora/); assert.match(a.telas.at(-1) + a.telas.join(''), esperado);
+    assert.deepEqual(a.avisos.filter(x => x.nivel === 'erro'), []); assert.equal(t.match(/\bNaN\b|\bundefined\b/), null);
+  }
 });
 
 /* ---------- notícias da ficha ---------- */
