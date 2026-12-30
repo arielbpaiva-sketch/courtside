@@ -1072,8 +1072,16 @@ html.rm .hw-why.tk{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;
 .hnx-ch i{font-style:normal;color:var(--dim)}.hnx-ch b{font-weight:700;color:var(--ta-ink2)}
 .hh-nx .hnx-ver{flex:none;gap:2px;padding:3px 8px 3px 12px;line-height:1.35}
 .hh-nx .ico{width:14px;height:14px}
-/* PC: a Home cabe numa tela só, então o cartão tira dos próprios respiros a altura da faixa (senão sumiam notícias) */
-@media (min-width:1200px){.h-hero:has(.hh-nx){row-gap:8px;padding-top:8px;padding-bottom:8px}.h-hero:has(.hh-nx) .hh-win{gap:4px;padding-top:8px}}
+/* PC: os avisos e a próxima jogada dividem uma linha só: ela fica do tamanho do que tem dentro, à direita, e os avisos com
+   o resto (fitWhy). Apertado, ela perde o "+N no plano" (k1) e o rótulo (k2). Abaixo disso o invólucro some (um embaixo do outro) */
+.hw-line{display:contents}
+@media (min-width:1200px){
+  .hw-line{display:flex;align-items:center;gap:14px;min-width:0}
+  .hw-line .hw-why{flex:1 1 0}.hw-line .hw-why.sm .hwt{gap:12px}
+  .hw-line .hh-nx{flex:none;width:auto;gap:10px;padding:2px 3px 2px 10px}
+  .hw-line .hnx-mv{gap:8px}.hw-line .plsd{gap:6px}.hw-line .hnx-mais{font-size:var(--f2)}.hw-line .hnx-ver{padding:3px 6px 3px 10px}
+  .hh-nx.k1 .hnx-mais,.hh-nx.k2 small{display:none}
+}
 /* celular e tablet: duas linhas (rótulo e chance, jogada e setinha), e a faixa inteira é o botão */
 @media (max-width:1199px){
   .hh-nx{flex-wrap:wrap;gap:4px 10px;min-height:44px;padding:8px 10px 8px 12px}
@@ -7746,13 +7754,14 @@ function homeHTML(m){
     pj.freio&&!cedo?`<span class="dimt">${lw('Começo de semana: a chance ainda fica perto de 50%','Começo de semana: perto de 50%')}</span>`:''].join('');
   const espera=!!pj&&chanceEspera(m);
   const bs=today?planSwaps(m):null;   // o plano de streaming: próxima jogada no cartão e a coluna das notícias
+  const nx=pj?homeNextHTML(m,bs):'',porque=`<p class="hw-why"><span class="hwt">${why}</span></p>`;   // sem plano, a linha dos avisos fica sozinha
   const hero=`<div class="h-hero frame37">
     <div class="hh-t">${lgHTML(H.team,72)}<div><small>Seu confronto · semana ${m.mp}<span class="age"></span></small><b>${esc(H.team.name)}</b><span>contra ${esc(O.team.name)}</span></div></div>
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}<button class="hshr" type="button" title="Compartilhar o placar como imagem" aria-label="Compartilhar o placar como imagem">${ic('share')}</button></div>
     <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
     <div class="hh-win">${espera?'<div class="hw-top"><small>Chance de vencer a semana</small><div class="tug hw-calc" aria-busy="true"><b>Calculando</b><i class="skl"></i></div></div><p class="hw-why">Juntando o histórico de jogos da temporada…</p>':pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1&&!cedo?lineSVG(wp,96,22,true):''}</small>
         ${cedo?`<div class="hw-pal"><b class="${{a:'va',b:'vb'}[cedoFav(pj)]||''}">${cap(cedoTxt(pj,1,'',esc(O.team.name)))}</b><span>A porcentagem abre ${cedoAbre(m)}.</span></div></div>`:`<div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u>${op0?`<s class="tugo" style="left:${pc(op0.p)}%" title="${esc(wkOpenTip(op0))}"></s>`:''}</i><b class="vb">${pc(pOpp)}%</b></div></div>`}
-      <p class="hw-why"><span class="hwt">${why}</span></p>${homeNextHTML(m,bs)}`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
+      ${nx?`<div class="hw-line">${porque}${nx}</div>`:porque}`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
   const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST<span class="hpx">${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}</span>`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
   // --- notícias da liga
@@ -9693,14 +9702,17 @@ function fitNames(root){
 }
 // linha de baixo da faixa da chance (Home). No celular os itens ficam parados, com o texto curto, e quebram de linha.
 // Nas telas maiores é uma linha só: mede depois de desenhar, texto inteiro se couber, senão o curto e, se nem o curto
-// couber, letreiro. O letreiro segue de onde estava quando a página é redesenhada (S.tk0)
+// couber, letreiro. No computador a próxima jogada divide a linha: a medida é a sobra ao lado dela, e antes do letreiro
+// ela encolhe. O letreiro segue de onde estava quando a página é redesenhada (S.tk0)
 function fitWhy(){
   const p=document.querySelector('.hw-why'),t=p&&p.querySelector('.hwt');if(!t)return;
   if(p.dataset.o==null)p.dataset.o=t.innerHTML;else t.innerHTML=p.dataset.o;
-  p.classList.remove('sm','tk');t.style.cssText='';
+  const nx=p.parentNode.querySelector('.hh-nx'),cabe=()=>t.scrollWidth<=p.clientWidth+1;
+  p.classList.remove('sm','tk');t.style.cssText='';nx?.classList.remove('k1','k2');
   if(PHONE.matches){p.classList.add('sm');return}
-  if(t.scrollWidth<=p.clientWidth+1)return;
-  p.classList.add('sm');if(t.scrollWidth<=p.clientWidth+1)return;
+  if(cabe())return;
+  p.classList.add('sm');if(cabe())return;
+  if(nx&&matchMedia('(min-width:1200px)').matches)for(const k of ['k1','k2']){nx.classList.add(k);if(cabe())return}
   p.classList.add('tk');const w=t.scrollWidth+40;t.innerHTML=p.dataset.o+`<span aria-hidden="true" style="width:40px;flex:none;margin:0 -18px"></span>`+p.dataset.o.replace(/ title="[^"]*"/g,'');
   const d=Math.max(12,w/45);S.tk0=S.tk0||Date.now();
   t.style.setProperty('--tkd',d.toFixed(1)+'s');t.style.setProperty('--tk0',(-(((Date.now()-S.tk0)/1000)%d)).toFixed(2)+'s');
@@ -9771,7 +9783,7 @@ function fitHomeIn(hm){
 document.addEventListener('click',e=>{const t=e.target.closest?.('.hp-rest,.nw-rest');if(!t)return;buzz();
   if(t.classList.contains('hp-rest')){setView('cast');return}
   S.pc={nwl:(t.dataset.l||'').split(',').filter(Boolean).map(Number)};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0});
-document.fonts?.ready.then(()=>{if(S.view==='home')fitHome()});
+document.fonts?.ready.then(()=>{if(S.view==='home'){fitWhy();fitHome()}});
 // Mercado no computador, "Montar a troca": a fileira de fotos do elenco guarda altura pra 2 fileiras. Em janela baixa essa
 // reserva empurrava o resultado e o botão de contratar pra fora do cartão. Mede depois de desenhar e devolve só o que falta
 function fitMk(){
