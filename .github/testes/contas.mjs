@@ -289,7 +289,7 @@ test('Mercado: abaixo de 1200 px, 10 livres e 10 trocas em páginas de 5, e filt
   let h = lista(), [p1, p2] = paginas(h);
   assert.equal(paginas(h).length, 2); assert.ok(!p1.startsWith(' hidden')); assert.ok(p2.startsWith(' hidden'));
   assert.deepEqual(livres(p1).sort(), top.slice(0, 5).sort()); assert.deepEqual(livres(p2).sort(), top.slice(5).sort());
-  assert.equal(trocas(h), 10); assert.match(h, /Livres <small>10<\/small>/); assert.match(h, /De outros times <small>10<\/small>/); assert.match(h, /Todos <small>20<\/small>/);
+  assert.equal(trocas(h), 10); assert.match(h, /Livres <small>10<\/small>/); assert.match(h, /aria-label="De outros times 10"/); assert.match(h, /Todos <small>20<\/small>/);
   [p1, p2] = paginas(lista('S.mkt.pg=1')); assert.ok(p1.startsWith(' hidden')); assert.ok(!p2.startsWith(' hidden'), 'redesenhar mantém a página');
   [p1] = paginas(lista("S.mkt.f='fa'")); assert.equal(app.js('S.mkt.pg'), 0); assert.ok(!p1.startsWith(' hidden'));
   app.js("S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
@@ -313,7 +313,10 @@ test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de p�
     const quem = [...h.matchAll(/<div class="mk-grp">Solte <b data-pid="(\d+)"/g)].map(x => x[1]);
     assert.ok(quem.length); assert.equal(new Set(quem).size, quem.length, 'cada "Solte" aparece uma vez');
   }
-  assert.equal(lista('ULTRA.matches=true').split('class="mk-pg"').length - 1, 2);
+  const trocas = h => [...h.matchAll(/data-mkpick="(tr\|[^"]+)"/g)].map(x => x[1]), pc = trocas(lista("S.mkt.f='all'")), u = lista('ULTRA.matches=true');
+  assert.equal(u.split('class="mk-pg"').length - 1, 2);
+  // no ultrawide as trocas vêm em duas metades de 5, na mesma ordem da lista: a primeira com as 5 de cima
+  assert.deepEqual(u.split('<div class="mk-half">').slice(1).map(trocas), [pc.slice(0, 5), pc.slice(5)]);
   app.js("DESK.matches=ULTRA.matches=false;S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
 });
 
