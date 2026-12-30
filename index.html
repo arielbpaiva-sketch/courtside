@@ -713,7 +713,7 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 .mk-pager{display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--hair);font-size:var(--f2);color:var(--dim)}
 .mk-pager .mk-seg button{min-width:44px}
 .mk-grp{padding:10px 14px 6px;font-size:var(--f3);color:var(--mut);border-bottom:1px solid var(--hair);background:var(--inset)}.mk-grp b{color:var(--tx);cursor:pointer}.mk-grp small{display:block;font-size:var(--f2);color:var(--dim)}.mk-acq{display:block;padding:8px 14px 0}
-.pgh .mk-tms{float:right;display:flex;gap:3px;margin:-9px -6px -9px 0}
+.pgh .mk-new{float:right;margin:-7px -4px -7px 10px}
 .mk-tms button{background:none;border:1px solid transparent;border-radius:9px;padding:2px 0 1px;cursor:pointer;width:44px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;color:var(--mut)}
 .mk-tms button small{font-size:var(--f1);line-height:1.2;font-weight:600;letter-spacing:.02em}
 .mk-tms button.on small{color:var(--tb-ink2);font-weight:800}
@@ -773,6 +773,34 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 .mk-v{font-size:var(--f4)}.mk-v b.g{color:var(--good-ink)}.mk-v b.r{color:var(--bad-ink)}
 .mk-res p{margin:4px 0 0;font-size:var(--f3);color:var(--mut);line-height:1.5;max-width:560px}.mk-res p b{color:var(--tx)}.mk-dim{color:var(--dim)}
 .mk-warn{margin-top:4px;font-size:var(--f3);color:var(--warn-ink);display:flex;align-items:center;gap:6px}
+/* "Montar a troca" é uma janela (a mesma da ficha, mais larga): título com os escudos, cartas, quadradinhos, elencos e resultado.
+   Em tela baixa ela rola por dentro */
+.mkm-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;min-height:56px;padding:6px 60px 6px 16px;border-bottom:1px solid var(--line)}
+.mkm-h h2{margin:0;font-size:var(--f5);white-space:nowrap}
+.mkm-h .mk-tms{display:flex;flex-wrap:wrap;gap:3px;margin-left:auto}
+@media (min-width:821px){
+  /* o tamanho das cartas vem da altura da tela, pra sobrar lugar pros elencos e pro resultado */
+  .mkm .mk-cards{--ph:clamp(104px,calc(92vh - 640px),300px)}
+  .mkm .mk-cph{height:var(--ph)}
+  .mkm .mk-card{width:clamp(190px,calc(var(--ph)*1.3),360px)}
+  .mkm .mk-card.none{height:calc(var(--ph) + 160px)}
+  .mkm .mk-cards.multi{--ph:clamp(72px,calc(92vh - 760px),170px)}
+  .mkm .mk-cards.multi .mk-side:not(.two) .mk-card{width:min(230px,100%)}
+  .mkm .mk-cards.multi .mk-side.two{grid-template-columns:repeat(2,minmax(0,210px))}
+  .mkm .mk-cards.multi .mk-side.two .mk-card{width:auto}
+  .mkm .mk-cards.multi .mk-card.none{height:calc(var(--ph) + 120px)}
+}
+@media (min-width:2200px) and (min-height:1200px){.mkm .mk-cards{--ph:clamp(200px,calc(92vh - 720px),360px)}}
+/* PC com tela baixa (notebook): tudo um pouco mais junto; com várias cartas, só PTS, REB e AST na carta (o resto está nos
+   quadradinhos e na tabela) */
+@media (min-width:821px) and (max-height:900px){
+  .mkm .mk-cards{padding-top:10px;padding-bottom:8px}
+  .mkm .mk-tiles{padding-bottom:8px}.mkm .mk-tile{padding:4px 2px}
+  .mkm .mk-avs{padding:8px 14px}.mkm .mk-avs h6{margin-bottom:4px}
+  .mkm .mk-av{width:52px;padding:0}.mkm .mk-avi{width:38px;height:38px}
+  .mkm .mk-res{padding:8px 14px}
+  .mkm .mk-cards.multi .mk-cs div:not(.g3){display:none}
+}
 @media (max-width:1199px){.mk-top{position:static;backdrop-filter:none}}
 /* PC com a lista estreita (notebook de 14): os três seletores cabem numa linha só. O espaço dos botões encolhe com a
    largura da coluna e, abaixo de 745px (1280 de tela), a letra desce um degrau. Sem cortar texto */
@@ -783,67 +811,16 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 /* PC: ocupa a tela inteira na vertical. --u = 1px numa tela de 1080 de altura e cresce em telas mais altas (nunca diminui) */
 @media (min-width:1200px){
   .p-jog{--u:clamp(1px,.0926vh,2px)}
-  .mk-l .pgb,.mk-det .pgb{display:flex;flex-direction:column}
+  .mk-l .pgb{display:flex;flex-direction:column}
   /* lista: altura da linha vem só da altura da tela (cabem ~12 linhas), igual pra qualquer filtro */
   .mk-r{min-height:calc((100vh - 110px - 120*var(--u))/12);grid-template-columns:calc(52*var(--u)) minmax(0,1.15fr) minmax(0,1fr) calc(110*var(--u));padding:calc(8*var(--u)) 14px}
   .mk-ph{width:calc(52*var(--u));height:calc(39*var(--u))}
-  /* montar a troca: cartas no meio, resultado no pé da coluna */
-  /* o tamanho das cartas vem só da altura da tela (--A = espaço que sobra pras cartas, estimado), então não muda
-     de um jogador pro outro; a área das cartas estica pra preencher e centraliza */
-  .mk-cards{flex:1 0 auto;container-type:inline-size;padding:calc(16*var(--u)) 14px calc(12*var(--u));--A:calc(100vh - 200px - 380*var(--u))}
-  .mk-cards{--ph:clamp(110px,min(calc(var(--A) - 32px - 176*var(--u)),calc((var(--A) - 54px)/1.78)),460px);--ph2:clamp(72px,min(calc((var(--A) - 40px - 330*var(--u))/2),calc((var(--A) - 90px)/3.56)),320px)}
-  /* elencos e resultado com altura fixa (2 fileiras de fotos, 3 linhas de texto), pra não empurrar as cartas */
-  .mk-avs{min-height:calc(164*var(--u) + 40px);align-content:start}
-  .mk-res{min-height:calc(124*var(--u))}
-  /* nada encolhe abaixo do próprio conteúdo: com a coluna estreita (meia tela) os elencos viram 3 fileiras e o painel rola,
-     em vez de o resultado ficar por cima das fotos e o pé ser cortado */
-  .mk-det .pgb>*{flex-shrink:0}
-  .mk-card{width:max(150px,min(calc(var(--ph)*1.4),40cqw));border-radius:calc(14*var(--u))}
-  .mk-cph{height:var(--ph)}
-  .mk-card{--k:var(--ph)}.mk-cards.multi .mk-card{--k:var(--ph2)}
-  .mk-cn,.mk-ct{padding-left:calc(var(--k)*.05 + 4px);padding-right:calc(var(--k)*.05 + 4px)}
-  .mk-cs{padding:calc(var(--k)*.04 + 4px) 6px calc(var(--k)*.04 + 6px);row-gap:calc(var(--k)*.03)}
-  .mk-card.none{height:calc(var(--ph) + max(190*var(--u),var(--ph)*.745 + 50px));width:max(150px,min(calc(var(--ph)*1.4),40cqw))}
-  .mk-cards.multi .mk-side:not(.two) .mk-cph{height:var(--ph2)}.mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.5),20cqw)}
-  .mk-cards.multi .mk-card.none{height:calc(var(--ph2) + max(165*var(--u),var(--ph2)*.745 + 50px))}
-  .mk-side.two{grid-template-columns:repeat(2,minmax(0,min(calc(var(--ph2)*1.5),20cqw)))}
-  .mk-side.two .mk-cph{height:var(--ph2)}
-  .mk-tiles{gap:calc(8*var(--u));padding-bottom:calc(12*var(--u))}
-  .mk-tile{padding:calc(12*var(--u)) 2px;font-size:var(--f4)}.mk-tile b{font-size:var(--f4);margin-bottom:calc(2*var(--u))}
-  .mk-avs{padding:calc(12*var(--u)) 14px}
-  .mk-av{width:calc(64*var(--u))}.mk-av small{max-width:calc(64*var(--u))}
-  .mk-avi{width:calc(52*var(--u));height:calc(52*var(--u))}
-  /* coluna estreita (meia tela): fotos menores, até 6 por fileira, pra cada elenco caber em 2 fileiras */
-  .mk-avs>div{container-type:inline-size}
-  .mk-av{width:min(calc(64*var(--u)),calc((100cqw - 20px)/6))}.mk-av small{max-width:100%}
-  .mk-avi{width:min(calc(52*var(--u)),calc((100cqw - 20px)/6 - 10px));height:auto;aspect-ratio:1}
-  .mk-res{margin-top:auto;padding:calc(12*var(--u)) 14px}
-  .mk-res p{max-width:calc(600*var(--u))}
-}
-/* PC com tela baixa (até 900 de altura): fotos dos elencos menores e menos espaço, pra caber sem rolar */
-@media (min-width:1200px) and (max-height:900px){
-  .mk-avs{padding:8px 14px;gap:10px}.mk-avs h6{margin-bottom:4px}
-  .mk-av{width:min(52px,calc((100cqw - 20px)/6));padding:0}.mk-avi{width:min(38px,calc((100cqw - 20px)/6 - 10px))}
-  .mk-cards{padding-top:10px;padding-bottom:8px;--A:calc(100vh - 480px)}
-  .mk-cards{--ph:clamp(80px,min(calc(var(--A) - 26px - 176*var(--u)),calc((var(--A) - 54px)/1.78)),300px)}
-  .mk-avs{min-height:152px}.mk-res{min-height:100px}
-  .mk-tiles{padding-bottom:8px}.mk-tile{padding:7px 2px;font-size:var(--f3)}.mk-tile b{font-size:var(--f4)}
-  .mk-res{padding:8px 14px}.mk-res p{line-height:1.4}
-  /* várias cartas: só PTS/REB/AST na carta (o resto está nos quadradinhos) */
-  .mk-cards.multi{--ph2:clamp(48px,calc((var(--A) - 26px - 200px)/2),130px)}
-  .mk-cards.multi .mk-cs div:not(.g3){display:none}
-  .mk-cards.multi .mk-side.two{grid-template-columns:repeat(2,minmax(0,140px))}
-  .mk-cards.multi .mk-side.two .mk-card{width:auto}.mk-cards.multi .mk-side:not(.two) .mk-card{width:min(140px,100%)}
-  .mk-cards.multi .mk-cn,.mk-cards.multi .mk-cs b{font-size:var(--f3)}.mk-cards.multi .mk-ct,.mk-cards.multi .mk-cs div{font-size:var(--f2)}
-  .mk-cards.multi .mk-card.none{height:calc(var(--ph2) + 90px)}
 }
 /* tela larga (2560, ultrawide): usa a largura em vez de esticar as linhas.
-   Lista: livres e trocas lado a lado. Montar a troca: cartas e quadradinhos à esquerda, elencos e resultado à direita.
-   Decide pela largura de cada painel (container), então meia tela ou 1920 continuam numa coluna só */
+   Lista: livres e trocas lado a lado. Decide pela largura do painel (container), então meia tela ou 1920 continuam numa coluna só */
 .mk-col{display:contents}.mk-gfa,.mk-sol{display:none}
 @media (min-width:1200px){
-  .mk-l .pgb{container:mkl/inline-size}.mk-det .pgb{container:mkd/inline-size}
-  .mk-dw{display:flex;flex-direction:column;flex:1 0 auto}.mk-dw>*{flex-shrink:0}
+  .mk-l .pgb{container:mkl/inline-size}
   @container mkl (min-width:1150px){
     .mk-list{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start}
     .mk-col{display:block}.mk-col+.mk-col{border-left:1px solid var(--line)}.mk-gfa{display:block}
@@ -854,28 +831,6 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
     /* linha em duas alturas: nome e time em cima, categorias embaixo, ganho à direita (nome não corta na coluna mais estreita) */
     .mk-r{grid-template-columns:calc(52*var(--u)) minmax(0,1fr) calc(120*var(--u));grid-template-areas:"ph i g" "ph d g";row-gap:calc(4*var(--u))}
     .mk-ph{grid-area:ph}.mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g}
-  }
-  @container mkd (min-width:1250px){
-    /* os jogadores da troca são o destaque: cartas grandes em cima, na largura toda; embaixo delas o comparativo,
-       os quadradinhos e o resultado; os elencos no pé, uma fileira por time */
-    .mk-dw>.mk-cards{order:1;--A:calc(100vh - 145px - 330*var(--u))}
-    .mk-dw>.mk-cmp{order:2}.mk-dw>.mk-tiles{order:3}.mk-dw>:is(.mk-res,.mk-res0){order:4;margin-top:0}.mk-dw>.mk-avs{order:5;margin-top:auto;min-height:0}
-    .mk-dw>.mk-res p{max-width:none}.mk-dw>.mk-res>div:first-child{flex:1 1 0;min-width:0}
-    .mk-dw:has(.mk-cmp)>.mk-cards{--A:calc(100vh - 145px - 420*var(--u))}
-    .mk-dw .mk-cmp table{font-size:var(--f4)}.mk-dw .mk-cmp thead th{font-size:var(--f3)}
-    /* 1 por 1: carta grande, limitada pela altura */
-    .mk-dw .mk-cards{--ph:clamp(110px,calc((var(--A) - 40px)/1.9),640px)}
-    .mk-dw .mk-cards:not(.multi) .mk-card{width:max(150px,min(calc(var(--ph)*1.25),44cqw))}
-    /* troca de 2 jogadores: cada lado do tamanho das próprias cartas */
-    .mk-dw .mk-cards.multi{grid-template-columns:auto 36px auto;justify-content:center;column-gap:calc(24*var(--u))}
-    .mk-dw .mk-cards.multi .mk-side{--ph2:clamp(72px,min(calc(var(--A)/1.95),26cqw),440px)}
-    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-card{width:min(calc(var(--ph2)*1.15),30cqw)}
-    .mk-dw .mk-side.two{grid-template-columns:repeat(2,min(calc(var(--ph2)*1.15),30cqw));gap:calc(12*var(--u))}
-    .mk-dw .mk-cards.multi .mk-side:not(.two) .mk-cph{height:var(--ph2)}
-    .mk-dw .mk-card .mk-cn,.mk-dw .mk-card .mk-cs b{font-size:var(--f5)}.mk-dw .mk-card :is(.mk-ctag,.mk-ct,.mk-cs div){font-size:var(--f3)}
-    /* elencos: fotos de apoio, lado a lado, até 13 por fileira */
-    .mk-dw>.mk-avs .mk-av{width:min(calc(72*var(--u)),calc((100cqw - 20px)/13))}
-    .mk-dw>.mk-avs .mk-avi{width:min(calc(56*var(--u)),calc((100cqw - 20px)/13 - 8px))}
   }
 }
 @media (max-width:820px){
@@ -908,7 +863,8 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
   .mk-top:not(.fo) .mk-fs{display:block;font-size:var(--f3);line-height:1.35;color:var(--mut)}.mk-fs b{color:var(--tx);font-weight:600}
   .mk-l:has(.mk-fs) .acqb.punt{display:none}  /* o resumo e o botão marcado já dizem */
   .mk-need{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}.mk-need>span{grid-column:1/-1}
-  .pgh .mk-tms{float:none;margin:8px -6px -4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:2px}
+  .mkm-h{padding:24px 10px 6px}.mkm-h h2{margin-right:44px;line-height:30px}
+  .mkm-h .mk-tms{margin:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:2px}
   .mk-tms button{width:auto;min-height:50px}.mk-tms .lg{width:28px!important;height:28px!important}
   .mk-cards{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr);gap:4px;padding:12px 8px}
   .mk-card{width:100%;max-width:170px}.mk-cph{height:100px}.mk-card.none{height:240px}
@@ -1270,7 +1226,7 @@ html[data-theme="dark"] .hlt{border-color:rgba(255,255,255,.08)}
 @container (max-width:180px){.hlr span{font-size:0}.hlr span::after{content:attr(data-ab);font-size:var(--f3)}}
 /* ===== páginas das abas ===== */
 .page{display:grid;gap:10px;height:100%;min-height:0}
-.p-jog{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.p-jog{grid-template-columns:minmax(0,1fr)}
 .p-ana{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1.05fr)}
 .pcol{display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;min-height:0}
 .pg{display:flex;flex-direction:column;min-height:0}
@@ -3381,7 +3337,7 @@ html[data-theme="dark"] .st3 .ar.up{color:#fb923c}html[data-theme="dark"] .st3 .
 @media (min-width:2200px) and (min-height:1000px){:root{--mws:650px;--mwm:1075px;--mwl:1350px}}
 .modal,.modal.colm,.modal.onb,.modal.setm,.modal.find,.modal.novm,.modal.pcard.one{width:min(var(--mws),100%)}
 .modal.pcard{width:min(var(--mwm),100%)}
-.modal.pcard[data-k=team]{width:min(var(--mwl),100%)}
+.modal.pcard[data-k=team],.modal.pcard[data-k=mk]{width:min(var(--mwl),100%)}
 .modal.colm,.modal.novm{position:relative}
 table.pct{display:table}   /* .pct também é um selo do Planejamento (inline-flex), e isso encolhia as tabelas das fichas */
 .pcx{top:10px;right:10px;width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;line-height:1;transition:background-color .15s,box-shadow .15s}
@@ -6247,8 +6203,10 @@ function pcRender(){
   // um jogador só: janela estreita; comparação, time e notícia continuam largos
   $('#pov .pcard').classList.toggle('one',!!((pc.a&&!pc.b&&!pc.team&&!pc.news)||pc.aw));
   requestAnimationFrame(()=>{const c=$('#pov .pcard');c.classList.toggle('scr',c.scrollTop>6)});
-  $('#pov .pcard').dataset.k=pc.aw?'aw':pc.wz?'wz':pc.team?'team':pc.news?'news':pc.nwl?'nwl':pc.a&&pc.b?'cmp':pc.a?'pl':'cmp0';
+  $('#pov .pcard').setAttribute('aria-label',pc.mk?'Montar a troca':'Ficha');
+  $('#pov .pcard').dataset.k=pc.mk?'mk':pc.aw?'aw':pc.wz?'wz':pc.team?'team':pc.news?'news':pc.nwl?'nwl':pc.a&&pc.b?'cmp':pc.a?'pl':'cmp0';
   pcPosPaint();
+  if(pc.mk){mktPaint();return}
   if(pc.aw){const m=S.model;if(!m)return;
     $('#pcBody').innerHTML=awardsPopHTML(m);
     $('#awDl').onclick=downloadAwards;return}
@@ -6273,7 +6231,11 @@ function pcRender(){
     loadNews(id).then(async items=>{put(items,false);await trNewsAll(items);put(items,true)})}
 }
 function openPlayer(id,cmp){S.pc={a:id||null,b:cmp||null};pcRender();$('#pov').classList.add('on');if(!id)setTimeout(()=>$('#cmpA')?.focus(),30)}
-function closePlayer(){$('#pov').classList.remove('on');S.pc=null}
+// fecha a janela. Ficha aberta de dentro do "Montar a troca" volta pra ele, do jeito que estava
+function closePlayer(){const pc=S.pc,md=$('#pov .pcard');
+  if(pc?.volta&&S.view==='jog'){S.pc=pc.volta;S.pc.h=null;pcRender();md.scrollTop=S.pc.y||0;kbMark();($(`#pcBody .mk-card[data-pid="${S.pc.de}"]`)||$('#pcx')).focus({preventScroll:true});return}
+  $('#pov').classList.remove('on');S.pc=null;
+  const mk=pc?.mk?pc:pc?.volta;if(mk){S.mkt.sel=null;repaint();mktAlvo(mk.key)?.focus({preventScroll:true})}}
 $('#pcx').onclick=closePlayer;
 $('#colX').onclick=()=>$('#colorsOv').classList.remove('on');$('#novXx').onclick=()=>novClose();
 // ficha rolada: o ✕ e a alça ganham fundo, pra o texto não passar por baixo deles
@@ -6284,7 +6246,9 @@ $('#pcBody').addEventListener('click',e=>{const c=e.target.closest('[data-cper]'
 $('#pov').addEventListener('click',e=>{if(e.target.id==='pov')closePlayer()});
 // clique em qualquer jogador (figurinha, listas, planejador) abre a ficha
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const el=t.closest('[data-pid]');if(!el||t.closest('button,input,select,label,a'))return;
-  if(el.closest('.pcard')&&!S.pc?.team&&!S.pc?.aw)return;const id=+el.dataset.pid;if(id)openPlayer(id)});
+  if(el.closest('.pcard')&&!S.pc?.team&&!S.pc?.aw&&!S.pc?.mk)return;const id=+el.dataset.pid;if(!id)return;
+  const mk=S.pc?.mk?S.pc:null;if(mk){mk.y=$('#pov .pcard').scrollTop;mk.de=id}
+  openPlayer(id);if(mk){S.pc.volta=mk;$('#pov .pcard').scrollTop=0;$('#pcx').focus({preventScroll:true})}});
 
 /* ===== mural de movimentações da liga (a extensão traz os últimos 7 dias) ===== */
 S.tx=null;S.txP={};S.txAt=0;
@@ -6631,7 +6595,7 @@ function newsBlockHTML(items,done){
    Livre: testa cada jogador seu como dispensa e fica com a melhor. Trocas de 1 ou 2 jogadores de cada lado (1 por 1, 2 por 1,
    1 por 2, 2 por 2): só entram as boas pros dois, em que a chance do outro time também sobe e pelo menos metade do quanto sobe
    a sua, com o melhor de cada lado no mesmo nível (senão ele não aceitaria). Em "Preciso de", as categorias marcadas pesam o dobro. */
-S.mkt={f:'all',per:'season',view:'season',need:new Set(),sel:null,auto:null,pg:0,pgDe:''};   // pg: página dos livres; pgDe: a que lista ela se refere
+S.mkt={f:'all',per:'season',view:'season',need:new Set(),sel:null,pg:0,pgDe:''};   // pg: página dos livres; pgDe: a que lista ela se refere
 const mktInfo=p=>S.avg[p.id]||S.faMap?.[p.id]||null;
 // média no período escolhido (15 dias só com 3+ jogos; senão a da temporada)
 const mktAvg=(p,per)=>{const x=mktInfo(p);if(!x)return null;return per==='l15'&&x.l15&&x.l15.gp>=3?x.l15.avg:x.avg};
@@ -6817,7 +6781,8 @@ function mktListHTML(m){
   const head=`<div class="mk-top ${S.open.mkf?'fo':''}"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','Nesta semana']]):''}${view==='season'?filBtn+`<span class="mk-fx" id="mkF1">`+seg('per',[['season','Temporada'],['l15','<span class="mk-ult">Últimos </span>15 dias']])+(!tOn?'':seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]]))+'</span>':''}</div>
     ${view==='season'?`${nFil?`<div class="mk-fs">Filtrando: ${filTxt}</div>`:''}<div class="mk-need" id="mkF2"><span title="As categorias marcadas pesam o dobro na ordem da lista. O número ao lado é a posição do seu time na liga em cada uma.">Preciso de</span>${m.catIds.map(id=>{const on=need.has(id);return `<button class="${on?'on':''}${punt.has(id)?' pz':''}" data-need="${id}" aria-pressed="${on}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${worst2.has(id)?' (uma das suas 2 piores)':''}${on?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}${rk[id]?` <small>${rk[id]}º</small>`:''}</button>`}).join('')}</div>
     <div class="mk-need mk-punt" id="mkF3"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=punt.has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`:''}</div>`;
-  const s=S.mkt.sel||S.mkt.auto;
+  // a linha que abriu a janela fica marcada enquanto ela está aberta (também com a ficha de um jogador por cima)
+  const aberta=(S.pc?.volta||S.pc)?.key;
   const w0=r.X.win(r.X.base[m.my]),nOpp=Object.keys(m.teams).length-1;
   // ganho na chance: pontos (de 47% pra 55% são +8 pts), com ponto no decimal. pn = só o número, pc = com a unidade
   const pn=v=>{v*=100;return (v>=0?'+':'−')+(Math.abs(v)>=10?Math.round(Math.abs(v)):Math.abs(v).toFixed(1))},pc=v=>pn(v)+' pts';
@@ -6841,11 +6806,11 @@ function mktListHTML(m){
   const row=(x,o)=>{const p=x.p,inf=mktInfo(p)||{},t=x.kind==='tr'?m.teams[x.T]:null;
     // quem chega: o principal primeiro (troca de 2 por 1 ou 2 por 2 traz dois)
     const gets=x.get?[p,...x.get.filter(q=>q.id!==p.id)]:[p],two=gets.length>1,ids=gets.map(q=>q.id);
-    const on=s&&s.kind===x.kind&&(s.T??null)===(x.T??null)&&s.get.length===ids.length&&ids.every(id=>s.get.includes(id))&&(!o.grp||s.give[0]===x.give[0].id);
+    const key=`${x.kind}|${x.T??''}|${ids.join(',')}|${x.give.map(g=>g.id).join(',')}`,on=aberta===key;
     const where=t?`<span class="mk-tm" title="${esc(t.name)}">${lgHTML(t,16)}<span>${esc(t.name)}</span></span>`:`<span class="mk-tag ${p.status==='WAIVERS'?'wv':''}">${p.status==='WAIVERS'?'Waiver':'Livre'}</span>`;
     const sol=!t&&!two?mySoltou(p.id):null,solT=sol?`<span class="mk-tag sol" title="Você dispensou ${esc(p.name)} em ${sol}">você soltou ${sol}</span>`:'';
     const nm=gets.map(q=>`<b data-pid="${q.id}">${esc(two?mktShort(q.name):q.name)}</b>${mktInj(q)}`).join('<span class="mk-plus">+</span>');
-    return `<div class="mk-r ${on?'on':''}" data-mkpick="${x.kind}|${x.T??''}|${ids.join(',')}|${x.give.map(g=>g.id).join(',')}"><button type="button" class="kgo" data-k="${ids.join(',')}" aria-pressed="${!!on}" aria-label="${esc(`Montar a troca: ${t?'trazer':'contratar'} ${gets.map(q=>q.name).join(' e ')}${t?` do ${t.name}, dando`:', soltando'} ${x.give.map(g=>g.name).join(' e ')}. ${o.lab}: ${pn(o.g)} pontos`)}"></button>${mktPh(p.id)}
+    return `<div class="mk-r ${on?'on':''}" data-mkpick="${key}"><button type="button" class="kgo" data-k="${ids.join(',')}" aria-haspopup="dialog" aria-label="${esc(`Montar a troca: ${t?'trazer':'contratar'} ${gets.map(q=>q.name).join(' e ')}${t?` do ${t.name}, dando`:', soltando'} ${x.give.map(g=>g.name).join(' e ')}. ${o.lab}: ${pn(o.g)} pontos`)}"></button>${mktPh(p.id)}
       <div class="mk-i"><div class="nm">${nm}${two?'':trendChip(p.id)+minChip(p.id)}</div><div class="mt">${where}${solT}<span>${two?gets.map(q=>esc(q.pro)).join(' + '):esc(p.pro)+(inf.pos?' · '+esc(inf.pos):'')}</span></div></div>
       <div class="mk-d"><div class="mk-gv">${o.sub}</div><div class="tfc">${o.tfc}</div></div>
       <div class="mk-g" title="${esc(o.tip)}"><b class="mk-gn">${pn(o.g)}<i> pts</i></b><small>${o.lab}</small>${o.em?`<em>${o.em}</em>`:''}</div></div>`};
@@ -6887,29 +6852,21 @@ function mktListHTML(m){
   const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca melhora você e o outro time ao mesmo tempo.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':waitTxt('fa')):'Ninguém no mercado melhora o seu time agora.';
   return head+(tOn?'':`<small class="swnote mk-acq">As trocas da liga fecharam em ${trocaDia(m)}. Daqui até o fim da temporada, só livres.</small>`)+(acqNote&&S.mkt.f!=='tr'?`<small class="swnote mk-acq">${acqNote}</small>`:'')+(rows?`<div class="mk-list">${rows}</div>`:`<div class="empty-feed">${empty}</div>`);
 }
-// seleção atual do painel da direita (se você não escolheu nada, é o 1º da lista)
-function mktSel(m){
-  if(S.mkt.sel?.kind==='tr'&&!trocaOn(m))S.mkt.sel=null;
-  if(S.mkt.sel)return S.mkt.sel;
-  // visão "nesta semana": a melhor troca contra o adversário atual
-  const wk=S.mkt.view==='week'?faWeek(m):null,w=wk?.best.find(x=>x.d>.003);
-  if(w)return S.mkt.auto={kind:'fa',T:null,get:[w.ad.id],give:[w.dr.id]};
-  const r=marketScan(m);const x=r&&r.list.find(x=>S.mkt.f==='all'||x.kind===S.mkt.f);
-  S.mkt.auto=x?{kind:x.kind,T:x.T,get:(x.get||[x.p]).map(q=>q.id),give:x.give.map(g=>g.id)}:null;return S.mkt.auto;
-}
-// escudos com a sigla no título do painel: clicar monta uma troca do zero com aquele time
+// a troca que está na janela "Montar a troca". T nulo = janela aberta vazia, ainda sem o outro time
+function mktSel(m){if(S.mkt.sel?.kind==='tr'&&S.mkt.sel.T!=null&&!trocaOn(m))S.mkt.sel=null;return S.mkt.sel}
+// escudos com a sigla no título da janela: clicar monta uma troca do zero com aquele time
 function mktTeamsHTML(m){
   if(!trocaOn(m))return '';
   const s=mktSel(m);
   const abbr=t=>(t.abbrev||t.name||'?').slice(0,3).toUpperCase();  // a mesma sigla do escudo
-  return `<span class="mk-tms" title="Montar troca com outro time">${Object.values(m.teams).filter(t=>t.id!==m.my).map(t=>`<button class="${s&&s.kind==='tr'&&s.T===t.id?'on':''}" data-mkteam="${t.id}" aria-pressed="${!!(s&&s.kind==='tr'&&s.T===t.id)}" aria-label="Montar troca com ${esc(t.name)} (${esc(abbr(t))})" title="Montar troca com ${esc(t.name)}">${lgHTML(t,24)}<small>${esc(abbr(t))}</small></button>`).join('')}</span>`;
+  return `<span class="mk-tms" title="Montar troca com outro time">${Object.values(m.teams).filter(t=>t.id!==m.my).map(t=>`<button class="mk-tb${s&&s.kind==='tr'&&s.T===t.id?' on':''}" data-mkteam="${t.id}" aria-pressed="${!!(s&&s.kind==='tr'&&s.T===t.id)}" aria-label="Montar troca com ${esc(t.name)} (${esc(abbr(t))})" title="Montar troca com ${esc(t.name)}">${lgHTML(t,24)}<small>${esc(abbr(t))}</small></button>`).join('')}</span>`;
 }
-// painel "Montar a troca" no jeito figurinhas: cartas de quem sai e quem chega, as 9 categorias em quadradinhos e os elencos em fotos pra clicar
+// conteúdo de "Montar a troca" no jeito figurinhas: cartas de quem sai e quem chega, as 9 categorias em quadradinhos e os elencos em fotos pra clicar
 function mktDetailHTML(m){
   const r=marketScan(m);if(!r)return '';
-  const me=m.teams[m.my];const s=mktSel(m);
-  if(!s)return '<div class="mk-dw"><div class="empty-feed">Escolha alguém na lista'+(trocaOn(m)?' ou um escudo acima pra montar uma troca.':' pra ver o que muda.')+'</div></div>';
-  const T=s.kind==='tr'?m.teams[s.T]:null;if(s.kind==='tr'&&!T)return '';
+  const me=m.teams[m.my];const s=mktSel(m)||{kind:'tr',T:null,get:[],give:[]};
+  const T=s.kind==='tr'&&s.T!=null?m.teams[s.T]:null;if(s.kind==='tr'&&s.T!=null&&!T)return '';
+  const semTime=s.kind==='tr'&&!T;
   const mine=(me.roster||[]).filter(p=>p.slotId!==13),theirs=T?(T.roster||[]).filter(p=>p.slotId!==13):[];
   const getP=T?theirs.filter(p=>s.get.includes(p.id)):s.get.map(id=>S.faMap?.[id]).filter(Boolean);
   const giveP=mine.filter(p=>s.give.includes(p.id));
@@ -6921,15 +6878,15 @@ function mktDetailHTML(m){
     return `<div class="mk-card ${k}" data-pid="${p.id}"><div class="mk-cph"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()"><span class="mk-ctag">${k==='give'?'Sai':'Chega'}</span>${mktInj(p)}</div>
       <div class="mk-cn">${esc(p.name)}</div><div class="mk-ct">${esc(p.pro)}${mktInfo(p)?.pos?' · '+esc(mktInfo(p).pos):''}${sub?' · '+sub:''}</div>
       <div class="mk-cs">${CAT_ORDER.map(id=>`<div class="${id===0||id===6||id===3?'g3':''}"><b>${a?f(id,catVal(id,a)):'–'}</b>${CAT[id]}</div>`).join('')}</div></div>`};
-  const empty=k=>`<div class="mk-card none ${k}"><span>${k==='give'?'Escolha quem sai<br>nas fotos do elenco':'Escolha quem chega<br>nas fotos do elenco'}</span></div>`;
+  const empty=k=>`<div class="mk-card none ${k}"><span>${k==='give'?'Escolha quem sai<br>nas fotos do elenco':semTime?'Escolha o outro time<br>nos escudos':'Escolha quem chega<br>nas fotos do elenco'}</span></div>`;
   // 2 ou mais do mesmo lado: cartas em fileiras de 2
   const multi=giveP.length>1||getP.length>1;
   const cards=`<div class="mk-cards ${multi?'multi':''}"><div class="mk-side ${giveP.length>1?'two':''}">${giveP.length?giveP.map(p=>card(p,'give')).join(''):empty('give')}</div><div class="mk-sw">${ic('swap')}</div><div class="mk-side ${getP.length>1?'two':''}">${getP.length?getP.map(p=>card(p,'get')).join(''):empty('get')}</div></div>`;
   // elencos em fotos redondas (clique pra marcar)
   const av=(p,on,attr,cls)=>`<button class="mk-av ${on?cls:''}" data-${attr}="${p.id}" title="${esc(p.name)} · ${esc(p.pro)}${isOutP(p)?' · OUT':''}"><span class="mk-avi"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" loading="lazy" onerror="this.remove()"></span><small>${esc(String(p.name).split(' ').filter(w=>!/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w)).slice(-1)[0]||p.name)}</small>${isOutP(p)?'<i>OUT</i>':''}</button>`;
-  const pickers=`<div class="mk-avs"><div><h6>Seu elenco${T?'':' · escolha quem sai'}</h6><div>${mine.map(p=>av(p,s.give.includes(p.id),'mkgive','out')).join('')}</div></div>`+
+  const pickers=`<div class="mk-avs"><div><h6>Seu elenco${s.kind==='fa'?' · escolha quem sai':''}</h6><div>${mine.map(p=>av(p,s.give.includes(p.id),'mkgive','out')).join('')}</div></div>`+
     (T?`<div><h6>${lgHTML(T,16)} ${esc(T.name)}</h6><div>${theirs.map(p=>av(p,s.get.includes(p.id),'mkget','in')).join('')}</div></div>`:'')+'</div>';
-  if(!getP.length||!giveP.length)return `<div class="mk-dw">${cards}${pickers}<div class="empty-feed mk-res0" style="padding:10px">Marque ${!giveP.length?'quem sai':'quem chega'} pra ver o que muda.</div></div>`;
+  if(!getP.length||!giveP.length)return `<div class="mk-dw">${cards}${pickers}<div class="empty-feed mk-res0" style="padding:10px">${semTime?'Escolha um time nos escudos lá em cima pra ver quem pode chegar.':`Marque ${!giveP.length?'quem sai':'quem chega'} pra ver o que muda.`}</div></div>`;
   const res=r.X.swap(T?T.id:null,giveP,getP);
   // quadradinhos: soma das médias por jogo do elenco, antes → depois
   const sum=list=>{const v={};for(const k of PROJ_KEYS)v[k]=0;for(const p of list){const a=mktAvg(p,per);if(!a)continue;for(const k of PROJ_KEYS)v[k]+=+(a[k]||0)}v[19]=v[14]?v[13]/v[14]:null;v[20]=v[16]?v[15]/v[16]:null;return v};
@@ -6986,6 +6943,15 @@ function mktDetailHTML(m){
   return `<div class="mk-dw">`+cards+cmp+refTxt+`<div class="mk-tiles">${tiles}</div>`+pickers+`<div class="mk-res"><div><div class="mk-v">Seu time melhora em <b class="g">${up}</b> de ${m.catIds.length} categorias${dn?` e piora em <b class="r">${dn}</b>`:''}.</div>
     <p>${gain}${why}${them?' '+them:''} <span class="mk-dim">${per==='l15'?'Médias dos últimos 15 dias.':'Médias da temporada.'} Só simula: não faz nada na ESPN.</span></p>${pL}${warn}</div>${act}</div></div>`;
 }
+// "Montar a troca" é uma janela (a da ficha). Abre pela linha da lista, já com aquela troca, ou pelo botão do cabeçalho, vazia.
+// key = a linha que abriu (nulo no botão): é ela que fica marcada e recebe o foco de volta
+const mktAlvo=key=>document.querySelector(key?`.mk-r[data-mkpick="${key}"] .kgo`:'#app [data-mkopen]');
+function mktOpen(key,sel){S.mkt.sel=sel;S.pc={mk:1,key};repaint();mktAlvo(key)?.focus({preventScroll:true});
+  pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0}
+// redesenha só quando o conteúdo muda; o foco volta pro mesmo botão (quem chama é o render, pelo focSnap)
+function mktPaint(){const b=$('#pcBody'),m=S.model;if(!m)return;
+  const h=`<div class="mkm"><div class="mkm-h"><h2>Montar a troca</h2>${mktTeamsHTML(m)}</div>${mktDetailHTML(m)}</div>`;
+  if(S.pc.h===h&&b.querySelector('.mkm'))return;S.pc.h=h;b.innerHTML=h}
 // cliques do Mercado (filtros, lista, escolher quem sai e quem chega)
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='jog'||!S.model)return;const m=S.model;
   // celular: abre e fecha os filtros no lugar, sem redesenhar (o foco fica no botão)
@@ -6994,20 +6960,17 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest||S.view!=='
   const pg=t.closest('[data-mkpg]');if(pg){S.mkt.pg=+pg.dataset.mkpg;const col=pg.closest('.mk-col');
     col.querySelectorAll('.mk-pg').forEach((el,i)=>el.hidden=i!==S.mkt.pg);
     col.querySelectorAll('[data-mkpg]').forEach((b,i)=>{b.classList.toggle('on',i===S.mkt.pg);b.setAttribute('aria-pressed',i===S.mkt.pg)});return}
-  const b=t.closest('[data-mk]');if(b){const old={f:S.mkt.f,sel:S.mkt.sel};S.mkt[b.dataset.mk]=b.dataset.v;
-    // trocar o filtro descarta a troca montada: dá pra desfazer
-    if(b.dataset.mk==='f'&&b.dataset.v!==old.f){S.mkt.sel=null;if(old.sel&&(old.sel.get?.length||old.sel.give?.length))toast('Troca montada descartada','','',{label:'Desfazer',fn:()=>{S.mkt.f=old.f;S.mkt.sel=old.sel;repaint()}})}
-    repaint();return}
+  const b=t.closest('[data-mk]');if(b){S.mkt[b.dataset.mk]=b.dataset.v;repaint();return}
   const pu=t.closest('[data-punt]');if(pu){const id=+pu.dataset.punt;puntToggle(id);buzz();const on=puntGet().has(id);
     toast(on?`Punt em ${CAT[id]}`:`${CAT[id]} volta a contar`,on?'':'good',puntGet().size?`peso zero em ${puntTxt()} · valor dos jogadores e Mercado`:'modo punt desligado');repaint();return}
   const nd=t.closest('[data-need]');if(nd){const id=+nd.dataset.need;S.mkt.need.has(id)?S.mkt.need.delete(id):S.mkt.need.add(id);repaint();return}
-  const tm=t.closest('[data-mkteam]');if(tm){const T=+tm.dataset.mkteam;const s=mktSel(m);S.mkt.sel={kind:'tr',T,get:[],give:s&&s.kind==='tr'&&s.T===T?s.give.slice():[]};if(s&&s.kind==='tr'&&s.T===T)S.mkt.sel.get=s.get.slice();repaint();return}
+  const tm=t.closest('[data-mkteam]');if(tm){const T=+tm.dataset.mkteam;const s=mktSel(m);S.mkt.sel={kind:'tr',T,get:[],give:s&&s.kind==='tr'&&(s.T===T||s.T==null)?s.give.slice():[]};if(s&&s.kind==='tr'&&s.T===T)S.mkt.sel.get=s.get.slice();repaint();return}
   const gv=t.closest('[data-mkgive]');if(gv){const id=+gv.dataset.mkgive;const s=mktSel(m);if(!s)return;const n={...s,give:s.give.slice(),get:s.get.slice()};
     if(n.kind==='fa')n.give=[id];else n.give=n.give.includes(id)?n.give.filter(x=>x!==id):n.give.concat(id);S.mkt.sel=n;repaint();return}
   const gt=t.closest('[data-mkget]');if(gt){const id=+gt.dataset.mkget;const s=mktSel(m);if(!s)return;const n={...s,give:s.give.slice(),get:s.get.includes(id)?s.get.filter(x=>x!==id):s.get.concat(id)};S.mkt.sel=n;repaint();return}
-  const pk=t.closest('[data-mkpick]');if(pk&&!t.closest('[data-pid]')){const [k,T,id,g]=pk.dataset.mkpick.split('|');S.mkt.sel={kind:k,T:T?+T:null,get:id.split(',').map(Number),give:g?g.split(',').map(Number):[]};repaint();
-    // celular: o painel fica embaixo da lista, então desce até ele (descontando o topo fixo)
-    const det=document.querySelector('.mk-det');if(innerWidth<1200&&det)window.scrollTo(0,det.getBoundingClientRect().top+scrollY-(document.querySelector('.top')?.offsetHeight||0)-8)}
+  const pk=t.closest('[data-mkpick]');if(pk&&!t.closest('[data-pid]')){const [k,T,id,g]=pk.dataset.mkpick.split('|');
+    mktOpen(pk.dataset.mkpick,{kind:k,T:T?+T:null,get:id.split(',').map(Number),give:g?g.split(',').map(Number):[]});return}
+  if(t.closest('[data-mkopen]'))mktOpen(null,{kind:'tr',T:null,get:[],give:[]});
 });
 
 /* ===== prêmios da semana ===== */
@@ -7365,7 +7328,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 function pageHTML(v,m){
   const sec=(t,body,cls)=>`<section class="pg frame37 ${cls||''}"><h3 class="pgh">${t}</h3><div class="pgb">${body}</div></section>`;
   if(v==='liga')return `<div class="page p-liga">${sec(`Classificação <button class="pill btn cmpB" id="awOpen" type="button">${ic('trophy')} Prêmios<span class="awl">da semana ${m.mp}</span><span class="aws">· S${m.mp}</span></button>`,standingsHTML(),'lg-st')}${sec('Chance de playoff',playoffHTML(),'lg-po')}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
-  if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time ${tipI(MK_TIP)}${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=q?.left?acqTxt(q):'';return t?` <span class="acqb" title="Limite de contratações da liga: ${q.lim} por semana">${t}</span>`:''})()}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana segue a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}`,mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
+  if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time ${tipI(MK_TIP)}${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=q?.left?acqTxt(q):'';return t?` <span class="acqb" title="Limite de contratações da liga: ${q.lim} por semana">${t}</span>`:''})()}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana segue a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}${trocaOn(m)?`<button type="button" class="pill btn mk-new" data-mkopen aria-haspopup="dialog">${ic('swap')} Montar troca</button>`:''}`,mktListHTML(m),'mk-l')}</div>`;
   if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(pl.title,pl.body,'pl-days')}</div>`}
   if(v==='ana')return anaPageHTML(m,sec);
   return '';
@@ -9751,14 +9714,6 @@ document.addEventListener('click',e=>{const t=e.target.closest?.('.hp-rest,.nw-r
   if(t.classList.contains('hp-rest')){setView('cast');return}
   S.pc={nwl:(t.dataset.l||'').split(',').filter(Boolean).map(Number)};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0});
 document.fonts?.ready.then(()=>{if(S.view==='home')fitHome()});
-// Mercado no computador, "Montar a troca": a fileira de fotos do elenco guarda altura pra 2 fileiras. Em janela baixa essa
-// reserva empurrava o resultado e o botão de contratar pra fora do cartão. Mede depois de desenhar e devolve só o que falta
-function fitMk(){
-  const b=document.querySelector('.mk-det .pgb'),a=b&&b.querySelector('.mk-avs');if(!a)return;
-  a.style.minHeight='';if(!matchMedia('(min-width:1200px)').matches)return;
-  const over=b.scrollHeight-b.clientHeight;if(over<=0)return;
-  const h0=a.offsetHeight;a.style.minHeight='0';a.style.minHeight=Math.max(a.offsetHeight,h0-over)+'px';
-}
 // figurinhas do Ao vivo no computador: escolhe o formato medindo, depois de desenhar. Começa pelo de sempre (foto grande);
 // se a foto fica com menos de 110px ou alguma coisa é cortada, liga os formatos baixos um a um e para no primeiro em que
 // tudo cabe (as classes estão explicadas no CSS, em ".d-mid.fb"). Roda a cada desenho e quando a janela muda de tamanho
@@ -9787,7 +9742,7 @@ function fitFigs(){
 // quando não cabe, o aviso fica só com o número
 function fitMt(){document.querySelectorAll('.d-mid.fb4 .trow .fig .pic .mt').forEach(t=>{t.classList.remove('tight');if(t.scrollWidth>t.clientWidth+1)t.classList.add('tight')})}
 // a janela mudou de tamanho: refaz (o nome pode voltar a caber inteiro, e a figurinha pode mudar de formato)
-new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitMt();fitWhy();fitHome();fitFut();fitMk();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
+new ResizeObserver(()=>{clearTimeout(S.fitT);S.fitT=setTimeout(()=>{fitFigs();fitMt();fitWhy();fitHome();fitFut();fitNames($('#app'))},150)}).observe(document.getElementById('app'));
 // ordem das figurinhas: em quadra → mais tarde → encerrado → sem jogo → lesionado (OUT)
 const ST_ORD={in:0,pre:1,post:2,off:3};
 const stRank=p=>isOutP(p)?4:(ST_ORD[p.state]??3);
@@ -9891,7 +9846,8 @@ document.addEventListener('visibilitychange',wakeSync);
 ['pointerup','click','keydown'].forEach(t=>document.addEventListener(t,wakeSync,true));
 function renderCore(m){
   S.model=m;
-  if(!viewOk(S.view))S.view='home';conta('/aba/'+S.view,VIEWS.find(([k])=>k===S.view)[1]);
+  if(!viewOk(S.view))S.view='home';
+  if(S.pc?.mk&&S.view!=='jog')closePlayer();conta('/aba/'+S.view,VIEWS.find(([k])=>k===S.view)[1]);
   wakeSync();
   document.body.dataset.mode=m.mode;
   $('#leagueName').textContent=m.leagueName;
@@ -9907,9 +9863,10 @@ function renderCore(m){
   if(['liga','jog','plano','ana'].includes(S.view)){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop),opg=$('#app .page'),pgY=opg?.scrollTop||0,pgC=opg?.className;
-    if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));fitFut();fitMk();
+    if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));fitFut();
       [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i])x.scrollTop=sc[i]});
       const pg=$('#app .page');if(pg&&pgY&&pg.className===pgC)pg.scrollTop=pgY}
+    if(S.pc?.mk)pcRender();
     daysHTML(m);panelBody();freshTick();return}
   const head=matchHeadHTML(m);
   // a chance só aparece no seu confronto: no dos outros não dá pra saber de quem ela é
@@ -10122,7 +10079,7 @@ function render(m){
 const focKey=el=>[el.tagName,el.id,el.classList[0],...Object.entries(el.dataset).filter(([k])=>k!=='tip').map(x=>x.join('='))].join('|');
 const focList=(box,k)=>[...document.querySelectorAll(box+' :is(button,a,summary,input,select,[tabindex],[data-pid],[data-tid],th.srt)')].filter(x=>focKey(x)===k);
 let focRun=false;
-function focSnap(){const a=document.activeElement,b=a?.closest?.('#app,#days,#tabs');if(!b)return null;
+function focSnap(){const a=document.activeElement,b=a?.closest?.('#app,#days,#tabs,#pcBody');if(!b)return null;
   const k=focKey(a),box='#'+b.id;return {a,k,box,i:focList(box,k).indexOf(a)}}
 function focBack(f){if(!f||f.a.isConnected)return;kbMark();const l=focList(f.box,f.k),el=l[f.i]||l[0];if(!el)return;
   focRun=true;el.focus({preventScroll:true});focRun=false}
@@ -10193,10 +10150,10 @@ document.addEventListener('mouseover',e=>{if(!HOVER.matches)return;
 });
 
 // ---- Mercado: carta que entra na troca chega deslizando e o ⇄ do meio dá um giro
-function mkSnap(){return [...document.querySelectorAll('#app .mk-card[data-pid]')].map(c=>(c.classList.contains('give')?'g':'r')+c.dataset.pid)}
-function mkAnim(prev){if(RM())return;const now=[...document.querySelectorAll('#app .mk-card[data-pid]')];if(!now.length)return;
+function mkSnap(){return [...document.querySelectorAll('#pcBody .mk-card[data-pid]')].map(c=>(c.classList.contains('give')?'g':'r')+c.dataset.pid)}
+function mkAnim(prev){if(RM())return;const now=[...document.querySelectorAll('#pcBody .mk-card[data-pid]')];if(!now.length)return;
   let ch=false;now.forEach(c=>{const k=(c.classList.contains('give')?'g':'r')+c.dataset.pid;if(!prev.includes(k)){c.classList.add('mkin');ch=true}});
-  if(ch||prev.length!==now.length)document.querySelector('#app .mk-sw')?.classList.add('spin')}
+  if(ch||prev.length!==now.length)document.querySelector('#pcBody .mk-sw')?.classList.add('spin')}
 
 // ---- abas: o fundo escuro da aba marcada desliza até a aba nova
 function tabSlide(t,or){if(RM())return;const on=t.querySelector('.tab.on');if(!on)return;
@@ -10636,7 +10593,7 @@ const ovAny=()=>!!document.querySelector('.ov.on');
 function ovCloseAll(){
   if($('#fov').classList.contains('on'))findClose();
   if($('#setOv').classList.contains('on'))setClose();
-  if($('#pov').classList.contains('on')){$('#pov').classList.remove('on');S.pc=null}
+  if($('#pov').classList.contains('on')){if(S.pc?.volta)S.pc=S.pc.volta;closePlayer()}
   $('#colorsOv').classList.remove('on');$('#ov').classList.remove('on');
   if($('#novOv').classList.contains('on'))novClose();
   if($('#onb').classList.contains('on')&&(!WEB||S.cfg?.teamId))onbClose();
@@ -10687,7 +10644,10 @@ new MutationObserver(()=>{if(!kbQ){kbQ=true;requestAnimationFrame(kbMark)}}).obs
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target;
   if(!t?.matches?.(KB_SEL)||t.matches('button,a,input,select,textarea'))return;e.preventDefault();t.click()});
 addEventListener('popstate',()=>{
-  if(ovAny()&&!history.state?.ov){ovCloseAll();return}
+  if(ovAny()&&!history.state?.ov){
+    // ficha aberta de dentro do "Montar a troca": o voltar do celular volta pra ele, e a janela ganha o passo de novo
+    if(S.pc?.volta){closePlayer();history.pushState({...(history.state||{}),ov:1},'');return}
+    ovCloseAll();return}
   const v=urlViewOf(location.search)||'home';if(v!==S.view)setView(v,true);
 });
 
