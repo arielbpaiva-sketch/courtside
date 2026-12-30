@@ -826,7 +826,6 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
   .mk-col>.pgb>*{flex:none}
   .mk-gfa{display:block}
   .mk-col>.mk-gh{flex:none;background:none}
-  .mk-col .mk-pager{margin-top:auto;position:sticky;bottom:0;background:linear-gradient(var(--panel2),var(--panel2)),var(--bg);border-bottom:0;border-top:1px solid var(--hair)}
   .mk-col .mk-r{grid-template-columns:calc(52*var(--u)) minmax(0,1fr) auto;grid-template-areas:"ph i g" "ph d g";row-gap:calc(4*var(--u));padding:calc(9*var(--u)) 14px}
   .mk-ph{width:calc(52*var(--u));height:calc(39*var(--u));grid-area:ph}
   .mk-i{grid-area:i}.mk-d{grid-area:d}.mk-g{grid-area:g;min-width:calc(104*var(--u))}
@@ -842,12 +841,12 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 @media (min-width:1200px) and (max-width:1439px){
   .mk-hd .mk-need{gap:3px}.mk-hd .mk-need button{padding:2px 5px;font-size:var(--f2)}.mk-hd .mk-top{column-gap:14px}
 }
-/* PC com tela baixa: cabeçalhos numa linha só e linhas mais juntas, pra caber a página de livres inteira */
+/* PC com tela baixa: cabeçalhos numa linha só e linhas mais juntas, pra caber mais livres sem rolar */
 @media (min-width:1200px) and (max-height:900px){
   .mk-hd .pgh{padding:9px 16px}.mk-hd .mk-top{padding:8px 14px;row-gap:6px}
-  .mk-col .mk-grp{padding:5px 14px}.mk-col .mk-grp small{display:inline;margin-left:8px}
-  .mk-col .mk-r{padding-top:5px;padding-bottom:5px;row-gap:2px}
-  .mk-col .mk-i .mt{margin-top:0}.mk-col .mk-pager{padding:4px 14px}
+  .mk-col .mk-grp{padding:3px 14px}.mk-col .mk-grp small{display:inline;margin-left:8px}
+  .mk-col .mk-r{padding-top:3px;padding-bottom:3px;row-gap:1px;line-height:1.25}
+  .mk-col .mk-r .nm,.mk-col .mk-i .mt{line-height:1.25}.mk-col .mk-i .mt{margin-top:0}
 }
 /* ultrawide: livres 1 a 5, livres 6 a 10 e trocas lado a lado, sem páginas, e as três médias principais em cada linha */
 @media (min-width:2200px){
@@ -7028,7 +7027,7 @@ function mktListHTML(m){
   // as 2 piores categorias do seu time (maior posição na liga): o título do botão avisa
   const worst2=new Set(m.catIds.filter(id=>rk[id]).sort((a,b)=>rk[b]-rk[a]).slice(0,2));
   const seg=(k,opts)=>`<span class="mk-seg">${opts.map(([v,l])=>`<button class="${S.mkt[k]===v?'on':''}" data-mk="${k}" data-v="${v}" aria-pressed="${S.mkt[k]===v}" aria-label="${l.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()}">${l}</button>`).join('')}</span>`;
-  // os 10 melhores livres (cada um com a dispensa que mais ajuda), em páginas de 5, e as 5 melhores trocas com outros times
+  // os 10 melhores livres (cada um com a dispensa que mais ajuda) e as 5 melhores trocas com outros times
   const MK_N=5,faTop=r.list.filter(x=>x.kind==='fa'&&x.wg>.001).slice(0,2*MK_N),trTop=r.list.filter(x=>x.kind==='tr').slice(0,MK_N);
   const nf=faTop.length,nt=trTop.length;
   // visão do ganho: contra a liga (temporada) ou contra o adversário desta semana (só livres, pela simulação da semana)
@@ -7036,9 +7035,9 @@ function mktListHTML(m){
   // filtros ligados: no celular eles ficam recolhidos, então o botão conta quantos são e o resumo diz quais
   const need=S.mkt.need,punt=puntGet(),catL=x=>m.catIds.filter(id=>x.has(id)).map(id=>CAT[id]).join(', ');
   const nFil=(S.mkt.per==='l15')+(S.mkt.f!=='all')+need.size+punt.size;
-  // a página dos livres volta pra 1 quando muda o que está sendo listado
+  // a página dos livres volta pra 1 (e a rolagem do cartão pro começo) quando muda o que está sendo listado
   const pgDe=[S.mkt.view,S.mkt.per,S.mkt.f,[...need].sort(),[...punt].sort()].join('|');
-  if(S.mkt.pgDe!==pgDe){S.mkt.pgDe=pgDe;S.mkt.pg=0}
+  if(S.mkt.pgDe!==pgDe){S.mkt.pgDe=pgDe;S.mkt.pg=0;S.mkt.topo=1}
   const filTxt=[S.mkt.per==='l15'?'últimos 15 dias':'',S.mkt.f==='fa'?'só livres':S.mkt.f==='tr'?'só de outros times':'',need.size?`preciso de <b>${catL(need)}</b>`:'',punt.size?`abro mão de <b>${catL(punt)}</b>`:''].filter(Boolean).join(' · ');
   const filBtn=`<button type="button" class="mk-fb ${nFil?'has':''}" data-mkfil aria-expanded="${!!S.open.mkf}" aria-controls="mkF1 mkF2 mkF3" aria-label="Filtros${nFil?`: ${nFil} ativo${nFil>1?'s':''}`:''}">${ic('filtro')}<span>Filtros</span>${nFil?`<b>${nFil}</b>`:''}${ic('chev')}</button>`;
   const head=`<div class="mk-top ${S.open.mkf?'fo':''}"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga'],['week','Nesta semana']]):''}${view==='season'?filBtn+`<span class="mk-fx" id="mkF1">`+seg('per',[['season','Temporada'],['l15','<span class="mk-ult">Últimos </span>15 dias']])+(!tOn?'':seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr',`De outros times <small>${nt}</small>`]]))+'</span>':''}</div>
@@ -7097,12 +7096,14 @@ function mktListHTML(m){
       tip:`Sua chance de vencer esta semana: ${chVar(m,wk.base.pWeek,p1)} · ${x.ad.games} jogo${x.ad.games===1?'':'s'} até domingo${x.ad.status==='WAIVERS'?` (waiver: chega ${faArrLab(x.ad.arr,m)})`:wk.blocked?' (o limite de movimentações da semana já foi usado)':''}`,
       sub:`${x.ad.games} jogo${x.ad.games===1?'':'s'}${ss?` · temporada <b>${pc(ss.wg)}</b>`:''}`})};
   // livres agrupados por quem sai (antes quase toda linha dizia "solte o mesmo jogador"): cada livre aparece uma vez,
-  // no grupo da dispensa que mais ajuda; até 5 grupos, até 8 livres em cada
+  // no grupo da dispensa que mais ajuda
   const groups=(pairs,dropOf,gainOf,mk)=>{const by=new Map();for(const x of pairs){const d=dropOf(x);if(!by.has(d.id))by.set(d.id,{d,xs:[]});by.get(d.id).xs.push(x)}
-    return [...by.values()].filter(g=>gainOf(g.xs[0])>.001).slice(0,5).map(g=>{const a=avgOf(g.d);const ip=m.teams[m.my]?.roster?.find(p=>p.id===g.d.id)||g.d;
-      return `<div class="mk-grp">${view==='week'?'Soltando':'Solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.slice(0,8).map(mk).join('')}).join('')};
-  // os livres em páginas de 5, cada uma com os seus cabeçalhos "Solte". Todas ficam desenhadas e o botão só troca a que aparece
+    return [...by.values()].filter(g=>gainOf(g.xs[0])>.001).map(g=>{const a=avgOf(g.d);const ip=m.teams[m.my]?.roster?.find(p=>p.id===g.d.id)||g.d;
+      return `<div class="mk-grp">${view==='week'?'Soltando':'Solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.map(mk).join('')}).join('')};
+  // abaixo de 1200 px, os livres em páginas de 5, cada uma com os seus cabeçalhos "Solte": todas ficam desenhadas e o botão só
+  // troca a que aparece. No computador é uma lista só, e no ultrawide as duas páginas viram colunas lado a lado
   const pages=(xs,html)=>{
+    if(DESK.matches&&!ULTRA.matches)return html(xs);
     const pgs=[];for(let i=0;i<xs.length;i+=MK_N){const h=html(xs.slice(i,i+MK_N));if(h)pgs.push(h)}
     if(pgs.length<2)return pgs.join('');
     const on=Math.min(S.mkt.pg,pgs.length-1);
@@ -9652,12 +9653,13 @@ function evBoxHTML(m){
 function bindEvBox(){const b=document.querySelector('.d-ev .evmore');if(b)b.onclick=()=>{S.open.feed=!S.open.feed;panelBody()}}
 // dias da semana: no computador ficam na fileira dos jogos do dia (Ao vivo), pra barra de abas ser igual em todas as abas;
 // no celular e no tablet continuam no topo, embaixo da marca. O #days é um só: volta pro topo antes de o #app ser redesenhado.
-const DESK=matchMedia('(min-width:1200px)');
+const DESK=matchMedia('(min-width:1200px)'),ULTRA=matchMedia('(min-width:2200px)');
 function daysToTop(){const el=$('#days');if(el&&el.parentNode!==$('.top'))$('.top').insertBefore(el,$('#upd'))}
 function placeDays(){const slot=DESK.matches&&$('#app .d-games');if(slot){const el=$('#days');if(el.parentNode!==slot)slot.appendChild(el)}else daysToTop()}
 DESK.addEventListener('change',placeDays);
-// Planejamento e Liga: passar de 1200 px pra um lado ou pro outro troca de visão
-DESK.addEventListener('change',()=>{if(S.model&&(S.view==='plano'||S.view==='liga'))repaint()});
+// Planejamento, Liga e Mercado: passar de 1200 px pra um lado ou pro outro troca de visão; no Mercado, o ultrawide também
+DESK.addEventListener('change',()=>{if(S.model&&['plano','liga','jog'].includes(S.view))repaint()});
+ULTRA.addEventListener('change',()=>{if(S.model&&S.view==='jog')repaint()});
 function daysHTML(m){
   const el=$('#days');
   const wk=m.weeks?weekNavHTML(m):'';
@@ -10135,7 +10137,7 @@ function renderCore(m){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop),opg=$('#app .page'),pgY=opg?.scrollTop||0,pgC=opg?.className;
     if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));fitFut();
-      [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i])x.scrollTop=sc[i]});
+      [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i]&&!(S.view==='jog'&&S.mkt.topo))x.scrollTop=sc[i]});S.mkt.topo=0;
       const pg=$('#app .page');if(pg&&pgY&&pg.className===pgC)pg.scrollTop=pgY}
     if(S.pc?.mk)pcRender();
     daysHTML(m);panelBody();freshTick();return}

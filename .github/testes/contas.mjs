@@ -261,7 +261,7 @@ test('notícias: matéria longa não derruba a tradução, e tradutor fora do ar
   a.js('TR={}'); modo = 'fora'; t = await traduz([curta]); assert.match(t, /Smith \(joelho\) está fora do jogo de domingo contra o Heat\./); assert.match(t, /só a manchete/); assert.ok(!/struggled/.test(t));
 });
 
-test('Mercado: 10 livres em páginas de 5, trocas seguem 5 e filtro novo volta pra página 1', () => {
+test('Mercado: abaixo de 1200 px, 10 livres em páginas de 5, trocas seguem 5 e filtro novo volta pra página 1', () => {
   const lista = muda => app.js(`${muda || ''};mktListHTML(S.model)`), livres = h => [...h.matchAll(/data-mkpick="fa\|\|(\d+)\|/g)].map(x => +x[1]);
   const paginas = h => h.split('<div class="mk-pager">')[0].split('<div class="mk-pg"').slice(1), trocas = h => h.split('data-mkpick="tr|').length - 1;
   const top = plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="fa"&&x.wg>.001).slice(0,10).map(x=>x.p.id)'));
@@ -273,6 +273,20 @@ test('Mercado: 10 livres em páginas de 5, trocas seguem 5 e filtro novo volta p
   [p1, p2] = paginas(lista('S.mkt.pg=1')); assert.ok(p1.startsWith(' hidden')); assert.ok(!p2.startsWith(' hidden'), 'redesenhar mantém a página');
   [p1] = paginas(lista("S.mkt.f='fa'")); assert.equal(app.js('S.mkt.pg'), 0); assert.ok(!p1.startsWith(' hidden'));
   app.js("S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
+});
+
+test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de página; no ultrawide voltam as duas colunas', () => {
+  const lista = muda => app.js(`${muda || ''};mktListHTML(S.model)`), livres = h => [...h.matchAll(/data-mkpick="fa\|\|(\d+)\|/g)].map(x => +x[1]);
+  const top = plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="fa"&&x.wg>.001).slice(0,10).map(x=>x.p.id)'));
+  for (const f of ['all', 'fa']) {
+    const h = lista(`DESK.matches=true;S.mkt.f='${f}'`);
+    assert.ok(!h.includes('mk-pager') && !h.includes('class="mk-pg"'), 'sem páginas no computador');
+    assert.deepEqual(livres(h).sort(), [...top].sort());
+    const quem = [...h.matchAll(/<div class="mk-grp">Solte <b data-pid="(\d+)"/g)].map(x => x[1]);
+    assert.ok(quem.length); assert.equal(new Set(quem).size, quem.length, 'cada "Solte" aparece uma vez');
+  }
+  assert.equal(lista('ULTRA.matches=true').split('class="mk-pg"').length - 1, 2);
+  app.js("DESK.matches=ULTRA.matches=false;S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
 });
 
 test('Plano: desenha a visão Dia, e abaixo de 1200 px a visão salva no aparelho é ignorada', async () => {
