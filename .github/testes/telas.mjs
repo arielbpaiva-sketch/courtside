@@ -63,7 +63,8 @@ const janela=async r=>{const p=r.p;delete r.p;if(!p)return;const js=s=>p.eval(s)
   confere(aberto('#mkF2')&&p.document.activeElement?.dataset.need==='6','fechou ou perdeu o foco ao marcar');
   confere(bt('need').textContent.includes('REB')&&bt('need').title==='Preciso de: rebotes','o botão não diz o que está marcado');
   bt('need').dispatchEvent(new p.MouseEvent('mouseover',{bubbles:true}));await espera(400);
-  confere(!um('#tip.on'),'o balão do botão apareceu por cima do painel aberto');
+  // só o balão do próprio botão conta: com foco de teclado, a categoria marcada mostra o balão dela, e isso varia de navegador pra navegador
+  confere(!(um('#tip.on')&&p.tipEl===bt('need')),'o balão do botão apareceu por cima do painel aberto');
   p.document.activeElement.dispatchEvent(new p.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
   confere(!aberto('#mkF2')&&p.document.activeElement===bt('need'),'Esc não fechou ou o foco não voltou pro botão');
   abre('need');p.document.body.dispatchEvent(new p.PointerEvent('pointerdown',{bubbles:true}));confere(!aberto('#mkF2'),'clique fora não fechou');
