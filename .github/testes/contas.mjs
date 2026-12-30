@@ -313,7 +313,10 @@ test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de p�
     const quem = [...h.matchAll(/<div class="mk-grp">Solte <b data-pid="(\d+)"/g)].map(x => x[1]);
     assert.ok(quem.length); assert.equal(new Set(quem).size, quem.length, 'cada "Solte" aparece uma vez');
   }
-  assert.equal(lista('ULTRA.matches=true').split('class="mk-pg"').length - 1, 2);
+  const trocas = h => [...h.matchAll(/data-mkpick="(tr\|[^"]+)"/g)].map(x => x[1]), pc = trocas(lista("S.mkt.f='all'")), u = lista('ULTRA.matches=true');
+  assert.equal(u.split('class="mk-pg"').length - 1, 2);
+  // no ultrawide as trocas vêm em duas metades de 5, na mesma ordem da lista: a primeira com as 5 de cima
+  assert.deepEqual(u.split('<div class="mk-half">').slice(1).map(trocas), [pc.slice(0, 5), pc.slice(5)]);
   app.js("DESK.matches=ULTRA.matches=false;S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
 });
 
