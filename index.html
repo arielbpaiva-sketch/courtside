@@ -871,7 +871,8 @@ html[data-theme="dark"] :is(.mk-top.p2 .mk-pu,.mk-top.p3 .mk-pn).po>.mk-need{bac
   .mk-col .mk-r{padding-top:3px;padding-bottom:3px;row-gap:1px;line-height:1.25}
   .mk-col .mk-r .nm,.mk-col .mk-i .mt{line-height:1.25}.mk-col .mk-i .mt{margin-top:0}
 }
-/* ultrawide: livres 1 a 5, livres 6 a 10 e trocas lado a lado, sem páginas, e as três médias principais em cada linha */
+/* ultrawide: livres e trocas lado a lado, sem páginas, e as três médias principais em cada linha. Os livres ficam em duas
+   colunas de 5, ou numa só quando a altura dá (.l1, mais abaixo) */
 @media (min-width:2200px){
   .mk-list.n2:has(.mk-pg){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
   .mk-col>.pgb:has(>.mk-pg){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:max-content;align-content:start}
@@ -882,12 +883,12 @@ html[data-theme="dark"] :is(.mk-top.p2 .mk-pu,.mk-top.p3 .mk-pn).po>.mk-need{bac
   .mk-med>div+div{flex-basis:100%}
   /* conforme a largura da coluna: médias embaixo do time; ou nome e médias de um lado e quem sai e etiquetas do outro;
      ou tudo numa linha, com as médias entre o nome e as etiquetas */
-  .mk-col .mk-r{grid-template-columns:calc(52*var(--u)) minmax(0,1fr) auto;grid-template-areas:"ph i g" "ph m g" "ph d g"}
+  .mk-col .mk-r{grid-template-columns:var(--phw,calc(52*var(--u))) minmax(0,1fr) auto;grid-template-areas:"ph i g" "ph m g" "ph d g"}
   @container mkc (min-width:760px){
-    .mk-col .mk-r{grid-template-columns:calc(52*var(--u)) minmax(0,1fr) minmax(0,1.1fr) calc(130*var(--u));grid-template-areas:"ph i d g" "ph m d g"}
+    .mk-col .mk-r{grid-template-columns:var(--phw,calc(52*var(--u))) minmax(0,1fr) minmax(0,1.1fr) calc(130*var(--u));grid-template-areas:"ph i d g" "ph m d g"}
   }
   @container mkc (min-width:980px){
-    .mk-col .mk-r{grid-template-columns:calc(52*var(--u)) minmax(0,1.25fr) max-content minmax(0,1fr) calc(130*var(--u));grid-template-areas:"ph i m d g"}
+    .mk-col .mk-r{grid-template-columns:var(--phw,calc(52*var(--u))) minmax(0,1.25fr) max-content minmax(0,1fr) calc(130*var(--u));grid-template-areas:"ph i m d g"}
     .mk-med{flex-direction:column;flex-wrap:nowrap}
   }
   /* trocas: uma coluna só enquanto as 10 cabem na altura. Se não, o fitTr() liga o .t2: duas colunas de 5, como os livres,
@@ -896,6 +897,28 @@ html[data-theme="dark"] :is(.mk-top.p2 .mk-pu,.mk-top.p3 .mk-pn).po>.mk-need{bac
   .mk-list.n2.t2:has(.mk-half){grid-template-columns:repeat(2,minmax(0,1fr))}
   .mk-list.t2 .mk-col>.pgb:has(>.mk-half){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:max-content;align-content:start}
   .mk-list.t2 .mk-half{display:block;container:mkc/inline-size}.mk-list.t2 .mk-half+.mk-half{border-left:1px solid var(--line)}
+  /* livres e trocas juntos: quando os livres também cabem numa coluna só, o fitTr() liga o .l1. Cada bloco pega metade da
+     largura e as linhas crescem (até um limite) pra ocupar a altura. A ordem (--o) junta de novo quem está sob o mesmo "Solte" */
+  .mk-list.n2.l1:has(.mk-pg){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mk-list.n2.l1.t2:has(.mk-half){grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+  .mk-list.l1 .mk-col>.pgb:has(>.mk-pg){display:flex}
+  .mk-list.l1 .mk-pg{display:contents;container:none}.mk-list.l1 .mk-pg>*{flex:none;order:var(--o)}.mk-list.l1 .mk-rep{display:none}
+  .mk-list.l1 .mk-col .mk-r{flex:1 0 auto;max-height:calc(120*var(--u));align-content:center}
+  /* Nesta semana: os livres de um lado e, do outro, a chance em cada categoria com cada um deles. Com até 5 livres (.few), as
+     linhas podem crescer mais e a foto e o nome acompanham */
+  .mk-list.l1.few .mk-col .mk-r{max-height:calc(230*var(--u));--phw:calc(92*var(--u))}
+  .mk-list.l1.few .mk-ph{width:calc(92*var(--u));height:calc(69*var(--u))}.mk-list.l1.few .mk-i .nm{font-size:var(--f5)}
+  .mk-col>.pgb>table.mk-wc{flex:1 0 auto}
+  .mk-wc{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .mk-wc th,.mk-wc td{padding:calc(4*var(--u)) 6px;text-align:center;border-bottom:1px solid var(--hair)}.mk-wc tr:last-child>*{border-bottom:0}
+  .mk-wc thead th{height:1px;font-size:var(--f2);font-weight:600;color:var(--mut);vertical-align:bottom}
+  .mk-wc thead th[data-pid]{cursor:pointer;color:var(--tx)}.mk-wc thead th span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mk-wc thead .mk-ph{margin:0 auto 4px}
+  .mk-wc tbody th{text-align:left;padding-left:14px;font-size:var(--f4);font-weight:700;color:var(--tx)}
+  .mk-wc td{font:700 var(--f4) var(--num);color:var(--tx)}.mk-wc td.hj{background:var(--inset)}
+  .mk-wc td i{display:inline-block;margin-left:6px;padding:0 5px;border-radius:3px;font-style:normal;font-size:var(--f2)}
+  .few .mk-wc :is(td,tbody th){font-size:var(--f5)}.few .mk-wc td i{position:absolute;margin-top:.2em}  /* com espaço, o selo não tira o número do alinhamento */
+  .mk-wc td i.up{color:var(--good-ink2);background:#16a34a1a}.mk-wc td i.dn{color:var(--bad-ink);background:#dc26261a}
 }
 @media (max-width:820px){
   .mk-r{grid-template-columns:44px minmax(0,1fr) 72px;grid-template-areas:"ph i g" "ph d d";gap:4px 10px;padding:8px 10px}
@@ -7190,14 +7213,14 @@ function mktListHTML(m){
     const nm=gets.map(q=>`<b data-pid="${q.id}">${esc(two?mktShort(q.name):q.name)}</b>${mktInj(q)}`).join('<span class="mk-plus">+</span>');
     // PTS, REB e AST (as que a carta da troca destaca): aparecem no ultrawide
     const med=gets.map(q=>{const a=mktAvg(q,S.mkt.per);return a?`<div>${[0,6,3].map(id=>`<span><b>${(+catVal(id,a)||0).toFixed(1)}</b>${CAT[id]}</span>`).join('')}</div>`:''}).join('');
-    return `<div class="mk-r ${on?'on':''}" data-mkpick="${key}"><button type="button" class="kgo" data-k="${ids.join(',')}" aria-haspopup="dialog" aria-label="${esc(`Montar a troca: ${t?'trazer':'contratar'} ${gets.map(q=>q.name).join(' e ')}${t?` do ${t.name}, dando`:', soltando'} ${x.give.map(g=>g.name).join(' e ')}. ${o.lab}: ${pn(o.g)} pontos`)}"></button>${mktPh(p.id)}
+    return `<div class="mk-r ${on?'on':''}"${o.o==null?'':` style="--o:${o.o}"`} data-mkpick="${key}"><button type="button" class="kgo" data-k="${ids.join(',')}" aria-haspopup="dialog" aria-label="${esc(`Montar a troca: ${t?'trazer':'contratar'} ${gets.map(q=>q.name).join(' e ')}${t?` do ${t.name}, dando`:', soltando'} ${x.give.map(g=>g.name).join(' e ')}. ${o.lab}: ${pn(o.g)} pontos`)}"></button>${mktPh(p.id)}
       <div class="mk-i"><div class="nm">${nm}${two?'':trendChip(p.id)+minChip(p.id)}</div><div class="mt">${where}${solT}<span>${two?gets.map(q=>esc(q.pro)).join(' + '):esc(p.pro)+(inf.pos?' · '+esc(inf.pos):'')}</span></div></div>
       <div class="mk-med">${med}</div>
       <div class="mk-d"><div class="mk-gv">${o.sub}</div><div class="tfc">${o.tfc}</div></div>
       <div class="mk-g" title="${esc(o.tip)}"><b class="mk-gn">${pn(o.g)}<i> pts</i></b><small>${o.lab}</small>${o.em?`<em>${o.em}</em>`:''}</div></div>`};
   // temporada: linha de livre (dentro do grupo de quem sai) e de troca
-  const ssRow=(x,grp)=>{const w=x.kind==='fa'?wkOf[x.p.id+'|'+x.give[0].id]:null;
-    return row(x,{grp,g:x.wg,lab:'Chance de vencer',tip:mktGainTxt(w0+x.wg,w0,nOpp,1)+(x.kind==='tr'?` A chance do ${m.teams[x.T]?.name||'outro time'} sobe ${pc(x.gT)}.`:''),tfc:mktTop4(r.X.catD(x.nMe,x.T,x.nT)),
+  const ssRow=(x,grp,o)=>{const w=x.kind==='fa'?wkOf[x.p.id+'|'+x.give[0].id]:null;
+    return row(x,{grp,o,g:x.wg,lab:'Chance de vencer',tip:mktGainTxt(w0+x.wg,w0,nOpp,1)+(x.kind==='tr'?` A chance do ${m.teams[x.T]?.name||'outro time'} sobe ${pc(x.gT)}.`:''),tfc:mktTop4(r.X.catD(x.nMe,x.T,x.nT)),
       sub:x.kind==='tr'?`dê <b>${x.give.map(g=>esc(mktShort(g.name))).join(' + ')}</b>`:(()=>{const t=w?(w.d<-.02
           // piora a semana e melhora a temporada: quem sai ainda ajuda mais até domingo. Diz o porquê e quando trocar
           ?`<span class="mk-wkn" title="${esc(`Trocar agora tira ${pc(-w.d).slice(1)} da sua chance de vencer o confronto desta semana: ${x.give[0].name} ainda ajuda mais até domingo${wk?.blocked?' e o limite de movimentações da semana já foi usado':''}. Na temporada a troca compensa, então vale fazer na segunda.`)}">nesta semana <b>${pc(w.d)}</b> · troque na segunda</span>`
@@ -7207,18 +7230,22 @@ function mktListHTML(m){
   // semana: as categorias que mais mudam contra o adversário
   const wkTfc=x=>{const b=wk.base.prob,d=m.catIds.filter(id=>x.pj.prob[id]!=null&&b[id]!=null).map(id=>[x.pj.prob[id]-b[id],id]);
     return mktTop4({ups:d.filter(z=>z[0]>.02).sort((a,b2)=>b2[0]-a[0]).slice(0,2).map(z=>z[1]),dns:d.filter(z=>z[0]<-.02).sort((a,b2)=>a[0]-b2[0]).slice(0,2).map(z=>z[1]).reverse()})};
-  const wkRow=x=>{const ss=ssOf[x.ad.id+'|'+x.dr.id],p1=wk.base.pWeek+x.d;
-    return row({kind:'fa',T:null,p:x.ad,give:[x.dr]},{grp:1,g:x.d,lab:'Nesta semana',tfc:wkTfc(x),em:worth(x.ad,x.d,ss?.wg,x.dr),
+  const wkRow=(x,o)=>{const ss=ssOf[x.ad.id+'|'+x.dr.id],p1=wk.base.pWeek+x.d;
+    return row({kind:'fa',T:null,p:x.ad,give:[x.dr]},{grp:1,o,g:x.d,lab:'Nesta semana',tfc:wkTfc(x),em:worth(x.ad,x.d,ss?.wg,x.dr),
       tip:`Sua chance de vencer esta semana: ${chVar(m,wk.base.pWeek,p1)} · ${x.ad.games} jogo${x.ad.games===1?'':'s'} até domingo${x.ad.status==='WAIVERS'?` (waiver: chega ${faArrLab(x.ad.arr,m)})`:wk.blocked?' (o limite de movimentações da semana já foi usado)':''}`,
       sub:`${x.ad.games} jogo${x.ad.games===1?'':'s'}${ss?` · temporada <b>${pc(ss.wg)}</b>`:''}`})};
   // livres agrupados por quem sai (antes quase toda linha dizia "solte o mesmo jogador"): cada livre aparece uma vez,
   // no grupo da dispensa que mais ajuda
+  // --o = a posição do grupo na lista toda, e mk-rep = "Solte" que já apareceu numa página anterior: o ultrawide usa os dois
+  // pra juntar as páginas numa coluna só (.l1 no CSS)
+  const ordem=new Map();
   const groups=(pairs,dropOf,gainOf,mk)=>{const by=new Map();for(const x of pairs){const d=dropOf(x);if(!by.has(d.id))by.set(d.id,{d,xs:[]});by.get(d.id).xs.push(x)}
     return [...by.values()].filter(g=>gainOf(g.xs[0])>.001).map(g=>{const a=avgOf(g.d);const ip=m.teams[m.my]?.roster?.find(p=>p.id===g.d.id)||g.d;
-      return `<div class="mk-grp">${view==='week'?'Soltando':'Solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.map(mk).join('')}).join('')};
+      const rep=ordem.has(g.d.id);if(!rep)ordem.set(g.d.id,ordem.size);const o=ordem.get(g.d.id);
+      return `<div class="mk-grp${rep?' mk-rep':''}" style="--o:${o}">${view==='week'?'Soltando':'Solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.map(x=>mk(x,o)).join('')}).join('')};
   // abaixo de 1200 px, livres e trocas em páginas de 5 (as dos livres, cada uma com os seus cabeçalhos "Solte"): todas ficam
-  // desenhadas e o botão só troca a que aparece. No computador cada bloco é uma lista só, e no ultrawide as duas páginas dos
-  // livres viram colunas lado a lado (as trocas também, quando não cabem numa: ver fitTr). k = onde a página fica em S.mkt
+  // desenhadas e o botão só troca a que aparece. No computador cada bloco é uma lista só, e no ultrawide as duas páginas
+  // viram uma coluna só ou duas lado a lado, conforme a altura (ver fitTr). k = onde a página fica em S.mkt
   const pages=(xs,html,k,nome,inteira)=>{
     if(inteira)return html(xs);
     const pgs=[];for(let i=0;i<xs.length;i+=MK_N){const h=html(xs.slice(i,i+MK_N));if(h)pgs.push(h)}
@@ -7232,15 +7259,23 @@ function mktListHTML(m){
     :pages(trTop,trHTML,'pgT','das trocas',DESK.matches);
   // livres e trocas em blocos separados (mk-col): numa lista larga eles ficam lado a lado, numa estreita um embaixo do outro
   let rows='';const cols=[];
-  if(view==='week')cols.push(['',faPgs(wk.best.filter(x=>x.d>.003).slice(0,2*MK_N),xs=>groups(xs,x=>x.dr,x=>x.d,wkRow))]);
+  const wkTop=view==='week'?wk.best.filter(x=>x.d>.003).slice(0,2*MK_N):[];
+  if(view==='week'){const lado=ULTRA.matches&&wkTop.length;
+    cols.push([lado?'<div class="mk-grp mk-gh mk-gfa">Livres <small>quanto cada um muda a sua chance nesta semana</small></div>':'',faPgs(wkTop,xs=>groups(xs,x=>x.dr,x=>x.d,wkRow))]);
+    // só no ultrawide: a chance de vencer cada categoria, hoje e com cada livre (na mesma ordem da lista, junto de quem sai)
+    if(lado){const drs=[...new Set(wkTop.map(x=>x.dr.id))],xs=drs.flatMap(id=>wkTop.filter(x=>x.dr.id===id)),b=wk.base.prob,op=(mySide(m)===m.home?m.away:m.home).team,p100=v=>Math.round(v*100);
+      cols.push([`<div class="mk-grp mk-gh">Categoria por categoria <small>sua chance de vencer cada uma contra ${esc(op.name)}, hoje e com cada livre</small></div>`,
+        `<table class="mk-wc"><thead><tr><th></th><th>Hoje</th>${xs.map(x=>`<th data-pid="${x.ad.id}" title="${esc(`${x.ad.name} no lugar de ${x.dr.name}`)}">${mktPh(x.ad.id)}<span>${esc(mktShort(x.ad.name))}</span></th>`).join('')}</tr></thead><tbody>${CAT_ORDER.filter(id=>m.catIds.includes(id)&&b[id]!=null).map(id=>`<tr><th title="${esc(CAT_LEG[id]||'')}">${CAT[id]}</th><td class="hj">${p100(b[id])}%</td>${xs.map(x=>{const v=x.pj.prob[id];if(v==null)return '<td>–</td>';
+          // o selo segue a mesma régua das etiquetas da lista: só o que muda mais de 2 pontos
+          const d=p100(v)-p100(b[id]);return `<td>${p100(v)}%${Math.abs(v-b[id])>.02&&d?`<i class="${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d)}</i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`])}}
   else{const both=S.mkt.f==='all'&&faTop.length&&trTop.length;
-    if(S.mkt.f!=='tr'){const g=faPgs(faTop,xs=>groups(xs,x=>x.give[0],x=>x.wg,x=>ssRow(x,1)));if(g)cols.push([both?'<div class="mk-grp mk-gh mk-gfa">Livres <small>pickups, agrupados por quem você solta</small></div>':'',g])}
+    if(S.mkt.f!=='tr'){const g=faPgs(faTop,xs=>groups(xs,x=>x.give[0],x=>x.wg,(x,o)=>ssRow(x,1,o)));if(g)cols.push([both?'<div class="mk-grp mk-gh mk-gfa">Livres <small>pickups, agrupados por quem você solta</small></div>':'',g])}
     if(S.mkt.f!=='fa'&&trTop.length)cols.push([both?`<div class="mk-grp mk-gh">De outros times <small>trocas de 1 ou 2 jogadores, boas pros dois${m.trocaAte?` · até ${trocaDia(m)}`:''}</small></div>`:'',trPgs()])}
   rows=cols.filter(c=>c[1]).map(([tit,c])=>`<div class="mk-col">${tit}<div class="pgb">${c}</div></div>`).join('');
   const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca melhora você e o outro time ao mesmo tempo.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':waitTxt('fa')):'Ninguém no mercado melhora o seu time agora.';
   const nota=acqNote&&S.mkt.f!=='tr'?acqNote:'';
   return `<div class="mk-hd">${mktTituloHTML(m,nota)}${head}${tOn?'':`<small class="swnote mk-acq">As trocas da liga fecharam em ${trocaDia(m)}. Daqui até o fim da temporada, só livres.</small>`}${nota?`<small class="swnote mk-acq mk-acqn">${nota}</small>`:''}</div>`
-    +`<div class="mk-list n${cols.filter(c=>c[1]).length||1}">${rows||`<div class="mk-col"><div class="pgb"><div class="empty-feed">${empty}</div></div></div>`}</div>`;
+    +`<div class="mk-list n${cols.filter(c=>c[1]).length||1}${wkTop.length&&wkTop.length<=MK_N?' few':''}">${rows||`<div class="mk-col"><div class="pgb"><div class="empty-feed">${empty}</div></div></div>`}</div>`;
 }
 // a troca que está na janela "Montar a troca". T nulo = janela aberta vazia, ainda sem o outro time
 function mktSel(m){if(S.mkt.sel?.kind==='tr'&&S.mkt.sel.T!=null&&!trocaOn(m))S.mkt.sel=null;return S.mkt.sel}
@@ -10077,10 +10112,15 @@ function fitMk(){
   if(!coube)t.classList.remove(...degraus);
   mkAlinha(ab);
 }
-// trocas no ultrawide: mede com as 10 numa coluna só e, se ela rolar, liga as duas colunas (CSS em ".mk-half")
+// listas no ultrawide: mede as trocas com as 10 numa coluna só e, se ela rolar, liga as duas colunas (.t2, CSS em ".mk-half").
+// Com livres e trocas na tela, tenta antes os livres numa coluna só também (.l1); se eles rolarem, voltam pras duas de 5
 function fitTr(){
-  const l=document.querySelector('.p-jog .mk-list'),h=l?.querySelector('.mk-half');if(!h)return;
-  l.classList.remove('t2');const b=h.parentNode;if(b.scrollHeight>b.clientHeight+1)l.classList.add('t2');
+  const l=document.querySelector('.p-jog .mk-list');if(!l)return;
+  l.classList.remove('l1','t2');if(!ULTRA.matches)return;
+  const rola=b=>b.scrollHeight>b.clientHeight+1,tr=l.querySelector('.mk-half')?.parentNode;
+  const trocas=()=>{l.classList.remove('t2');if(tr&&rola(tr))l.classList.add('t2')};
+  if(l.classList.contains('n2')){l.classList.add('l1');trocas();if(!rola(l.querySelector('.mk-col>.pgb')))return;l.classList.remove('l1')}
+  trocas();
 }
 // Home no computador: nenhum cartão rola por dentro. Mede depois de desenhar e mostra só o que cabe inteiro; o que não
 // coube fica a um toque, num botão no pé do cartão. Roda a cada desenho da Home e quando a janela muda de tamanho.
