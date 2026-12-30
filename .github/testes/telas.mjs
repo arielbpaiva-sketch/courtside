@@ -104,6 +104,9 @@ const janela=async r=>{const p=r.p;delete r.p;if(!p)return;const js=s=>p.eval(s)
   const tela=async(w,h)=>{await largura(w,h);const b=um('.mk-half')?.parentNode;return !b?'sem as metades':(um('.mk-list.t2')?'2 colunas':'1 coluna')+(b.scrollHeight>b.clientHeight+1?' e rola':'')};
   const baixo=await tela(2200,1000),alto=await tela(3440,1440);
   if(baixo!=='2 colunas'||alto!=='1 coluna')r.trocas='trocas no ultrawide: 2200x1000 deu '+baixo+', 3440x1440 deu '+alto+numeros();
+  // com altura de sobra, os livres também ficam numa coluna só, e nenhum dos dois blocos rola
+  const rolam=[...p.document.querySelectorAll('.mk-col>.pgb')].filter(b=>b.scrollHeight>b.clientHeight+1).length;
+  if(!um('.mk-list.l1')||rolam)r.trocas=(r.trocas?r.trocas+' · ':'')+'livres no ultrawide: 3440x1440 '+(um('.mk-list.l1')?'rola':'não ficou numa coluna só')+numeros();
   if(falhas.length)r.painel='barra e painéis do Mercado:\\n  '+falhas.join('\\n  ')}
  r.erros=p.__erros};
 await Promise.all([roda('celular',375,812),roda('computador',1280,800)]);for(const r of out)await janela(r);await fetch('/__fim',{method:'POST',body:JSON.stringify(out)})})().catch(e=>fetch('/__fim',{method:'POST',body:JSON.stringify([{nome:'teste',falha:String(e&&e.stack||e)}])}))</script>`;

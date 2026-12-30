@@ -376,7 +376,7 @@ test('Mercado: abaixo de 1200 px, 10 livres e 10 trocas em páginas de 5, e filt
   app.js("S.mkt.f='all';S.mkt.pgT=0;S.mkt.pgDe=''");
 });
 
-test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de página; no ultrawide voltam as duas colunas', () => {
+test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de página; no ultrawide vêm em duas metades', () => {
   const lista = muda => app.js(`${muda || ''};mktListHTML(S.model)`), livres = h => [...h.matchAll(/data-mkpick="fa\|\|(\d+)\|/g)].map(x => +x[1]);
   const top = plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="fa"&&x.wg>.001).slice(0,10).map(x=>x.p.id)'));
   for (const f of ['all', 'fa']) {
@@ -384,14 +384,30 @@ test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de p�
     assert.ok(!h.includes('mk-pager') && !h.includes('class="mk-pg"'), 'sem páginas no computador');
     assert.deepEqual(livres(h).sort(), [...top].sort());
     assert.equal(h.split('data-mkpick="tr|').length - 1, f === 'all' ? 10 : 0, 'as 10 trocas de uma vez');
-    const quem = [...h.matchAll(/<div class="mk-grp">Solte <b data-pid="(\d+)"/g)].map(x => x[1]);
+    const quem = [...h.matchAll(/<div class="mk-grp"[^>]*>Solte <b data-pid="(\d+)"/g)].map(x => x[1]);
     assert.ok(quem.length); assert.equal(new Set(quem).size, quem.length, 'cada "Solte" aparece uma vez');
   }
   const trocas = h => [...h.matchAll(/data-mkpick="(tr\|[^"]+)"/g)].map(x => x[1]), pc = trocas(lista("S.mkt.f='all'")), u = lista('ULTRA.matches=true');
   assert.equal(u.split('class="mk-pg"').length - 1, 2);
+  // numa coluna só (.l1), o "Solte" repetido na segunda metade some: sobra um por jogador, e quem repete tem a mesma ordem
+  const soltes = [...u.matchAll(/<div class="mk-grp( mk-rep)?" style="--o:(\d+)">Solte <b data-pid="(\d+)"/g)].map(x => ({ rep: !!x[1], o: x[2], id: x[3] })), um = soltes.filter(x => !x.rep);
+  assert.ok(um.length); assert.equal(new Set(um.map(x => x.id)).size, um.length); assert.equal(new Set(um.map(x => x.o)).size, um.length);
+  for (const x of soltes) assert.equal(x.o, um.find(y => y.id === x.id)?.o);
   // no ultrawide as trocas vêm em duas metades de 5, na mesma ordem da lista: a primeira com as 5 de cima
   assert.deepEqual(u.split('<div class="mk-half">').slice(1).map(trocas), [pc.slice(0, 5), pc.slice(5)]);
   app.js("DESK.matches=ULTRA.matches=false;S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
+});
+
+test('Mercado, Nesta semana: a tabela por categoria só vem no ultrawide, com os livres na ordem da lista', () => {
+  const html = u => app.js(`DESK.matches=true;ULTRA.matches=${u};S.mkt.view='week';mktListHTML(S.model)`);
+  // garante livres na lista: os de teste podem não melhorar a semana
+  app.js("{const w=faWeek(S.model);w.best.slice(0,7).forEach((x,i)=>{x.d=.05-i*.005})}");
+  const pc = html(false), u = html(true), ids = (h, re) => [...h.matchAll(re)].map(x => x[1]);
+  assert.ok(!pc.includes('mk-wc'), 'sem a tabela no computador comum');
+  const tab = u.slice(u.indexOf('<table class="mk-wc">'), u.indexOf('</table>')), col = ids(tab, /<th data-pid="(\d+)"/g);
+  assert.ok(col.length >= 7); assert.deepEqual([...col].sort(), ids(u, /data-mkpick="fa\|\|(\d+)\|/g).sort());
+  assert.deepEqual(ids(tab, /<td class="hj">(\d+)%/g).map(Number), plano(app.js('CAT_ORDER.filter(id=>S.model.catIds.includes(id)).map(id=>Math.round(faWeek(S.model).base.prob[id]*100))')));
+  app.js("DESK.matches=ULTRA.matches=false;S.mkt.view='season';S.mkt.pg=0;S.mkt.pgDe='';S.faWk=null");
 });
 
 test('Mercado: a tela mostra as 10 trocas escolhidas pelo seu ganho, do maior pro menor', () => {
