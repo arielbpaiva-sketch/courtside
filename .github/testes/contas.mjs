@@ -79,20 +79,17 @@ test('depois do prazo de trocas o Mercado não sugere troca', async () => {
 });
 test('trocas sugeridas: mesmo nível, boas pros dois e sem passar do limite de pivôs', () => {
   const m = app.js('S.model'), l = app.js('marketScan(S.model).list.filter(x=>x.kind==="tr")'); assert.ok(l.length > 0);
-  for (const x of l) { assert.ok(app.js('trocaJusta')(x.give, x.get)); assert.ok(x.gT > 0); assert.equal(app.js('posEstoura')(m, m.teams[m.my].roster, x.give.concat(x.fm?.out || []), x.get.concat(x.fm?.inn || [])), null) }
+  for (const x of l) { assert.ok(app.js('trocaJusta')(x.give, x.get)); assert.ok(x.gT >= .5 * x.wg); assert.equal(app.js('posEstoura')(m, m.teams[m.my].roster, x.give.concat(x.fm?.out || []), x.get.concat(x.fm?.inn || [])), null) }
 });
-test('ordem das trocas: média harmônica dos dois ganhos; com "Preciso de", segue o corte de metade', async () => {
+test('ordem das trocas: média harmônica dos dois ganhos, com o corte de metade nos dois modos', async () => {
   const a = await abreLiga();
-  const mercado = need => { a.js(`S.mkt.need=new Set(${JSON.stringify(need)});S.mktCache=null`); const r = a.js('marketScan(S.model)'); return { X: r.X, l: r.list.filter(x => x.kind === 'tr') } };
+  const trocas = need => { a.js(`S.mkt.need=new Set(${JSON.stringify(need)});S.mktCache=null`); return a.js('marketScan(S.model).list.filter(x=>x.kind==="tr")') };
   const tam = x => x.give.length + x.get.length, nota = x => 2 * x.wg * x.gT / (x.wg + x.gT) * (1 - .1 * (tam(x) - 2));
-  const chave = x => `${x.T}:${x.give.map(p => p.id).sort()}>${x.get.map(p => p.id).sort()}`;
-  const { l } = mercado([]);
-  l.forEach((x, i) => { assert.ok(x.gT > 0); assert.ok(!i || nota(l[i - 1]) >= nota(x), 'fora da ordem na posição ' + i) });
+  const l = trocas([]);
+  assert.ok(l.length > 0); l.forEach((x, i) => { assert.ok(x.gT >= .5 * x.wg); assert.ok(!i || nota(l[i - 1]) >= nota(x), 'fora da ordem na posição ' + i) });
   assert.ok(l.some((x, i) => l.slice(i + 1).some(y => tam(y) === tam(x) && y.wg > x.wg)), 'alguma troca passa na frente de outra do mesmo tamanho em que você ganha mais');
-  const pouco = l.filter(x => x.gT < .5 * x.wg); assert.ok(pouco.length > 0, 'entra troca em que o outro ganha menos da metade');
-  const com = mercado([17]);   // 17 = bolas de 3
-  assert.ok(com.l.length > 0); for (const x of com.l) assert.ok(x.gT >= .5 * x.wg);
-  for (const x of pouco) { assert.ok(com.X.swap(x.T, x.give, x.get).d >= .02, 'passa nos outros filtros, quem tira é o corte de metade'); assert.ok(!com.l.some(y => chave(y) === chave(x))) }
+  const com = trocas([17]);   // 17 = bolas de 3
+  assert.ok(com.length > 0); for (const x of com) assert.ok(x.gT >= .5 * x.wg);
 });
 test('limite de contratações: 7 por semana, e pode mais de uma no mesmo dia', async () => {
   // a ESPN manda "1 por dia" (matchupLimitPerScoringPeriod), mas o que vale é a soma da semana
