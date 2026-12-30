@@ -29,6 +29,9 @@ const roda=async(nome,w,h)=>{const q=document.createElement('iframe');q.width=w;
 // Uma tela de cada vez: os dois quadros dividem o histórico do navegador, e o voltar de um fecharia a janela do outro
 const janela=async r=>{const p=r.p;delete r.p;if(!p)return;const js=s=>p.eval(s);
  js("setView('jog')");await espera(350);const um=s=>p.document.querySelector(s),linha=um('.mk-r');
+ // no computador os livres vêm todos, sem seletor de página; no celular são 5 por vez
+ const pc=r.nome==='computador',livres=[...p.document.querySelectorAll('.mk-r[data-mkpick^="fa|"]')].filter(e=>e.offsetWidth).length,pager=um('.mk-pager')?.offsetWidth;
+ if(livres>5!==pc||!!pager===pc)r.paginas=livres+' livres à vista e '+(pager?'com':'sem')+' seletor de página';
  if(!linha)r.janela='nenhuma sugestão no Mercado';else{const k=linha.dataset.mkpick,x=k.split('|'),lado=l=>[...p.document.querySelectorAll('#pov.on .mk-card.'+l+'[data-pid]')].map(c=>c.dataset.pid).sort().join(),ordem=t=>t.split(',').sort().join();
   linha.querySelector('.kgo').focus();linha.querySelector('.kgo').click();await espera(300);
   if(lado('get')!==ordem(x[2])||lado('give')!==ordem(x[3]))r.janela='a janela não abriu com a troca '+k+' (veio '+lado('give')+' por '+lado('get')+')';
@@ -56,7 +59,7 @@ const res = await Promise.race([fim, new Promise(r => setTimeout(() => r([{ nome
 proc.kill(); srv.close(); srv.closeAllConnections(); await new Promise(r => proc.exitCode !== null || proc.signalCode ? r() : proc.once('exit', r));
 fs.rmSync(pasta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 const ruins = [];
-for (const t of res) { if (t.falha) ruins.push(`${t.nome}: ${t.falha}`); if (t.janela) ruins.push(`${t.nome}: ${t.janela}`); for (const e of t.erros || []) ruins.push(`${t.nome}: erro no console: ${e}`);
+for (const t of res) { if (t.falha) ruins.push(`${t.nome}: ${t.falha}`); if (t.janela) ruins.push(`${t.nome}: ${t.janela}`); if (t.paginas) ruins.push(`${t.nome}: ${t.paginas}`); for (const e of t.erros || []) ruins.push(`${t.nome}: erro no console: ${e}`);
   for (const [v, x] of Object.entries(t.abas || {})) { if (x.letras < 200) ruins.push(`${t.nome}: aba ${v} vazia`); if (x.sobra > 1) ruins.push(`${t.nome}: aba ${v} passa ${x.sobra} px da largura`); if (x.quebrada) ruins.push(`${t.nome}: aba ${v} mostra "${x.quebrada}"`) }
   console.log(t.nome, JSON.stringify(t.abas)) }
 if (ruins.length) { console.error('FALHOU\n' + ruins.join('\n')); process.exit(1) }
