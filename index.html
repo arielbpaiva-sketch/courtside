@@ -1333,9 +1333,9 @@ table.ana.rk td,table.ana.rk th{font-size:var(--f3)}
 .pgh .cmpB{float:right;margin:-5px -6px -5px 0;font-size:var(--f3);padding:4px 10px}
 /* ===== streaming ===== */
 /* ===== chance de playoff ===== */
-.pob{position:relative;display:block;width:100px;height:18px;background:var(--inset);border-radius:2px;overflow:hidden}
+.pob{position:relative;display:flex;align-items:center;width:100px;height:18px;background:var(--inset);border-radius:2px;overflow:hidden}
 .pob i{position:absolute;left:0;top:0;bottom:0;background:rgb(var(--ink) / 0.18)}
-.pob b{position:relative;font-size:var(--f3);padding-left:6px;line-height:18px;color:var(--tx)}
+.pob b{position:relative;font-size:var(--f3);padding-left:6px;line-height:1;color:var(--tx)}
 .stt tr.cut td{border-bottom:1px dashed rgb(var(--ink) / 0.333)}
 .stt .nx{display:inline-grid;vertical-align:middle}
 /* corridas de MVP e de GM do ano */
@@ -1405,7 +1405,7 @@ table.ana.rk td,table.ana.rk th{font-size:var(--f3)}
   .p-liga .stt th{font-size:var(--f3)}
   .p-liga .stt td.tn2 small{font-size:var(--f3)}
   .p-liga .stt .lg{width:26px!important;height:26px!important}
-  .p-liga .pob{width:130px}.p-liga .pob b{font-size:var(--f4);line-height:22px}
+  .p-liga .pob{width:130px;height:24px}.p-liga .pob b{font-size:var(--f4)}
   .p-liga .mvt .mvn .lg{width:20px!important;height:20px!important}
   .p-liga .mvt .mvph{width:40px;height:30px}
   .p-liga .mvt .mv3 .mvph{width:66px;height:50px}
@@ -10769,9 +10769,10 @@ $('#fSave').onclick=async()=>{
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
-  {id:'2026-12-30.2',v:'2.7.1',nome:'Telão',data:'30 de dezembro de 2026',itens:[
+  {id:'2026-12-30.3',v:'2.7.1',nome:'Telão',data:'30 de dezembro de 2026',itens:[
     {ic:'ordem',t:'Mercado em monitor ultrawide',d:'Em Contra a liga, os livres agora ficam numa coluna só, ao lado das trocas, e as linhas crescem pra ocupar a altura da tela. Se a janela for baixa, eles voltam pras duas colunas.'},
     {ic:'tabela',t:'Nesta semana, categoria por categoria',d:'No ultrawide, a visão Nesta semana ganhou uma tabela ao lado da lista. Ela mostra a sua chance de vencer cada categoria hoje e com cada livre, e marca o que muda mais de 2 pontos.'},
+    {ic:'placar',t:'Porcentagem de playoff sem corte',d:'Na Liga, em monitor alto, a porcentagem da coluna Playoffs saía cortada embaixo. Agora o número aparece inteiro, no meio da barra.'},
   ]},
   {id:'2026-12-30',v:'2.7.0',nome:'Jogada ensaiada',data:'30 de dezembro de 2026',video:'novidades/2026-12-30.mp4',poster:'novidades/2026-12-30.jpg',itens:[
     {ic:'tabela',t:'Planejamento em três visões',d:'No computador, o Planejamento ganhou um seletor ao lado do título. A Grade põe um jogador por linha e um dia por coluna, o Dia mostra a escalação de um dia por vez e a Trilha desenha a chance da semana em degraus, com cada jogada do plano. No celular e no tablet fica a visão Dia.'},
