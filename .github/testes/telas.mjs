@@ -15,12 +15,13 @@ const RAIZ = fileURLToPath(new URL('../../', import.meta.url)), d = dados(), esp
 const chrome = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium'].find(p => p && fs.existsSync(p));
 if (!chrome) { console.error('não achei o Chrome (aponte com CHROME=caminho)'); process.exit(1) }
 // roda antes do app: relógio na véspera de Natal, ESPN de mentira, liga escolhida, lista de erros e o tour de boas-vindas já visto (ele abre
-// sozinho 1,5 s depois, se a Home ainda estiver na tela, e em máquina lenta cobria o Mercado no meio do teste)
+// sozinho 1,5 s depois, se a Home ainda estiver na tela, e em máquina lenta cobria o Mercado no meio do teste). As Novidades também
+// entram como vistas, com um id maior que qualquer versão: numa versão x.y.0 a janela abre sozinha e cobre as telas
 const antes = `<script>(()=>{const R=Date,dif=R.parse('2026-12-24T15:00:00-03:00')-R.now();window.Date=class Date extends R{constructor(...a){a.length?super(...a):super(R.now()+dif)}static now(){return R.now()+dif}};
 window.__erros=[];const f=window.fetch.bind(window),ce=console.error;console.error=(...a)=>{__erros.push(a.map(x=>x&&x.stack||String(x)).join(' ').slice(0,400));ce(...a)};
 addEventListener('error',e=>{if(e.message)__erros.push(e.message)});addEventListener('unhandledrejection',e=>__erros.push('promessa: '+(e.reason&&e.reason.stack||e.reason)));
 window.fetch=(u,o)=>{const s=String(u&&u.url||u);return /^https:/.test(s)?f('/__espn?u='+encodeURIComponent(s),{headers:o&&o.headers||{}}):f(u,o)};
-localStorage.setItem('fc-tour','1');localStorage.setItem('cs-cfg',${JSON.stringify(JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '1' }))});localStorage.setItem('fc-corr-${LIGA}-${TEMP}',JSON.stringify(window.parent.__hist))})()</script>`;
+localStorage.setItem('fc-tour','1');localStorage.setItem('fc-novidades','9999-12-31');localStorage.setItem('cs-cfg',${JSON.stringify(JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '1' }))});localStorage.setItem('fc-corr-${LIGA}-${TEMP}',JSON.stringify(window.parent.__hist))})()</script>`;
 const quadro = `<!doctype html><meta charset="utf-8"><body><script>window.__hist=null;(async()=>{
 __hist=await (await fetch('/__hist')).json();const espera=ms=>new Promise(r=>setTimeout(r,ms)),out=[];
 // espera até a condição valer. Devolve false se passar do prazo
