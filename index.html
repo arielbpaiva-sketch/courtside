@@ -1321,24 +1321,30 @@ table.ana.rk td,table.ana.rk th{font-size:var(--f3)}
 @media (min-width:1200px) and (max-width:1599px){.mvt .mvc{gap:8px}.mvt .mvs{gap:7px}.mvt .mvs span{gap:2px}.mvt .mvs b{font-size:var(--f2)}.mvt .mv3 .mvs{gap:10px}
   .p-liga .stt .crk{gap:4px}}
 .p-liga .swnote{font-size:var(--f2);padding:6px 14px 8px}
-/* aba Liga (tela grande), em 3 colunas: classificação sobre a chance de playoff (1ª coluna), corrida MVP sobre o
-   GM do ano (2ª) e movimentações de cima a baixo na 3ª. Os prêmios da semana abrem numa janela pelo botão da classificação.
-   Cada quadro divide a altura com o de baixo e rola por dentro se faltar lugar */
-.p-liga{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"st mv tx" "po gm tx"}
+/* aba Liga (tela grande), em 3 colunas: em cima, a classificação junto com a chance de playoff num cartão só, na largura
+   das duas primeiras; embaixo dele, a corrida MVP e o GM do ano lado a lado; e as movimentações de cima a baixo na 3ª.
+   Os prêmios da semana abrem numa janela pelo botão da classificação. Cada quadro divide a altura com o de baixo e rola
+   por dentro se faltar lugar */
+.p-liga{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cl cl tx" "mv gm tx"}
 .pgh .pghn{float:right;font-size:var(--f2);color:var(--dim)}
-.lg-st{grid-area:st}.lg-po{grid-area:po}.lg-mv{grid-area:mv}.lg-gm{grid-area:gm}.lg-tx{grid-area:tx}
+.lg-cl{grid-area:cl}.lg-mv{grid-area:mv}.lg-gm{grid-area:gm}.lg-tx{grid-area:tx}
 /* tablet: duas colunas, pra tabela não ficar esticada com o nome do time sobrando (a página rola inteira, como no celular) */
 @media (min-width:600px) and (max-width:1199px){
-  .page.p-liga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"st po" "mv gm" "tx tx";align-items:start}}
+  .page.p-liga{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;grid-template-areas:"cl cl" "mv gm" "tx tx";align-items:start}}
+/* abaixo de 1200 px o título da classificação leva o seletor Campanha / Playoffs */
+@media (max-width:1199px){
+  .lg-cl>.pgh{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .lg-cl>.pgh .cmpB{float:none;flex:none;order:2;margin:-5px -6px -5px auto}
+  .lg-seg{order:1;flex:none}
+}
 /* celular: Seq. e Próx. saem da classificação e o "1º" sai da chance de playoff, pra sobrar lugar pro nome do time */
 @media (max-width:820px){.p-liga .stt .c-sq,.p-liga .stt .c-nx,.p-liga .stt .c-1o,.p-liga .stt td.tn2 em{display:none}.pgh .pghn{float:none;display:block;margin-top:4px}
   .p-liga .pob{width:72px}}
-/* tela grande: classificação, chance de playoff e as corridas esticam pra ocupar o cartão inteiro (as linhas dividem a sobra);
+/* tela grande: a classificação e as corridas esticam pra ocupar o cartão inteiro (as linhas dividem a sobra);
    a nota de rodapé fica no pé do cartão. Se faltar lugar, o cartão continua rolando por dentro */
 @media (min-width:1200px){
-  .p-liga .lg-st .pgb,.p-liga .lg-po .pgb,.p-liga .lg-mv .pgb,.p-liga .lg-gm .pgb{display:flex;flex-direction:column}
-  .p-liga .lg-st .stt,.p-liga .lg-po .stt,.p-liga .lg-mv .stt,.p-liga .lg-gm .stt{flex:1 0 auto}
-  .p-liga .lg-st .swnote,.p-liga .lg-po .swnote{flex:none}
+  .p-liga .lg-cl .pgb,.p-liga .lg-mv .pgb,.p-liga .lg-gm .pgb{display:flex;flex-direction:column}
+  .p-liga .lg-cl .stt,.p-liga .lg-mv .stt,.p-liga .lg-gm .stt{flex:1 0 auto}
 }
 /* tela alta (ex.: monitor 1440p ou maior): tudo um pouco maior, pra encher o cartão sem só espaçar as linhas */
 @media (min-width:1200px) and (min-height:1250px){
@@ -1355,10 +1361,9 @@ table.ana.rk td,table.ana.rk th{font-size:var(--f3)}
   .p-liga .mvt .mvs b{font-size:var(--f4)}.p-liga .mvt .mv3 .mvs b{font-size:var(--f6)}
   .stt.mvt td.tn2 .mvs small{font-size:var(--f2)}
 }
-/* tela média-baixa (ex.: Chrome num monitor 1080): títulos mais baixos; as notas de rodapé saem (continuam no título das colunas, ao passar o mouse) */
+/* tela média-baixa (ex.: Chrome num monitor 1080): títulos mais baixos */
 @media (min-width:1200px) and (max-height:1000px){
   .p-liga .pgh{padding:8px 14px}
-  .p-liga .lg-st .swnote,.p-liga .lg-po .swnote{display:none}
 }
 /* tela baixa (notebook): a classificação também fica mais justa, pra aparecer inteira */
 @media (min-width:1200px) and (max-height:900px){
@@ -1517,6 +1522,24 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 /* PC, Liga: a linha de títulos das tabelas (# Time, # Jogador) tem a mesma altura em todos os cartões. A tabela estica
    pra ocupar o cartão, e sem altura fixa a linha de títulos esticava junto, cada uma de um tamanho */
 @media (min-width:1200px){.p-liga .pgb table tr:first-child>th{height:34px;padding-top:0;padding-bottom:0}}
+/* PC, Liga, tabela da classificação: a linha de cima agrupa as colunas da chance de playoff, um risco separa o que já
+   aconteceu da previsão, e as duas linhas de título têm altura fixa (quem estica são os times) */
+@media (min-width:1200px){
+  .p-liga .pgb .lg-tab tr.lg-grp>th{height:22px;border-bottom:0;text-align:center}
+  .p-liga .pgb .lg-tab tr.lg-grp+tr>th{height:28px;padding-top:0;padding-bottom:0}
+  .lg-tab .po1{border-left:1px solid var(--line)}
+  .stt.lg-tab th.po1,.stt.lg-tab td.po1{padding-left:12px}
+  .stt.lg-tab td.lg-wait{white-space:normal;vertical-align:middle;background:none;box-shadow:none}
+  .lg-wait .empty-feed{margin:0}
+}
+/* PC com o cartão apertado (perto de 1200 px, ou o menu da esquerda aberto): colunas mais justas e barra mais curta, pro
+   nome do time caber inteiro */
+@media (min-width:1200px){
+  .lg-cl{container-type:inline-size}
+  @container (max-width:760px){.stt.lg-tab :is(th,td){padding-left:4px;padding-right:4px}.stt.lg-tab tr>:first-child{padding-left:10px}.stt.lg-tab tr>:last-child{padding-right:10px}
+    .p-liga .lg-tab .pob{width:64px}.lg-tab th{letter-spacing:0}}
+  @container (max-width:670px){.p-liga .lg-tab .pob{width:48px}.stt.lg-tab :is(th,td){padding-left:3px;padding-right:3px}.stt.lg-tab tr>:first-child{padding-left:8px}.stt.lg-tab tr>:last-child{padding-right:8px}}
+}
 /* PC: a teia acompanha a altura da janela pra caber inteira no cartão (o cartão ganha metade de cada ponto de altura).
    Em janela baixa a régua vai pra 3 colunas e a letra do desenho da teia cresce, pra continuar legível */
 @media (min-width:1200px){.awtw svg{max-width:min(380px,calc(262px + (100vh - 760px)*.5))}}
@@ -3254,8 +3277,10 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
   .mk-need button{padding:6px 2px;justify-content:center;font-size:var(--f3);gap:3px}
   a.tlk{display:inline-block;padding:6px 0}
   /* Liga: "Prêmios da semana" do lado de "Classificação", sem descer de linha (em tela estreita vira "Prêmios · S7") */
-  .lg-st>.pgh{display:flex;align-items:center;gap:8px;white-space:nowrap}
-  .lg-st>.pgh .cmpB{float:none;flex:none;margin:-5px -6px -5px auto;font-size:var(--f3);padding:5px 10px;white-space:nowrap}
+  /* o seletor Campanha / Playoffs desce pra linha de baixo, na largura toda */
+  .lg-cl>.pgh{white-space:nowrap}
+  .lg-cl>.pgh .cmpB{font-size:var(--f3);padding:5px 10px;white-space:nowrap}
+  .lg-seg{order:3;flex:1 0 100%}.lg-seg button{flex:1}
   /* Planejamento, seu time por categoria: lista própria do celular no lugar da tabela */
   table.plc{display:none}
   .plcm{display:block;padding:6px 12px 2px}
@@ -4200,27 +4225,56 @@ function panelBody(){
   box.outerHTML=evBoxHTML(S.model);bindEvBox();
   const f=$('#feed');if(f)f.scrollTop=t;
 }
+// células da Classificação e da chance de playoff: a tabela larga do computador e as duas listas do celular usam as mesmas
+function campCols(m){
+  const cur={};for(const x of m.matchups){cur[x.home]={me:x.hs,op:x.as,opp:x.away};cur[x.away]={me:x.as,op:x.hs,opp:x.home}}
+  return {th:`<th title="Vitórias, derrotas e empates">V-D-E</th><th class="c-sq" title="Sequência atual">Seq.</th><th title="Placar da semana ${m.mp}, em categorias">Semana</th><th class="c-nx" title="Adversário da próxima semana">Próx.</th>`,
+    td:t=>{const r=t.record||{},c=cur[t.id],nx=m.teams[m.next?.[t.id]];const stk=r.streakLength?`${r.streakType==='WIN'?'V':r.streakType==='LOSS'?'D':'E'}${r.streakLength}`:'–';
+      return `<td>${r.wins||0}-${r.losses||0}-${r.ties||0}</td><td class="c-sq">${stk}</td><td>${c?`<b class="${c.me>c.op?'w':''}">${c.me}</b> × ${c.op}`:'–'}</td><td class="c-nx">${nx?`<span class="nx" data-tid="${nx.id}" title="Próxima semana: ${esc(nx.name)}">${lgHTML(nx,20)}</span>`:'–'}</td>`}};
+}
+const PO_TI_TIP='Chance de ser campeão: depois da temporada regular, a simulação segue pelo mata-mata até a final';
+const poPc=x=>x>.995?'>99%':x<.005?'<1%':pct0(x);
+const poSeed=q=>q?` · posição média no fim ${q.seed.toFixed(1).replace('.',',')}º`:'';
+// po1 marca a primeira coluna da previsão (na tabela larga, um risco separa ela da classificação)
+function poCols(n,hasT){
+  return {th:`<th class="po1" title="Chance de terminar entre os ${n} primeiros">Playoffs</th><th class="num" title="Vitórias projetadas no fim da temporada regular">Proj.</th><th class="num c-1o" title="Chance de terminar em 1º">1º</th>${hasT?`<th class="num" title="${PO_TI_TIP}">Campeão</th>`:''}`,
+    td:q=>q?`<td class="po1"><span class="pob"><i style="width:${Math.round(q.p*100)}%"></i><b>${poPc(q.p)}</b></span></td><td class="num">${q.wins.toFixed(1).replace('.',',')}</td><td class="num c-1o">${poPc(q.top)}</td>${hasT?`<td class="num">${poPc(q.title)}</td>`:''}`
+      :`<td class="po1">–</td><td class="num">–</td><td class="num c-1o">–</td>${hasT?'<td class="num">–</td>':''}`};
+}
 function standingsHTML(){
   const m=S.model;if(!m)return '';
-  const ts=standingsOrder(m).map(t=>({...t,r:t.record||{}}));
-  const cur={};for(const x of m.matchups){cur[x.home]={me:x.hs,op:x.as,opp:x.away};cur[x.away]={me:x.as,op:x.hs,opp:x.home}}
-  const cut=m.po?.n||4;
-  return `<table class="stt"><tr><th>#</th><th></th><th class="tn2">Time</th><th title="Vitórias, derrotas e empates">V-D-E</th><th class="c-sq" title="Sequência atual">Seq.</th><th title="Placar da semana ${m.mp}, em categorias">Semana</th><th class="c-nx" title="Adversário da próxima semana">Próx.</th></tr>`+
-    ts.map((t,i)=>{const c=cur[t.id],nx=m.teams[m.next?.[t.id]];const stk=t.r.streakLength?`${t.r.streakType==='WIN'?'V':t.r.streakType==='LOSS'?'D':'E'}${t.r.streakLength}`:'–';
-      return `<tr class="${t.id===m.my?'me':''} ${i===cut-1?'cut':''}"><td>${i+1}</td><td>${lgHTML(t,22)}</td><td class="tn2" data-tid="${t.id}" title="${esc(t.name)}">${esc(t.name)}</td><td>${t.r.wins||0}-${t.r.losses||0}-${t.r.ties||0}</td><td class="c-sq">${stk}</td>
-        <td>${c?`<b class="${c.me>c.op?'w':''}">${c.me}</b> × ${c.op}`:'–'}</td><td class="c-nx">${nx?`<span class="nx" data-tid="${nx.id}" title="Próxima semana: ${esc(nx.name)}">${lgHTML(nx,20)}</span>`:'–'}</td></tr>`}).join('')+'</table>';
+  const camp=campCols(m),cut=m.po?.n||4;
+  return `<table class="stt"><tr><th>#</th><th></th><th class="tn2">Time</th>${camp.th}</tr>`+
+    standingsOrder(m).map((t,i)=>`<tr class="${t.id===m.my?'me':''} ${i===cut-1?'cut':''}"><td>${i+1}</td><td>${lgHTML(t,22)}</td><td class="tn2" data-tid="${t.id}" title="${esc(t.name)}">${esc(t.name)}</td>${camp.td(t)}</tr>`).join('')+'</table>';
 }
 // chance de playoff: um time por linha, do mais pro menos provável (simulação do resto da temporada regular e do mata-mata)
-const PO_TI_TIP='Chance de ser campeão: depois da temporada regular, a simulação segue pelo mata-mata até a final';
 function playoffHTML(){
   const m=S.model;if(!m)return '';
   const po=playoffSim(m);if(!po)return waitHTML('avg');
   const ts=Object.values(m.teams).filter(t=>po.teams[t.id]).sort((a,b)=>po.teams[b.id].p-po.teams[a.id].p||po.teams[b.id].wins-po.teams[a.id].wins);
-  const pc=x=>x>.995?'>99%':x<.005?'<1%':pct0(x);
-  return `<table class="stt"><tr><th></th><th class="tn2">Time</th><th title="Chance de terminar entre os ${po.n} primeiros">Playoffs</th><th class="num" title="Vitórias projetadas no fim da temporada regular">Proj.</th><th class="num c-1o" title="Chance de terminar em 1º">1º</th>${po.hasT?`<th class="num" title="${PO_TI_TIP}">Campeão</th>`:''}</tr>`+
+  const cols=poCols(po.n,po.hasT);
+  return `<table class="stt"><tr><th></th><th class="tn2">Time</th>${cols.th}</tr>`+
     ts.map(t=>{const q=po.teams[t.id];
-      return `<tr class="${t.id===m.my?'me':''}"><td>${lgHTML(t,22)}</td><td class="tn2" data-tid="${t.id}" title="${esc(t.name)} · posição média no fim ${q.seed.toFixed(1).replace('.',',')}º">${esc(t.name)}</td>
-        <td><span class="pob"><i style="width:${Math.round(q.p*100)}%"></i><b>${pc(q.p)}</b></span></td><td class="num">${q.wins.toFixed(1).replace('.',',')}</td><td class="num c-1o">${pc(q.top)}</td>${po.hasT?`<td class="num">${pc(q.title)}</td>`:''}</tr>`}).join('')+'</table>';
+      return `<tr class="${t.id===m.my?'me':''}"><td>${lgHTML(t,22)}</td><td class="tn2" data-tid="${t.id}" title="${esc(t.name)}${poSeed(q)}">${esc(t.name)}</td>${cols.td(q)}</tr>`}).join('')+'</table>';
+}
+// computador: classificação e previsão numa tabela só, na ordem da ESPN, com a linha inteira abrindo a ficha do time.
+// Enquanto as médias não chegam, as colunas da previsão ficam no lugar e o aviso de espera ocupa o espaço delas
+function ligaTabelaHTML(){
+  const m=S.model;if(!m)return '';
+  const po=playoffSim(m),hasT=po?po.hasT:true,camp=campCols(m),cols=poCols(po?.n||m.po?.n||4,hasT),ts=standingsOrder(m),cut=m.po?.n||4,np=hasT?4:3;
+  return `<table class="stt lg-tab"><tr class="lg-grp"><th colspan="7"></th><th class="po1" colspan="${np}">Chance de playoff</th></tr><tr><th>#</th><th></th><th class="tn2">Time</th>${camp.th}${cols.th}</tr>`+
+    ts.map((t,i)=>{const q=po?.teams[t.id];
+      return `<tr class="${t.id===m.my?'me':''} ${i===cut-1?'cut':''}" data-tid="${t.id}"><td>${i+1}</td><td>${lgHTML(t,22)}</td><td class="tn2" data-tid="${t.id}" title="${esc(t.name)}${poSeed(q)}">${esc(t.name)}</td>${camp.td(t)}${po?cols.td(q):i?'':`<td class="po1 lg-wait" colspan="${np}" rowspan="${ts.length}">${waitHTML('avg')}</td>`}</tr>`}).join('')+'</table>';
+}
+// abaixo de 1200 px a tabela larga não cabe: o seletor do título troca entre a campanha e a chance de playoff, e a escolha fica salva
+const ligaTab=()=>S.ligaTab||(S.ligaTab=memGet('fc-ligatab')==='po'?'po':'camp');
+function ligaTabSet(k){S.ligaTab=k;memSet('fc-ligatab',k)}
+// o cartão das duas. As classes lg-st e lg-po marcam o que ele está mostrando, e é por elas que os atalhos chegam aqui
+function ligaCartaoHTML(m,sec){
+  const tit=`Classificação <button class="pill btn cmpB" id="awOpen" type="button">${ic('trophy')} Prêmios<span class="awl">da semana ${m.mp}</span><span class="aws">· S${m.mp}</span></button>`;
+  if(innerWidth>=1200)return sec(tit,ligaTabelaHTML(),'lg-cl lg-st lg-po');
+  const v=ligaTab(),seg=`<span class="plw lg-seg" role="group" aria-label="O que ver na classificação">${[['camp','Campanha'],['po','Playoffs']].map(([k,nm])=>`<button type="button" data-liga="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${nm}</button>`).join('')}</span>`;
+  return sec(tit+seg,v==='po'?playoffHTML():standingsHTML(),'lg-cl '+(v==='po'?'lg-po':'lg-st'));
 }
 
 /* ===== corridas de MVP e de GM do ano (aba Liga) =====
@@ -5436,6 +5490,8 @@ function bindPanel(root){
   f.querySelectorAll('th[data-st]').forEach(th=>th.onclick=()=>{const t=th.dataset.st,k=th.dataset.sk,s=sortOf(t);S.sortT[t]={k,d:s.k===k?-s.d:1};memSet("fc-sort",JSON.stringify(S.sortT));repaint()});
   const r=f.querySelector('#planReset');if(r)r.onclick=()=>{const nx=r.dataset.wk==='next';planChange(()=>{if(nx)S.planN={},S.planSimN=[];else S.plan={},S.planSim=[];saveSim();savePlan()},'Planejamento de volta pro automático',nx)};
   const ad=f.querySelector('#awDl');if(ad)ad.onclick=downloadAwards;
+  // Liga no celular e no tablet: Campanha ou Playoffs
+  f.querySelectorAll('[data-liga]').forEach(b=>b.onclick=()=>{ligaTabSet(b.dataset.liga);repaint()});
   // Liga: os prêmios da semana abrem numa janela (antes eram um cartão a mais na página)
   const ao=f.querySelector('#awOpen');if(ao)ao.onclick=()=>{buzz();S.pc={aw:1};pcRender();$('#pov').classList.add('on');$('#pov .pcard').scrollTop=0};
   f.querySelectorAll('.seg2 button').forEach(b=>b.onclick=()=>{S.anaOpp=b.dataset.opp;repaint()});
@@ -7364,7 +7420,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 /* ---- páginas das abas ---- */
 function pageHTML(v,m){
   const sec=(t,body,cls)=>`<section class="pg frame37 ${cls||''}"><h3 class="pgh">${t}</h3><div class="pgb">${body}</div></section>`;
-  if(v==='liga')return `<div class="page p-liga">${sec(`Classificação <button class="pill btn cmpB" id="awOpen" type="button">${ic('trophy')} Prêmios<span class="awl">da semana ${m.mp}</span><span class="aws">· S${m.mp}</span></button>`,standingsHTML(),'lg-st')}${sec('Chance de playoff',playoffHTML(),'lg-po')}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
+  if(v==='liga')return `<div class="page p-liga">${ligaCartaoHTML(m,sec)}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
   if(v==='jog')return `<div class="page p-jog">${sec(`Mercado · quem melhoraria seu time ${tipI(MK_TIP)}${(()=>{const q=m.sp===m.spToday?acqInfo(m):null,t=q?.left?acqTxt(q):'';return t?` <span class="acqb" title="Limite de contratações da liga: ${q.lim} por semana">${t}</span>`:''})()}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana segue a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}`,mktListHTML(m),'mk-l')}${sec(`Montar a troca ${mktTeamsHTML(m)}`,mktDetailHTML(m),'mk-det')}</div>`;
   if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(pl.title,pl.body,'pl-days')}</div>`}
   if(v==='ana')return anaPageHTML(m,sec);
@@ -9425,8 +9481,8 @@ const DESK=matchMedia('(min-width:1200px)');
 function daysToTop(){const el=$('#days');if(el&&el.parentNode!==$('.top'))$('.top').insertBefore(el,$('#upd'))}
 function placeDays(){const slot=DESK.matches&&$('#app .d-games');if(slot){const el=$('#days');if(el.parentNode!==slot)slot.appendChild(el)}else daysToTop()}
 DESK.addEventListener('change',placeDays);
-// Planejamento: passar de 1200 px pra um lado ou pro outro troca de visão
-DESK.addEventListener('change',()=>{if(S.model&&S.view==='plano')repaint()});
+// Planejamento e Liga: passar de 1200 px pra um lado ou pro outro troca de visão
+DESK.addEventListener('change',()=>{if(S.model&&(S.view==='plano'||S.view==='liga'))repaint()});
 function daysHTML(m){
   const el=$('#days');
   const wk=m.weeks?weekNavHTML(m):'';
@@ -10994,7 +11050,7 @@ function dicasTime(m){
     out.push({k:'rk'+id,ic:'trend',t:`Seu time é o ${p}º da liga em ${CAT[id]}`,s:`${rkFmt(id,val[m.my][id])}${u}${x?`. O ${p===1?2:1}º tem ${x}`:''}.`,
       b:bom?'Ver o ranking':'Ver quem ajuda',fn:bom?()=>{S.sortT.rk={k:String(id),d:1};S.rkCat=String(id);dicaGo('ana','.ana-rk')}:()=>dicaMercado(id)})}
   const pos=standingsOrder(m).findIndex(t=>t.id===m.my)+1,r=me.record||{};
-  if(pos&&(r.wins||r.losses))out.push({k:'pos',ic:'trophy',t:`Seu time está em ${pos}º na liga, com ${r.wins||0}-${r.losses||0}`,s:'Na Liga tem a sua chance de ir aos playoffs e de levar o título.',b:'Ver a minha chance',fn:()=>dicaGo('liga','.lg-po')});
+  if(pos&&(r.wins||r.losses))out.push({k:'pos',ic:'trophy',t:`Seu time está em ${pos}º na liga, com ${r.wins||0}-${r.losses||0}`,s:'Na Liga tem a sua chance de ir aos playoffs e de levar o título.',b:'Ver a minha chance',fn:()=>{ligaTabSet('po');dicaGo('liga','.lg-po')}});
   const lk=anaLuck(m),L=lk.T[m.my],luck=()=>{S.anaL='luck';memSet('fc-anaL','luck');dicaGo('ana','.ana-v')};
   if(L&&lk.weeks>=3&&Math.abs(L.luck)>=.3){const v=dc(f1(Math.abs(L.luck)));
     out.push({k:'sorte',ic:'shuffle',t:`Seu time tem ${v} vitória${Math.abs(L.luck)>=1.95?'s':''} de ${L.luck>0?'sorte':'azar'} na temporada`,s:'São as suas vitórias menos as que você teria enfrentando todos os times a cada semana.',b:'Ver a sorte da liga',fn:luck})}
