@@ -6863,7 +6863,8 @@ function newsBlockHTML(items,done){
    O ganho é medido em "categorias vencidas por semana" contra os outros times da liga (média de cada elenco × jogos típicos).
    Livre: testa cada jogador seu como dispensa e fica com a melhor. Trocas de 1 ou 2 jogadores de cada lado (1 por 1, 2 por 1,
    1 por 2, 2 por 2): só entram as boas pros dois, em que a chance do outro time também sobe e pelo menos metade do quanto sobe
-   a sua, com o melhor de cada lado no mesmo nível (senão ele não aceitaria). Em "Preciso de", as categorias marcadas pesam o dobro. */
+   a sua, com o melhor de cada lado no mesmo nível (senão ele não aceitaria). Sem "Preciso de", a ordem puxa pra cima as que os dois
+   ganham bem. Com ele, as categorias marcadas pesam o dobro. */
 S.mkt={f:'all',per:'season',view:'season',need:new Set(),sel:null,pg:0,pgDe:''};   // pg: página dos livres; pgDe: a que lista ela se refere
 const mktInfo=p=>S.avg[p.id]||S.faMap?.[p.id]||null;
 // média no período escolhido (15 dias só com 3+ jogos; senão a da temporada)
@@ -6976,11 +6977,14 @@ function marketScan(m){
   for(const f of (S.fa||[])){if(isOutP(f)||!mktAvg(f,per))continue;let best=null;
     for(const p of mine){if(outEstrela(p)||posEstoura(m,m.teams[m.my].roster,[p],[f]))continue;const r=X.swap(null,[p],[f]);const x={kind:'fa',T:null,p:f,...r,give:[p]};if(r.d>.01)faPairs.push(x);if(!best||r.d>best.d)best=x}
     if(best&&best.d>.01)list.push(best)}
-  // wg = quanto sobe a sua chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem é por ele
+  // wg = quanto sobe a sua chance de vencer um confronto (o número da lista); sem "Preciso de" a ordem dos livres é por ele
   const w0=X.win(X.base[m.my]),need=S.mkt.need.size;
-  // trocas com outros times: 1 por 1, 2 por 1, 1 por 2 e 2 por 2. Só entram as boas pros dois: a chance do outro time
-  // também sobe, e pelo menos metade do quanto sobe a sua (gT ≥ 50% de wg), e o melhor de cada lado é do mesmo nível (trocaJusta). Cada jogador a mais na troca custa 10% na
-  // ordem: a troca maior só passa a frente quando ganha bem mais que a simples
+  // trocas com outros times: 1 por 1, 2 por 1, 1 por 2 e 2 por 2. Só entram as boas pros dois: a chance do outro time também sobe,
+  // pelo menos metade do quanto sobe a sua (gT ≥ 50% de wg), e o melhor de cada lado é do mesmo nível (trocaJusta). Sem "Preciso
+  // de", a ordem é pela média harmônica dos dois ganhos (wg e gT), que só fica alta quando os dois ganham bem. Com a ordem só por
+  // wg, as primeiras ficavam coladas no corte e caíam com qualquer variação das médias. Num replay de 30 noites reais, a parte das
+  // 5 trocas que segue na lista no dia seguinte foi de 52% pra 62%. Com "Preciso de" ligado a ordem é por r.d, modo que ficou fora
+  // do replay. Cada jogador a mais na troca custa 10% na ordem: a troca maior só passa a frente quando ganha bem mais que a simples
   const sets=a=>{const o=a.map(p=>[p]);for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)o.push([a[i],a[j]]);return o};
   const myS=sets(mine),trBy=new Map();
   if(trocaOn(m))for(const T of X.ids){if(T===m.my)continue;
@@ -6995,7 +6999,7 @@ function marketScan(m){
       if(posEstoura(m,m.teams[m.my].roster,give.concat(r.fm?.out||[]),get.concat(r.fm?.inn||[]))||posEstoura(m,m.teams[T].roster,get.concat(r.ft?.out||[]),give.concat(r.ft?.inn||[])))continue;
       const wg=X.win(r.nMe,T,r.nT)-X.w0Me(r.fm);if(wg<=.001)continue;
       const gT=X.winOf(T,r.nT,m.my,r.nMe)-X.w0T(T,r.ft);if(gT<.5*wg)continue;
-      const sc=(need?r.d:wg)*(1-.1*(give.length+get.length-2));
+      const sc=(need?r.d:2*wg*gT/(wg+gT))*(1-.1*(give.length+get.length-2));
       // por grupo de quem chega, fica a melhor forma de pagar
       const k=T+':'+get.map(p=>p.id).sort().join(','),o=trBy.get(k);
       if(!o||sc>o.sc)trBy.set(k,{kind:'tr',T,p:get.slice().sort((a,b)=>X.val(b)-X.val(a))[0],get,give,...r,wg,gT,sc})}}
