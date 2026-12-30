@@ -1,5 +1,6 @@
 // Abre o site num Chrome de verdade, sem internet e com os dados gravados, no tamanho de celular e de computador, e passa pelas seis abas.
-// Falha se der erro no console, se alguma aba vier vazia ou se a página passar da largura da tela. Rodar: node .github/testes/telas.mjs
+// Falha se der erro no console, se alguma aba vier vazia, se a página passar da largura da tela ou se, no Mercado, clicar numa
+// sugestão não abrir a janela com aquela troca (e fechar não devolver o foco). Rodar: node .github/testes/telas.mjs
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -23,8 +24,18 @@ const roda=async(nome,w,h)=>{const q=document.createElement('iframe');q.width=w;
  for(let i=0;i<100&&!js('S.model&&Object.keys(S.avg).length&&S.tx');i++)await espera(100);
  if(!js('!!S.model')){r.falha='o app não abriu';r.erros=p.__erros;return}
  for(const v of ['home','cast','liga','jog','plano','ana']){js("setView('"+v+"')");await espera(350);const e=p.document.documentElement,t=p.document.querySelector('#app').innerText;r.abas[v]={letras:t.length,sobra:Math.max(0,e.scrollWidth-p.innerWidth),quebrada:(t.match(/\\bNaN\\b|\\bundefined\\b|\\[object /)||[''])[0]}}
+ r.p=p};
+// Mercado: a sugestão abre "Montar a troca" com quem sai e quem chega, e fechar devolve o foco pra linha.
+// Uma tela de cada vez: os dois quadros dividem o histórico do navegador, e o voltar de um fecharia a janela do outro
+const janela=async r=>{const p=r.p;delete r.p;if(!p)return;const js=s=>p.eval(s);
+ js("setView('jog')");await espera(350);const um=s=>p.document.querySelector(s),linha=um('.mk-r');
+ if(!linha)r.janela='nenhuma sugestão no Mercado';else{const k=linha.dataset.mkpick,x=k.split('|'),lado=l=>[...p.document.querySelectorAll('#pov.on .mk-card.'+l+'[data-pid]')].map(c=>c.dataset.pid).sort().join(),ordem=t=>t.split(',').sort().join();
+  linha.querySelector('.kgo').focus();linha.querySelector('.kgo').click();await espera(300);
+  if(lado('get')!==ordem(x[2])||lado('give')!==ordem(x[3]))r.janela='a janela não abriu com a troca '+k+' (veio '+lado('give')+' por '+lado('get')+')';
+  else{um('#pcx').click();await espera(300);if(um('#pov.on'))r.janela='a janela não fechou no ✕';
+   else if(p.document.activeElement?.closest('.mk-r')?.dataset.mkpick!==k)r.janela='fechou e o foco não voltou pra linha'}}
  r.erros=p.__erros};
-await Promise.all([roda('celular',375,812),roda('computador',1280,800)]);await fetch('/__fim',{method:'POST',body:JSON.stringify(out)})})().catch(e=>fetch('/__fim',{method:'POST',body:JSON.stringify([{nome:'teste',falha:String(e&&e.stack||e)}])}))</script>`;
+await Promise.all([roda('celular',375,812),roda('computador',1280,800)]);for(const r of out)await janela(r);await fetch('/__fim',{method:'POST',body:JSON.stringify(out)})})().catch(e=>fetch('/__fim',{method:'POST',body:JSON.stringify([{nome:'teste',falha:String(e&&e.stack||e)}])}))</script>`;
 const TIPO = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.js': 'text/javascript', '.webmanifest': 'application/json' };
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'telas-')); let proc, avisa;
 const fim = new Promise(r => { avisa = r });
@@ -45,7 +56,7 @@ const res = await Promise.race([fim, new Promise(r => setTimeout(() => r([{ nome
 proc.kill(); srv.close(); srv.closeAllConnections(); await new Promise(r => proc.exitCode !== null || proc.signalCode ? r() : proc.once('exit', r));
 fs.rmSync(pasta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 const ruins = [];
-for (const t of res) { if (t.falha) ruins.push(`${t.nome}: ${t.falha}`); for (const e of t.erros || []) ruins.push(`${t.nome}: erro no console: ${e}`);
+for (const t of res) { if (t.falha) ruins.push(`${t.nome}: ${t.falha}`); if (t.janela) ruins.push(`${t.nome}: ${t.janela}`); for (const e of t.erros || []) ruins.push(`${t.nome}: erro no console: ${e}`);
   for (const [v, x] of Object.entries(t.abas || {})) { if (x.letras < 200) ruins.push(`${t.nome}: aba ${v} vazia`); if (x.sobra > 1) ruins.push(`${t.nome}: aba ${v} passa ${x.sobra} px da largura`); if (x.quebrada) ruins.push(`${t.nome}: aba ${v} mostra "${x.quebrada}"`) }
   console.log(t.nome, JSON.stringify(t.abas)) }
 if (ruins.length) { console.error('FALHOU\n' + ruins.join('\n')); process.exit(1) }
