@@ -5683,6 +5683,7 @@ function acqInfo(m,prox){
    processam de madrugada (entre 05h e 06h de Brasília, conferido nas transações em 5/12/2026), o jogador entra no dia do
    fantasy em que processou, e quem foi solto há menos de 24 h espera uma madrugada a mais (waiverProcessDate de cada um). */
 const FA_WK_N=800;  // sorteios por troca testada, só pra procurar. O que vai pra tela é refeito com os SIM_N da Home, senão a mesma chance saía 1 ponto diferente
+const FW_FIXO=12,FW_TOP=24,FW_CONF=12;   // faWeek: quantos livres ganham a conta cheia (ver lá dentro)
 // primeiro dia do fantasy em que um livre pode jogar: hoje (livre comum) ou o dia em que a waiver dele processa
 // (waiverProcessDate da ESPN, por volta das 05h de Brasília: jogador solto há menos de 24 h espera uma madrugada a mais)
 function faArrive(p,m){
@@ -5703,20 +5704,31 @@ function faWeek(m){
   const blocked=acqInfo(m)?.left===0,arr=p=>faArrive(p,m);   // blocked = limite da semana já usado
   const gl=p=>{const a=arr(p);return (a<=m.spToday&&todayPre.has(p.pro)?1:0)+future.filter(x=>x.d>=a&&x.s.has(p.pro)).length};
   const gState=pro=>{const g=m.games.find(x=>x.home===pro||x.away===pro);return g?g.state:'off'};
-  // candidatos: os 12 com mais valor esperado na semana (valor nas 9 categorias × jogos que faltam)
+  // candidatos: os ST_FA com mais valor esperado na semana (valor nas 9 categorias × jogos que faltam), o mesmo corte do streaming
   const cand=S.fa.filter(p=>!isOutP(p)&&p.avg).map(p=>({p,g:gl(p)})).filter(x=>x.g>0)
-    .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,12);
+    .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,ST_FA);
   const drops=H.players.filter(p=>p.slotId!==13&&!outEstrela(p)).map(p=>({p,v:dropVal(p)})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
-  const rows=[];
-  for(const {p:f,g} of cand){const a=arr(f),ad={...f,games:g,arr:a};
+  // todas as trocas possíveis, livre a livre, com a nota da triagem do streaming (sem sorteio)
+  const lado=s=>withPlanAvg(()=>triLado(projectSide(s,m,0))),adv=lado(O);
+  const trocas=cand.map(({p:f,g})=>{const a=arr(f),ad={...f,games:g,arr:a};
     const fa={id:f.id,name:f.name,pos:f.pos,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:a>m.spToday?a:null};
-    for(const dr of drops){if(posEstoura(m,H.players,[dr],[f]))continue;const sim={...H,players:H.players.filter(p=>p.id!==dr.id).concat(fa)};const pj=projectionFor(sim,O,m,{n:FA_WK_N});if(pj)rows.push({ad,dr,sim,pj,d:pj.pWeek-base.pWeek})}}
+    return drops.filter(dr=>!posEstoura(m,H.players,[dr],[f])).map(dr=>{const sim={...H,players:H.players.filter(p=>p.id!==dr.id).concat(fa)};return {ad,dr,sim,tri:triSemana(lado(sim),adv,m.catIds)}})});
+  // ganham os FA_WK_N sorteios: os FW_FIXO de maior valor com todas as dispensas e os FW_TOP de melhor nota na triagem, com as
+  // dispensas a até 1 ponto da melhor deles
+  const nota=ts=>Math.max(-1,...ts.map(t=>t.tri)),frente=new Set(trocas.slice().sort((a,b)=>nota(b)-nota(a)).slice(0,FW_TOP));
+  const rows=[];
+  trocas.forEach((ts,i)=>{const fixo=i<FW_FIXO;if(!fixo&&!frente.has(ts))return;const corte=fixo?0:nota(ts)-.01;
+    for(const {ad,dr,sim,tri} of ts){if(tri<corte)continue;const pj=projectionFor(sim,O,m,{n:FA_WK_N});if(pj)rows.push({ad,dr,sim,pj,d:pj.pWeek-base.pWeek})}});
   rows.sort((a,b)=>b.d-a.d||pval(a.dr)-pval(b.dr));
   // uma troca por livre: a de maior ganho; se outras dispensas dão quase o mesmo na semana (quem sai não joga mais), solta quem vale menos na temporada
   const best=[];{const by=new Map();for(const r of rows){if(!by.has(r.ad.id))by.set(r.ad.id,[]);by.get(r.ad.id).push(r)}
     for(const rs of by.values()){const top=rs[0].d;best.push(rs.filter(r=>r.d>=top-.003).sort((a,b)=>pval(a.dr)-pval(b.dr))[0])}
-    for(const r of best){r.pj=projectionFor(r.sim,O,m);r.d=r.pj.pWeek-full.pWeek}
-    best.sort((a,b)=>b.d-a.d)}
+    // best sai daqui na ordem do ganho com FA_WK_N sorteios. Confirma com SIM_N os FW_FIXO de maior valor, os FW_CONF que mais ganharam
+    // e, depois deles, quem ainda pode entrar nos 10 que o Mercado mostra (até 1 ponto abaixo do 10º). Só o confirmado fica
+    const fixos=new Set(cand.slice(0,FW_FIXO).map(x=>x.p.id)),ok=[];
+    const corte=()=>ok.map(r=>r.d).filter(d=>d>.003).sort((a,b)=>b-a)[9]??.003;
+    best.forEach((r,i)=>{if(i>=FW_CONF&&!fixos.has(r.ad.id)&&r.d<=corte()-.01)return;r.pj=projectionFor(r.sim,O,m);r.d=r.pj.pWeek-full.pWeek;ok.push(r)});
+    best.splice(0,best.length,...ok.sort((a,b)=>b.d-a.d))}
   const res={base:full,rows,best,drops,blocked};S.faWk={m,fa:S.fa,at:S.extraAt,pk,res};return res;
 }
 // a contratação que a Home recomenda (coluna) sai do plano de streaming, o mesmo do Plano
