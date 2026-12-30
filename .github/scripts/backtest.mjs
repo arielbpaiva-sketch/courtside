@@ -11,12 +11,20 @@
 //   resumo         uma linha por variante. Brier e log = erro da chance (menor é melhor; chutar 50% dá Brier 0.25).
 //                  sdZ = quanto o total real se espalha em relação à faixa prevista (1 = certo; acima de 1 = o app está
 //                  confiante demais). cobertura80 = quantas vezes o real caiu na faixa de 80% do app (certo = 0.80)
-//   calibração     quando o app diz X% pro favorito, quantas vezes o favorito levou
+//   calibração     quando o app diz X% pro favorito, quantas vezes o favorito levou (e a mesma conta da semana em cada variante)
 //   pareado        diferença de erro de cada variante contra o app, reamostrando confrontos inteiros
+//
+// 'ruído ligado w' = nas categorias de contagem, a parte w da variância do ruído de cada uma vem de um sorteio comum ao time
+// na semana (a variância de cada categoria não muda, elas passam a andar juntas). 'encolhe a semana k' é só uma régua: não
+// mexe na simulação, puxa a chance da semana pronta pra 50% (p' = .5 + k*(p-.5)). As duas existem só aqui, o app não tem
 //
 // Limites: o histórico não guarda a etiqueta de lesão da ESPN (aqui, quem faltou aos 2 últimos jogos do time conta como OUT
 // e quem faltou ao último, como DAY_TO_DAY) nem a projeção da ESPN (quem ainda não jogou na temporada fica de fora).
 // A primeira semana não entra, porque não há média antes dela. Uma liga e poucas semanas mostram erro grande, não casa decimal.
+//
+// Trava: semana encerrada com dia faltando no histórico, ou com confronto que não bate com o placar da ESPN, fica fora de todas
+// as contas, com aviso no começo e no fim da saída. Sobrando menos de 3 semanas, sai com erro. O histórico só é atualizado na
+// main: em outra branch, pegue o de lá (git show origin/main:historico/corr-<liga>-<temporada>.json > /tmp/corr.json).
 import fs from 'node:fs';
 import vm from 'node:vm';
 
@@ -43,7 +51,7 @@ function grab(re) {
 }
 let FS0 = 0;   // fator do time que está no index.html
 const code = [
-  'var S={extraAt:0,avg:{},fa:[],faMap:{}},PLAN_AVG=false,AVGF=null,VS=1,FS=0;',
+  'var S={extraAt:0,avg:{},fa:[],faMap:{}},PLAN_AVG=false,AVGF=null,VS=1,FS=0,LIGA=0;',
   'var avgOf=p=>AVGF(p);',
   'var puntGet=()=>new Set();',
   grab(/^const PROJ_KEYS=/), grab(/^const varOf=/), grab(/^const PLAYQ=/), grab(/^const playQ=/),
@@ -54,13 +62,20 @@ const code = [
   grab(/^function slotList\(/), grab(/^const pval=/), grab(/^function fitLineup\(/),
   grab(/^const formIdx=/), grab(/^function v9Ref\(/), grab(/^const val9=/),
   grab(/^const VOLTA=/), grab(/^function faltas\(/), grab(/^function outQ\(/), grab(/^function voltaDia\(/),
-  // ganchos do backtest: VS multiplica a variação de jogo pra jogo (1 = igual ao app) e FS é o fator do time
-  'var __api={usoJogos,usoFator,repEnt,freioSemana,simRun,simMean,simCompare,fitLineup,playQ,voltaDia,SIM_C,SIM_N,S,slots:0,set:f=>{AVGF=f},tune:(v,f)=>{VS=v;FS=f}};',
+  // ganchos do backtest: VS multiplica a variação de jogo pra jogo (1 = igual ao app), FS é o fator do time e LIGA é o ruído ligado
+  'var __api={usoJogos,usoFator,repEnt,freioSemana,simRun,simMean,simCompare,fitLineup,playQ,voltaDia,SIM_C,SIM_N,S,slots:0,set:f=>{AVGF=f},tune:(v,f,l)=>{VS=v;FS=f;LIGA=l}};',
 ].join('\n').replace(/^const /gm, 'var ')
   .replace(/(var varOf=.*\(k===0\?[\d.]+:[\d.]+\));/, '$1*VS;').replace(/1\+([\d.]+)\*gaussR\(rT\)/, (_, f) => { FS0 = +f; return '1+FS*gaussR(rT)' });
 if (!/\*VS;/.test(code) || !FS0) throw new Error('o varOf ou o fator do time mudou de formato no index.html: acerte os ganchos do backtest');
+// ruído ligado (só no backtest): o sorteio comum tem semente própria e só é usado com LIGA > 0, então com LIGA = 0 o simRun
+// faz os mesmos sorteios, na mesma ordem, e dá o mesmo número do app
+const simLiga = code
+  .replace("const rT=nwRng('sim|'+tid)", "$&,rC=nwRng('sim|'+tid+'|comum')")
+  .replace('const F=1+FS*gaussR(rT);', '$&const zc=LIGA?gaussR(rC):0;')
+  .replace('Math.sqrt(sv[j])*gaussR(rT)', 'Math.sqrt(sv[j])*(LIGA?Math.sqrt(1-LIGA)*gaussR(rT)+Math.sqrt(LIGA)*zc:gaussR(rT))');
+for (const g of ["'|comum')", 'const zc=', 'Math.sqrt(LIGA)*zc']) if (!simLiga.includes(g)) throw new Error('o simRun mudou de formato no index.html: acerte o gancho do ruído ligado (' + g + ')');
 const ctx = vm.createContext({ Math, Float64Array, Float32Array, Int8Array, Map, Set, Object, Array, JSON, Number, String, console });
-vm.runInContext(code, ctx);
+vm.runInContext(simLiga, ctx);
 const A = ctx.__api;
 
 /* ---------- 2. dados ---------- */
@@ -159,7 +174,7 @@ function side(tid, w, d, opt) {
 
 /* ---------- 4. roda tudo ---------- */
 function run(name, opt) {
-  A.tune(opt.vs || 1, opt.fs ?? FS0);
+  A.tune(opt.vs || 1, opt.fs ?? FS0, opt.liga || 0);
   const rows = [];
   for (const w of weeks) { if (w.mp < opt.fromMp) continue;
     for (const g of w.games) {
@@ -213,13 +228,38 @@ const variantes = {
   'média: últimos 15 dias': { ...base, mean: MEAN.d15 },
   'variação de jogo x1.5': { ...base, vs: 1.5 },
   'fator do time 10%': { ...base, fs: .10 },
+  'fator do time 20%': { ...base, fs: .20 },
+  'fator do time 25%': { ...base, fs: .25 },
+  'ruído ligado 0.3': { ...base, liga: .3 },
+  'ruído ligado 0.5': { ...base, liga: .5 },
   'contas de antes de tudo (15 dias, 2.7/1.3, 5%, sem freio, sem uso)': { volta: 0, mean: MEAN.d15, inj: 'proxy', fromMp: 2, vs: 1 / 1.3, fs: .05, semFreio: 1 },
 };
-const out = { geradoEm: new Date().toISOString(), semanas: weeks.map(w => w.mp), resumo: [], detalhe: {} };
-
-// conferência: o placar que eu reconstruo bate com o da ESPN?
-let ok = 0, tot = 0; for (const w of weeks) for (const g of w.games) { const fa = totals(g.h, w.sps), fb = totals(g.a, w.sps); let cw = 0, cl = 0; for (const id of CATS) { const r = catRes(fa[id], fb[id], id); if (r === 1) cw++; else if (r === 0) cl++ } tot++; if (cw === g.hw && cl === g.hl) ok++; else console.log(`  diferença S${w.mp} ${teams[g.h]} x ${teams[g.a]}: reconstruído ${cw}-${cl}, ESPN ${g.hw}-${g.hl}`) }
-console.log(`conferência do placar: ${ok}/${tot} confrontos batem com a ESPN`); out.conferencia = { ok, tot };
+// trava: só entra a semana com todos os dias no histórico (dia em "skip" é dia que a ESPN devolveu vazio) e com o placar
+// reconstruído igual ao da ESPN em todos os confrontos. Semana pela metade estraga os números sem dar outro sinal
+const fora = []; let ok = 0, tot = 0;
+for (const w of weeks) {
+  const faltam = w.sps.filter(sp => !H.days[sp] && !H.skip?.[sp]), difs = [];
+  for (const g of w.games) { const fa = totals(g.h, w.sps), fb = totals(g.a, w.sps); let cw = 0, cl = 0; for (const id of CATS) { const r = catRes(fa[id], fb[id], id); if (r === 1) cw++; else if (r === 0) cl++ } tot++; if (cw === g.hw && cl === g.hl) ok++; else difs.push(`${teams[g.h]} x ${teams[g.a]}: reconstruído ${cw}-${cl}, ESPN ${g.hw}-${g.hl}`) }
+  if (faltam.length || difs.length) fora.push({ mp: w.mp, faltam, difs, jogos: w.games.length });
+}
+for (const f of fora) weeks.splice(weeks.findIndex(w => w.mp === f.mp), 1);
+function avisoFora() {
+  if (!fora.length) return;
+  const barra = '!'.repeat(100);
+  console.log(`\n${barra}\n!!! ATENÇÃO: ${fora.length === 1 ? '1 semana ficou' : fora.length + ' semanas ficaram'} FORA de todas as contas: ${fora.map(f => 'S' + f.mp).join(', ')}`);
+  for (const f of fora) {
+    if (f.faltam.length) console.log(`!!!   S${f.mp}: faltam no histórico os dias ${f.faltam.join(', ')} (número do dia na temporada)`);
+    if (f.difs.length) console.log(`!!!   S${f.mp}: ${f.difs.length} de ${f.jogos} confrontos não batem com a ESPN`);
+    for (const d of f.difs) console.log(`!!!       ${d}`);
+  }
+  console.log('!!! O histórico só é atualizado na main, em outra branch ele fica velho. Pra pegar o atual:');
+  console.log(`!!!   git fetch origin && git show origin/main:historico/corr-${leagueId}-${season}.json > /tmp/corr.json`);
+  console.log(`!!! e passe /tmp/corr.json como historico.json.\n${barra}\n`);
+}
+console.log(`conferência do placar: ${ok}/${tot} confrontos batem com a ESPN`);
+avisoFora();
+if (weeks.length < 3) { console.error(`ERRO: sobraram ${weeks.length} semanas encerradas com o histórico completo e o backtest precisa de 3 ou mais. Nada foi calculado.`); process.exit(1); }
+const out = { geradoEm: new Date().toISOString(), semanas: weeks.map(w => w.mp), fora, conferencia: { ok, tot }, resumo: [], detalhe: {} };
 
 for (const [name, opt] of Object.entries(variantes)) {
   const rows = run(name, opt); const r = report(name, rows); out.resumo.push(r); out.detalhe[name] = rows;
@@ -236,6 +276,10 @@ for (const [name, opt] of Object.entries(variantes)) {
     };
   }
 }
+// régua, sem mexer na simulação: as linhas do app com a chance da semana encolhida pra 50% (a por categoria fica igual)
+for (const k of [.9, .85, .8]) { const name = `encolhe a semana k=${k}`, rows = out.detalhe.app.map(r => ({ ...r, p: .5 + k * (r.p - .5) })); out.resumo.push(report(name, rows)); out.detalhe[name] = rows; }
+// calibração da semana em cada variante: por faixa do favorito, o que ela diz, o que aconteceu e quantas previsões caíram ali
+out.calibVariantes = Object.entries(out.detalhe).map(([name, rows]) => ({ name, ...Object.fromEntries(bins(fold(rows.map(r => [r.p, r.y])), 10).slice(5).map((b, i) => [`${50 + i * 10}-${60 + i * 10}%`, b.n ? `${(100 * b.previsto).toFixed(1)} → ${(100 * b.real).toFixed(1)} (${b.n})` : '-'])) }));
 // linhas de base pra comparar: sempre 50% e "quem está na frente leva"
 { const rows = out.detalhe.app; out.resumo.push({ name: 'base: sempre 50%', n: rows.length, brierSemana: +brier(rows.map(r => [.5, r.y])).toFixed(4), brierCat: +brier(rows.flatMap(r => CATS.map(id => [.5, r.real[id]]))).toFixed(4) }) }
 // jogos que o modelo espera x jogos que os titulares fizeram de verdade no resto da semana
@@ -251,6 +295,7 @@ out.pareado = Object.keys(out.detalhe).filter(k => k !== 'app').map(k => ({ name
 console.table(out.resumo);
 console.log('jogos esperados x reais (por time):'); console.table(out.jogos);
 console.log('só segunda-feira:'); console.table(out.segunda);
+console.log('calibração da semana por variante (favorito: previsto → real (previsões)):'); console.table(out.calibVariantes);
 console.log('diferença de Brier contra o app (negativo = a variante erra menos; melhoraEm = em quantas reamostragens ela ganhou):'); console.table(out.pareado.map(r => ({ variante: r.name, semana: r.semana, categoria: r.categoria })));
 
 console.log('\nAPP · calibração da chance da semana (favorito):'); console.table(out.app.calibSemana);
@@ -258,4 +303,5 @@ console.log('APP · calibração da chance por categoria (favorito):'); console.
 console.log('APP · por dias restantes na semana:'); console.table(out.app.porDia);
 console.log('APP · por categoria:'); console.table(out.app.porCategoria);
 console.log('jogadores sem média por previsão (média):', out.app.semMedia);
+avisoFora();
 if (fOut) { for (const k in out.detalhe) out.detalhe[k] = out.detalhe[k].map(r => ({ mp: r.mp, left: r.left, h: r.h, a: r.a, p: +r.p.toFixed(3), y: r.y, score: r.score })); fs.writeFileSync(fOut, JSON.stringify(out)); }

@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { abre, plano, INDEX } from './app.mjs';
-import { dados, espnFalsa, junta, noDia, LIGA, TEMP } from './espn-falsa.mjs';
+import { dados, espnFalsa, junta, noDia, LIGA, TEMP, FORA } from './espn-falsa.mjs';
 
 const CFG = JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '1' });
 const abreLiga = async (d = dados(), op = {}, mais = {}) => {
@@ -81,6 +81,16 @@ test('trocas sugeridas: mesmo nível, boas pros dois e sem passar do limite de p
   const m = app.js('S.model'), l = app.js('marketScan(S.model).list.filter(x=>x.kind==="tr")'); assert.ok(l.length > 0);
   for (const x of l) { assert.ok(app.js('trocaJusta')(x.give, x.get)); assert.ok(x.gT >= .5 * x.wg); assert.equal(app.js('posEstoura')(m, m.teams[m.my].roster, x.give.concat(x.fm?.out || []), x.get.concat(x.fm?.inn || [])), null) }
 });
+test('ordem das trocas: média harmônica dos dois ganhos, com o corte de metade nos dois modos', async () => {
+  const a = await abreLiga();
+  const trocas = need => { a.js(`S.mkt.need=new Set(${JSON.stringify(need)});S.mktCache=null`); return a.js('marketScan(S.model).list.filter(x=>x.kind==="tr")') };
+  const tam = x => x.give.length + x.get.length, nota = x => 2 * x.wg * x.gT / (x.wg + x.gT) * (1 - .1 * (tam(x) - 2));
+  const l = trocas([]);
+  assert.ok(l.length > 0); l.forEach((x, i) => { assert.ok(x.gT >= .5 * x.wg); assert.ok(!i || nota(l[i - 1]) >= nota(x), 'fora da ordem na posição ' + i) });
+  assert.ok(l.some((x, i) => l.slice(i + 1).some(y => tam(y) === tam(x) && y.wg > x.wg)), 'alguma troca passa na frente de outra do mesmo tamanho em que você ganha mais');
+  const com = trocas([17]);   // 17 = bolas de 3
+  assert.ok(com.length > 0); for (const x of com) assert.ok(x.gT >= .5 * x.wg);
+});
 test('limite de contratações: 7 por semana, e pode mais de uma no mesmo dia', async () => {
   // a ESPN manda "1 por dia" (matchupLimitPerScoringPeriod), mas o que vale é a soma da semana
   const abreTime = (time, d, agora) => abreLiga(d, {}, { agora, guardado: { 'cs-cfg': JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: time }) } });
@@ -92,6 +102,32 @@ test('limite de contratações: 7 por semana, e pode mais de uma no mesmo dia', 
   const u = await abreTime('1', usou(dados(), '1', 7)); assert.equal(u.js('streamPlan(S.model).moves.length'), 0);
   const t = telasOk(u, 'limite usado'); assert.match(texto(t.jog), /Você já usou 7 movimentações nesta semana/); assert.match(texto(t.plano), /limite da semana usado/);
   const um = await abreTime('1', usou(dados(), '1', 6)); assert.equal(um.js('streamPlan(S.model).moves.length'), 1);
+});
+test('streaming: acha o livre bom pra semana mesmo fora dos 6 de maior valor geral', async () => {
+  // sexta 01/01: Ace Bailey é o 7º em valor nas 9 categorias × jogos e é a melhor contratação. Testando só 6, o plano parava em 78%
+  const a = await abreLiga(noDia(dados(), 74), {}, { agora: '2027-01-01T10:00:00-03:00' });
+  const r = plano(a.js(`(()=>{const m=S.model,st=streamPlan(m),x=st.moves[0];
+    const jogos=p=>(m.games.some(g=>g.state==='pre'&&(g.home===p.pro||g.away===p.pro))?1:0)+m.days.filter(d=>d>x.sp&&S.sched[dateForSp(d)]?.has(p.pro)).length;
+    const geral=S.fa.filter(p=>!isOutP(p)&&p.avg&&faArrive(p,m)<=x.sp&&jogos(p)>0).sort((a,b)=>(val9(b.avg)+TV0)*jogos(b)-(val9(a.avg)+TV0)*jogos(a));
+    return {nome:x.ad.name,dia:x.sp,posto:geral.findIndex(p=>p.id===x.ad.id)+1,ganho:x.to-x.from,fim:st.pj.pWeek}})()`));
+  assert.equal(r.dia, 74, 'a primeira troca é hoje'); assert.equal(r.nome, 'Ace Bailey'); assert.ok(r.posto > 6, 'posto em valor geral: ' + r.posto);
+  assert.ok(r.ganho > .05 && r.fim > .81, JSON.stringify(r));
+});
+test('streaming: olhar mais livres não pode piorar o plano', async () => {
+  // sexta 01/01, time 4: olhando 100 livres, o plano troca a troca parava em 50%. O que olha os 6 de maior valor geral chega a 61%
+  const a = await abreLiga(noDia(dados(), 74), {}, { agora: '2027-01-01T10:00:00-03:00', guardado: { 'cs-cfg': JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '4' }) } });
+  const st = plano(a.js('(()=>{const s=streamPlan(S.model);return {fim:s.pj.pWeek,n:s.moves.length}})()'));
+  assert.ok(st.fim > .6 && st.n <= 7, JSON.stringify(st));
+});
+test('Mercado nesta semana: a melhor contratação aparece mesmo fora dos 12 de maior valor geral', async () => {
+  // quinta 31/12, time 4: Fred VanVleet é o 25º em valor nas 9 categorias × jogos e o que mais sobe a chance. Testando só 12, ficava de fora
+  const a = await abreLiga(noDia(dados(), 73), {}, { agora: '2026-12-31T10:00:00-03:00', guardado: { 'cs-cfg': JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '4' }) } });
+  const r = plano(a.js(`(()=>{const m=S.model,x=faWeek(m).best[0];
+    const jogos=p=>(m.games.some(g=>g.state==='pre'&&(g.home===p.pro||g.away===p.pro))?1:0)+m.days.filter(d=>d>m.spToday&&S.sched[dateForSp(d)]?.has(p.pro)).length;
+    const geral=S.fa.filter(p=>!isOutP(p)&&p.avg&&jogos(p)>0).sort((a,b)=>(val9(b.avg)+TV0)*jogos(b)-(val9(a.avg)+TV0)*jogos(a));
+    S.mkt.view='week';const tela=mktListHTML(m).includes('data-mkpick="fa||'+x.ad.id+'|');S.mkt.view='season';
+    return {nome:x.ad.name,posto:geral.findIndex(p=>p.id===x.ad.id)+1,ganho:x.d,tela}})()`));
+  assert.equal(r.nome, 'Fred VanVleet'); assert.ok(r.posto > 12, 'posto em valor geral: ' + r.posto); assert.ok(r.ganho > .11 && r.tela, JSON.stringify(r));
 });
 test('Mercado, Streaming e Pela chance partem da mesma chance da Home', async () => {
   const base = a => plano(a.js('[projectionFor(mySide(S.model),S.model.home===mySide(S.model)?S.model.away:S.model.home,S.model),faWeek(S.model).base,streamPlan(S.model).base,lineupOpt(S.model).base].map(p=>p.pWeek)'));
@@ -217,6 +253,80 @@ test('contador de uso: só a aba, sem liga nem time, e respeita quem desligou', 
   assert.deepEqual(await liga('https://site.test/courtside/', { 'fc-prefs': '{"conta":0}' }), []); assert.deepEqual(await liga('http://localhost/?web=1', {}), []);
 });
 
+/* ---------- busca (lupa): qualquer jogador da NBA ---------- */
+// campo de busca e lista de mentira, pra digitar e ler o que foi desenhado
+const busca = a => { a.js(`__in={value:'',focus(){},blur(){}};__ls={innerHTML:''};{const q=document.querySelector;document.querySelector=s=>s==='#fIn'?__in:s==='#fList'?__ls:q(s)}`);
+  return { abre: () => a.js('findOpen()'), digita: q => a.js(`__in.value=${JSON.stringify(q)};FIND.sel=0;findPaint()`), lista: () => plano(a.js('FIND.list.map(x=>x.id)')), html: () => a.js('__ls.innerHTML') } };
+test('busca: acha quem não está em elenco nem entre os livres, com time, posição e Livre', async () => {
+  const op = {}, a = await abreLiga(dados(), op), b = busca(a);
+  b.abre(); await a.anda(0); b.digita('forafora');
+  assert.deepEqual(b.lista(), [900001, 900003], 'sobrenome empata com nome, e o mais escalado vem antes'); assert.match(texto(b.html()), /Zé Forafora\s+LAL · PG\s+Livre/);
+  b.digita('semtime'); assert.match(texto(b.html()), /Tuca Semtime\s+C\s+Livre/);
+  assert.equal(a.js('S.fa.some(p=>p.id===900001)'), false, 'os dados do Mercado não mudam');
+  a.js('findClose()'); b.abre(); await a.anda(0);
+  assert.equal(op.log.filter(x => /players_wl/.test(x)).length, 1, 'um pedido só: a lista fica guardada');
+  const g = await abreLiga(dados(), op, { guardado: { [`fc-nomes-${TEMP}`]: a.mem.get(`fc-nomes-${TEMP}`) } }), bg = busca(g); op.log.length = 0;
+  bg.abre(); bg.digita('forafora'); assert.deepEqual(bg.lista(), [900001, 900003], 'vale a guardada, sem esperar'); await g.anda(0); assert.ok(!op.log.some(x => /players_wl/.test(x)));
+});
+test('busca aberta antes dos dados chegarem se refaz, com o texto e a seleção', async () => {
+  let solta; const trava = new Promise(r => { solta = r }), falsa = espnFalsa(dados());
+  const a = await abreLiga(dados(), {}, { fetch: async (u, o) => { if (/players_wl/.test(String(u))) await trava; return falsa(u, o) } }), b = busca(a);
+  b.abre(); b.digita('j'); const antes = b.lista();
+  // marca o mais escalado abaixo do topo: ele continua entre os 8 quando os outros nomes chegam
+  const i = a.js('FIND.list.map((x,i)=>[i>0&&!x.cmd?S.avg[x.id]?.own??-1:-1,i]).sort((a,b)=>b[0]-a[0])[0][1]'); assert.ok(i > 0); a.js(`FIND.sel=${i};findPaint()`); const marcado = antes[i];
+  assert.ok(!antes.includes(900001)); solta(); await a.anda(0);
+  assert.equal(a.js('FIND.pool.some(p=>p.id===900001)'), true); assert.equal(a.js('__in.value'), 'j'); assert.ok(b.lista().includes(marcado)); assert.equal(a.js('FIND.list[FIND.sel].id'), marcado, 'a seleção continua no mesmo jogador');
+  b.digita('forafora'); a.js("S.nomes.m={};FIND.pool=findPool();findPaint()"); assert.deepEqual(b.lista(), []);
+  a.js('S.nomes.at=0;S.nomes.try=0;loadNomes()'); await a.anda(0); assert.deepEqual(b.lista(), [900001, 900003], 'redesenhou sozinha'); assert.match(texto(b.html()), /Forafora/);
+});
+test('busca: quem está no elenco e na lista de nomes aparece uma vez só', async () => {
+  const a = await abreLiga(), b = busca(a); b.abre(); await a.anda(0);
+  const p = plano(a.js('S.model.teams[1].roster[0]')); b.digita(p.name);
+  assert.equal(b.lista().filter(id => id === p.id).length, 1); assert.equal(a.js('FIND.pool.length'), a.js('new Set(FIND.pool.map(x=>x.id)).size'));
+  assert.match(b.html(), /<em class="me">Seu<\/em>/);
+});
+test('ficha de quem só está na lista: busca os números na hora, e sem resposta mostra um aviso decente', async () => {
+  const stats = { id: `00${TEMP}`, averageStats: { 0: 7, 6: 3 }, stats: { 42: 4 } };
+  const resp = u => u.searchParams.get('view') === 'kona_player_info' ? { players: [{ id: 900001, status: 'WAIVERS', player: { id: 900001, fullName: 'Zé Forafora', proTeamId: 13, defaultPositionId: 1, stats: [stats] } }] } : null;
+  for (const [muda, esperado] of [[resp, /Na waiver/], [u => /kona_player_info/.test(u.search) ? { status: 500 } : null, /Não consegui buscar os números/]]) {
+    const a = await abreLiga(dados(), {}), b = busca(a); b.abre(); await a.anda(0); a.js('findClose()');
+    a.ctx.__f = espnFalsa(dados(), { muda }); a.js('fetch=__f'); a.telas.length = 0; a.js('openPlayer(900001)'); await a.anda(0);
+    const t = texto(a.telas.join('\n')); assert.match(t, /Zé Forafora/); assert.match(a.telas.at(-1) + a.telas.join(''), esperado);
+    assert.deepEqual(a.avisos.filter(x => x.nivel === 'erro'), []); assert.equal(t.match(/\bNaN\b|\bundefined\b/), null);
+  }
+});
+
+const respUm = (u, inj = 'ACTIVE') => u.searchParams.get('view') === 'kona_player_info' ? { players: [{ id: 900001, status: 'FREEAGENT', player: { id: 900001, fullName: 'Zé Forafora', proTeamId: 13, defaultPositionId: 1, injuryStatus: inj, stats: [{ id: `00${TEMP}`, averageStats: { 0: 7, 3: 2, 6: 3 }, stats: { 42: 4 } }] } }] } : null;
+// a ESPN de mentira responde os números do Zé só quando o pedido é só dele
+const comZe = (inj, log) => { const base = espnFalsa(dados()), ze = espnFalsa(dados(), { muda: u => respUm(u, inj) });
+  return (u, o) => { const ids = JSON.parse(o?.headers?.['x-fantasy-filter'] || '{}').players?.filterIds?.value; log?.push(String(u) + ' ' + (ids || '')); return ids?.includes(900001) ? ze(u, o) : base(u, o) } };
+test('De olho: quem está fora das listas continua na Home depois de recarregar, sem aviso falso', async () => {
+  const log = [], mem = { 'fc-watch': '[900001]', 'fc-watch-st': JSON.stringify({ inj: { 900001: 'OUT' }, hot: {} }) };
+  const a = await abreLiga(dados(), {}, { fetch: comZe('ACTIVE', log), guardado: mem });
+  const h = a.js('watchHTML(S.model)'), t = texto(h); assert.match(t, /Zé Forafora/); assert.match(t, /LAL · PG/); assert.match(t, /7[.,]0 PTS/); assert.match(h, /<em class="fa">Livre<\/em>/);
+  assert.equal(log.filter(x => /players_wl/.test(x)).length, 1); assert.equal(log.filter(x => / 900001$/.test(x)).length, 1);
+  assert.equal(JSON.parse(a.mem.get('fc-watch-st')).inj[900001], 'ACTIVE');
+  // outra abertura em que os números chegam depois da primeira conferida: o que mudou com o app fechado não avisa
+  const estado = inj => a.js(`S.um={};S.umSt={};delete AQ.um900001;memSet('fc-watch-st',JSON.stringify({inj:{900001:'${inj}'},hot:{}}))`);
+  a.js('__n=[];notify=t=>__n.push(t)'); estado('OUT'); a.js('watchAlerts(S.model);loadWatch()'); await a.anda(0);
+  assert.deepEqual(plano(a.js('__n')), []);
+  a.js("memSet('fc-watch-st',JSON.stringify({inj:{900001:'OUT'},hot:{}}));watchAlerts(S.model)");
+  assert.deepEqual(plano(a.js('__n')), ['Zé Forafora voltou'], 'com o app aberto, avisa');
+  const semNada = []; await abreLiga(dados(), {}, { fetch: comZe('ACTIVE', semNada) });
+  assert.ok(!semNada.some(x => /players_wl/.test(x)), 'sem ninguém De olho, não pede a NBA inteira');
+  a.js('S.umSt={};S.um={}'); assert.match(texto(a.js('watchHTML(S.model)')), /Zé Forafora/); assert.ok(!/<em/.test(a.js('watchHTML(S.model)')), 'sem os números, não diz que está livre');
+});
+test('comparar: oferece a NBA inteira e mostra os números de quem está fora das listas', async () => {
+  const a = await abreLiga(dados(), {}, { fetch: comZe() }); a.js('loadNomes()'); await a.anda(0);
+  assert.equal(a.js("playerIndex().get('Zé Forafora')"), 900001);
+  assert.deepEqual(plano(a.js("cmpNomes('forafora')")), ['Zé Forafora', 'Forafora Silva']); assert.ok(a.js("cmpNomes('a').length") <= 20);
+  assert.ok(!a.js("cmpNomes('').includes('Zé Forafora')"), 'sem digitar, só quem o app já carregou');
+  const eu = a.js('S.model.teams[1].roster[0].id'); a.telas.length = 0; a.js(`openPlayer(${eu},900001)`);
+  assert.match(texto(a.telas.join('\n')), /Buscando os números de Zé Forafora na ESPN…/); a.telas.length = 0; await a.anda(0);
+  const t = texto(a.telas.join('\n')); assert.match(t, /Lado a lado/); assert.match(t, /7\.0/); assert.ok(!/Buscando os números de/.test(t));
+  assert.equal(t.match(/\bNaN\b|\bundefined\b/), null); assert.deepEqual(a.avisos.filter(x => x.nivel === 'erro'), []);
+});
+
 /* ---------- notícias da ficha ---------- */
 test('notícias: manchete em português montada no app, e null no que ela não reconhece', () => {
   const h = app.js('ptHead');
@@ -243,6 +353,171 @@ test('notícias: matéria longa não derruba a tradução, e tradutor fora do ar
   assert.ok(!/downtown|on the shelf/.test(idas[0]), 'gíria trocada antes de ir'); assert.match(t, /recorde da temporada/); assert.ok(!/ZQ/.test(t));
   a.js('TR={}'); modo = 'embaralha'; t = await traduz([curta, { ...longa, h: longa.h }]); assert.ok(a.js('TR[901]'), 'resposta embaralhada: tenta uma por uma'); assert.equal(a.js('trWait'), 0, 'e não trava os outros jogadores');
   a.js('TR={}'); modo = 'fora'; t = await traduz([curta]); assert.match(t, /Smith \(joelho\) está fora do jogo de domingo contra o Heat\./); assert.match(t, /só a manchete/); assert.ok(!/struggled/.test(t));
+});
+
+test('Mercado: abaixo de 1200 px, 10 livres e 10 trocas em páginas de 5, e filtro novo volta pra página 1', () => {
+  const lista = muda => app.js(`${muda || ''};mktListHTML(S.model)`), livres = h => [...h.matchAll(/data-mkpick="fa\|\|(\d+)\|/g)].map(x => +x[1]);
+  const paginas = h => h.split('<div class="mk-pager">')[0].split('<div class="mk-pg"').slice(1), trocas = h => h.split('data-mkpick="tr|').length - 1;
+  const top = plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="fa"&&x.wg>.001).slice(0,10).map(x=>x.p.id)'));
+  assert.equal(top.length, 10, 'os dados de teste têm de dar 10 livres');
+  let h = lista(), [p1, p2] = paginas(h);
+  assert.equal(paginas(h).length, 2); assert.ok(!p1.startsWith(' hidden')); assert.ok(p2.startsWith(' hidden'));
+  assert.deepEqual(livres(p1).sort(), top.slice(0, 5).sort()); assert.deepEqual(livres(p2).sort(), top.slice(5).sort());
+  assert.equal(trocas(h), 10); assert.match(h, /Livres <small>10<\/small>/); assert.match(h, /aria-label="De outros times 10"/); assert.match(h, /Todos <small>20<\/small>/);
+  [p1, p2] = paginas(lista('S.mkt.pg=1')); assert.ok(p1.startsWith(' hidden')); assert.ok(!p2.startsWith(' hidden'), 'redesenhar mantém a página');
+  [p1] = paginas(lista("S.mkt.f='fa'")); assert.equal(app.js('S.mkt.pg'), 0); assert.ok(!p1.startsWith(' hidden'));
+  app.js("S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
+  // as trocas têm as suas duas páginas, com a página guardada à parte
+  const dasTrocas = muda => paginas(lista(muda).split('<div class="mk-col">')[2]);
+  let [t1, t2] = dasTrocas(); assert.equal(trocas(t1), 5); assert.equal(trocas(t2), 5); assert.ok(!t1.startsWith(' hidden')); assert.ok(t2.startsWith(' hidden'));
+  assert.match(lista(), /aria-label="Páginas das trocas"/);
+  [t1, t2] = dasTrocas('S.mkt.pgT=1'); assert.ok(t1.startsWith(' hidden')); assert.ok(!t2.startsWith(' hidden'), 'redesenhar mantém a página das trocas'); assert.equal(app.js('S.mkt.pg'), 0, 'a dos livres não anda junto');
+  lista("S.mkt.f='tr'"); assert.equal(app.js('S.mkt.pgT'), 0, 'filtro novo volta pra página 1');
+  app.js("S.mkt.f='all';S.mkt.pgT=0;S.mkt.pgDe=''");
+});
+
+test('Mercado: no computador os 10 livres vêm numa lista só, sem seletor de página; no ultrawide voltam as duas colunas', () => {
+  const lista = muda => app.js(`${muda || ''};mktListHTML(S.model)`), livres = h => [...h.matchAll(/data-mkpick="fa\|\|(\d+)\|/g)].map(x => +x[1]);
+  const top = plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="fa"&&x.wg>.001).slice(0,10).map(x=>x.p.id)'));
+  for (const f of ['all', 'fa']) {
+    const h = lista(`DESK.matches=true;S.mkt.f='${f}'`);
+    assert.ok(!h.includes('mk-pager') && !h.includes('class="mk-pg"'), 'sem páginas no computador');
+    assert.deepEqual(livres(h).sort(), [...top].sort());
+    assert.equal(h.split('data-mkpick="tr|').length - 1, f === 'all' ? 10 : 0, 'as 10 trocas de uma vez');
+    const quem = [...h.matchAll(/<div class="mk-grp">Solte <b data-pid="(\d+)"/g)].map(x => x[1]);
+    assert.ok(quem.length); assert.equal(new Set(quem).size, quem.length, 'cada "Solte" aparece uma vez');
+  }
+  const trocas = h => [...h.matchAll(/data-mkpick="(tr\|[^"]+)"/g)].map(x => x[1]), pc = trocas(lista("S.mkt.f='all'")), u = lista('ULTRA.matches=true');
+  assert.equal(u.split('class="mk-pg"').length - 1, 2);
+  // no ultrawide as trocas vêm em duas metades de 5, na mesma ordem da lista: a primeira com as 5 de cima
+  assert.deepEqual(u.split('<div class="mk-half">').slice(1).map(trocas), [pc.slice(0, 5), pc.slice(5)]);
+  app.js("DESK.matches=ULTRA.matches=false;S.mkt.f='all';S.mkt.pg=0;S.mkt.pgDe=''");
+});
+
+test('Mercado: a tela mostra as 10 trocas escolhidas pelo seu ganho, do maior pro menor', () => {
+  const chave = (T, get, give) => `${T}:${get.map(Number).sort()}>${give.map(Number).sort()}`;
+  const tela = need => [...app.js(`S.mkt.need=new Set(${JSON.stringify(need)});mktListHTML(S.model)`).matchAll(/data-mkpick="tr\|(\d+)\|([\d,]+)\|([\d,]+)"/g)].map(x => chave(x[1], x[2].split(','), x[3].split(',')));
+  const dez = () => plano(app.js('marketScan(S.model).list.filter(x=>x.kind==="tr").slice(0,10).map(x=>({T:x.T,get:x.get.map(p=>p.id),give:x.give.map(p=>p.id),wg:x.wg}))'));
+  const chaves = l => l.map(x => chave(x.T, x.get, x.give));
+  const desenhadas = tela([]), escolhidas = dez(), porGanho = chaves([...escolhidas].sort((a, b) => b.wg - a.wg));
+  assert.equal(desenhadas.length, 10); assert.deepEqual(desenhadas, porGanho);
+  assert.notDeepEqual(porGanho, chaves(escolhidas), 'os dados de teste têm de separar a ordem da tela da ordem que escolhe as 10');
+  const comPreciso = tela([17]); assert.deepEqual(comPreciso, chaves(dez()), 'com "Preciso de", fica a ordem das categorias marcadas');
+  app.js("S.mkt.need=new Set();S.mkt.pgDe=''");
+});
+
+test('Plano: desenha a visão Dia, e abaixo de 1200 px a visão salva no aparelho é ignorada', async () => {
+  const a = await abreLiga(dados(), {}, { guardado: { 'fc-planvis': 'grade' } }), tela = () => abas(a).plano;
+  const dias = h => new Set([...h.matchAll(/class="pv-ficha[^"]*" data-pvdia="(\d+)"/g)].map(x => +x[1]));
+  // este teste vale pra qualquer conjunto de visões ligadas: começa só com a Dia e depois liga a Grade à mão
+  a.js("planVisoes=()=>[['dia','Dia']]");
+  let h = tela();
+  assert.match(h, /class="pv pv-dia" data-wk="cur"/, 'só a Dia existe: o computador abre nela, mesmo com outra salva');
+  assert.ok(!h.includes('data-vis='), 'com uma visão só, o seletor fica escondido');
+  assert.deepEqual([...dias(h)], plano(a.js('S.model.days')), 'uma ficha por dia');
+  assert.match(texto(h), /Hoje, quinta[\s\S]*vagas com jogo/);
+  a.js('S.planDia=S.model.days[0]'); assert.match(texto(tela()), /Como foi segunda/, 'dia que já foi mostra o resultado');
+  a.js("S.planDia=null;S.planWk='next'"); tela(); await a.anda(5000);   // o calendário da semana que vem chega depois
+  assert.match(tela(), /class="pv pv-dia" data-wk="next"/); a.js("S.planWk='cur'");
+  // quando as outras visões existirem: no computador vale a escolha salva; no celular e no tablet, sempre a Dia
+  a.js("planVisoes=()=>[['grade','Grade'],['dia','Dia']]");
+  assert.equal(a.js('planVis()'), 'grade'); assert.match(tela(), /data-vis="grade" class="on"/);
+  a.ctx.innerWidth = 1199; h = tela();
+  assert.equal(a.js('planVis()'), 'dia'); assert.match(h, /class="pv pv-dia"/); assert.ok(!h.includes('data-vis='), 'sem seletor abaixo de 1200 px');
+});
+test('Plano: o computador abre na Grade, uma linha por jogador e uma coluna por dia, e o banco escala no plano do dia', async () => {
+  const a = await abreLiga(), tela = () => abas(a).plano;
+  let h = tela();
+  assert.equal(a.js('planVis()'), 'grade'); assert.match(h, /class="pv pv-grade" data-wk="cur"/);
+  const elenco = plano(a.js('S.model.teams[S.model.my].roster.map(p=>p.id)')), dias = plano(a.js('S.model.days'));
+  const linhas = x => x.split('role="row" class="pv-gl"').slice(1);
+  assert.equal(linhas(h).length, elenco.length, 'uma linha por jogador do elenco');
+  for (const l of linhas(h)) assert.equal(l.split('class="pv-gf"')[0].match(/role="cell"/g).length, dias.length, 'uma célula por dia');
+  assert.deepEqual([...h.matchAll(/onclick="planGradeDia\((\d+)\)"/g)].map(x => +x[1]), dias, 'um cabeçalho por dia');
+  // clicar numa célula de banco: o mesmo botão e o mesmo caminho do + da visão Dia (bindPanel)
+  const banco = h.match(/class="pv-gc bco[^"]*" data-pvx data-sp="(\d+)" data-id="(\d+)" data-on="0" data-nm="([^"]*)"/);
+  assert.ok(banco, 'tem alguém no banco com jogo'); const [, sp, id, nm] = banco;
+  a.ctx.__b = { dataset: { sp, id, on: '0', nm } };
+  a.js(`bindPanel({querySelectorAll:s=>s==='[data-pvx]'?[__b]:[],querySelector:()=>null});__b.onclick()`);
+  assert.equal(a.js(`S.plan[${sp}][${id}]`), true, 'o plano daquele dia mudou');
+  assert.ok(!new RegExp(`class="pv-gc bco[^"]*" data-pvx data-sp="${sp}" data-id="${id}"`).test(tela()), 'a célula deixou de ser banco');
+  // cabeçalho do dia: abre a visão Dia nele sem mexer na visão salva, e sair da aba volta pra Grade
+  a.js(`planGradeDia(${dias.at(-1)})`);
+  assert.deepEqual([a.js('planVis()'), a.js('S.planDia'), a.js("memGet('fc-planvis')")], ['dia', dias.at(-1), null]);
+  a.js("setView('home');setView('plano')"); assert.equal(a.js('planVis()'), 'grade');
+});
+test('Plano: a Trilha tem um degrau por jogada, termina na chance do plano e mostra um cartão por dia', async () => {
+  const a = await abreLiga(dados(), {}, { guardado: { 'fc-planvis': 'trilha' } }), tela = () => abas(a).plano;
+  const h = tela(); assert.match(h, /class="pv pv-trilha" data-wk="cur"/, 'no computador abre na visão salva');
+  a.js("S.view='plano'"); const s = plano(a.js("planJogadas(S.model,'cur').stream")); a.js("S.view='home'");
+  assert.ok(s.jogadas.length > 0, 'os dados de teste têm de dar jogada');
+  const degraus = [...h.matchAll(/class="pt-degrau" data-sp="(\d+)" data-de="([\d.]+)" data-para="([\d.]+)"/g)];
+  assert.deepEqual(degraus.map(x => +x[1]), s.jogadas.map(x => x.sp), 'um degrau por jogada, no dia dela');
+  assert.equal(degraus[0][2], s.de.toFixed(4)); assert.equal(degraus.at(-1)[3], s.para.toFixed(4));
+  assert.ok(h.includes(`>${Math.round(s.para * 100)}% até domingo</text>`));
+  assert.deepEqual([...h.matchAll(/data-ptdia="(\d+)"/g)].map(x => +x[1]), plano(a.js('S.model.days')), 'um cartão por dia');
+  // abrir um dia leva pra Dia sem mudar a escolha salva
+  a.js('ptAbreDia(S.model.spToday)'); assert.equal(a.js('planVis()'), 'dia'); assert.equal(a.mem.get('fc-planvis'), 'trilha');
+  a.js('S.planVisTmp=null'); assert.equal(a.js('planVis()'), 'trilha');
+  // segunda-feira: sem porcentagem no gráfico
+  const seg = await abreLiga(noDia(dados(), 70), {}, { agora: '2026-12-28T10:00:00-03:00', guardado: { 'fc-planvis': 'trilha' } });
+  const svg = abas(seg).plano.match(/<svg class="pt-svg"[\s\S]*?<\/svg>\s*<\/div>/)[0];
+  assert.ok(!/>[^<]*\d%[^<]*<\/text>|aria-label="[^"]*\d%/.test(svg), 'porcentagem no gráfico da segunda'); assert.match(svg, /A porcentagem abre na terça/);
+});
+test('Análise: um cartão só embaixo, com três opções; Ranking da liga traz o menu de categoria', async () => {
+  const a = await abreLiga(), tela = () => abas(a).ana;
+  const cartao = h => { const s = h.match(/<section class="pg frame37 ana-v\b[\s\S]*?<\/section>/g); assert.equal(s?.length, 1, 'um cartão só'); assert.equal(h.match(/<section /g).length, 3); return s[0] };
+  const opcoes = c => [...c.matchAll(/data-av="anaL:(\w+)" class="\w*" aria-pressed="(true|false)">([^<]+)</g)].map(x => [x[1], x[2] === 'true', x[3]]);
+  let c = cartao(tela());
+  assert.deepEqual(opcoes(c), [['vs', true, 'Contra cada time'], ['luck', false, 'Sorte e tabela'], ['rk', false, 'Ranking da liga']]);
+  assert.ok(!/data-rkdd|class="rkm"/.test(c), 'sem o ranking enquanto ele não é o escolhido');
+  // escolher no seletor: o mesmo caminho do clique (bindPanel)
+  a.ctx.__b = { dataset: { av: 'anaL:rk' } };
+  a.js(`bindPanel({querySelectorAll:s=>s==='button[data-av]'?[__b]:[],querySelector:()=>null});__b.onclick()`);
+  c = cartao(tela()); assert.equal(a.mem.get('fc-anaL'), 'rk');
+  assert.deepEqual(opcoes(c).map(x => x[1]), [false, false, true]);
+  assert.match(c, /data-rkdd[^>]*><small>Ver<\/small><b>Média<\/b>/); assert.match(c, /ana-rk rk-avg/);
+  assert.equal(c.match(/class="rkm-r /g).length, Object.keys(a.js('S.model.teams')).length, 'um bloco por time');
+  // numa categoria: o menu mostra a escolhida e a tabela destaca a coluna dela
+  a.js("S.rkCat='6'"); c = cartao(tela());
+  assert.match(c, /<b>REB<\/b>/); assert.match(c, /ana-rk rk-cat/); assert.equal(c.match(/<td class="kc"/g).length, Object.keys(a.js('S.model.teams')).length);
+  // quem já tinha uma das duas opções salva continua vendo a mesma
+  const b = await abreLiga(dados(), {}, { guardado: { 'fc-anaL': 'luck' } });
+  assert.deepEqual(opcoes(cartao(abas(b).ana)).map(x => x[1]), [false, true, false]);
+});
+
+test('Liga: no computador uma tabela só com classificação e chance de playoff; abaixo de 1200 px, o seletor Campanha / Playoffs', async () => {
+  const a = await abreLiga(), cartao = () => abas(a).liga.match(/<section class="pg frame37 lg-cl[\s\S]*?<\/section>/)[0];
+  const ths = h => [...h.matchAll(/<th\b[^>]*>([^<]*)<\/th>/g)].map(x => x[1]).filter(Boolean);
+  const times = h => [...h.matchAll(/class="tn2" data-tid="(\d+)"/g)].map(x => +x[1]), ordem = plano(a.js('standingsOrder(S.model).map(t=>t.id)'));
+  let h = cartao();
+  assert.equal(h.match(/<table/g).length, 1, 'uma tabela só');
+  assert.deepEqual(ths(h), ['Chance de playoff', '#', 'Time', 'V-D-E', 'Seq.', 'Semana', 'Próx.', 'Playoffs', 'Proj.', '1º', 'Campeão']);
+  assert.deepEqual(times(h), ordem, 'uma linha por time, na ordem da classificação');
+  assert.ok(!h.includes('data-liga='), 'sem seletor no computador');
+  // médias ainda carregando: a tabela fica inteira, com o aviso no lugar da previsão
+  a.js('__av=S.avg;S.avg={}'); const esp = cartao(); a.js('S.avg=__av');
+  assert.deepEqual(times(esp), ordem); assert.deepEqual(ths(esp), ths(h)); assert.match(esp, /class="po1 lg-wait" colspan="4" rowspan="8"/); assert.ok(!esp.includes('class="pob"'));
+  // abaixo de 1200 px: a mesma lista de antes em cada lado do seletor, e a escolha fica salva
+  a.ctx.innerWidth = 1199; h = cartao();
+  assert.match(h, /data-liga="camp" class="on"[^>]*>Campanha<\/button><button[^>]*data-liga="po"[^>]*>Playoffs</);
+  assert.equal(h.match(/<table/g).length, 1); assert.deepEqual(times(h), ordem); assert.deepEqual(ths(h), ['#', 'Time', 'V-D-E', 'Seq.', 'Semana', 'Próx.']);
+  a.js("ligaTabSet('po')"); h = cartao();
+  assert.equal(a.mem.get('fc-ligatab'), 'po'); assert.match(h, /lg-cl lg-po/); assert.deepEqual(ths(h), ['Time', 'Playoffs', 'Proj.', '1º', 'Campeão']); assert.equal(times(h).length, ordem.length);
+});
+
+/* ---------- novidades ---------- */
+test('novidades: a janela só abre sozinha quando há uma versão x.y.0 sem ver, e mostra tudo o que não foi visto', async () => {
+  const a = await abreLiga();
+  // lista de mentira, da mais nova pra mais antiga: o teste não depende das versões de verdade
+  a.js(`RELEASES.splice(0,RELEASES.length,...[['5','9.2.2'],['4','9.2.1'],['3','9.2.0'],['2','9.1.1'],['1','9.1.0']].map(([id,v])=>({id,v,nome:v,data:'',itens:[{ic:'placar',t:v,d:''}]})));memSet('fc-tour','1')`);
+  const visita = (visto, novo = false) => { a.js(`${visto ? `LS.setItem(NOV_KEY,'${visto}')` : 'LS.removeItem(NOV_KEY)'};novStart(${novo})`);
+    return { abre: a.js('S.visit') === 'nov', naoVistas: plano(a.js('novRels().map(r=>r.v)')), guardado: a.js('novSeen()') } };
+  assert.deepEqual(visita('1'), { abre: true, naoVistas: ['9.2.2', '9.2.1', '9.2.0', '9.1.1'], guardado: '1' });
+  assert.deepEqual(visita('3'), { abre: false, naoVistas: ['9.2.2', '9.2.1'], guardado: '3' }, 'só correções: não abre e seguem como não vistas');
+  assert.deepEqual(visita('5'), { abre: false, naoVistas: [], guardado: '5' });
+  assert.deepEqual(visita(null), { abre: false, naoVistas: ['9.2.2', '9.2.1', '9.2.0', '9.1.1'].slice(0, 1), guardado: '4' }, 'sem nada guardado numa correção');
+  assert.deepEqual(visita(null, true), { abre: false, naoVistas: [], guardado: '5' }, 'primeira vez no app');
 });
 
 /* ---------- histórico ---------- */

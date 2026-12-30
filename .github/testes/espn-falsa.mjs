@@ -33,6 +33,18 @@ export function jogosDoDia(d, data, jogo) {
     competitors: [{ homeAway: 'home', score: '0', team: { abbreviation: nome[g.homeProTeamId] } }, { homeAway: 'away', score: '0', team: { abbreviation: nome[g.awayProTeamId] } }] }] }));
 }
 
+// a lista de todos os jogadores da NBA (players_wl): os dos dados gravados mais três que não estão em elenco nem entre os livres
+export const FORA = [{ id: 900001, fullName: 'Zé Forafora', proTeamId: 13, defaultPositionId: 1, eligibleSlots: [0, 11], ownership: { percentOwned: 0.4 } },
+  { id: 900002, fullName: 'Tuca Semtime', proTeamId: 0, defaultPositionId: 5, eligibleSlots: [4, 11], ownership: { percentOwned: 0.1 } },
+  { id: 900003, fullName: 'Forafora Silva', proTeamId: 2, defaultPositionId: 2, eligibleSlots: [1, 11], ownership: { percentOwned: 0.2 } }];
+function todosDe(d) {
+  const h = d.hist, m = new Map(Object.entries(h.names).map(([id, fullName]) => [+id, { id: +id, fullName, proTeamId: h.pro[id], defaultPositionId: 1 }]));
+  const poe = (id, p) => m.set(id, { ...m.get(id), ...p });   // junta: o elenco não traz o percentual de escalação
+  for (const x of [...d.livres.players, ...d.medias.players]) poe(x.player.id, x.player);
+  for (const t of d.elenco.teams) for (const e of t.roster.entries) poe(e.playerId, e.playerPoolEntry.player);
+  return [...m.values(), ...FORA];
+}
+
 // d = dados(); op.placar(data) devolve o placar da NBA do dia (null = fora do ar); op.muda(url, resposta) mexe numa resposta; op.log = pedidos
 export function espnFalsa(d, op = {}) {
   const h = d.hist;
@@ -43,6 +55,7 @@ export function espnFalsa(d, op = {}) {
     let j = null, status = 200;
     if (/\/scoreboard$/.test(u.pathname)) { j = op.placar ? op.placar(u.searchParams.get('dates')) : { events: jogosDoDia(d, u.searchParams.get('dates'), op.jogo) }; if (!j) status = 503 }
     else if (v.includes('proTeamSchedules_wl')) j = d.pro;
+    else if (v.includes('players_wl')) j = todosDe(d);
     else if (v.includes('mDraftDetail')) j = { draftDetail: { picks: h.draft.map(([overallPickNumber, playerId, teamId]) => ({ overallPickNumber, playerId, teamId })) } };
     else if (v.includes('mTransactions2')) j = d.mov[sp] ? { scoringPeriodId: sp, transactions: d.mov[sp] } : pickups(h, sp);
     else if (v.includes('kona_player_info')) {
