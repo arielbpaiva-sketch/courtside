@@ -6527,7 +6527,8 @@ function playerCmpHTML(a,b){
   const rows=CAT_ORDER.map(id=>`<tr><td>${CAT[id]}</td>${cols.map((c,j)=>{const [ca,cb]=better(id,catVal(id,c.xa),catVal(id,c.xb));if(ca>0)score[j][0]++;if(cb>0)score[j][1]++;
     return `<td data-c="${j}" class="${cls(ca)} ${j?'cs':''}">${fmtCat(id,c.xa)}</td><td data-c="${j}" class="${cls(cb)}">${fmtCat(id,c.xb)}</td>`}).join('')}</tr>`).join('');
   const ga=glPro(A.pro,m),gb=glPro(B.pro,m);
-  const nm=x=>esc(x.name.split(' ').slice(-1)[0]);
+  // sobrenome no cabeçalho. Jr., Sr., II, III e IV vão junto do sobrenome: "Kelly Oubre Jr." vira "Oubre Jr."
+  const nm=x=>{const w=String(x.name||'').trim().split(/\s+/),suf=w.length>2&&/^(jr\.?|sr\.?|ii|iii|iv)$/i.test(w[w.length-1]);return esc(w.slice(suf?-2:-1).join(' '))};
   const cp=Math.min(S.cmpPer||0,cols.length-1);
   const falta=[[a,A],[b,B]].map(([id,X])=>{const um=X.k?null:S.umSt[id];
     return um?.pend?`<p class="cmpg">Buscando os números de ${esc(X.name)} na ESPN…</p>`:um?.erro?`<p class="cmpg">Não consegui buscar os números de ${esc(X.name)} agora. Abra a ficha de novo pra tentar.</p>`:''}).join('');
