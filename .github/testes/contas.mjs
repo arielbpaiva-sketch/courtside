@@ -109,6 +109,16 @@ test('streaming: olhar mais livres não pode piorar o plano', async () => {
   const st = plano(a.js('(()=>{const s=streamPlan(S.model);return {fim:s.pj.pWeek,n:s.moves.length}})()'));
   assert.ok(st.fim > .6 && st.n <= 7, JSON.stringify(st));
 });
+test('Mercado nesta semana: a melhor contratação aparece mesmo fora dos 12 de maior valor geral', async () => {
+  // quinta 31/12, time 4: Fred VanVleet é o 25º em valor nas 9 categorias × jogos e o que mais sobe a chance. Testando só 12, ficava de fora
+  const a = await abreLiga(noDia(dados(), 73), {}, { agora: '2026-12-31T10:00:00-03:00', guardado: { 'cs-cfg': JSON.stringify({ leagueId: LIGA, season: TEMP, teamId: '4' }) } });
+  const r = plano(a.js(`(()=>{const m=S.model,x=faWeek(m).best[0];
+    const jogos=p=>(m.games.some(g=>g.state==='pre'&&(g.home===p.pro||g.away===p.pro))?1:0)+m.days.filter(d=>d>m.spToday&&S.sched[dateForSp(d)]?.has(p.pro)).length;
+    const geral=S.fa.filter(p=>!isOutP(p)&&p.avg&&jogos(p)>0).sort((a,b)=>(val9(b.avg)+TV0)*jogos(b)-(val9(a.avg)+TV0)*jogos(a));
+    S.mkt.view='week';const tela=mktListHTML(m).includes('data-mkpick="fa||'+x.ad.id+'|');S.mkt.view='season';
+    return {nome:x.ad.name,posto:geral.findIndex(p=>p.id===x.ad.id)+1,ganho:x.d,tela}})()`));
+  assert.equal(r.nome, 'Fred VanVleet'); assert.ok(r.posto > 12, 'posto em valor geral: ' + r.posto); assert.ok(r.ganho > .11 && r.tela, JSON.stringify(r));
+});
 test('Mercado, Streaming e Pela chance partem da mesma chance da Home', async () => {
   const base = a => plano(a.js('[projectionFor(mySide(S.model),S.model.home===mySide(S.model)?S.model.away:S.model.home,S.model),faWeek(S.model).base,streamPlan(S.model).base,lineupOpt(S.model).base].map(p=>p.pWeek)'));
   // o histórico chega depois da primeira conta: as três refazem na hora, sem esperar os 5 min do que ficou guardado
