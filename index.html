@@ -712,6 +712,7 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 .mk-g em{font-style:normal;font-size:var(--f2);font-weight:700;color:var(--good-ink);white-space:nowrap}
 .mk-pager{display:flex;justify-content:center;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid var(--hair);font-size:var(--f2);color:var(--dim)}
 .mk-pager .mk-seg button{min-width:44px}
+.mk-adv{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:var(--f3);color:var(--mut)}.mk-adv b{color:var(--tx);font-weight:600}
 .mk-grp{padding:10px 14px 6px;font-size:var(--f3);color:var(--mut);border-bottom:1px solid var(--hair);background:var(--inset)}.mk-grp b{color:var(--tx);cursor:pointer}.mk-grp small{display:block;font-size:var(--f2);color:var(--dim)}.mk-acq{display:block;padding:8px 14px 0}
 .mk-l .pgh{display:flow-root}.pgh .mk-new{float:right;margin:-7px -4px -7px 10px}
 .mk-tms button{background:none;border:1px solid transparent;border-radius:9px;padding:2px 0 1px;cursor:pointer;width:44px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:inherit;color:var(--mut)}
@@ -839,7 +840,7 @@ html[data-theme="dark"] .mk-need button:not(.on){color:#d6deea;border-color:rgba
 }
 /* barra do Mercado numa linha só, de 1200 px pra cima. O fitMk() mede depois de desenhar e aperta um degrau de cada vez: p1 = "15 dias"
    e grupos mais juntos; p2 = Abro mão vira um botão, com os 9 num painel embaixo dele; p3 = Preciso de vira botão também; p4 = rótulos
-   curtos (Liga, Semana, Trocas); p5 = os dois botões mostram só quantas estão marcadas. Se nem assim couber, nenhum degrau liga e a
+   curtos (Liga, Esta semana, Próxima, Trocas); p5 = os dois botões mostram só quantas estão marcadas. Se nem assim couber, nenhum degrau liga e a
    barra quebra em linhas, com tudo à vista */
 .mk-pb{display:none}.mk-pw{display:contents}.mk-sh,.mk-conta{display:none}
 @media (min-width:1200px){.mk-need>span{white-space:nowrap}}
@@ -932,8 +933,9 @@ html[data-theme="dark"] :is(.mk-top.p2 .mk-pu,.mk-top.p3 .mk-pn).po>.mk-need{bac
      repartem esse espaço (só encurtam se nem assim couber; o botão não desce). Aberto, período e tipo ocupam uma linha
      cada, na largura toda */
   .mk-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 6px}
-  .mk-bar>.mk-seg{display:flex;min-width:0;max-width:250px}
+  .mk-bar>.mk-seg{display:flex;min-width:0;max-width:330px}.mk-adv{grid-column:1/-1}
   .mk-bar>.mk-seg button{flex:1 1 auto;min-width:0;overflow:hidden;overflow:clip visible;text-overflow:ellipsis;padding:4px 2px}
+  @media (max-width:560px){.mk-bar>.mk-seg .mk-lg{display:none}.mk-bar>.mk-seg .mk-sh{display:inline}}  /* três visões: nomes curtos */
   .mk-top.fo .mk-fx{grid-column:1/-1;display:flex;flex-direction:column;gap:6px}
   .mk-fx .mk-seg{display:flex}.mk-fx .mk-seg button{flex:1 1 auto}
   /* letra maior com filtro ligado: o botão fica só com o ícone e a contagem, pra visão não encurtar ("Contra a ...") */
@@ -5017,11 +5019,11 @@ function rosterWeek(team,sets,q,plan,sps){
   return {v:simMean({},E),ent:E,tid:team.id,games,per,days};
 }
 // chance de cada categoria e da semana: a mesma simulação da projeção, com o placar zerado
-function catProbs(a,b,m){
+function catProbs(a,b,m,n=SIM_N){
   let wa=0,wb=0;
   for(const id of m.catIds){const x=a.v[id],y=b.v[id];const diff=id===11?y-x:x-y;if(diff>0)wa++;else if(diff<0)wb++}
   // prévia de uma semana que ainda não começou: nada jogado, então o freio do começo da semana vale inteiro
-  const c=freioSemana(simCompare(simRun(a.tid,{},a.ent,SIM_N),simRun(b.tid,{},b.ent,SIM_N),m.catIds,SIM_N),0);
+  const c=freioSemana(simCompare(simRun(a.tid,{},a.ent,n),simRun(b.tid,{},b.ent,n),m.catIds,n),0);
   return {prob:c.prob,wa,wb,pWeek:c.pWeek,pTie:c.pTie};
 }
 /* ---- calendário dos playoffs: quantos jogos cada jogador tem em cada rodada (os confrontos dos playoffs valem 2 semanas) ----
@@ -5772,15 +5774,16 @@ function acqInfo(m,prox){
   return {lim,used,left:lim?Math.max(0,lim-used):null};
 }
 /* ===== motor único dos livres: a Home e o Mercado usam a mesma conta =====
-   Cada troca (um livre entra, alguém do seu elenco sai) tem duas visões:
+   Cada troca (um livre entra, alguém do seu elenco sai) tem três visões:
    - esta semana (faWeek): quanto sobe a chance de vencer o confronto atual, pela simulação da projeção com os jogos que faltam;
+   - próxima semana (faNext): a mesma busca, contra o próximo adversário e com o calendário da semana que vem;
    - temporada (marketScan, mais abaixo): quanto sobe a sua chance média de vencer um confronto contra os outros times.
    Quem sai: na semana, os 5 de menor valor nas 9 categorias (dropVal: OUT conta só a parte dos jogos que deve jogar), pra não sugerir soltar alguém bom só
    porque ele não joga mais nesta semana. Quem está em WAIVERS só chega quando a waiver dele processa: as waivers da liga
    processam de madrugada (entre 05h e 06h de Brasília, conferido nas transações em 5/12/2026), o jogador entra no dia do
    fantasy em que processou, e quem foi solto há menos de 24 h espera uma madrugada a mais (waiverProcessDate de cada um). */
 const FA_WK_N=800;  // sorteios por troca testada, só pra procurar. O que vai pra tela é refeito com os SIM_N da Home, senão a mesma chance saía 1 ponto diferente
-const FW_FIXO=12,FW_TOP=24,FW_CONF=12;   // faWeek: quantos livres ganham a conta cheia (ver lá dentro)
+const FW_FIXO=12,FW_TOP=24,FW_CONF=12;   // faProcura: quantos livres ganham a conta cheia (ver lá dentro)
 // primeiro dia do fantasy em que um livre pode jogar: hoje (livre comum) ou o dia em que a waiver dele processa
 // (waiverProcessDate da ESPN, por volta das 05h de Brasília: jogador solto há menos de 24 h espera uma madrugada a mais)
 function faArrive(p,m){
@@ -5801,21 +5804,45 @@ function faWeek(m){
   const blocked=acqInfo(m)?.left===0,arr=p=>faArrive(p,m);   // blocked = limite da semana já usado
   const gl=p=>{const a=arr(p);return (a<=m.spToday&&todayPre.has(p.pro)?1:0)+future.filter(x=>x.d>=a&&x.s.has(p.pro)).length};
   const gState=pro=>{const g=m.games.find(x=>x.home===pro||x.away===pro);return g?g.state:'off'};
+  const lado=s=>withPlanAvg(()=>triLado(projectSide(s,m,0)));
+  const {rows,best,drops}=faProcura(m,H.players,{base,full,gl,arr,adv:lado(O),lado:ps=>lado({...H,players:ps}),conta:(ps,n)=>projectionFor({...H,players:ps},O,m,{n}),
+    novo:(f,a)=>({slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:a>m.spToday?a:null})});
+  const res={base:full,rows,best,drops,blocked};S.faWk={m,fa:S.fa,at:S.extraAt,pk,res};return res;
+}
+// próxima semana: o elenco de hoje com cada livre, contra o próximo adversário. A base é a prévia do Planejamento (rosterWeek e catProbs, com
+// o seu plano da semana que vem), sem as trocas simuladas lá. {load:1} = o calendário ainda está chegando
+const temNext=m=>!!(m.next?.[m.my]&&m.teams[m.next[m.my]]&&m.teams[m.my]&&S.fa?.length&&Object.keys(S.avg).length);
+function faNext(m){
+  if(!temNext(m))return null;
+  const me=m.teams[m.my],opp=m.teams[m.next[m.my]],D=m.nextDays,dates=D.map(dateForSp);
+  if(dates.some(d=>!d||!S.sched[d])){loadSchedDates(dates);return {load:1,opp}}
+  const key=[m.spToday,D[0],S.extraAt,!!S.proG,JSON.stringify(S.planN||{}),[...puntGet()].join(','),...[me,opp].map(t=>t.id+':'+(t.roster||[]).map(p=>p.id+(p.inj||'')+'/'+p.slotId).join(','))].join('|');
+  if(S.faNx&&S.faNx.key===key&&S.faNx.fa===S.fa&&S.faNx.avg===S.avg)return S.faNx.res;
+  const sets=dates.map(d=>S.sched[d]),B=withPlanAvg(()=>rosterWeek(opp,sets,null,null,D)),sem=ps=>rosterWeek({...me,roster:ps},sets,null,S.planN,D);
+  const conta=(ps,n)=>withPlanAvg(()=>catProbs(sem(ps),B,m,n)),lado=x=>triLado({cur:{},ent:x.ent}),ros=me.roster||[];
+  const arr=p=>Math.max(D[0],faArrive(p,m)),gl=p=>{const a=arr(p);return D.filter((d,i)=>d>=a&&sets[i].has(p.pro)).length};
+  const full=conta(ros,SIM_N),res={base:full,opp,...faProcura(m,ros,{base:conta(ros,FA_WK_N),full,gl,arr,adv:withPlanAvg(()=>lado(B)),lado:ps=>withPlanAvg(()=>lado(sem(ps))),conta,
+    novo:(f,a)=>({slotId:12,fromSp:a})})};
+  S.faNx={key,fa:S.fa,avg:S.avg,res};return res;
+}
+// a busca das duas semanas. jog = o seu elenco; base e full = a chance sem mexer, com FA_WK_N e com SIM_N sorteios; gl(p) = jogos do livre
+// na semana; arr(p) = o dia em que ele chega; novo(f,dia) = o que completa o jogador que entra; lado(elenco) e adv = os dois lados da triagem;
+// conta(elenco,n) = a simulação
+function faProcura(m,jog,{base,full,gl,arr,novo,lado,adv,conta}){
   // candidatos: os ST_FA com mais valor esperado na semana (valor nas 9 categorias × jogos que faltam), o mesmo corte do streaming
   const cand=S.fa.filter(p=>!isOutP(p)&&p.avg).map(p=>({p,g:gl(p)})).filter(x=>x.g>0)
     .sort((a,b)=>(val9(b.p.avg)+TV0)*b.g-(val9(a.p.avg)+TV0)*a.g).slice(0,ST_FA);
-  const drops=H.players.filter(p=>p.slotId!==13&&!outEstrela(p)).map(p=>({p,v:dropVal(p)})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
+  const drops=jog.filter(p=>p.slotId!==13&&!outEstrela(p)).map(p=>({p,v:dropVal(p)})).sort((a,b)=>a.v-b.v).slice(0,5).map(x=>x.p);
   // todas as trocas possíveis, livre a livre, com a nota da triagem do streaming (sem sorteio)
-  const lado=s=>withPlanAvg(()=>triLado(projectSide(s,m,0))),adv=lado(O);
   const trocas=cand.map(({p:f,g})=>{const a=arr(f),ad={...f,games:g,arr:a};
-    const fa={id:f.id,name:f.name,pos:f.pos,pro:f.pro,inj:f.inj,elig:f.elig||[],slotId:12,state:gState(f.pro),game:{},stats:{},fromSp:a>m.spToday?a:null};
-    return drops.filter(dr=>!posEstoura(m,H.players,[dr],[f])).map(dr=>{const sim={...H,players:H.players.filter(p=>p.id!==dr.id).concat(fa)};return {ad,dr,sim,tri:triSemana(lado(sim),adv,m.catIds)}})});
+    const fa={id:f.id,name:f.name,pos:f.pos,pro:f.pro,inj:f.inj,elig:f.elig||[],...novo(f,a)};
+    return drops.filter(dr=>!posEstoura(m,jog,[dr],[f])).map(dr=>{const sim=jog.filter(p=>p.id!==dr.id).concat(fa);return {ad,dr,sim,tri:triSemana(lado(sim),adv,m.catIds)}})});
   // ganham os FA_WK_N sorteios: os FW_FIXO de maior valor com todas as dispensas e os FW_TOP de melhor nota na triagem, com as
   // dispensas a até 1 ponto da melhor deles
   const nota=ts=>Math.max(-1,...ts.map(t=>t.tri)),frente=new Set(trocas.slice().sort((a,b)=>nota(b)-nota(a)).slice(0,FW_TOP));
   const rows=[];
   trocas.forEach((ts,i)=>{const fixo=i<FW_FIXO;if(!fixo&&!frente.has(ts))return;const corte=fixo?0:nota(ts)-.01;
-    for(const {ad,dr,sim,tri} of ts){if(tri<corte)continue;const pj=projectionFor(sim,O,m,{n:FA_WK_N});if(pj)rows.push({ad,dr,sim,pj,d:pj.pWeek-base.pWeek})}});
+    for(const {ad,dr,sim,tri} of ts){if(tri<corte)continue;const pj=conta(sim,FA_WK_N);if(pj)rows.push({ad,dr,sim,pj,d:pj.pWeek-base.pWeek})}});
   rows.sort((a,b)=>b.d-a.d||pval(a.dr)-pval(b.dr));
   // uma troca por livre: a de maior ganho; se outras dispensas dão quase o mesmo na semana (quem sai não joga mais), solta quem vale menos na temporada
   const best=[];{const by=new Map();for(const r of rows){if(!by.has(r.ad.id))by.set(r.ad.id,[]);by.get(r.ad.id).push(r)}
@@ -5824,9 +5851,9 @@ function faWeek(m){
     // e, depois deles, quem ainda pode entrar nos 10 que o Mercado mostra (até 1 ponto abaixo do 10º). Só o confirmado fica
     const fixos=new Set(cand.slice(0,FW_FIXO).map(x=>x.p.id)),ok=[];
     const corte=()=>ok.map(r=>r.d).filter(d=>d>.003).sort((a,b)=>b-a)[9]??.003;
-    best.forEach((r,i)=>{if(i>=FW_CONF&&!fixos.has(r.ad.id)&&r.d<=corte()-.01)return;r.pj=projectionFor(r.sim,O,m);r.d=r.pj.pWeek-full.pWeek;ok.push(r)});
+    best.forEach((r,i)=>{if(i>=FW_CONF&&!fixos.has(r.ad.id)&&r.d<=corte()-.01)return;r.pj=conta(r.sim,SIM_N);r.d=r.pj.pWeek-full.pWeek;ok.push(r)});
     best.splice(0,best.length,...ok.sort((a,b)=>b.d-a.d))}
-  const res={base:full,rows,best,drops,blocked};S.faWk={m,fa:S.fa,at:S.extraAt,pk,res};return res;
+  return {rows,best,drops};
 }
 // a contratação que a Home recomenda (coluna) sai do plano de streaming, o mesmo do Plano
 // e do "O que fazer agora": antes era outra conta (a melhor troca única da semana) e as telas sugeriam jogadores diferentes.
@@ -7147,7 +7174,7 @@ const mktShort=n=>{const w=String(n||'').split(' ');return w.length>1?w[0][0]+'.
 // título do Mercado: o (i) com os selos (e, no PC, o que é o "Vale gastar"), o limite da semana, o punt e o botão da janela
 function mktTituloHTML(m,nota){
   const q=m.sp===m.spToday?acqInfo(m):null,t=q?.left?acqTxt(q):'';
-  return `<h3 class="pgh">Mercado · quem melhoraria seu time ${tipI(MK_TIP+(nota?' '+nota.replace(/<[^>]+>/g,''):''))}${t?` <span class="acqb" title="Limite de contratações da liga: ${q.lim} por semana">${t}</span>`:''}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana segue a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}${trocaOn(m)?`<button type="button" class="pill btn mk-new" data-mkopen aria-haspopup="dialog">${ic('swap')} Montar troca</button>`:''}</h3>`;
+  return `<h3 class="pgh">Mercado · quem melhoraria seu time ${tipI(MK_TIP+(nota?' '+nota.replace(/<[^>]+>/g,''):''))}${t?` <span class="acqb" title="Limite de contratações da liga: ${q.lim} por semana">${t}</span>`:''}${puntGet().size?` <span class="acqb punt" title="Modo punt ligado: peso zero nessas categorias no valor dos jogadores e na lista Contra a liga (Nesta semana e Próxima semana seguem a chance do confronto). Desligue em Abro mão.">punt: ${puntTxt()}</span>`:''}${trocaOn(m)?`<button type="button" class="pill btn mk-new" data-mkopen aria-haspopup="dialog">${ic('swap')} Montar troca</button>`:''}</h3>`;
 }
 function mktListHTML(m){
   if(!Object.keys(S.avg).length)return waitHTML('avg');
@@ -7165,8 +7192,10 @@ function mktListHTML(m){
   // fica a ordem das categorias marcadas
   if(!S.mkt.need.size)trTop.sort((a,b)=>b.wg-a.wg);
   const nf=faTop.length,nt=trTop.length;
-  // visão do ganho: contra a liga (temporada) ou contra o adversário desta semana (só livres, pela simulação da semana)
-  const wk=faWeek(m),view=S.mkt.view==='week'&&wk?'week':'season';
+  // visão do ganho: contra a liga (temporada) ou contra o adversário desta semana ou da próxima (só livres, pela simulação da semana).
+  // W = a semana que está na tela; a próxima só faz a conta quando está aberta
+  const wk=faWeek(m),prox=temNext(m),view=S.mkt.view==='week'&&wk?'week':S.mkt.view==='next'&&prox?'next':'season';
+  const nx=view==='next',W=nx?faNext(m):view==='week'?wk:null,naSem=nx?'na próxima semana':'nesta semana';
   // filtros ligados: no celular eles ficam recolhidos, então o botão conta quantos são e o resumo diz quais
   const need=S.mkt.need,punt=puntGet(),catL=x=>m.catIds.filter(id=>x.has(id)).map(id=>CAT[id]).join(', ');
   // grupo de categorias que vira botão com painel quando a barra aperta. k = onde o aberto fica guardado em S.open
@@ -7179,7 +7208,7 @@ function mktListHTML(m){
   if(S.mkt.pgDe!==pgDe){S.mkt.pgDe=pgDe;S.mkt.pg=S.mkt.pgT=0;S.mkt.topo=1}
   const filTxt=[S.mkt.per==='l15'?'últimos 15 dias':'',S.mkt.f==='fa'?'só livres':S.mkt.f==='tr'?'só de outros times':'',need.size?`preciso de <b>${catL(need)}</b>`:'',punt.size?`abro mão de <b>${catL(punt)}</b>`:''].filter(Boolean).join(' · ');
   const filBtn=`<button type="button" class="mk-fb ${nFil?'has':''}" data-mkfil aria-expanded="${!!S.open.mkf}" aria-controls="mkF1 mkF2 mkF3" aria-label="Filtros${nFil?`: ${nFil} ativo${nFil>1?'s':''}`:''}">${ic('filtro')}<span>Filtros</span>${nFil?`<b>${nFil}</b>`:''}${ic('chev')}</button>`;
-  const head=`<div class="mk-top ${S.open.mkf?'fo':''}"><div class="mk-bar">${wk?seg('view',[['season','Contra a liga','Liga'],['week','Nesta semana','Semana']]):''}${view==='season'?filBtn+`<span class="mk-fx" id="mkF1">`+seg('per',[['season','Temporada'],['l15','<span class="mk-ult">Últimos </span>15 dias']])+(!tOn?'':seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr','De outros times','Trocas',nt]]))+'</span>':''}</div>
+  const head=`<div class="mk-top ${S.open.mkf?'fo':''}"><div class="mk-bar">${wk||prox?seg('view',[['season','Contra a liga','Liga'],...(wk?[['week','Nesta semana','Esta semana']]:[]),...(prox?[['next','Próxima semana','Próxima']]:[])]):''}${nx?`<span class="mk-adv">Contra ${lgHTML(W.opp,18)} <b>${esc(W.opp.name)}</b>${W.base?` · sua chance hoje: <b>${Math.round(W.base.pWeek*100)}%</b>`:''}</span>`:''}${view==='season'?filBtn+`<span class="mk-fx" id="mkF1">`+seg('per',[['season','Temporada'],['l15','<span class="mk-ult">Últimos </span>15 dias']])+(!tOn?'':seg('f',[['all',`Todos <small>${nf+nt}</small>`],['fa',`Livres <small>${nf}</small>`],['tr','De outros times','Trocas',nt]]))+'</span>':''}</div>
     ${view==='season'?`${nFil?`<div class="mk-fs">Filtrando: ${filTxt}</div>`:''}${grupo('need','mk-pn','mkF2','Preciso de',need,`<div class="mk-need" id="mkF2"><span title="As categorias marcadas pesam o dobro na ordem da lista. O número ao lado é a posição do seu time na liga em cada uma.">Preciso de</span>${m.catIds.map(id=>{const on=need.has(id);return `<button class="${on?'on':''}${punt.has(id)?' pz':''}${worst2.has(id)?' w2':''}" data-need="${id}" aria-pressed="${on}" title="Você é o ${rk[id]||'?'}º da liga em ${CAT[id]}${worst2.has(id)?' (uma das suas 2 piores)':''}${on?' · clique pra tirar':' · clique pra dar peso dobrado'}">${CAT[id]}${rk[id]?` <small>${rk[id]}º</small>`:''}</button>`}).join('')}</div>`,porExtenso)}
     ${grupo('punt','mk-pu','mkF3','Abro mão',punt,`<div class="mk-need mk-punt" id="mkF3"><span title="Modo punt: as categorias marcadas ficam com peso zero no valor dos jogadores e nesta lista (a troca não ganha nem perde nada nelas). Fica salvo neste navegador.">Abro mão</span>${m.catIds.map(id=>{const on=punt.has(id);return `<button class="${on?'on':''}" data-punt="${id}" aria-pressed="${on}" title="${on?`Punt ligado em ${CAT[id]} · clique pra voltar a contar`:`Abrir mão de ${CAT[id]} (peso zero)`}">${CAT[id]}</button>`}).join('')}</div>`)}`:''}</div>`;
   // a linha que abriu a janela fica marcada enquanto ela está aberta (também com a ficha de um jogador por cima)
@@ -7192,17 +7221,18 @@ function mktListHTML(m){
   const ssOf={};for(const x of r.faPairs)ssOf[x.p.id+'|'+x.give[0].id]=x;
   // limite de movimentações da semana (acqInfo). Vale gastar quando a troca paga a vaga, ou quando a movimentação vai vencer sem
   // uso no domingo
-  const q=acqInfo(m),lim=q?.lim||0,used=q?.left===0;
-  const left=m.mp===m.curMp?m.days.filter(d=>d>=m.spToday).length:0;
+  const q=acqInfo(m,nx),lim=q?.lim||0,used=q?.left===0;
+  const left=nx?7:m.mp===m.curMp?m.days.filter(d=>d>=m.spToday).length:0;
   // só a melhor troca da visão aberta ganha a etiqueta (é nela que a movimentação seria gasta)
-  const topId=view==='week'?(wk.best.find(x=>x.d>.003)?.ad.id+'|'+wk.best.find(x=>x.d>.003)?.dr.id):(()=>{const x=r.list.find(y=>y.kind==='fa');return x?x.p.id+'|'+x.give[0].id:''})();
+  const topId=W?(x=>x?.ad.id+'|'+x?.dr.id)(W.best?.find(x=>x.d>.003)):(()=>{const x=r.list.find(y=>y.kind==='fa');return x?x.p.id+'|'+x.give[0].id:''})();
   const worth=(p,wkD,ssD,dr)=>{if(!lim||used||p.id+'|'+dr.id!==topId)return '';
     if((wkD!=null&&wkD>=.03)||(ssD!=null&&ssD>=.02))return 'Vale gastar';
     // waiver no domingo só processa na segunda (já conta a movimentação da semana seguinte)
     if(left&&left<=2&&(ssD||0)>.003&&!(p.status==='WAIVERS'&&left<=1))return 'Vence domingo';
     return ''};
   const nMv=k=>k===1?'1 movimentação':k+' movimentações';
-  const acqNote=!lim?'':used?`Você já usou ${nMv(lim)} nesta semana, o limite da liga. A próxima libera na segunda.`
+  const acqNote=!lim?'':nx?`A liga deixa ${nMv(lim)} na próxima semana. Quem você contratar antes de segunda gasta o limite desta. <b>Vale gastar</b> marca a melhor troca, quando ela paga a vaga.`
+    :used?`Você já usou ${nMv(lim)} nesta semana, o limite da liga. A próxima libera na segunda.`
     :`Você tem ${nMv(q.left)} nesta semana (a liga deixa ${nMv(lim)} por semana e não acumula). <b>Vale gastar</b> marca a melhor troca, quando ela paga a vaga${left<=2?'; <b>Vence domingo</b>, a que ajuda pouco mas é melhor que deixar a movimentação vencer':''}.`;
   const row=(x,o)=>{const p=x.p,inf=mktInfo(p)||{},t=x.kind==='tr'?m.teams[x.T]:null;
     // quem chega: o principal primeiro (troca de 2 por 1 ou 2 por 2 traz dois)
@@ -7228,12 +7258,13 @@ function mktListHTML(m){
         return t})(),
       em:x.kind==='tr'?`Eles <i>${pc(x.gT)}</i>`:worth(x.p,w?.d,x.wg,x.give[0])})};
   // semana: as categorias que mais mudam contra o adversário
-  const wkTfc=x=>{const b=wk.base.prob,d=m.catIds.filter(id=>x.pj.prob[id]!=null&&b[id]!=null).map(id=>[x.pj.prob[id]-b[id],id]);
+  const wkTfc=x=>{const b=W.base.prob,d=m.catIds.filter(id=>x.pj.prob[id]!=null&&b[id]!=null).map(id=>[x.pj.prob[id]-b[id],id]);
     return mktTop4({ups:d.filter(z=>z[0]>.02).sort((a,b2)=>b2[0]-a[0]).slice(0,2).map(z=>z[1]),dns:d.filter(z=>z[0]<-.02).sort((a,b2)=>a[0]-b2[0]).slice(0,2).map(z=>z[1]).reverse()})};
-  const wkRow=(x,o)=>{const ss=ssOf[x.ad.id+'|'+x.dr.id],p1=wk.base.pWeek+x.d;
-    return row({kind:'fa',T:null,p:x.ad,give:[x.dr]},{grp:1,o,g:x.d,lab:'Nesta semana',tfc:wkTfc(x),em:worth(x.ad,x.d,ss?.wg,x.dr),
-      tip:`Sua chance de vencer esta semana: ${chVar(m,wk.base.pWeek,p1)} · ${x.ad.games} jogo${x.ad.games===1?'':'s'} até domingo${x.ad.status==='WAIVERS'?` (waiver: chega ${faArrLab(x.ad.arr,m)})`:wk.blocked?' (o limite de movimentações da semana já foi usado)':''}`,
-      sub:`${x.ad.games} jogo${x.ad.games===1?'':'s'}${ss?` · temporada <b>${pc(ss.wg)}</b>`:''}`})};
+  const wkRow=(x,o)=>{const ss=ssOf[x.ad.id+'|'+x.dr.id],p1=W.base.pWeek+x.d,jg=`${x.ad.games} jogo${x.ad.games===1?'':'s'}`;
+    return row({kind:'fa',T:null,p:x.ad,give:[x.dr]},{grp:1,o,g:x.d,lab:cap(naSem.replace('na ','')),tfc:wkTfc(x),em:worth(x.ad,x.d,ss?.wg,x.dr),
+      tip:nx?`Sua chance de vencer a próxima semana: ${Math.round(W.base.pWeek*100)}% → ${Math.round(p1*100)}% · ${jg}${x.ad.arr>m.nextDays[0]?` (waiver: chega ${dayLabel(x.ad.arr)})`:''}`
+        :`Sua chance de vencer esta semana: ${chVar(m,wk.base.pWeek,p1)} · ${jg} até domingo${x.ad.status==='WAIVERS'?` (waiver: chega ${faArrLab(x.ad.arr,m)})`:wk.blocked?' (o limite de movimentações da semana já foi usado)':''}`,
+      sub:`${jg}${ss?` · temporada <b>${pc(ss.wg)}</b>`:''}`})};
   // livres agrupados por quem sai (antes quase toda linha dizia "solte o mesmo jogador"): cada livre aparece uma vez,
   // no grupo da dispensa que mais ajuda
   // --o = a posição do grupo na lista toda, e mk-rep = "Solte" que já apareceu numa página anterior: o ultrawide usa os dois
@@ -7242,7 +7273,7 @@ function mktListHTML(m){
   const groups=(pairs,dropOf,gainOf,mk)=>{const by=new Map();for(const x of pairs){const d=dropOf(x);if(!by.has(d.id))by.set(d.id,{d,xs:[]});by.get(d.id).xs.push(x)}
     return [...by.values()].filter(g=>gainOf(g.xs[0])>.001).map(g=>{const a=avgOf(g.d);const ip=m.teams[m.my]?.roster?.find(p=>p.id===g.d.id)||g.d;
       const rep=ordem.has(g.d.id);if(!rep)ordem.set(g.d.id,ordem.size);const o=ordem.get(g.d.id);
-      return `<div class="mk-grp${rep?' mk-rep':''}" style="--o:${o}">${view==='week'?'Soltando':'Solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.map(x=>mk(x,o)).join('')}).join('')};
+      return `<div class="mk-grp${rep?' mk-rep':''}" style="--o:${o}">${W?'Soltando':'Solte'} <b data-pid="${g.d.id}">${esc(g.d.name)}</b><small>${esc(g.d.pro||'')}${isOutP(ip)?' · '+esc(injLab(ip.inj)):''}${a?` · ${(+a[0]||0).toFixed(1)} PTS · ${(+a[6]||0).toFixed(1)} REB · ${(+a[3]||0).toFixed(1)} AST`:''}</small></div>`+g.xs.map(x=>mk(x,o)).join('')}).join('')};
   // abaixo de 1200 px, livres e trocas em páginas de 5 (as dos livres, cada uma com os seus cabeçalhos "Solte"): todas ficam
   // desenhadas e o botão só troca a que aparece. No computador cada bloco é uma lista só, e no ultrawide as duas páginas
   // viram uma coluna só ou duas lado a lado, conforme a altura (ver fitTr). k = onde a página fica em S.mkt
@@ -7259,11 +7290,11 @@ function mktListHTML(m){
     :pages(trTop,trHTML,'pgT','das trocas',DESK.matches);
   // livres e trocas em blocos separados (mk-col): numa lista larga eles ficam lado a lado, numa estreita um embaixo do outro
   let rows='';const cols=[];
-  const wkTop=view==='week'?wk.best.filter(x=>x.d>.003).slice(0,2*MK_N):[];
-  if(view==='week'){const lado=ULTRA.matches&&wkTop.length;
-    cols.push([lado?'<div class="mk-grp mk-gh mk-gfa">Livres <small>quanto cada um muda a sua chance nesta semana</small></div>':'',faPgs(wkTop,xs=>groups(xs,x=>x.dr,x=>x.d,wkRow))]);
+  const wkTop=W?.best?W.best.filter(x=>x.d>.003).slice(0,2*MK_N):[];
+  if(W){const lado=ULTRA.matches&&wkTop.length;
+    cols.push([lado?`<div class="mk-grp mk-gh mk-gfa">Livres <small>quanto cada um muda a sua chance ${naSem}</small></div>`:'',faPgs(wkTop,xs=>groups(xs,x=>x.dr,x=>x.d,wkRow))]);
     // só no ultrawide: a chance de vencer cada categoria, hoje e com cada livre (na mesma ordem da lista, junto de quem sai)
-    if(lado){const drs=[...new Set(wkTop.map(x=>x.dr.id))],xs=drs.flatMap(id=>wkTop.filter(x=>x.dr.id===id)),b=wk.base.prob,op=(mySide(m)===m.home?m.away:m.home).team,p100=v=>Math.round(v*100);
+    if(lado){const drs=[...new Set(wkTop.map(x=>x.dr.id))],xs=drs.flatMap(id=>wkTop.filter(x=>x.dr.id===id)),b=W.base.prob,op=nx?W.opp:(mySide(m)===m.home?m.away:m.home).team,p100=v=>Math.round(v*100);
       cols.push([`<div class="mk-grp mk-gh">Categoria por categoria <small>sua chance de vencer cada uma contra ${esc(op.name)}, hoje e com cada livre</small></div>`,
         `<table class="mk-wc"><thead><tr><th></th><th>Hoje</th>${xs.map(x=>`<th data-pid="${x.ad.id}" title="${esc(`${x.ad.name} no lugar de ${x.dr.name}`)}">${mktPh(x.ad.id)}<span>${esc(mktShort(x.ad.name))}</span></th>`).join('')}</tr></thead><tbody>${CAT_ORDER.filter(id=>m.catIds.includes(id)&&b[id]!=null).map(id=>`<tr><th title="${esc(CAT_LEG[id]||'')}">${CAT[id]}</th><td class="hj">${p100(b[id])}%</td>${xs.map(x=>{const v=x.pj.prob[id];if(v==null)return '<td>–</td>';
           // o selo segue a mesma régua das etiquetas da lista: só o que muda mais de 2 pontos
@@ -7272,7 +7303,7 @@ function mktListHTML(m){
     if(S.mkt.f!=='tr'){const g=faPgs(faTop,xs=>groups(xs,x=>x.give[0],x=>x.wg,(x,o)=>ssRow(x,1,o)));if(g)cols.push([both?'<div class="mk-grp mk-gh mk-gfa">Livres <small>pickups, agrupados por quem você solta</small></div>':'',g])}
     if(S.mkt.f!=='fa'&&trTop.length)cols.push([both?`<div class="mk-grp mk-gh">De outros times <small>trocas de 1 ou 2 jogadores, boas pros dois${m.trocaAte?` · até ${trocaDia(m)}`:''}</small></div>`:'',trPgs()])}
   rows=cols.filter(c=>c[1]).map(([tit,c])=>`<div class="mk-col">${tit}<div class="pgb">${c}</div></div>`).join('');
-  const empty=view==='week'?'Nenhum livre melhora a sua chance nesta semana.':S.mkt.f==='tr'?'Nenhuma troca melhora você e o outro time ao mesmo tempo.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':waitTxt('fa')):'Ninguém no mercado melhora o seu time agora.';
+  const empty=W?.load?'Carregando o calendário da próxima semana…':W?`Nenhum livre melhora a sua chance ${naSem}.`:S.mkt.f==='tr'?'Nenhuma troca melhora você e o outro time ao mesmo tempo.':S.mkt.f==='fa'?(S.fa&&S.fa.length?'Nenhum livre é melhor que alguém do seu elenco.':waitTxt('fa')):'Ninguém no mercado melhora o seu time agora.';
   const nota=acqNote&&S.mkt.f!=='tr'?acqNote:'';
   return `<div class="mk-hd">${mktTituloHTML(m,nota)}${head}${tOn?'':`<small class="swnote mk-acq">As trocas da liga fecharam em ${trocaDia(m)}. Daqui até o fim da temporada, só livres.</small>`}${nota?`<small class="swnote mk-acq mk-acqn">${nota}</small>`:''}</div>`
     +`<div class="mk-list n${cols.filter(c=>c[1]).length||1}${wkTop.length&&wkTop.length<=MK_N?' few':''}">${rows||`<div class="mk-col"><div class="pgb"><div class="empty-feed">${empty}</div></div></div>`}</div>`;
@@ -10769,6 +10800,10 @@ $('#fSave').onclick=async()=>{
    - quem está com o site aberto recebe o aviso "Saiu uma versão nova" com o botão Atualizar
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
+  {id:'2026-12-31',v:'2.8.0',nome:'Pré-jogo',data:'31 de dezembro de 2026',itens:[
+    {ic:'tabela',t:'Próxima semana no Mercado',d:'O Mercado ganhou uma terceira visão, pra planejar as contratações da semana seguinte. Ela mostra o seu próximo adversário, a sua chance hoje e os livres que mais aumentam essa chance, com quem soltar e quantos jogos cada um tem.'},
+    {ic:'troca',t:'De olho no limite',d:'Contratar antes de segunda gasta o limite desta semana. A visão nova avisa isso e diz quantas movimentações você vai ter na próxima.'},
+  ]},
   {id:'2026-12-30.3',v:'2.7.1',nome:'Telão',data:'30 de dezembro de 2026',itens:[
     {ic:'ordem',t:'Mercado em monitor ultrawide',d:'Em Contra a liga, os livres agora ficam numa coluna só, ao lado das trocas, e as linhas crescem pra ocupar a altura da tela. Se a janela for baixa, eles voltam pras duas colunas.'},
     {ic:'tabela',t:'Nesta semana, categoria por categoria',d:'No ultrawide, a visão Nesta semana ganhou uma tabela ao lado da lista. Ela mostra a sua chance de vencer cada categoria hoje e com cada livre, e marca o que muda mais de 2 pontos.'},

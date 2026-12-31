@@ -410,6 +410,29 @@ test('Mercado, Nesta semana: a tabela por categoria só vem no ultrawide, com os
   app.js("DESK.matches=ULTRA.matches=false;S.mkt.view='season';S.mkt.pg=0;S.mkt.pgDe='';S.faWk=null");
 });
 
+test('Mercado, Próxima semana: parte da prévia do Planejamento, e o ganho é o de simular a troca lá', () => {
+  app.js('__m=S.model;__sets=__m.nextDays.map(d=>[dateForSp(d),S.sched[dateForSp(d)]]);S.planN={};S.planSimN=[];S.faNx=null');
+  // sem o calendário: avisa que está carregando e não quebra
+  app.js('__m.nextDays.forEach(d=>delete S.sched[dateForSp(d)]);__lsd=loadSchedDates;loadSchedDates=()=>{};S.mkt.view="next"');
+  assert.ok(app.js('mktListHTML(__m)').includes('Carregando o calendário da próxima semana'));
+  app.js('loadSchedDates=__lsd;__pros=Object.keys(S.proG);__m.nextDays.forEach((d,i)=>S.sched[dateForSp(d)]=new Set(__pros.filter(p=>S.proG[p].has(d))))');
+  const r = plano(app.js('(()=>{const f=faNext(__m);return {base:f.base.pWeek,opp:f.opp.id,n:f.best.length,top:f.best.slice(0,3).map(x=>({ad:x.ad.id,dr:x.dr.id,arr:x.ad.arr,nm:x.ad.name,g:x.ad.games,d:x.d}))}})()'));
+  assert.equal(r.opp, app.js('__m.next[__m.my]')); assert.ok(r.n > 0);
+  assert.equal(n4(r.base), n4(app.js('planNext(__m).pj.pWeek')), 'a mesma chance do Planejamento');
+  for (const x of r.top) {
+    assert.ok(x.arr >= app.js('__m.nextDays[0]') && x.g > 0 && x.g <= 7);
+    app.js(`S.planSimN=[{src:'fa',add:${x.ad},tm:0,drop:${x.dr},from:${x.arr},nm:''}]`);
+    if (x.arr === app.js('__m.nextDays[0]')) assert.equal(n4(app.js('planNext(__m).pj.pWeek')), n4(r.base + x.d), 'ganho de ' + x.nm);
+    app.js('S.planSimN=[]');
+  }
+  const h = app.js('mktListHTML(__m)'); assert.ok(h.includes('data-v="next" aria-pressed="true"')); assert.ok(!/NaN|undefined/.test(h)); assert.ok(!h.includes('Vence domingo'));
+  const u = app.js('ULTRA.matches=true;S.faNx.res.best[0].d=.05;mktListHTML(__m)'); app.js('ULTRA.matches=false'); assert.ok(u.includes('mk-wc') && u.includes('muda a sua chance na próxima semana') && !u.includes('${'));
+  // sem próximo adversário (última semana): o botão some e a tela volta pra Contra a liga
+  app.js('__nx=__m.next;__m.next={}'); const f = app.js('mktListHTML(__m)'); app.js('__m.next=__nx');
+  assert.ok(!f.includes('data-v="next"')); assert.ok(f.includes('data-v="season" aria-pressed="true"'));
+  app.js("__sets.forEach(([k,v])=>{if(v)S.sched[k]=v;else delete S.sched[k]});S.mkt.view='season';S.mkt.pg=0;S.mkt.pgDe='';S.faNx=null");
+});
+
 test('Mercado: a tela mostra as 10 trocas escolhidas pelo seu ganho, do maior pro menor', () => {
   const chave = (T, get, give) => `${T}:${get.map(Number).sort()}>${give.map(Number).sort()}`;
   const tela = need => [...app.js(`S.mkt.need=new Set(${JSON.stringify(need)});mktListHTML(S.model)`).matchAll(/data-mkpick="tr\|(\d+)\|([\d,]+)\|([\d,]+)"/g)].map(x => chave(x[1], x[2].split(','), x[3].split(',')));
