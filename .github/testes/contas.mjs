@@ -433,6 +433,24 @@ test('Mercado, Próxima semana: parte da prévia do Planejamento, e o ganho é o
   app.js("__sets.forEach(([k,v])=>{if(v)S.sched[k]=v;else delete S.sched[k]});S.mkt.view='season';S.mkt.pg=0;S.mkt.pgDe='';S.faNx=null");
 });
 
+test('Análise: a chance da próxima semana é a mesma do Planejamento nos três lugares', async () => {
+  const a = await abreLiga(); a.js('__m=S.model;__d=__m.nextDays.map(dateForSp);S.planN={};S.planSimN=[]');
+  const mp = a.js('__m.curMp+1'), opp = a.js('__m.next[__m.my]');
+  const le = () => { a.js("S.anaOpp='next';__po=playoffSim(__m)"); const falta = a.js('anaLeftHTML(__m,__po)'), vs = a.js('anaVsHTML(__m,__po)'), adv = a.js('anaOppHTML(__m,__po)');
+    const linha = vs.split('<div class="avt"').find(x => x.startsWith(` data-tid="${opp}"`)), sem = linha.match(/<span>((?:<b>Agora<\/b>|S\d+)(?:, S\d+)*)<\/span>/)[1].split(', ');
+    return { falta: falta.split('<button').find(x => x.includes(`data-ifk="${mp}"`)).match(/<b>([^<]+)<\/b>/)[1],
+      vs: [...linha.slice(linha.indexOf('apcs')).matchAll(/<span class="(?:apc|dimt)[^>]*>([^<]+)</g)].map(x => x[1])[sem.indexOf('S' + mp)], adv: adv.match(/<div class="aop">.*?<b[^>]*>([^<]+)</)?.[1] } };
+  // calendário a caminho: fica em branco, sem mostrar antes o número da temporada, e não pede de novo a cada desenho
+  a.js('__n=0;__lsd=loadSchedDates;loadSchedDates=()=>{__n++};__d.forEach(d=>delete S.sched[d]);S.anaNxAt=0');
+  assert.deepEqual(le(), { falta: '–', vs: '–', adv: undefined }); assert.equal(a.js('__n'), 1);
+  a.js('loadSchedDates=__lsd;__m.nextDays.forEach((d,i)=>S.sched[__d[i]]=new Set(Object.keys(S.proG).filter(p=>S.proG[p].has(d))))');
+  const confere = () => { const p = Math.round(a.js('planNext(__m).pj.pWeek') * 100) + '%'; assert.deepEqual(le(), { falta: p, vs: p, adv: p }); return p };
+  const p0 = confere(), pT = Math.round(a.js('__po.dec.find(d=>d.mp===__m.curMp+1).pWin') * 100) + '%';
+  assert.notEqual(p0, pT, 'nos dados do teste as duas contas dão números diferentes');
+  // o plano da próxima semana também vale: sem ninguém escalado a chance cai nos dois
+  a.js('__m.nextDays.forEach(d=>{S.planN[d]={};__m.teams[__m.my].roster.forEach(p=>S.planN[d][p.id]=false)})'); assert.notEqual(confere(), p0);
+});
+
 test('Mercado: a tela mostra as 10 trocas escolhidas pelo seu ganho, do maior pro menor', () => {
   const chave = (T, get, give) => `${T}:${get.map(Number).sort()}>${give.map(Number).sort()}`;
   const tela = need => [...app.js(`S.mkt.need=new Set(${JSON.stringify(need)});mktListHTML(S.model)`).matchAll(/data-mkpick="tr\|(\d+)\|([\d,]+)\|([\d,]+)"/g)].map(x => chave(x[1], x[2].split(','), x[3].split(',')));
