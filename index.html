@@ -1265,7 +1265,7 @@ html.rm .hw-why.tk{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:none;
   .home .fh-x{display:none!important}
   /* a sobra de altura (menor que uma linha) não fica vazia embaixo: as linhas esticam um pouco e o botão vai pro pé */
   .home>.h-news,.home>.h-pl,.home>.h-mv{display:flex;flex-direction:column}.home>.h-news>*,.home>.h-pl>*,.home>.h-mv>*{flex:none}
-  .home:not(.fh-m)>.h-pl>.hp{flex:1 0 auto;align-content:center;max-height:76px}
+  .home:not(.fh-m)>.h-pl>.hp{flex:1 0 auto;align-content:center;max-height:76px;min-height:max-content}
   .home:not(.fh-m)>.h-mv>.h-txc{flex:1 0 auto;display:flex;flex-direction:column}
   .home:not(.fh-m)>.h-mv .txr{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;max-height:130px}
   .home:not(.fh-m)>.h-news>.hnw-lead{flex:1 0 auto}.home:not(.fh-m)>.h-news>.hnw-list{flex:2 0 auto;align-content:space-around}
@@ -1507,6 +1507,9 @@ table.ana td.tn2 .lg{display:inline-grid;vertical-align:middle;margin-right:4px}
 .abp i.w{background:var(--ta)}.abp i.l{background:var(--zero)}.abp i.cur{border:1.5px dashed var(--ta);border-bottom:0}
 .abp i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:3px;font-size:var(--f2);color:var(--tx);white-space:nowrap}
 .abc small{height:20px;line-height:20px;font-size:var(--f2);color:var(--dim)}
+.abc :is(s,u){text-decoration:none}.abc .ag u{display:none}
+/* celular, temporada avançada: com 10 semanas ou mais fica só o número (a de agora em destaque); com 13 ou mais, só as vitórias em cima da barra e uma semana sim, outra não, embaixo */
+@media (max-width:560px){.mb .abc small s{display:none}.mb .abc .ag u{display:inline;font-weight:700;color:var(--ta-ink)}.mb2 .abp b s{display:none}.mb2 .abc:nth-last-child(even) small{visibility:hidden}}
 /* a legenda da zona de playoff fica no título do gráfico: dentro dele, o texto caía em cima da linha */
 /* Análise > Esta semana: seletor de visão e as visões Forças, Régua e Teia */
 .awv-bar{padding:10px 14px 2px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -2639,7 +2642,8 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 /* figurinha estreita (telas menores): números proporcionais à largura dela */
 .d-mid .fig .bd{container-type:inline-size}
 @container (max-width:190px){.st3b b{font-size:var(--f5)!important}.st3.avg .st3b b{font-size:var(--f4)!important}.st3s b{font-size:var(--f3)!important}.st3.avg .st3s b{font-size:var(--f2)!important}.st3f b{font-size:var(--f2)}}
-@container (max-width:150px){.st3b b{font-size:var(--f4)!important}.st3.avg .st3b b{font-size:var(--f3)!important}.st3s b{font-size:var(--f2)!important}.st3.avg .st3s b{font-size:var(--f1)!important}.st3 small,.st3f span{font-size:var(--f1)}.st3f{grid-template-columns:18px minmax(0,1fr) auto;gap:4px}}
+/* figurinha estreita (1280): a letra de código é larga e colava "11.4" em "11.0". Ali os números usam a letra do app, mais justa, em largura fixa */
+@container (max-width:150px){:is(.st3b,.st3s,.st3f) b{font-family:var(--ui)!important}.st3b b{font-size:var(--f4)!important}.st3.avg .st3b b{font-size:var(--f3)!important}.st3s b{font-size:var(--f2)!important}.st3.avg .st3s b{font-size:var(--f1)!important}.st3 small,.st3f span{font-size:var(--f1)}.st3f{grid-template-columns:18px minmax(0,1fr) auto;gap:4px}}
 @media (max-height:880px){.st3b b{font-size:var(--f5)}.st3.avg .st3b b{font-size:var(--f4)}.st3s b{font-size:var(--f3)}.st3s{margin:4px 0 3px;padding:3px 0}.st3f{margin-top:2px}.st3{margin-top:5px;padding-top:5px}}
 /* ===================== Ao vivo: ajustes de leitura (telas menores) ===================== */
 .mt2{display:none}
@@ -6547,9 +6551,9 @@ function seasonHTML(m,po){
   const curW=cx?(cx.h===m.my?{w:cx.hs,l:cx.as}:{w:cx.as,l:cx.hs}):null;
   const bars=mine.map(x=>({mp:x.mp,w:x.w,l:x.l,res:x.w>x.l?'W':x.w<x.l?'L':'T',opp:x.opp})).concat(curW?[{mp:m.curMp,w:curW.w,l:curW.l,res:'cur',opp:cx.h===m.my?cx.a:cx.h}]:[]);
   // o gráfico é HTML com medidas em %: estica pra ocupar o espaço que a tela der
-  const barH=bars.length?`<div class="ach abars"><div class="aby"><span>${nc}</span><span>${(nc/2).toString().replace('.',',')}</span><span>0</span></div>
+  const barH=bars.length?`<div class="ach abars${bars.length>9?' mb':''}${bars.length>12?' mb2':''}"><div class="aby"><span>${nc}</span><span>${(nc/2).toString().replace('.',',')}</span><span>0</span></div>
     <div class="abcols"><i class="abmid"></i>${bars.map(b=>{const t=m.teams[b.opp];
-      return `<div class="abc" title="Semana ${b.mp} contra ${esc(t?.name||'')}: ${b.w}-${b.l}${b.res==='cur'?' (em andamento)':''}"><div class="abp"><i class="${b.res==='W'?'w':b.res==='cur'?'cur':'l'}" style="height:${Math.max(1,b.w/nc*100).toFixed(1)}%"><b>${b.w}-${b.l}</b></i></div><small>${b.res==='cur'?'Agora':'S'+b.mp}</small></div>`}).join('')}</div></div>`
+      return `<div class="abc" title="Semana ${b.mp} contra ${esc(t?.name||'')}: ${b.w}-${b.l}${b.res==='cur'?' (em andamento)':''}"><div class="abp"><i class="${b.res==='W'?'w':b.res==='cur'?'cur':'l'}" style="height:${Math.max(1,b.w/nc*100).toFixed(1)}%"><b>${b.w}<s>-${b.l}</s></b></i></div><small${b.res==='cur'?' class="ag"':''}><s>${b.res==='cur'?'Agora':'S'}</s><u>${b.mp}</u></small></div>`}).join('')}</div></div>`
     :'<div class="empty-feed">Nenhuma semana encerrada ainda.</div>';
   const me=po?.teams[m.my];const rec=m.teams[m.my]?.record||{};
   // chance de vencer a semana: mais um número no topo, com a linhazinha quando já tem mais de 1h de histórico
@@ -7223,12 +7227,12 @@ function mktGainTxt(w1,w0,nOpp,plain){
   return txt;
 }
 // +3PM +PTS −REB −BLK: as 2 que mais melhoram (da maior pra menor) e as 2 que mais pioram (da menor pra maior)
-// em TO menos é melhor, e "−TO" parecia coisa boa: ali vai por extenso
+// em TO o sinal diz se tem mais ou menos turnover, e a cor diz se é bom: "+TO" sai vermelho e "−TO" verde
 const mktTop4=hl=>hl.ups.map(id=>`<i class="up"${id===11?' title="menos turnovers"':''}>${id===11?'−':'+'}${CAT[id]}</i>`).join('')+hl.dns.map(id=>`<i class="dn"${id===11?' title="mais turnovers"':''}>${id===11?'+':'−'}${CAT[id]}</i>`).join('');
 // livre que você mesmo soltou nos últimos 7 dias (movimentações da liga): vira o selo "você soltou 15/12" no Mercado
 function mySoltou(pid){const m=S.model;if(!m)return null;const t=(S.tx||[]).find(t=>t.teamId===m.my&&(t.items||[]).some(i=>i.pid===pid&&i.type==='DROP'));
   return t?new Date(t.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):null}
-const mktPh=id=>`<div class="mk-ph" data-pid="${id}"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" loading="lazy" onerror="this.remove()"></div>`;
+const mktPh=(id,nome)=>`<div class="mk-ph" data-pid="${id}" aria-label="${esc('Ficha de '+nome)}"><img src="https://a.espncdn.com/i/headshots/nba/players/full/${id}.png" alt="" loading="lazy" onerror="this.remove()"></div>`;
 const mktInj=p=>p.inj&&p.inj!=='ACTIVE'&&p.inj!=='NORMAL'?`<span class="chip ${isOutP(p)?'inj':'dtd'}">${esc(injLab(p.inj))}</span>`:'';
 const mktShort=n=>{const w=String(n||'').split(' ');return w.length>1?w[0][0]+'. '+w.slice(1).join(' '):n};
 // título do Mercado: o (i) com os selos (e, no PC, o que é o "Vale gastar"), o limite da semana, o punt e o botão da janela
@@ -7303,7 +7307,7 @@ function mktListHTML(m){
     const nm=gets.map(q=>`<b data-pid="${q.id}">${esc(two?mktShort(q.name):q.name)}</b>${mktInj(q)}`).join('<span class="mk-plus">+</span>');
     // PTS, REB e AST (as que a carta da troca destaca): aparecem no ultrawide
     const med=gets.map(q=>{const a=mktAvg(q,S.mkt.per);return a?`<div>${[0,6,3].map(id=>`<span><b>${(+catVal(id,a)||0).toFixed(1)}</b>${CAT[id]}</span>`).join('')}</div>`:''}).join('');
-    return `<div class="mk-r ${on?'on':''}"${o.o==null?'':` style="--o:${o.o}"`} data-mkpick="${key}"><button type="button" class="kgo" data-k="${ids.join(',')}" aria-haspopup="dialog" aria-label="${esc(`Montar a troca: ${t?'trazer':'contratar'} ${gets.map(q=>q.name).join(' e ')}${t?` do ${t.name}, dando`:', soltando'} ${x.give.map(g=>g.name).join(' e ')}. ${o.lab}: ${pn(o.g)} pontos`)}"></button>${mktPh(p.id)}
+    return `<div class="mk-r ${on?'on':''}"${o.o==null?'':` style="--o:${o.o}"`} data-mkpick="${key}"><button type="button" class="kgo" data-k="${ids.join(',')}" aria-haspopup="dialog" aria-label="${esc(`Montar a troca: ${t?'trazer':'contratar'} ${gets.map(q=>q.name).join(' e ')}${t?` do ${t.name}, dando`:', soltando'} ${x.give.map(g=>g.name).join(' e ')}. ${o.lab}: ${pn(o.g)} pontos`)}"></button>${mktPh(p.id,p.name)}
       <div class="mk-i"><div class="nm">${nm}${two?'':trendChip(p.id)+minChip(p.id)}</div><div class="mt">${where}${solT}<span>${two?gets.map(q=>esc(q.pro)).join(' + '):esc(p.pro)+(inf.pos?' · '+esc(inf.pos):'')}</span></div></div>
       <div class="mk-med">${med}</div>
       <div class="mk-d"><div class="mk-gv">${o.sub}</div><div class="tfc">${o.tfc}</div></div>
@@ -7356,7 +7360,7 @@ function mktListHTML(m){
     // só no ultrawide: a chance de vencer cada categoria, hoje e com cada livre (na mesma ordem da lista, junto de quem sai)
     if(lado){const drs=[...new Set(wkTop.map(x=>x.dr.id))],xs=drs.flatMap(id=>wkTop.filter(x=>x.dr.id===id)),b=W.base.prob,op=nx?W.opp:(mySide(m)===m.home?m.away:m.home).team,p100=v=>Math.round(v*100);
       cols.push([`<div class="mk-grp mk-gh">Categoria por categoria <small>sua chance de vencer cada uma contra ${esc(op.name)}, hoje e com cada livre</small></div>`,
-        `<table class="mk-wc"><thead><tr><th></th><th>Hoje</th>${xs.map(x=>`<th data-pid="${x.ad.id}" title="${esc(`${x.ad.name} no lugar de ${x.dr.name}`)}">${mktPh(x.ad.id)}<span>${esc(mktShort(x.ad.name))}</span></th>`).join('')}</tr></thead><tbody>${CAT_ORDER.filter(id=>m.catIds.includes(id)&&b[id]!=null).map(id=>`<tr><th title="${esc(CAT_LEG[id]||'')}">${CAT[id]}</th><td class="hj">${p100(b[id])}%</td>${xs.map(x=>{const v=x.pj.prob[id];if(v==null)return '<td>–</td>';
+        `<table class="mk-wc"><thead><tr><th></th><th>Hoje</th>${xs.map(x=>`<th data-pid="${x.ad.id}" title="${esc(`${x.ad.name} no lugar de ${x.dr.name}`)}">${mktPh(x.ad.id,x.ad.name)}<span>${esc(mktShort(x.ad.name))}</span></th>`).join('')}</tr></thead><tbody>${CAT_ORDER.filter(id=>m.catIds.includes(id)&&b[id]!=null).map(id=>`<tr><th title="${esc(CAT_LEG[id]||'')}">${CAT[id]}</th><td class="hj">${p100(b[id])}%</td>${xs.map(x=>{const v=x.pj.prob[id];if(v==null)return '<td>–</td>';
           // o selo segue a mesma régua das etiquetas da lista: só o que muda mais de 2 pontos
           const d=p100(v)-p100(b[id]);return `<td>${p100(v)}%${Math.abs(v-b[id])>.02&&d?`<i class="${d>0?'up':'dn'}">${d>0?'+':'−'}${Math.abs(d)}</i>`:''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`])}}
   else{const both=S.mkt.f==='all'&&faTop.length&&trTop.length;
@@ -8204,7 +8208,10 @@ function homeHTML(m){
   // inteiro se couber, senão o curto e, se nem assim couber, faz a linha passar como letreiro
   const lw=(l,s2)=>`<i class="wl">${l}</i><i class="ws">${s2}</i>`,ab=esc(O.team.abbrev||O.team.name);
   const cedo=!!pj&&semanaCedo(m),op0=pj&&!cedo?wkOpen(m):null;
+  // o que falta pros 100%: só aparece quando o número arredondado dele existe, e aí os três fecham a conta
+  const emp=pj&&!cedo?100-pc(pj.pWeek)-pc(pOpp):0;
   const why=!pj?'':[
+    emp>0?`<span title="Chance de a semana terminar empatada">Empate <b>${emp}%</b></span>`:'',
     `<span>${lw('Projeção até domingo','Projeção')} <b><data class="va">${pj.wa}</data> × <data class="vb">${pj.wb}</data></b></span>`,
     op0?`<span title="${esc(wkOpenTip(op0))}">${lw('Começou a semana em','Começou em')} <b>${pc(op0.p)}%</b></span>`:'',
     rd&&rdo?`<span>${lw('Jogos restantes','Jogos')} <b><data class="va">${rd.reduce((a,d)=>a+d.list.length,0)}</data> × <data class="vb">${rdo.reduce((a,d)=>a+d.list.length,0)}</data></b></span>`:'',
@@ -8221,10 +8228,10 @@ function homeHTML(m){
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}<button class="hshr" type="button" title="Compartilhar o placar como imagem" aria-label="Compartilhar o placar como imagem">${ic('share')}</button></div>
     <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
     <div class="hh-win">${espera?'<div class="hw-top"><small>Chance de vencer a semana</small><div class="tug hw-calc" aria-busy="true"><b>Calculando</b><i class="skl"></i></div></div><p class="hw-why">Juntando o histórico de jogos da temporada…</p>':pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1&&!cedo?lineSVG(wp,96,22,true):''}</small>
-        ${cedo?`<div class="hw-pal"><b class="${{a:'va',b:'vb'}[cedoFav(pj)]||''}">${cap(cedoTxt(pj,1,'',esc(O.team.name)))}</b><span>A porcentagem abre ${cedoAbre(m)}.</span></div></div>`:`<div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u>${op0?`<s class="tugo" style="left:${pc(op0.p)}%" title="${esc(wkOpenTip(op0))}"></s>`:''}</i><b class="vb">${pc(pOpp)}%</b></div></div>`}
+        ${cedo?`<div class="hw-pal"><b class="${{a:'va',b:'vb'}[cedoFav(pj)]||''}">${cap(cedoTxt(pj,1,'',esc(O.team.name)))}</b><span>A porcentagem abre ${cedoAbre(m)}.</span></div></div>`:`<div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%${emp>0?`, empate ${emp}%`:''}`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u>${op0?`<s class="tugo" style="left:${pc(op0.p)}%" title="${esc(wkOpenTip(op0))}"></s>`:''}</i><b class="vb">${pc(pOpp)}%</b></div></div>`}
       ${nx?`<div class="hw-line">${porque}${nx}</div>`:porque}`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
   </div>`;
-  const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST<span class="hpx">${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}</span>`;if(p.state==='pre')return `joga ${esc(p.game?.detail||'hoje')}`;return 'sem jogo hoje'};
+  const line=p=>{const s=p.stats;if(p.state==='in'||p.state==='post'||p.played)return `<b>${s.pts}</b> PTS · <b>${s.reb}</b> REB · <b>${s.ast}</b> AST<span class="hpx">${s.stl?` · ${s.stl} STL`:''}${s.blk?` · ${s.blk} BLK`:''}${s.tpm?` · ${s.tpm} 3PM`:''}</span>`;return p.state==='pre'?'':'sem jogo hoje'};   // antes do jogo, a hora já está no selo ao lado do time
   // --- notícias da liga
   // fora da Home: a matéria do seu confronto (repete o placar e a chance do topo) e a coluna (repete a contratação do
   // Planejamento, que sai do mesmo plano de streaming)
@@ -8252,7 +8259,7 @@ function homeHTML(m){
   const off=mine.filter(noG),fold=off.length>1;
   const hpRow=p=>{const dim=today&&(isOutP(p)||p.state==='post'||p.state==='off');
     return `<div class="hp ${dim?'dim':''} ${p.state==='in'?'live':''}" data-pid="${p.id}"><div class="hph">${p.id?`<img src="https://a.espncdn.com/i/headshots/nba/players/full/${p.id}.png" alt="" onerror="this.remove()">`:''}</div>
-      <div class="hpi"><b>${esc(p.name)}</b><small>${proLogo(p.pro,'fa-tl')}${esc(p.pro)} · ${esc(p.slot)} ${chip(p)} ${trendChip(p.id)}${S.news[p.id]?.items.some(it=>it.r&&Date.now()-it.t<24*3600*1000&&!isStatLine(it.h))?` <span class="chip nwc" title="Notícia nova nas últimas 24h">${ic('news')}</span>`:''}</small></div><div class="hps">${line(p)}</div></div>`};
+      <div class="hpi"><b>${esc(p.name)}</b><small>${proLogo(p.pro,'fa-tl')}${esc(p.pro)} · ${esc(p.slot)} ${chip(p)} ${trendChip(p.id)}${S.news[p.id]?.items.some(it=>it.r&&Date.now()-it.t<24*3600*1000&&!isStatLine(it.h))?` <span class="chip nwc" title="Notícia nova nas últimas 24h">${ic('news')}</span>`:''}</small></div>${(l=>l?`<div class="hps">${l}</div>`:'')(line(p))}</div>`};
   const plist=`<div class="h-col frame37 h-pl"><h4 class="hh">Seus jogadores ${today?'hoje':`· ${dayLabel(m.sp)} ${ddmm(dateForSp(m.sp))}`.trim()}<span>${H.starters.filter(p=>p.state==='in').length} em quadra · ${H.starters.filter(p=>p.state==='pre').length} mais tarde</span></h4>${(fold?mine.filter(p=>!noG(p)):mine).map(hpRow).join('')}${fold?`<details class="hp-more" ${S.open.hpm?'open':''} ontoggle="S.open.hpm=this.open;fitHome()"><summary><b>${off.length} sem jogo hoje</b><small>${off.map(p=>esc(p.name.split(' ').filter(w=>!/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).slice(-1)[0]||p.name)).join(' · ')}</small></summary>${off.map(hpRow).join('')}</details>`:''}</div>`;
   // --- últimas movimentações da liga (do lado dos seus jogadores)
   const moves=`<div class="h-col frame37 h-mv"><h4 class="hh">Últimas movimentações<span>Da liga · 7 dias</span></h4>${homeTxHTML(m)}</div>`;
@@ -9020,7 +9027,7 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       // as categorias da última vez e desta semana (tabela), os destaques de cada lado e a chance da semana
       {const lr=last.res||{},wa=(m.wk||[]).find(z=>z.id===A.id),wz=(m.wk||[]).find(z=>z.id===Z.id);
         const cs=wa&&wz?m.catIds.filter(id=>wa.sb[id]!=null&&wz.sb[id]!=null):[],tA=wkTop(A.id),tZ=wkTop(Z.id);
-        let pw=null;if(v.mine&&pj&&!semanaCedo(m))pw=pc(x.home===m.my?pj.pWeek:1-pj.pWeek);
+        let pw=null;if(v.mine&&pj&&!semanaCedo(m))pw=pc(x.home===m.my?pj.pWeek:Math.max(0,1-pj.pWeek-pj.pTie));   // o empate não é vitória de ninguém
         Object.assign(v,{sA:tA?P(tA.id,tA.name):null,sAl:tA?line(tA.st):'',sZ:tZ?P(tZ.id,tZ.name):null,sZl:tZ?line(tZ.st):'',pw});
         v.catRows=cs.map(id=>[`<b>${CAT[id]}</b>`,fv(id,wa.sb[id]),fv(id,wz.sb[id]),lr[id]==='WIN'?esc(A.abbrev||A.name):lr[id]==='LOSS'?esc(Z.abbrev||Z.name):'empate'])}
       const box=tbl(['Semana',N(A),N(Z)],[...h.games.map(g=>[`Semana ${g.mp}`,g.w,g.l]),[`<b>Semana ${m.curMp}</b> (agora)`,`<b>${x.hs}</b>`,`<b>${x.as}</b>`]])+
