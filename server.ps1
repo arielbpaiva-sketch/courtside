@@ -274,6 +274,11 @@ while ($listener.IsListening) {
     elseif ($path -eq '/fontes' -or $path -eq '/fontes.html') {
       Send-Bytes $ctx ([IO.File]::ReadAllBytes((Join-Path $root 'fontes.html'))) 'text/html; charset=utf-8'
     }
+    elseif ($path -match '^/novidades/([\w.-]+\.(mp4|jpg))$') {
+      # vídeos e capas da janela de Novidades
+      $f = Join-Path $root ('novidades\' + $Matches[1]); $tipo = if ($Matches[2] -eq 'mp4') { 'video/mp4' } else { 'image/jpeg' }
+      if (Test-Path $f) { Send-Bytes $ctx ([IO.File]::ReadAllBytes($f)) $tipo } else { Send-Json $ctx @{ error = 'nao encontrado' } 404 }
+    }
     elseif ($path -match '^/(estilos|figurinhas)(\.html)?$') {
       # páginas de mockup
       $f = Join-Path $root ($Matches[1] + '.html')

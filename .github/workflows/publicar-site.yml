@@ -12,6 +12,7 @@ on:
       - index.html
       - sw.js
       - manifest.webmanifest
+      - 404.html
       - 'escudos/**'
       - 'icons/**'
       - 'historico/**'
