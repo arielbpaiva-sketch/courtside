@@ -3,7 +3,8 @@ import { AbsoluteFill, Easing, useCurrentFrame } from "remotion";
 import { C, NUM, TOTAL, UI, tw } from "./theme";
 
 // fundo do app: quase preto azulado, brilho laranja à esquerda e azul à direita. O movimento fecha em 900 quadros.
-export const Fundo: React.FC = () => {
+// O brilho roxo saiu do app na 2.9.0: dali em diante, os vídeos passam roxo={false}.
+export const Fundo: React.FC<{ roxo?: boolean }> = ({ roxo = true }) => {
   const f = useCurrentFrame();
   const w = Math.sin((2 * Math.PI * f) / TOTAL);
   const w2 = Math.cos((2 * Math.PI * 2 * f) / TOTAL);
@@ -13,8 +14,8 @@ export const Fundo: React.FC = () => {
         style={{
           background:
             `radial-gradient(circle at ${4 + 3 * w}% ${38 + 6 * w2}%, rgba(251,146,60,${0.4 + 0.05 * w2}) 0, transparent 34%),` +
-            `radial-gradient(circle at ${96 - 3 * w}% ${36 - 6 * w2}%, rgba(96,165,250,${0.46 - 0.05 * w2}) 0, transparent 34%),` +
-            `radial-gradient(circle at 50% 118%, rgba(124,58,237,.24) 0, transparent 46%)`,
+            `radial-gradient(circle at ${96 - 3 * w}% ${36 - 6 * w2}%, rgba(96,165,250,${0.46 - 0.05 * w2}) 0, transparent 34%)` +
+            (roxo ? `,radial-gradient(circle at 50% 118%, rgba(124,58,237,.24) 0, transparent 46%)` : ""),
         }}
       />
     </AbsoluteFill>
