@@ -1,4 +1,4 @@
-// FantasyCast+ Bridge: busca a liga na ESPN com o seu login do Chrome e entrega ao servidor local.
+// Courtside Bridge: busca a liga na ESPN com o seu login do Chrome e entrega ao servidor local.
 // Nenhum cookie e lido ou guardado aqui: o proprio Chrome anexa a sua sessao nas requisicoes.
 //
 // 1.9: a ESPN bloqueia (403) quem pede demais. Agora:
@@ -30,7 +30,7 @@ async function setBlocked(s, why) {
   s.backoff = s.backoff ? Math.min(s.backoff * 2, 120) : 15;   // minutos
   s.blockedUntil = Date.now() + s.backoff * MIN;
   await save(s); await report(s, { why });
-  console.warn('FantasyCast+: ESPN bloqueou (' + why + '). Pausa de ' + s.backoff + ' min.');
+  console.warn('Courtside: ESPN bloqueou (' + why + '). Pausa de ' + s.backoff + ' min.');
 }
 
 // medias da temporada dos jogadores da liga + livres mais escalados (a cada 15 min)
@@ -137,7 +137,7 @@ async function tick(source) {
     if (want.length) await fetch(`${B}/api/push?sp=${want[0]}`, { method: 'POST', body: await get(want[0]) });
   } catch (e) {
     if (e instanceof Blocked) await setBlocked(s, e.message);
-    else console.warn('FantasyCast+ Bridge:', e.message);
+    else console.warn('Courtside Bridge:', e.message);
   } finally {
     busy = false;
   }
