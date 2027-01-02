@@ -100,10 +100,10 @@ const janela=async r=>{const p=r.p;delete r.p;if(!p)return;const js=s=>p.eval(s)
    abre('need');um('.mk-r .kgo').focus();confere(!aberto('#mkF2'),'não fechou quando o foco saiu');
    js('dicaMercado(6)');await ate(()=>aberto('#mkF2'),5000);confere(aberto('#mkF2'),'a dica não abriu o painel');
    um('#mkF2 [data-need="6"]').click()}
-  // ultrawide: em 2200x1000 as 10 trocas não cabem numa coluna e viram duas; em 3440x1440 cabem e ficam numa só
+  // ultrawide: em 2200x1000 e 3440x1440 as 10 trocas cabem numa coluna, sem rolar; em 2200x600 não cabem e viram duas
   const tela=async(w,h)=>{await largura(w,h);const b=um('.mk-half')?.parentNode;return !b?'sem as metades':(um('.mk-list.t2')?'2 colunas':'1 coluna')+(b.scrollHeight>b.clientHeight+1?' e rola':'')};
-  const baixo=await tela(2200,1000),alto=await tela(3440,1440);
-  if(baixo!=='2 colunas'||alto!=='1 coluna')r.trocas='trocas no ultrawide: 2200x1000 deu '+baixo+', 3440x1440 deu '+alto+numeros();
+  const baixo=await tela(2200,600),medio=await tela(2200,1000),alto=await tela(3440,1440);
+  if(!baixo.startsWith('2 colunas')||medio!=='1 coluna'||alto!=='1 coluna')r.trocas='trocas no ultrawide: 2200x600 deu '+baixo+', 2200x1000 deu '+medio+', 3440x1440 deu '+alto+numeros();
   // com altura de sobra, os livres também ficam numa coluna só, e nenhum dos dois blocos rola
   const rolam=[...p.document.querySelectorAll('.mk-col>.pgb')].filter(b=>b.scrollHeight>b.clientHeight+1).length;
   if(!um('.mk-list.l1')||rolam)r.trocas=(r.trocas?r.trocas+' · ':'')+'livres no ultrawide: 3440x1440 '+(um('.mk-list.l1')?'rola':'não ficou numa coluna só')+numeros();
