@@ -3403,6 +3403,20 @@ main{display:contents}
   body.mini:not(.vhome) .top{margin-bottom:var(--dias,0px)}
   body.mini:not(.vhome) #days{display:none}body.mini:not(.vhome) .top .brand{visibility:hidden}
 }
+/* atalhos da Liga e "mais disputadas" da Home: só no celular */
+.lgj,.hh-ap{display:none}
+@media (max-width:820px){
+  .lgj{display:flex;position:sticky;top:calc(var(--tp,52px) - 1px);z-index:20;margin:0 -10px;padding:0 10px;background:var(--bg)}
+  html[data-theme="dark"] .lgj{background:#0a0f1c}
+  .lgj button{flex:1 1 auto;min-width:0;height:44px;padding:0 8px;border:0;border-bottom:2px solid transparent;background:none;font:600 calc(15px*var(--fh))/1 var(--ui);color:var(--mut);white-space:nowrap;cursor:pointer}
+  .lgj button[aria-current]{color:var(--tx);border-bottom-color:var(--tx)}
+  body:has(.lgj) .top{box-shadow:none!important}body.scrolled .lgj{box-shadow:0 6px 18px rgba(30,41,80,.12)}html[data-theme="dark"] body.scrolled .lgj{box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .p-liga .lg-tx{min-height:calc(100vh - 190px)}  /* dá rolagem pro atalho chegar na seção mesmo com a lista ainda carregando */
+  .so3 .cc:not(.ap){display:none}
+  .hh-ap{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+  .hh-ap small{font-size:var(--f2);color:var(--mut)}
+  .hh-ap button{height:44px;margin:-6px -8px -6px 0;padding:0 8px;border:0;background:none;font:600 var(--f2)/1 var(--ui);color:var(--tx);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+}
 /* blocos da Home na ordem escolhida em Ajustes */
 .home>[data-o="1"]{order:1}.home>[data-o="2"]{order:2}.home>[data-o="3"]{order:3}.home>[data-o="4"]{order:4}.home>[data-o="5"]{order:5}
 /* de olho */
@@ -7858,7 +7872,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;cons
 /* ---- páginas das abas ---- */
 function pageHTML(v,m){
   const sec=(t,body,cls)=>`<section class="pg frame37 ${cls||''}"><h3 class="pgh">${t}</h3><div class="pgb">${body}</div></section>`;
-  if(v==='liga')return `<div class="page p-liga">${ligaCartaoHTML(m,sec)}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
+  if(v==='liga')return `<div class="page p-liga"><nav class="lgj" aria-label="Seções da Liga">${LGJ.map(([k,nm])=>`<button type="button" data-lgj="${k}">${nm}</button>`).join('')}</nav>${ligaCartaoHTML(m,sec)}${sec('Corrida MVP',corridaMVPHTML(m),'lg-mv')}${sec('GM do ano',corridaGMHTML(m),'lg-gm')}${sec('Movimentações da liga',txHTML(),'lg-tx')}</div>`;
   if(v==='jog')return `<div class="page p-jog"><section class="pg frame37 mk-l">${mktListHTML(m)||`<div class="mk-hd">${mktTituloHTML(m)}</div>`}</section></div>`;
   if(v==='plano'){const pl=planViewHTML(m);return `<div class="page p-plano">${sec(pl.title,pl.body,'pl-days')}</div>`}
   if(v==='ana')return anaPageHTML(m,sec);
@@ -8157,6 +8171,19 @@ const VIEWS=[['home','Home','H','ball'],['cast','Ao vivo','K','tv'],['liga','Lig
 const viewsOn=()=>VIEWS;
 const viewOk=v=>viewsOn().some(([k])=>k===v);
 function tabsHTML(){return viewsOn().map(([k,l,key,icn])=>`<button class="tab ${S.view===k?'on':''}" data-v="${k}" aria-label="${l}"${S.view===k?' aria-current="page"':''} title="${l} (tecla ${key})">${ic(icn,'tabi')}<span class="tabl">${l}</span><span class="tabsh">${k==='plano'?'Plano':l}</span></button>`).join('')}
+// atalhos da Liga no celular: uma fileira presa embaixo do topo, que pula pra seção e marca a que está na tela
+const LGJ=[['lg-cl','Tabela'],['lg-mv','MVP'],['lg-gm','GM'],['lg-tx','Movimentações']];
+const ligaPe=()=>($('.top')?.getBoundingClientRect().height||0)+(document.querySelector('.lgj')?.getBoundingClientRect().height||0);
+function ligaSpy(){const n=PHONE.matches&&S.view==='liga'&&document.querySelector('.lgj');if(!n)return;
+  n.style.setProperty('--tp',($('.top')?.offsetHeight||0)+'px');
+  const pe=ligaPe()+24,fim=innerHeight+scrollY>=document.documentElement.scrollHeight-4;
+  let on=LGJ[0][0];for(const [k] of LGJ){const e=document.querySelector('.p-liga>.'+k);if(e&&e.getBoundingClientRect().top<=pe)on=k}
+  if(fim&&scrollY>4)on=LGJ[LGJ.length-1][0];
+  n.querySelectorAll('button').forEach(b=>b.dataset.lgj===on?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))}
+addEventListener('scroll',ligaSpy,{passive:true});addEventListener('resize',ligaSpy);
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-lgj],[data-nove]');if(!b)return;buzz();
+  if(b.dataset.nove!=null){setView('cast');return}
+  const t=document.querySelector('.p-liga>.'+b.dataset.lgj);if(t)window.scrollTo({top:b.dataset.lgj==='lg-cl'?0:t.getBoundingClientRect().top+scrollY-ligaPe()-8,behavior:RM()?'auto':'smooth'})});
 function setView(v,fromPop){
   if(!viewOk(v))return;
   // aba no endereço (o "voltar" do celular volta pra aba anterior) e lembrada pra próxima vez
@@ -8190,10 +8217,12 @@ function homeHTML(m){
   // categorias: a mesma grade do Ao vivo (seu número em cima, do adversário embaixo; quem vence ganha a cor do time).
   // Embaixo, a chance de levar a categoria (ccProb)
   const catIdsOk=m.catIds.filter(id=>H.cats[id]&&O.cats[id]);
+  // no celular só as 3 mais disputadas (chance mais perto de 50%): o quadro inteiro já abre o Ao vivo. Sem a chance, vão as 9
+  const comP=catIdsOk.filter(id=>pj?.prob?.[id]!=null),ap3=comP.length>3?comP.slice().sort((a,b)=>Math.abs(pj.prob[a]-.5)-Math.abs(pj.prob[b]-.5)).slice(0,3):[];
   const cats=catIdsOk.map(id=>{const r=H.cats[id].res,w=r==='WIN'?'a':r==='LOSS'?'b':'t';const p=pj?.prob?.[id];
     const a=+H.cats[id].v,b=+O.cats[id].v,tight=w==='t'||Math.abs(a-b)/Math.max(Math.abs(a),Math.abs(b),1e-9)<.08;
     const tip=`${catSig(id)}: ${fmt(id,a)} × ${fmt(id,b)}${p!=null?` · sua chance de levar: ${Math.round(p*100)}%`:''}`;
-    return `<div class="cc ${tight?'tight':''} ${S.flips[id]&&Date.now()-S.flips[id]<9000?'flip':''}" title="${esc(tip)}"><b>${CAT[id]}</b><span class="${w==='a'?'on':''}">${fmt(id,a)}</span><span class="${w==='b'?'on':''}">${fmt(id,b)}</span>${ccProb(p)}</div>`}).join('');
+    return `<div class="cc ${tight?'tight':''} ${ap3.includes(id)?'ap':''} ${S.flips[id]&&Date.now()-S.flips[id]<9000?'flip':''}" title="${esc(tip)}"><b>${CAT[id]}</b><span class="${w==='a'?'on':''}">${fmt(id,a)}</span><span class="${w==='b'?'on':''}">${fmt(id,b)}</span>${ccProb(p)}</div>`}).join('');
   const wp=wphAll(m);   // com os dias refeitos na frente, a linha começa sempre na segunda
   // faixa da chance: cabo de guerra entre os dois times e, embaixo, o porquê (o que a projeção até domingo muda no placar de agora)
   const pc=x=>Math.round(x*100),pOpp=pj?Math.max(0,1-pj.pWeek-pj.pTie):0;
@@ -8226,7 +8255,7 @@ function homeHTML(m){
   const hero=`<div class="h-hero frame37">
     <div class="hh-t">${lgHTML(H.team,72)}<div><small>Seu confronto · semana ${m.mp}<span class="age"></span></small><b>${esc(H.team.name)}</b><span>contra ${esc(O.team.name)}</span></div></div>
     <div class="hh-s"><span class="hh-me">${lgHTML(H.team,44)}</span><b class="${H.wl.w>=O.wl.w?'':'lo'}">${H.wl.w}</b><i>×</i><b class="${O.wl.w>=H.wl.w?'':'lo'}">${O.wl.w}</b>${lgHTML(O.team,44)}<button class="hshr" type="button" title="Compartilhar o placar como imagem" aria-label="Compartilhar o placar como imagem">${ic('share')}</button></div>
-    <div class="hh-cw"><div class="bcats hh-cats">${cats}</div></div>
+    <div class="hh-cw${ap3.length?' so3':''}">${ap3.length?`<div class="hh-ap"><small>Mais disputadas</small><button type="button" data-nove>Ver as ${catIdsOk.length}</button></div>`:''}<div class="bcats hh-cats">${cats}</div></div>
     <div class="hh-win">${espera?'<div class="hw-top"><small>Chance de vencer a semana</small><div class="tug hw-calc" aria-busy="true"><b>Calculando</b><i class="skl"></i></div></div><p class="hw-why">Juntando o histórico de jogos da temporada…</p>':pj?`<div class="hw-top" title="${esc(winTip)}"><small>Chance de vencer a semana${wp.length>1&&!cedo?lineSVG(wp,96,22,true):''}</small>
         ${cedo?`<div class="hw-pal"><b class="${{a:'va',b:'vb'}[cedoFav(pj)]||''}">${cap(cedoTxt(pj,1,'',esc(O.team.name)))}</b><span>A porcentagem abre ${cedoAbre(m)}.</span></div></div>`:`<div class="tug hpk"><b class="va">${pc(pj.pWeek)}%</b><i class="tugb" role="img" aria-label="${esc(`Você ${pc(pj.pWeek)}%, ${O.team.name} ${pc(pOpp)}%${emp>0?`, empate ${emp}%`:''}`)}"><u class="ua" style="flex-grow:${pc(pj.pWeek)}"></u>${pj.pTie>.005?`<u class="ut" style="flex-grow:${pc(pj.pTie)}"></u>`:''}<u class="ub" style="flex-grow:${pc(pOpp)}"></u>${op0?`<s class="tugo" style="left:${pc(op0.p)}%" title="${esc(wkOpenTip(op0))}"></s>`:''}</i><b class="vb">${pc(pOpp)}%</b></div></div>`}
       ${nx?`<div class="hw-line">${porque}${nx}</div>`:porque}`:'<small>Chance de vencer a semana</small><span class="dimt">Carregando médias e calendário…</span>'}</div>
@@ -10243,7 +10272,7 @@ function renderCore(m){
   if(['liga','jog','plano','ana'].includes(S.view)){
     // guarda a rolagem de cada coluna pra não pular a cada atualização
     const sc=[...document.querySelectorAll('#app .pgb')].map(x=>x.scrollTop),opg=$('#app .page'),pgY=opg?.scrollTop||0,pgC=opg?.className;
-    if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));fitFut();fitMk();fitTr();
+    if(setApp(pageHTML(S.view,m))){bindPanel($('#app'));fitFut();fitMk();fitTr();ligaSpy();
       [...document.querySelectorAll('#app .pgb')].forEach((x,i)=>{if(sc[i]&&!(S.view==='jog'&&S.mkt.topo))x.scrollTop=sc[i]});S.mkt.topo=0;
       const pg=$('#app .page');if(pg&&pgY&&pg.className===pgC)pg.scrollTop=pgY}
     if(S.pc?.mk)pcRender();
