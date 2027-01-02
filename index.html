@@ -6069,6 +6069,21 @@ function anaWeekP(m){
   if(H&&m.sp===m.spToday){const pj=projectionFor(H,H===m.home?m.away:m.home,m);if(pj)return pj.pWeek}
   const wp=wphLoad();return wp.length?wp[wp.length-1].p:null;
 }
+// a sua chance na próxima semana: a mesma prévia do Planejamento e do Mercado (elenco de hoje, jogos de cada dia e o seu plano da semana
+// que vem), sem as trocas simuladas lá. null = o calendário ainda está chegando; undefined = não dá pra calcular (fica a da temporada)
+function anaNextP(m){
+  const opp=m.teams[m.next?.[m.my]],me=m.teams[m.my],D=m.nextDays||[],dates=D.map(dateForSp);
+  if(!opp||!me||!Object.keys(S.avg).length||!D.length||dates.some(d=>!d))return undefined;
+  // sem resposta da ESPN, tenta de novo só depois de 30 s: cada tentativa redesenha a tela
+  if(dates.some(d=>!S.sched[d])){if(Date.now()-(S.anaNxAt||0)>30e3){S.anaNxAt=Date.now();loadSchedDates(dates)}return null}
+  const sets=dates.map(d=>S.sched[d]);
+  return withPlanAvg(()=>catProbs(rosterWeek(me,sets,null,S.planN,D),rosterWeek(opp,sets,null,null,D),m)).pWeek}
+// a chance de cada semana que falta (d = item do dec da playoffSim), igual em toda a Análise: a atual é a da Home, a próxima é a do
+// Planejamento, e as outras saem da simulação da temporada
+function anaPwOf(m){const wk=anaWeekP(m),nx=anaNextP(m);
+  return d=>d.mp===m.curMp?(semanaCedo(m)?null:wk??d.pWin):d.mp===m.curMp+1&&d.opp===m.next?.[m.my]&&nx!==undefined?nx:d.pWin}
+// por que a chance de uma semana está em branco
+const anaPwNo=(m,mp)=>mp===m.curMp?`a porcentagem abre ${cedoAbre(m)}`:'carregando o calendário da semana';
 // a chance da semana em uma palavra, no primeiro dia (semanaCedo)
 const wkPal=p=>p>=FAV_P?'Favorito':1-p>=FAV_P?'Azarão':'Equilibrada';
 // cor da chance: verde a partir de 60%, vermelho abaixo de 45%, neutra no meio (pelo número que aparece na tela)
@@ -6231,15 +6246,15 @@ function anaWeekHTML(m){
 }
 // contra cada time: o que já aconteceu e a chance no que falta
 function anaVsHTML(m,po){
-  const riv=rivalOf(m);const wk=anaWeekP(m);
+  const riv=rivalOf(m),pw=anaPwOf(m);
   const rows=Object.values(m.teams).filter(t=>t.id!==m.my).map(t=>{const h=h2h(m,m.my,t.id);
     const nx=(m.fut||[]).filter(x=>x.mp>=m.curMp&&((x.h===m.my&&x.a===t.id)||(x.a===m.my&&x.h===t.id))).map(x=>x.mp).sort((a,b)=>a-b);
-    // uma chance por confronto que falta, na ordem das semanas: a desta semana é a mesma da Home (antes saía a média dos
-    // confrontos, e o "Agora" aparecia com um número diferente do resto da tela)
-    const ps=(po?.dec||[]).filter(d=>d.opp===t.id).sort((a,b)=>a.mp-b.mp).map(d=>d.mp===m.curMp?(semanaCedo(m)?null:wk??d.pWin):d.pWin);
+    // uma chance por confronto que falta, na ordem das semanas: a desta semana é a mesma da Home e a da próxima
+    // é a mesma do Planejamento (anaPwOf)
+    const ps=(po?.dec||[]).filter(d=>d.opp===t.id).sort((a,b)=>a.mp-b.mp).map(d=>({mp:d.mp,p:pw(d)}));
     return {t,h,nx,ps}}).sort((a,b)=>(a.nx[0]??999)-(b.nx[0]??999));
   return `<div class="avt hd"><span>Time</span><span title="Seus confrontos contra o time nesta temporada">Já foi</span><span title="Semanas em que vocês ainda se enfrentam">Próximas</span><span title="Sua chance em cada semana ao lado">Chance</span></div>`+
-    `<div class="arows">`+rows.map(({t,h,nx,ps})=>`<div class="avt" data-tid="${t.id}"><span class="dtn">${lgHTML(t,20)}<span>${esc(t.name)}</span>${t.id===riv?'<span class="tg rival" title="Quem você mais enfrentou com placar apertado">Rival</span>':''}</span><span>${h.games.length?`<b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b>`:'<span class="dimt">–</span>'}</span><span>${nx.length?nx.map(k=>k===m.curMp?'<b>Agora</b>':'S'+k).join(', '):'<span class="dimt">–</span>'}</span><span class="apcs">${ps.length?ps.map(p=>p==null?`<span class="dimt" title="${esc(`A porcentagem abre ${cedoAbre(m)}`)}">–</span>`:`<span class="apc ${anaPc(p)}">${pct0(p)}</span>`).join('<i>·</i>'):'–'}</span></div>`).join('')+`</div>`;
+    `<div class="arows">`+rows.map(({t,h,nx,ps})=>`<div class="avt" data-tid="${t.id}"><span class="dtn">${lgHTML(t,20)}<span>${esc(t.name)}</span>${t.id===riv?'<span class="tg rival" title="Quem você mais enfrentou com placar apertado">Rival</span>':''}</span><span>${h.games.length?`<b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b>`:'<span class="dimt">–</span>'}</span><span>${nx.length?nx.map(k=>k===m.curMp?'<b>Agora</b>':'S'+k).join(', '):'<span class="dimt">–</span>'}</span><span class="apcs">${ps.length?ps.map(({mp,p})=>p==null?`<span class="dimt" title="${esc(cap(anaPwNo(m,mp)))}">–</span>`:`<span class="apc ${anaPc(p)}">${pct0(p)}</span>`).join('<i>·</i>'):'–'}</span></div>`).join('')+`</div>`;
 }
 // sorte e tabela que falta, pra todos os times. Em cada semana encerrada, os totais de cada time enfrentam os de todos os
 // outros pela regra da liga (vence quem leva mais categorias; em TO, menos é melhor; FG% e FT% pela porcentagem): é a
@@ -6307,7 +6322,7 @@ function anaOppHTML(m,po){
   const seg=`<div class="aotg"><span class="sgl">Contra quem<span class="seg2"><button class="${which==='cur'?'on':''}" data-opp="cur">Esta semana</button>${nxOpp?`<button class="${which==='next'?'on':''}" data-opp="next">Próxima</button>`:''}</span></span></div>`;
   if(!op)return seg+'<div class="empty-feed">Sem adversário nesta semana.</div>';
   const rec=op.record||{};const pos=standingsOrder(m).findIndex(x=>x.id===oid)+1;const q=po?.teams[oid];
-  const mp=which==='next'?m.curMp+1:m.curMp;const d=po?.dec.find(x=>x.mp===mp&&x.opp===oid);const pW=which==='cur'?(anaWeekP(m)??d?.pWin):d?.pWin;
+  const mp=which==='next'?m.curMp+1:m.curMp;const d=po?.dec.find(x=>x.mp===mp&&x.opp===oid);const nP=which==='next'?anaNextP(m):undefined,pW=which==='cur'?(anaWeekP(m)??d?.pWin):nP===undefined?d?.pWin:nP;
   const h=h2h(m,m.my,oid);
   const head=`<div class="aoh">${lgHTML(op,44)}<div class="aon"><b>${esc(op.name)}</b><small>Campanha ${rec.wins||0}-${rec.losses||0}${rec.ties?'-'+rec.ties:''} · ${pos}º na liga${q?` · playoff ${pct0(q.p)}`:''}</small></div>${pW!=null?`<div class="aop"><small>Sua chance</small>${which==='cur'&&semanaCedo(m)?`<b class="apc pal">${wkPal(pW)}</b>`:`<b class="apc ${anaPc(pW)}">${pct0(pW)}</b>`}</div>`:''}</div>
     <p class="aol">${h.games.length?`Confronto direto: <b>${h.w}-${h.l}${h.t?'-'+h.t:''}</b> (${h.games.map(g=>`semana ${g.mp}: ${g.w}-${g.l}`).join(' · ')})`:'Vocês ainda não se enfrentaram nesta temporada.'} · <a href="#" class="tlk" data-team="${oid}">ver raio-x do time</a></p>`;
@@ -6532,7 +6547,7 @@ const pct0=x=>x==null?'–':Math.round(x*100)+'%';
 function anaLeftHTML(m,po){
   if(!po)return `<h5>O que falta</h5>${waitHTML('avg')}`;
   if(!po.dec.length)return '';
-  const wk=anaWeekP(m);const pw=d=>d.mp===m.curMp?(semanaCedo(m)?null:wk??d.pWin):d.pWin;
+  const pw=anaPwOf(m);
   const ds=po.dec.slice().sort((a,b)=>b.delta-a.delta);const flat=ds[0].delta-ds[ds.length-1].delta<.03;
   const hot=new Set(flat?[]:ds.slice(0,3).map(d=>d.mp));const avg=po.dec.reduce((s,d)=>s+d.delta,0)/po.dec.length;
   // "E se?": tocar numa semana alterna vitória → derrota → sem escolha, e a chance de playoff é refeita com essas semanas fixas
@@ -6543,7 +6558,7 @@ function anaLeftHTML(m,po){
     :'';
   return `<h5 class="h1l" title="Faltam ${po.left} semana${po.left===1?'':'s'} até a semana ${po.reg}, a última da temporada regular. Cada vitória vale cerca de +${Math.round(avg*100)} pontos na sua chance de playoff">O que falta <small>· ${po.left} semana${po.left===1?'':'s'} · vitória ≈ +${Math.round(avg*100)} no playoff</small></h5>
     <div class="afut" title="Toque numa semana pra simular vitória ou derrota">${po.dec.map(d=>{const t=m.teams[d.opp];const p=pw(d),f=fx[d.mp];
-      return `<button type="button" class="aft ${f==null?anaPc(p):f?'ifw':'ifl'} ${hot.has(d.mp)?'hot':''} ${d.mp===m.curMp?'now':''}" data-ifk="${d.mp}" aria-pressed="${f!=null}" title="Semana ${d.mp} contra ${esc(t?.name||'')}: ${p==null?`a porcentagem abre ${cedoAbre(m)}`:`chance de vencer ${pct0(p)}`} · se vencer, playoff ${pct0(d.ifW)}; se perder, ${pct0(d.ifL)} · toque pra simular"><small>${d.mp===m.curMp?'Agora':'S'+d.mp}</small>${lgHTML(t||{},26)}<b>${f==null?pct0(p):f?'Vence':'Perde'}</b></button>`}).join('')}</div>${nf?(hot.size?lgdHTML('gr','Borda grossa = semana que mais pesa no playoff','l1'):''):lgdHTML('gr',(hot.size?'Borda grossa = pesa mais · ':'')+'Toque: 1 = vitória, 2 = derrota','l1')}${ifs}`;
+      return `<button type="button" class="aft ${f==null?anaPc(p):f?'ifw':'ifl'} ${hot.has(d.mp)?'hot':''} ${d.mp===m.curMp?'now':''}" data-ifk="${d.mp}" aria-pressed="${f!=null}" title="Semana ${d.mp} contra ${esc(t?.name||'')}: ${p==null?anaPwNo(m,d.mp):`chance de vencer ${pct0(p)}`} · se vencer, playoff ${pct0(d.ifW)}; se perder, ${pct0(d.ifL)} · toque pra simular"><small>${d.mp===m.curMp?'Agora':'S'+d.mp}</small>${lgHTML(t||{},26)}<b>${f==null?pct0(p):f?'Vence':'Perde'}</b></button>`}).join('')}</div>${nf?(hot.size?lgdHTML('gr','Borda grossa = semana que mais pesa no playoff','l1'):''):lgdHTML('gr',(hot.size?'Borda grossa = pesa mais · ':'')+'Toque: 1 = vitória, 2 = derrota','l1')}${ifs}`;
 }
 /* ===== sua temporada em gráfico ===== */
 document.addEventListener('click',e=>{const t=e.target;if(!t.closest)return;const k=t.closest('[data-ifk]'),c=t.closest('[data-ifclr]');if(!k&&!c)return;buzz();
