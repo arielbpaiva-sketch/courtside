@@ -31,11 +31,15 @@ if(t==='dark'||t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches){d
 :root{
   /* fontes e medidas; as cores ficam no tema de vidro, mais abaixo (TEMA: vidro claro) */
   --num:'Geist Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;--ui:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
-  /* oito tamanhos de letra, do detalhe ao placar. Letra nova no app sai daqui, em px fixo: nada de meio pixel, em ou clamp.
+  /* oito tamanhos de letra, do detalhe ao placar. Letra nova no app sai daqui: nada de em ou clamp.
      Fora da lista só a arte das notícias (cqmin, cresce com o quadro) e o texto de dentro de gráfico em SVG */
   --f1:11px;--f2:12px;--f3:14px;--f4:16px;--f5:20px;--f6:26px;--f7:40px;--f8:52px;
   --radius:4px;--photo:72px;--avr:3px;--pfilter:none;--lfilter:none;--rowpad:7px;--logo:46px;--score:46px;--shadow:none;--blur:none;
 }
+/* celular: a escala de texto do iPhone (12 · 13 · 15 · 17), que cresce com o tamanho de letra do aparelho (--fz, ver fonteSis).
+   Título cresce a metade e o placar não cresce: quem aumenta a letra quer ler o miúdo */
+@media (max-width:820px){:root{--f1:calc(12px*var(--fz,1));--f2:calc(13px*var(--fz,1));--f3:calc(15px*var(--fz,1));--f4:calc(17px*var(--fz,1));
+  --fh:calc(1 + (var(--fz,1) - 1)/2);--f5:calc(20px*var(--fh));--f6:calc(26px*var(--fh))}}
 /* tela larga (ultrawide e monitor 1440p ou maior): os mesmos oito tamanhos, um degrau acima. A Análise já cresce inteira (zoom) e fica nos tamanhos de base */
 @media (min-width:2200px) and (min-height:1000px){:root{--f1:13px;--f2:14px;--f3:16px;--f4:18px;--f5:23px;--f6:30px;--f7:46px;--f8:60px}}
 @media (min-width:3000px) and (min-height:1150px){:root{--f1:14px;--f2:15px;--f3:17px;--f4:20px;--f5:25px;--f6:32px;--f7:50px;--f8:64px}}
@@ -2804,7 +2808,7 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
   html[data-theme="dark"] .tabs2{background:#111827;border-color:rgba(255,255,255,.12);box-shadow:0 6px 24px rgba(0,0,0,.5)}
   .tabs2 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:12px;min-width:0}
   .tabs2 .tab .tabl{display:none}
-  .tabs2 .tab .tabsh{display:block;font-size:var(--f1);font-weight:600;line-height:1;white-space:nowrap}
+  .tabs2 .tab .tabsh{display:block;font-size:11px;font-weight:600;line-height:1;white-space:nowrap}
   .tabs2 .tab .tabi{display:block;width:21px;height:21px}
   body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   /* ficha do time: nome longo quebra em duas linhas em vez de entrar embaixo do ✕ */
@@ -3548,6 +3552,40 @@ html.cb[data-theme="dark"] .rkc.rbot,html.cb[data-theme="dark"] .chip.tr.cold{ba
   .p-liga .lg-po .stt th{letter-spacing:.02em}
   /* ficha do jogador: as setas "‹ 2/11 ›" tinham 24 x 20 de área de toque */
   .pcpos button{position:relative}.pcpos button::after{content:'';position:absolute;inset:-11px -3px}  /* 3px de lado: com 4 a área do › entrava no ✕ */
+}
+/* ===================== LETRA E TOQUE (1/1) ===================== */
+@media (max-width:820px){
+  /* escudo de time é desenho: a sigla não cresce, senão sai da caixa. Nome do time no placar do Ao vivo fica em 16: "Florianopolis" não cabe maior */
+  .lg{--f1:11px;--f2:12px;--f3:14px;--f4:16px}.bt b{font-size:16px}
+  /* Mercado: nome inteiro (a tendência desce quando falta lugar) e o aviso da semana em duas linhas em vez de cortar */
+  .mk-i .nm{flex-wrap:wrap;row-gap:2px;white-space:normal;position:relative;z-index:1}.mk-i .nm b{flex:none;max-width:100%;position:relative;z-index:1}
+  .mk-i .nm:has(.mk-plus){row-gap:10px}  /* dois nomes empilhados: cada um com a sua área de toque */
+  .mk-gv{white-space:normal}
+  /* tela de 360: na tabela de playoffs o nome volta pra 14, o nome do time fica em menos linhas */
+  @media (max-width:374px){html:not(.fzg) .p-liga .lg-po td.tn2{font-size:14px}}
+  /* movimentações da Liga e legenda da Análise: quebram a linha em vez de cortar */
+  .txh{flex-wrap:wrap}.txh b,.p-ana .lgd.l1{white-space:normal}
+  /* Plano: a linha de números do jogador e os nomes de quem não joga chegam a 32 px ou mais de toque */
+  .pv-dia .pv-lin .dct{position:relative}.pv-dia .pv-lin .dct::after{content:'';position:absolute;z-index:1;inset:-7px -4px -10px}
+  .pv-dia .pv-ft{white-space:normal}.pv-dia .pv-fora{line-height:2.2}.pv-dia .pv-fora .pv-fp::after{inset:-8px -4px}
+  /* nome de jogador dentro da notícia */
+  :is(.hnw-fina,.nart-lede) b[data-pid]{padding:8px 0}
+  /* letra do aparelho 15% maior ou mais (classe fzg, ver fonteSis): botões de escolha e cabeçalho de tabela crescem a metade,
+     e o que dividia a linha desce pra de baixo */
+  html.fzg :is(.mk-bar,.plw,.seg2,.sseg,.plcm-s,.lg-seg,.bdtog,.day,.stt th){--f1:calc(12px*var(--fh));--f2:calc(13px*var(--fh));--f3:calc(15px*var(--fh))}
+  html.fzg .p-liga .stt td.tn2,html.fzg .p-liga .stt td.tn2 :is(b,span),html.fzg .d-strip .lm b{white-space:normal;overflow-wrap:break-word}
+  html.fzg .p-liga .lg-po .stt tr{display:grid;grid-template-columns:38px minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr);align-items:center;border-bottom:1px solid var(--hair)}
+  html.fzg .p-liga .lg-po .stt tr.me{background:rgb(var(--ta-rgb) / .2)}html.fzg .p-liga .lg-po .stt :is(th,td){border:0;background:none}
+  html.fzg .p-liga .lg-po .stt td{height:auto;padding-top:4px;padding-bottom:4px}
+  html.fzg .p-liga .lg-po .stt td.tn2{grid-column:2/-1;max-width:none;padding-top:10px}
+  html.fzg .p-liga .lg-po .stt :is(th,td).po1{grid-column:2}
+  html.fzg .p-liga .lg-po .stt tr:first-child>:is(:first-child,.tn2){display:none}
+  html.fzg .mvt .mvs,html.fzg .pv-dia .pv-lin .dct{flex-wrap:wrap}
+  html.fzg .mk-r{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"ph i" "ph g" "ph d"}
+  html.fzg .mk-g{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:0 8px;text-align:left}html.fzg .mk-g small{text-align:left}
+  /* gráfico de semanas e o seletor de títulos compridos da Análise: já ocupam a largura toda, ficam no tamanho base */
+  html.fzg .abars{--f2:12px}html .plw.atg.atg{--f2:13px;--f3:15px}
+  html.big .plw.atg.atg{--f2:12px;--f3:14px}html.big.fzg .mk-bar{--f2:13px}
 }
 /* reduzir animações: tira os movimentos, mas os indicadores de carregando continuam */
 /* "menos movimento" do sistema: param os pulsos e brilhos que repetem sem fim (os giradores de carregando continuam) */
@@ -11106,7 +11144,18 @@ var PREFS;
 function prefs(){if(!PREFS){try{PREFS=JSON.parse(LS.getItem('fc-prefs')||'{}')||{}}catch(e){PREFS={}}}return PREFS}
 function prefSet(k,v){prefs()[k]=v;memSet('fc-prefs',JSON.stringify(PREFS));prefApply()}
 // letra maior, cores pra daltônico e animações reduzidas viram classes no <html>
-function prefApply(){const h=document.documentElement.classList,p=prefs();h.toggle('cb',!!p.cb);h.toggle('big',!!p.big);h.toggle('rm',!!p.rm||RMQ.matches)}
+function prefApply(){const h=document.documentElement.classList,p=prefs();h.toggle('cb',!!p.cb);h.toggle('big',!!p.big);h.toggle('rm',!!p.rm||RMQ.matches);fonteSis()}
+// tamanho de letra do iPhone e do iPad: só o Safari conhece a fonte "-apple-system-body", que mede 17 px no padrão e cresce com o ajuste do
+// aparelho. O teto é 40% (com a Letra maior ligada, 25%, porque ela já amplia 12%): acima disso os nomes não cabem. Devolve true se mudou
+var FZ=1;
+function fonteSis(){let k=1;
+  if(CSS.supports('font','-apple-system-body')&&matchMedia('(pointer:coarse)').matches){
+    const e=document.createElement('span');e.style.cssText='font:-apple-system-body;position:absolute;visibility:hidden';
+    document.documentElement.append(e);k=(parseFloat(getComputedStyle(e).fontSize)||17)/17;e.remove()}
+  k=Math.round(Math.max(1,Math.min(prefs().big?1.25:1.4,k))*100)/100;if(k===FZ)return false;
+  FZ=k;document.documentElement.style.setProperty('--fz',k);document.documentElement.classList.toggle('fzg',k>=1.15);return true}
+// voltou pro app depois de mexer nos Ajustes do iPhone: a letra acompanha sem recarregar
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&fonteSis())dispatchEvent(new Event('resize'))});
 // "reduzir movimento" ligado só no aparelho vale como a opção daqui (mesma classe, mesmas regras)
 var RMQ=matchMedia('(prefers-reduced-motion:reduce)');RMQ.addEventListener('change',prefApply);
 prefApply();
