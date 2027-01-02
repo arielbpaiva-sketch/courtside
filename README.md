@@ -46,7 +46,7 @@ O app se chama **Courtside**. Ele é um arquivo só (`index.html`, sem build) qu
 ```
 Chrome (logado na ESPN)                 Seu PC
 ┌──────────────────────────┐   dados   ┌────────────────────────────┐    ┌───────────────────────┐
-│ Extensão FantasyCast+    │ ────────► │ server.ps1 (localhost:8787)│ ◄──│ index.html no navegador│
+│ Extensão Courtside       │ ────────► │ server.ps1 (localhost:8787)│ ◄──│ index.html no navegador│
 │ Bridge (pasta extensao/) │           │ guarda e serve os dados    │    │ (o app)                │
 └──────────────────────────┘           └────────────────────────────┘    └───────────────────────┘
 ```
@@ -57,7 +57,7 @@ Chrome (logado na ESPN)                 Seu PC
 
 ### Instalação
 
-1. **Baixe** este repositório (botão *Code → Download ZIP*) e extraia, por exemplo, em `Documentos\FantasyCast`.
+1. **Baixe** este repositório (botão *Code → Download ZIP*) e extraia, por exemplo, em `Documentos\Courtside`.
 2. **Configure a liga**: copie `config.example.json` para `config.json` e coloque o ID da sua liga (está na URL do fantasy: `...fantasy.espn.com/basketball/league?leagueId=`**`123456789`**), a temporada e o número do seu time. Isso também pode ser feito depois, em ⚙ Ajustes → Liga. O login da ESPN fica com a extensão: o app não pede `espn_s2` nem `SWID`.
 3. **Instale a extensão no Chrome**:
    - abra `chrome://extensions`

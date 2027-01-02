@@ -1,4 +1,4 @@
-# FantasyCast+ : servidor local (sem instalar nada). Serve a pagina e faz proxy para a API da ESPN.
+# Courtside : servidor local (sem instalar nada). Serve a pagina e faz proxy para a API da ESPN.
 # O cookie espn_s2 fica so no config.json deste PC. O SWID so vai para a propria pagina do app (com a chave desta execucao).
 param([int]$Port = 8787, [switch]$NoBrowser)
 
@@ -87,14 +87,14 @@ $listener = New-Object Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 try { $listener.Start() } catch {
   # ja tem um servidor rodando (ex.: clicou no atalho de novo): so abre a pagina
-  Write-Host "O FantasyCast+ ja esta rodando. Abrindo no navegador..."
+  Write-Host "O Courtside ja esta rodando. Abrindo no navegador..."
   if (-not $NoBrowser) { Start-Process "http://localhost:$Port" }
   Start-Sleep -Seconds 2
   exit
 }
-Write-Host "FantasyCast+ rodando em http://localhost:$Port  (Ctrl+C para parar)"
+Write-Host "Courtside rodando em http://localhost:$Port  (Ctrl+C para parar)"
 if (-not $NoBrowser) {
-  # Abre no Chrome uma aba da liga na ESPN (com ela aberta a extensao atualiza a cada 15 s) e depois o FantasyCast+
+  # Abre no Chrome uma aba da liga na ESPN (com ela aberta a extensao atualiza a cada 15 s) e depois o Courtside
   $urls = @()
   $c0 = Get-Cfg
   if ("$($c0.leagueId)" -match '^\d+$') { $urls += "https://fantasy.espn.com/basketball/fantasycast?leagueId=$($c0.leagueId)" }
