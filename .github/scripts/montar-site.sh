@@ -8,7 +8,7 @@ main="$1"; teste="$2"; out="$3"
 
 rm -rf "$out"
 mkdir -p "$out/staging"
-cp "$main/index.html" "$main/sw.js" "$main/manifest.webmanifest" "$out/"
+cp "$main/index.html" "$main/sw.js" "$main/manifest.webmanifest" "$main/404.html" "$out/"
 for pasta in escudos icons novidades; do cp -R "$main/$pasta" "$out/$pasta"; done
 # do histórico só vai o arquivo da automação (corr-*); o wph-* é o que o servidor do PC grava
 mkdir -p "$out/historico"

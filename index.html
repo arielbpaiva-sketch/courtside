@@ -5,7 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* versão de teste (pasta staging/ do site): ícones, escudos e service worker vêm da pasta de cima */if(/\/staging\//.test(location.pathname))document.write('<base href="../">')</script>
 <title>Courtside</title>
-<meta name="description" content="Sua liga de ESPN Fantasy Basketball ao vivo, num visual muito melhor.">
+<meta name="description" content="Placar por categoria, chance de vencer e mercado da sua liga da ESPN">
+<!-- prévia do link no WhatsApp e nas redes: a imagem precisa do endereço inteiro -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="Courtside"><meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Courtside"><meta property="og:description" content="Placar por categoria, chance de vencer e mercado da sua liga da ESPN"><meta property="og:url" content="https://arielbpaiva-sketch.github.io/courtside/">
+<meta property="og:image" content="https://arielbpaiva-sketch.github.io/courtside/icons/previa.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Placar do Courtside: um confronto de 6 a 3, categoria por categoria"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#eef1f6">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Courtside"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -2890,39 +2895,44 @@ body::before{content:'';position:fixed;inset:-100px;z-index:-1;pointer-events:no
 .modal.novm{background:rgba(255,255,255,.96)}html[data-theme="dark"] .modal.novm{background:rgba(17,24,39,.97)}
 #novOv{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @keyframes novin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-.novhd{position:relative;padding:26px 24px 22px;overflow:hidden;color:#fff;
-  background:radial-gradient(120% 140% at 100% 0%,#f59e0b 0%,transparent 55%),linear-gradient(135deg,var(--ta-art),#c2410c)}
-.novhd::before,.novhd::after{content:'';position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.18);pointer-events:none}
-.novhd::before{width:220px;height:220px;right:-70px;top:-110px}
-.novhd::after{width:140px;height:140px;right:40px;bottom:-95px;border-color:rgba(255,255,255,.12)}
-.novtag{display:inline-flex;align-items:center;gap:6px;font:800 var(--f1) var(--num);
-  padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
-.novtag i{width:6px;height:6px;border-radius:50%;background:#fff}
-.novhd h2{margin:12px 0 2px;font-size:var(--f6);letter-spacing:-.02em;line-height:1.1;color:#fff}
-.novhd .novdt{font-size:var(--f3)}
-.novvid{padding:16px 24px 4px}.novvid.in{padding:12px 0 2px}
+.modal.novm,.novft{background:#fff}
+html[data-theme="dark"] :is(.modal.novm,.novft){background:#111827}
+/* a versão é uma camisa vista de costas, nas cores do time: o nome em cima, o número embaixo */
+.novcm{display:block;width:100%;max-width:420px;margin:0 auto}
+.cm-c{fill:var(--ta-art)}.cm-v{fill:none;stroke:var(--tb-art);stroke-width:7;stroke-linecap:butt}
+.cm-n,.cm-t{fill:#fff;text-anchor:middle;font-family:var(--ui);font-weight:700}
+.cm-n{font-size:112px;letter-spacing:0;paint-order:stroke;stroke:var(--tb-art);stroke-width:9;stroke-linejoin:round}
+.cm-t{letter-spacing:.06em}
+.novhd{border-bottom:1px solid var(--line)}
+.novhd.tx{padding:20px 60px 16px 24px}
+.novhd h2{margin:0;font-size:var(--f5);letter-spacing:-.01em;line-height:1.25;color:var(--tx)}
+.novhd .novdt,.novbd>.novdt{margin:0;font-size:var(--f3);color:var(--mut)}
+.novbd{padding:18px 24px 8px}
+.novbd>.novdt{margin-bottom:16px}
+.novvid{padding:0 0 18px}
 .novvid video{display:block;width:100%;aspect-ratio:16/9;border-radius:10px;background:#0b1020;border:1px solid var(--line);cursor:pointer}
-.novbd{padding:8px 24px 0}
-.novft{position:sticky;bottom:0;padding:6px 24px 20px;background:linear-gradient(transparent,rgba(255,255,255,.96) 14px)}
-html[data-theme="dark"] .novft{background:linear-gradient(transparent,rgba(17,24,39,.97) 14px)}
-@media (max-width:520px){.novvid{padding:14px 20px 2px}.novhd{padding:22px 20px 18px}.novhd h2{font-size:var(--f5)}.novbd{padding:4px 20px 0}.novft{padding:6px 20px 16px}.novl li{padding:12px 0}}
-.novbd h5{margin:18px 0 2px;font-size:var(--f3);color:var(--tx);font-weight:700}
-.novbd h5.novv{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:22px;font-size:var(--f4);text-transform:none!important;letter-spacing:0!important}
-.novv span{flex:none;padding:2px 7px;border-radius:6px;font:800 var(--f2) var(--num);color:var(--ta);background:rgb(var(--ta-rgb) / .14)}
-.novv small{margin-left:auto;font-size:var(--f2);font-weight:500;color:var(--dim)}
-.novl{list-style:none;margin:0;padding:0}
-.novl li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);animation:novli .4s ease-out backwards}  /* visível por padrão: sem animação, a lista aparece do mesmo jeito */
-.novl li:last-child{border-bottom:0}
-@keyframes novli{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.novbd h3{display:flex;align-items:baseline;gap:8px;margin:28px 0 14px;padding-top:18px;border-top:1px solid var(--line);font-size:var(--f4);color:var(--tx)}
+.novbd h3 small{margin-left:auto;font-size:var(--f2);font-weight:500;color:var(--dim)}
+.novl{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.novl b{display:block;font-size:var(--f4);line-height:1.35;letter-spacing:-.005em;color:var(--tx)}
+.novl p{margin:3px 0 0;font-size:var(--f3);line-height:1.5;color:var(--mut);text-wrap:pretty}
+/* histórico: uma versão por linha, com a camisa pequena. Cheia nas versões de recurso novo, só o contorno nos ajustes */
+.novh{padding:4px 24px 8px}
+.novh section{border-bottom:1px solid var(--line)}.novh section:last-child{border-bottom:0}
+.novr{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--tx)}
+.novh .novvid{padding:2px 0 16px}
+.novr svg{flex:none;width:44px;height:44px}
+.novr .cm-n{font-size:112px;stroke:none}
+.novh .aj .cm-c{fill:none;stroke:var(--dim);stroke-width:8}.novh .aj .cm-n{fill:var(--mut);font-size:96px}
+.novr b{font-size:var(--f4)}.novr small{margin-left:auto;font-size:var(--f2);color:var(--dim);white-space:nowrap}
+.novh .novl{padding:2px 0 20px 56px}.novh .novl[hidden]{display:none}
+.novft{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:1px solid var(--line)}
+@media (max-width:520px){.novhd.tx{padding:20px 60px 14px 20px}.novbd{padding:16px 20px 8px}.novh{padding:4px 20px 8px}.novft{padding:10px 20px}}
 .novic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:var(--ta);background:var(--ta-soft);box-shadow:inset 0 0 0 1px rgb(var(--ta-rgb) / .22)}
 .novic svg{width:21px;height:21px}
-.novl b{display:block;font-size:var(--f4);margin:1px 0 3px;letter-spacing:-.005em}
-.novl span{display:block;font-size:var(--f3);line-height:1.5;color:var(--mut)}
-.novok{display:block;width:100%;margin-top:10px;padding:13px;border-radius:12px;border:0;font:700 var(--f4)/1.4 var(--ui);color:#fff;cursor:pointer;
-  background:linear-gradient(135deg,var(--ta-art),#c2410c);box-shadow:0 8px 20px rgb(var(--ta-rgb) / .3);transition:transform .15s,box-shadow .15s}
-.novok:hover{transform:translateY(-1px);box-shadow:0 12px 26px rgb(var(--ta-rgb) / .38)}
-.novok:active{transform:none}
-.novall{display:block;width:100%;margin-top:6px;padding:8px;border:0;background:none;font:600 var(--f3)/1.4 var(--ui);color:var(--mut);cursor:pointer;border-radius:8px}
+.novok{margin-left:auto;min-height:44px;padding:10px 22px;border-radius:10px;border:0;font:700 var(--f4)/1.4 var(--ui);color:#fff;cursor:pointer;background:var(--ta-art)}
+.novok:hover{filter:brightness(1.08)}
+.novall{min-height:44px;padding:8px 0;border:0;background:none;font:600 var(--f3)/1.4 var(--ui);color:var(--mut);cursor:pointer}
 .novall:hover{color:var(--tx);text-decoration:underline}
 .novbar{position:fixed;left:50%;bottom:18px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:60;display:flex;align-items:center;gap:12px;
   width:max-content;max-width:calc(100vw - 32px);padding:10px 10px 10px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);
@@ -2961,7 +2971,7 @@ html[data-theme="dark"]{
   --ta-rgb:251 146 60;--tb-rgb:96 165 250;--ta-ink:#fdba74;--tb-ink:#93c5fd;--ta-ink2:#fdba74;--tb-ink2:#93c5fd;--ta-num:#fb923c;--tb-num:#60a5fa;
   background:#0a0f1c;color-scheme:dark;
 }
-html[data-theme="dark"] body::before{background:radial-gradient(circle at 4% 35%,rgb(var(--ta-rgb) / .42) 0,transparent 32%),radial-gradient(circle at 96% 35%,rgb(var(--tb-rgb) / .48) 0,transparent 32%),radial-gradient(circle at 50% 112%,rgba(124,58,237,.22) 0,transparent 45%)}
+html[data-theme="dark"] body::before{background:radial-gradient(circle at 4% 35%,rgb(var(--ta-rgb) / .42) 0,transparent 32%),radial-gradient(circle at 96% 35%,rgb(var(--tb-rgb) / .48) 0,transparent 32%)}
 html[data-theme="dark"] .ov{background:rgba(0,0,0,.5)}
 html[data-theme="dark"] .d-strip .lm.on{border-color:rgba(255,255,255,.25);box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 1.5px var(--tx)}
 html[data-theme="dark"] .toast,html[data-theme="dark"] .helpbox{background:rgba(17,24,39,.92);box-shadow:0 12px 34px rgba(0,0,0,.5)}
@@ -8273,8 +8283,9 @@ function homeTxHTML(m){
 document.addEventListener('click',e=>{if(!e.target.closest)return;const b=e.target.closest('.hmv-all');if(b)setView('liga')});
 
 /* ===== notícias da liga: matérias montadas a partir do que aconteceu, no tom das colunas de fantasy da ESPN =====
-   Cada tipo tem vários jeitos de escrever título, abertura, corpo e opinião. A escolha muda a cada dia (e quando a
-   situação muda) e nunca repete o mesmo modelo na mesma página. Clicar numa notícia abre a matéria completa. */
+   Cada tipo tem vários jeitos de escrever título e abertura. A escolha muda a cada dia (e quando a situação muda) e nunca
+   repete o mesmo modelo na mesma página. Clicar numa notícia abre a matéria: a abertura, um parágrafo que a tabela não diz e
+   a tabela. A opinião só entra quando traz conta ou recomendação. O recap da semana é o único texto longo. */
 const NW_TAG={pr:'Power ranking',prev:'Previsão',riv:'Rivalidade',conf:'Em foco',duel:'Confronto',trade:'Troca',add:'Contratação',drop:'Dispensa',op:'Coluna',exp:'Expectativa',star:'Destaque',flop:'Em baixa',num:'Número da semana',inj:'Lesão',next:'Próxima semana',ret:'Retorno',dm:'Departamento médico',rec:'Recap da semana'};
 const nwHash=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 function nwRng(seed){let a=nwHash(seed);return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
@@ -8382,30 +8393,9 @@ const NWB={
   duelLede:[
     v=>`O ${v.WB} (${v.pW}º, ${v.rW}) ${v.d?'está na frente contra':'divide o placar com'} o ${v.LB} (${v.pL}º, ${v.rL}).`,
     v=>`${v.w} a ${v.l} é o placar entre ${v.WB} e ${v.LB} até aqui.${v.left?` ${v.left>1?`Faltam ${v.left} dias`:'Falta um dia'} de jogos.`:''}`,
-    v=>`De um lado, o ${v.WB}, ${v.pW}º com ${v.rW}. Do outro, o ${v.LB}, ${v.pL}º com ${v.rL}. Por enquanto, ${v.d?`vantagem de ${v.w} a ${v.l} pro primeiro`:'empate'}.`,
-    v=>`O duelo entre ${v.WB} e ${v.LB} ${v.d>=5?'virou passeio':v.d<=2?'está pegando fogo':'tem dono, mas não está fechado'}.`,
+    v=>`De um lado, o ${v.WB}, ${v.pW}º com ${v.rW}. Do outro, o ${v.LB}, ${v.pL}º com ${v.rL}. ${v.d?`O primeiro vence por ${v.w} a ${v.l}`:`O placar está em ${v.w} a ${v.l}`}.`,
     v=>`${v.WB} contra ${v.LB}: ${v.w} a ${v.l} no placar${v.left?`, com ${v.left>1?`${v.left} dias`:'um dia'} de jogos pela frente`:''}.`,
     v=>`O ${v.WB}, ${v.pW}º, e o ${v.LB}, ${v.pL}º, fazem um dos confrontos da semana. Placar até aqui: ${v.w} a ${v.l}.`],
-  duelCats:[
-    v=>v.cl&&`${v.clN>1?'As categorias mais disputadas':'A categoria mais disputada'}: ${v.cl}.`,
-    v=>v.cl&&`É em ${v.cl} que esse confronto ainda pode virar.`,
-    v=>v.cl&&`A diferença está mínima em ${v.cl}. Um jogo bom de um lado e muda tudo.`],
-  duelStar:[
-    v=>v.sW&&`Pelo ${v.WB}, quem puxa é ${v.sW}, com ${v.sWl} na semana.`,
-    v=>v.sW&&`${v.sW} tem sido a diferença pro ${v.WB}: ${v.sWl}.`,
-    v=>v.sL&&`O ${v.LB} depende de ${v.sL}, que soma ${v.sLl}.`],
-  duelStakes:[
-    v=>`Na tabela, ${v.W2} ${v.d?'ganha fôlego':'segue igual'}: ${v.pW}º contra ${v.pL}º.`,
-    v=>v.pL<=4&&v.pW>4?`Resultado que mexe na briga por playoff: o ${v.LB} está dentro da zona e pode perder terreno.`:null,
-    v=>v.pW<=4&&v.pL<=4?`Confronto direto entre times da zona de playoff. Vale mais que uma vitória comum.`:null,
-    v=>v.pW>4&&v.pL>4?`Dois times fora da zona de playoff, e quem vencer encosta no pelotão.`:null],
-  duelVerdict:[
-    v=>v.d>=5&&`Esse aí já era. O ${v.LB} deveria pensar na semana que vem.`,
-    v=>v.d>=5&&`Não tem conta que salve o ${v.LB} aqui.`,
-    v=>v.d<=2&&`Ninguém é favorito aqui. Vai na última noite.`,
-    v=>v.d<=2&&`Moeda pro alto. Leva vantagem quem tiver mais jogos no domingo.`,
-    v=>v.d>2&&v.d<5&&`O ${v.WB} é favorito, mas não está fechado.`,
-    v=>v.d>2&&v.d<5&&`O ${v.WB} leva leve favoritismo, sem muita margem.`],
   // ---- movimentações
   txBoth:[
     v=>`${v.T} contrata ${v.A} e dispensa ${v.D}`,
@@ -8441,19 +8431,15 @@ const NWB={
   txLede:[
     v=>`O ${v.TB} ${v.both?`colocou ${v.AP} no lugar de ${v.DP}`:v.A?`contratou ${v.AP}`:`dispensou ${v.DP}`} ${v.ago}.`,
     v=>`Movimentação ${v.ago} no ${v.TB}: ${v.both?`entra ${v.AP}, sai ${v.DP}`:v.A?`chega ${v.AP}`:`sai ${v.DP}`}.`,
-    v=>`${v.both?`${v.AP} chega e ${v.DP} sai`:v.A?`${v.AP} chega`:`${v.DP} sai`}: foi assim que o ${v.TB} mexeu no elenco ${v.ago}.`,
-    v=>`O ${v.TB} não ficou parado. ${v.both?`Trocou ${v.DP} por ${v.AP}`:v.A?`Foi buscar ${v.AP}`:`Liberou ${v.DP}`} ${v.ago}.`],
-  txStats:[
-    v=>v.aA&&`${v.AP} chega com média de ${v.aA} por jogo${v.oA!=null?` e é escalado em ${v.oA}% das ligas da ESPN`:''}.`,
-    v=>v.aA&&`Nos números: ${v.aA} por jogo pra ${v.AP}.`,
-    v=>v.aA&&`O que ${v.AP} entrega: ${v.aA} por partida na temporada.`],
+    v=>`${v.both?`${v.AP} chega e ${v.DP} sai`:v.A?`${v.AP} chega`:`${v.DP} sai`}: o ${v.TB} mexeu no elenco ${v.ago}.`,
+    v=>`O ${v.TB} ${v.both?`trocou ${v.DP} por ${v.AP}`:v.A?`foi buscar ${v.AP}`:`liberou ${v.DP}`} ${v.ago}.`],
   txUp:[
     v=>`Upgrade claro: ${v.A} é escalado em ${v.oA}% das ligas da ESPN, contra ${v.oD}% de ${v.DP}.`,
     v=>`A ESPN concorda com o movimento: ${v.oA}% das ligas escalam ${v.A}; ${v.D}, só ${v.oD}%.`,
     v=>`É melhora no papel: ${v.oA}% de escalação pra quem chega, ${v.oD}% pra quem sai.`],
   txBold:[
     v=>`Movimento ousado: ${v.DP} é escalado em ${v.oD}% das ligas, e ${v.A} em só ${v.oA}%.`,
-    v=>`A conta não fecha fácil: ${v.oD}% das ligas da ESPN escalam ${v.D}, contra ${v.oA}% de ${v.A}.`,
+    v=>`${v.oD}% das ligas da ESPN escalam ${v.D}, contra ${v.oA}% de ${v.A}.`,
     v=>`Na contramão do mercado: ${v.D} (${v.oD}% escalado) sai pra entrada de ${v.A} (${v.oA}%).`],
   txLat:[
     v=>`Troca lateral: os dois têm escalação parecida na ESPN (${v.oA}% e ${v.oD}%).`,
@@ -8461,19 +8447,8 @@ const NWB={
     v=>`Nem melhora, nem piora muito: ${v.oA}% contra ${v.oD}% nas ligas da ESPN.`],
   txHot:[
     v=>`E ${v.DP} está ${v.wv} agora: quem for rápido leva.`,
-    v=>`Detalhe: ${v.DP} continua ${v.wv}. Fica a dica.`,
     v=>`Quem estiver de olho em ${v.DP}: ele está ${v.wv}.`,
-    v=>`${v.DP} segue ${v.wv}, esperando dono.`,
     v=>`Quem tiver vaga no elenco pode correr: ${v.DP} está ${v.wv}.`],
-  txVerdict:[
-    v=>v.up&&`Movimento certeiro. Sem muito o que discutir.`,
-    v=>v.up&&`Bom movimento: o ${v.TB} melhorou o elenco sem gastar nada.`,
-    v=>v.bold&&`Difícil de entender. Talvez o dono do ${v.TB} tenha visto algo que os números não mostram.`,
-    v=>v.bold&&`Arriscado. Se ${v.A} não render em uma semana, vai ter arrependimento.`,
-    v=>v.lat&&`Movimento de ajuste, sem grande impacto.`,
-    v=>v.hot&&`O mais interessante aqui é quem saiu, não quem chegou.`,
-    v=>v.A&&!v.D&&`Vaga aberta bem usada? Os próximos jogos dizem.`,
-    v=>v.D&&!v.A&&`Dispensa sem reposição imediata: vaga aberta pra próxima oportunidade.`],
   trade:[
     v=>`Troca! ${v.T1} e ${v.T2} fecham negócio`,
     v=>`${v.T1} e ${v.T2} trocam jogadores`,
@@ -8483,11 +8458,6 @@ const NWB={
     v=>`${v.G2} troca de time: vai do ${v.T2} pro ${v.T1}`,
     v=>`${v.T2} recebe ${v.G1}, ${v.T1} fica com ${v.G2}`,
     v=>`Mercado aquecido: ${v.T1} e ${v.T2} fazem troca`],
-  tradeVerdict:[
-    v=>`Troca é sempre bom pra liga. Quem ganhou, só o tempo diz.`,
-    v=>`Na primeira olhada, parece equilibrada. Vamos ver em duas semanas.`,
-    v=>`Liga movimentada é liga viva. Agora é ver quem encaixa melhor.`,
-    v=>`O veredito justo só sai daqui a um mês.`],
   // ---- coluna de opinião (contratação pra você)
   opStrong:[
     v=>`Coluna: ${v.AD} pode decidir a semana do ${v.me}`,
@@ -8541,12 +8511,6 @@ const NWB={
     v=>`O ${v.TB} tem o melhor jogador da semana até aqui. ${v.NP} acumula ${v.line}.`,
     v=>`${v.NP} está jogando o fino: ${v.line} na semana, defendendo o ${v.TB}.`,
     v=>`Nenhum jogador da liga rende mais nesta semana. ${v.NP}, do ${v.TB}, já tem ${v.line}.`],
-  starVerdict:[
-    v=>v.mine?`O ${v.TB} tem o jogador mais quente da liga. Que aproveite enquanto dura.`:v.opp?`É o principal nome do adversário do ${v.meB}, e ele sozinho explica parte do placar.`:`Se alguém oferecer troca por ele agora, vai pagar caro.`,
-    v=>`Semana assim não se repete toda hora. Mas fica o sinal.`,
-    v=>`Está na fase. Quem tem, segura.`,
-    v=>v.opp&&`O ${v.meB} vai precisar de um plano pra frear ${v.NP} no resto da semana.`,
-    v=>`Jogador em fase assim muda semana sozinho. O ${v.TB} agradece.`],
   flop:[
     v=>`${v.N} decepciona o ${v.T} na semana`,
     v=>`Cadê o ${v.N}? Semana fraca pelo ${v.T}`,
@@ -8563,11 +8527,7 @@ const NWB={
     v=>`${v.NP} anda devendo pro ${v.TB}: ${v.pg} pontos por jogo na semana, quando a média da temporada é ${v.sPts}.`,
     v=>`${v.gp} jogos, ${v.line}. A semana de ${v.NP} ficou bem abaixo do normal.`],
   flopVerdict:[
-    v=>`Ainda é cedo pra desistir dele. Uma semana ruim não apaga uma temporada.`,
-    v=>`Ainda não é hora de pânico. Mas é hora de prestar atenção.`,
-    v=>`Se continuar assim mais uma semana, vira conversa de troca.`,
-    v=>`Quem tiver jogador sobrando talvez consiga ele barato agora.`,
-    v=>`Fase ruim passa. A dúvida é quanto tempo o ${v.TB} aguenta esperar.`],
+    v=>!v.mine&&`Pode ser boa hora de propor troca: a média dele na temporada ainda é de ${v.sPts} pontos.`],
   num:[
     v=>`${v.val} ${v.lab}: o número do ${v.T} na semana`,
     v=>`Número da semana: ${v.val} ${v.lab} do ${v.T}`,
@@ -8580,9 +8540,9 @@ const NWB={
   numLede:[
     v=>`O ${v.TB} tem <b>${v.val}</b> ${v.lab} na semana, o melhor número da liga. O segundo é o ${v.T2B}, com ${v.val2}.`,
     v=>`Em ${v.cat}, o ${v.TB} está sozinho: ${v.val}, contra ${v.val2} do ${v.T2B}, o segundo colocado.`,
-    v=>`${v.val} ${v.lab} até aqui. É isso que o ${v.TB} produziu na semana, mais que qualquer outro time.`,
+    v=>`O ${v.TB} tem <b>${v.val}</b> ${v.lab} até aqui, mais que qualquer outro time. O ${v.T2B} vem atrás, com ${v.val2}.`,
     v=>`O número que mais chama atenção na semana é do ${v.TB}: <b>${v.val}</b> ${v.lab}. Logo atrás vem o ${v.T2B}, com ${v.val2}.`,
-    v=>`Em ${v.cat}, a liga tem dono nesta semana. O ${v.TB} soma ${v.val}, e o segundo colocado, o ${v.T2B}, fica em ${v.val2}.`],
+    v=>`Em ${v.cat}, o ${v.TB} soma ${v.val} na semana, e o segundo colocado, o ${v.T2B}, fica em ${v.val2}.`],
   // ---- expectativa: playoffs e próxima semana
   po:[
     v=>`Corrida pelos playoffs: ${v.me} tem ${v.pp}% de chance`,
@@ -8598,13 +8558,7 @@ const NWB={
   poLede:[
     v=>`O ${v.L1B} lidera com ${v.r1}. Pelas simulações do resto da temporada, as chances de ir aos playoffs são: ${v.rank}.`,
     v=>`Quatro times vão aos playoffs. Hoje, as simulações do Courtside apontam: ${v.rank}.`,
-    v=>`Faltam algumas semanas pro fim da temporada regular. A tabela de chances: ${v.rank}.`],
-  poVerdict:[
-    v=>v.pp>=70?`O ${v.meB} está bem. Uma vitória a mais e praticamente garante.`:v.pp>=40?`O ${v.meB} está na briga. Cada vitória daqui pra frente vale muito.`:`O ${v.meB} precisa de uma sequência boa pra entrar.`,
-    v=>`Na lanterna, o ${v.LzB} (${v.rz}) precisa reagir logo.`,
-    v=>`Do jeito que está, a 4ª vaga vai ser decidida nas últimas semanas.`,
-    v=>v.pp>=40&&v.pp<70&&`O ${v.meB} está no meio da briga. Cada semana vencida faz esse número subir.`,
-    v=>`O ${v.L1B} está confortável lá em cima. A disputa de verdade é pelas vagas de baixo.`],
+    v=>`As chances de playoff nas simulações de hoje: ${v.rank}.`],
   next:[
     v=>`Semana que vem: ${v.me} encara ${v.nx}`,
     v=>`Próximo desafio do ${v.me}: ${v.nx}`,
@@ -8622,11 +8576,9 @@ const NWB={
     v=>`Depois deste fim de semana vem o ${v.nxB}.${v.hw!=null?` Os dois já se enfrentaram: ${v.h2}.`:''}`,
     v=>`A próxima parada é o ${v.nxB}, ${v.pos}º colocado com ${v.rec}.${v.wk?` O ponto fraco deles: ${v.wk}.`:''}`],
   nextVerdict:[
+    v=>v.st&&v.wk&&`Contra o ${v.nx}, o plano é mirar ${v.wk} e não gastar contratação em ${v.st}.`,
     v=>v.wk&&`A waiver de domingo do ${v.me} deveria mirar ${v.wk}, que é onde o ${v.nx} sofre.`,
-    v=>v.st&&`Brigar em ${v.st} é perda de tempo: é onde o ${v.nx} é mais forte.`,
-    v=>`O número de jogos de cada lado vai pesar na hora de mexer na waiver.`,
-    v=>v.st&&v.wk&&`Contra o ${v.nx}, o plano é segurar ${v.wk} e não gastar contratação em ${v.st}.`,
-    v=>`A semana nova começa na segunda. Até lá, dá pra preparar o elenco pensando no ${v.nx}.`],
+    v=>v.st&&`Não gaste contratação em ${v.st}: é onde o ${v.nx} é mais forte.`],
   inj:[
     v=>`${v.t}`,
     v=>`Lesão: ${v.t}`,
@@ -8654,28 +8606,19 @@ Object.assign(NWB,{
     v=>v.oppMine&&`${v.N}, do ${v.T}, está ${v.stS}, e o duelo com o ${v.me} muda de figura`,
     v=>v.mine&&`${v.N} está ${v.stS}, e o ${v.T} perde força na semana`],
   injLede:[
-    v=>`O status de ${v.NP} mudou de ${v.from} para <b>${v.st}</b> ${v.ago}. Ele é o ${v.rk}º jogador mais produtivo do ${v.TB} na temporada.`,
+    v=>`O status de ${v.NP} mudou de ${v.from} para <b>${v.st}</b>${v.ago}. Ele é o ${v.rk}º jogador mais produtivo do ${v.TB} na temporada.`,
     v=>v.line&&`${v.NP} (${v.pro}) aparece agora como <b>${v.st}</b> na ESPN. Até aqui, ele vinha com ${v.line} por jogo pelo ${v.TB}.`,
-    v=>v.line&&`Notícia ruim pro ${v.TB}: ${v.NP} passou a constar como <b>${v.st}</b>. São ${v.line} por jogo que podem fazer falta.`,
-    v=>`${v.NP} saiu de ${v.from} para <b>${v.st}</b> ${v.ago}, segundo a ESPN. O ${v.TB} acompanha de perto.`],
+    v=>v.line&&`${v.NP} passou a constar como <b>${v.st}</b> na ESPN. São ${v.line} por jogo a menos pro ${v.TB}.`,
+    v=>`${v.NP} saiu de ${v.from} para <b>${v.st}</b>${v.ago}, segundo a ESPN.`],
   injCats:[
     v=>v.cats&&`O que o ${v.TB} mais perde: ${v.cats}, categorias em que ${v.N} está bem acima da média dos jogadores da liga.`,
-    v=>v.cats&&`O peso dele está em ${v.cats}. Repor isso no mercado não é simples.`,
+    v=>v.cats&&`O peso dele está em ${v.cats}.`,
     v=>v.cats&&`É em ${v.cats} que a ausência de ${v.N} deve aparecer primeiro.`],
   injCtx:[
-    v=>v.score&&`O ${v.TB} está ${v.score} nesta semana, e cada jogo perdido de ${v.N} pesa na conta.`,
-    v=>v.score&&`No confronto da semana, o ${v.TB} está ${v.score}. A lesão chega numa hora ruim.`,
-    v=>v.score&&`Com o placar do ${v.TB} em ${v.score}, o time vai precisar de alguém que cubra a vaga.`],
-  injSev:[
-    v=>v.hard?`Com status ${v.st}, ${v.N} não soma nada enquanto não voltar, e a vaga precisa ser preenchida pra o ${v.TB} não jogar com um a menos.`:`Status ${v.st} não é sentença: ele pode jogar. Mas a dúvida atrapalha a escalação do ${v.TB} até sair o boletim.`,
-    v=>v.hard?`Enquanto ${v.N} estiver ${v.stS}, o ${v.TB} pode usar a vaga de IR, se tiver, pra abrir espaço no elenco.`:`Jogador ${v.stS} costuma ser decidido perto da hora do jogo. Isso complica quem precisa escalar cedo.`],
+    v=>v.score&&`O ${v.TB} está ${v.score} nesta semana.`],
   injVerdict:[
-    v=>v.hard&&v.rk<=3&&`Desfalque pesado. O ${v.TB} precisa ir ao mercado.`,
-    v=>v.hard&&`Hora de o ${v.TB} olhar a waiver atrás de uma reposição.`,
-    v=>!v.hard&&`Dá pra esperar, mas com plano B na manga.`,
-    v=>!v.hard&&`Ainda não é caso de soltar. Mas é caso de acompanhar o boletim.`,
-    v=>v.oppMine&&`Notícia que ajuda o ${v.meB} no confronto da semana.`,
-    v=>v.mine&&`O ${v.meB} sente o golpe. A escalação dos próximos dias precisa de ajuste.`],
+    v=>v.mine&&v.hard&&`Tire ${v.N} da escalação e procure a reposição no Mercado.`,
+    v=>v.mine&&!v.hard&&`Confira o status de ${v.N} antes do jogo: ele ainda pode entrar em quadra.`],
   retH:[
     v=>`${v.N} está de volta pelo ${v.T}`,
     v=>`Reforço em casa: ${v.N} retorna ao ${v.T}`,
@@ -8690,20 +8633,14 @@ Object.assign(NWB,{
     v=>v.oppMine&&`${v.N} volta, e o ${v.me} ganha um problema`,
     v=>v.rk<=3&&`O ${v.T} tem de volta o ${v.rk}º melhor jogador do elenco: ${v.N}`],
   retLede:[
-    v=>`${v.NP} deixou o status ${v.from} e aparece como <b>ativo</b> na ESPN ${v.ago}.`,
-    v=>`O ${v.TB} recebeu uma boa notícia ${v.ago}: ${v.NP} voltou a constar como ativo.`,
+    v=>`${v.NP} deixou o status ${v.from} e aparece como <b>ativo</b> na ESPN${v.ago}.`,
+    v=>`${v.NP} voltou a ficar <b>ativo</b> na ESPN${v.ago}.`,
     v=>v.line&&`Depois de um período como ${v.from}, ${v.NP} está liberado. Na temporada, ele soma ${v.line} por jogo.`,
-    v=>`Volta importante pro ${v.TB}: ${v.NP} saiu da lista de ${v.from} ${v.ago} e está liberado pra jogar.`],
+    v=>`${v.NP} saiu de ${v.from} para <b>ativo</b>${v.ago} e pode voltar à escalação do ${v.TB}.`],
   retCtx:[
-    v=>`${v.N} é o ${v.rk}º jogador mais produtivo do ${v.TB}.${v.cats?` Com ele, o time volta a ter força em ${v.cats}.`:''}`,
-    v=>v.score&&`O ${v.TB} está ${v.score} e ganha uma peça importante pro resto da semana.`,
-    v=>`A volta costuma vir com minutos controlados nos primeiros jogos, então a produção cheia pode demorar um pouco.`,
-    v=>v.line&&`Os números de antes da lesão: ${v.line} por jogo.`],
+    v=>`${v.N} é o ${v.rk}º jogador mais produtivo do ${v.TB}.${v.cats?` Com ele, o time volta a ter força em ${v.cats}.`:''}`],
   retVerdict:[
-    v=>`Se ele estava no banco ou na IR, é hora de o ${v.TB} colocar de volta na escalação.`,
-    v=>`Reforço que vale como contratação.`,
-    v=>`Primeiros jogos com cautela, mas o ${v.TB} fica mais forte.`,
-    v=>v.oppMine&&`Má notícia pro ${v.meB}: o adversário da semana fica mais forte.`],
+    v=>v.mine&&`Se ele estava no banco ou na IR, coloque de volta na escalação.`],
   dmH:[
     v=>`Departamento médico: ${v.n} desfalques entre os times da liga`,
     v=>v.nw>1&&`${v.Tw} é o time mais castigado por lesões`,
@@ -8719,13 +8656,7 @@ Object.assign(NWB,{
     v=>`${v.n} jogadores da liga estão fora, no IR ou em dúvida hoje. Ninguém sofre mais que o ${v.TwB}, com ${v.nw}.`,
     v=>v.list&&`Boletim do dia: ${v.n} desfalques na liga. Os nomes de mais peso são ${v.list}.`],
   dmMore:[
-    v=>v.list&&`Os desfalques de mais peso: ${v.list}.`,
-    v=>v.mineN!=null&&`O ${v.meB} tem ${v.mineN?v.mineN+' jogador'+(v.mineN>1?'es':'')+' na lista':'o elenco inteiro saudável'}${v.oppN!=null?`, e o adversário da semana tem ${v.oppN}`:''}.`,
-    v=>v.clean&&`Times sem nenhum desfalque: ${v.clean}.`],
-  dmVerdict:[
-    v=>`Quem tem elenco saudável leva vantagem nessa reta.`,
-    v=>`Lesão também decide semana. O boletim vale ser acompanhado todo dia.`,
-    v=>`Elenco curto e muita gente machucada é a receita pra perder semana sem perceber.`],
+    v=>v.mineN!=null&&`O ${v.meB} tem ${v.mineN?v.mineN+' jogador'+(v.mineN>1?'es':'')+' na lista':'o elenco inteiro saudável'}${v.oppN!=null?`, e o adversário da semana tem ${v.oppN}`:''}.`],
   // ---- power ranking
   prUp:[
     v=>`${v.T} sobe ${v.n} posições no power ranking do Courtside`,
@@ -8753,42 +8684,16 @@ Object.assign(NWB,{
     v=>v.trIn&&`A virada passa pela troca${v.trP?` com o ${v.trP}`:''}: chegaram ${v.trIn}${v.trOut?` e saíram ${v.trOut}`:''}.`,
     v=>v.trIn&&`O ${v.TB} foi ao mercado de trocas e trouxe ${v.trIn}${v.trOut?`, pagando com ${v.trOut}`:''}.`,
     v=>!v.trIn&&v.adds&&`Nas últimas três semanas, o ${v.TB} trouxe ${v.adds} pela waiver${v.drops?` e abriu mão de ${v.drops}`:''}.`,
-    v=>!v.trIn&&v.adds&&`O ${v.TB} não ficou parado: ${v.addN} ${v.addN>1?'contratações':'contratação'} em três semanas, com ${v.adds} entre os reforços.`,
+    v=>!v.trIn&&v.adds&&`O ${v.TB} fez ${v.addN} ${v.addN>1?'contratações':'contratação'} em três semanas, com ${v.adds} entre os reforços.`,
     v=>!v.trIn&&!v.adds&&`O ${v.TB} não mexeu no elenco nas últimas três semanas. A mudança veio de quem já estava lá.`],
   prForm:[
     v=>v.isUp&&v.hot&&`Dentro do elenco, quem puxa a fila é ${v.hot}: ${v.hotL}.`,
     v=>v.isUp&&v.hot&&`${v.hot} está voando: rende ${v.hotD}% acima do normal, com ${v.hotL}.`,
     v=>!v.isUp&&v.cold&&`${v.cold} esfriou: ${v.coldL}.`,
     v=>!v.isUp&&v.cold&&`A queda tem nome: ${v.cold} está ${v.coldD}% abaixo do que costuma render, com ${v.coldL}.`],
-  prForm2:[
-    v=>v.isUp&&v.cold&&`Nem tudo é festa: ${v.cold} está abaixo do normal, com ${v.coldL}.`,
-    v=>!v.isUp&&v.hot&&`O lado bom é ${v.hot}, que segue em alta: ${v.hotL}.`],
-  prCats:[
-    v=>v.catUp&&v.catDn&&`Nas categorias, o time melhorou em ${v.catUp} e piorou em ${v.catDn}, comparando as últimas três semanas com as três anteriores.`,
-    v=>v.catUp&&!v.catDn&&`O salto aparece nas categorias: ${v.catUp} melhoraram bastante em relação às três semanas anteriores.`,
-    v=>v.catDn&&!v.catUp&&`As categorias mostram onde dói: ${v.catDn} caíram em relação às três semanas anteriores.`],
-  prInj:[
-    v=>!v.isUp&&v.outs&&`Os desfalques pesam: ${v.outs} ${v.outs.includes(' e ')?'estão':'está'} fora.`,
-    v=>v.outs&&`De olho no departamento médico: ${v.outs} ${v.outs.includes(' e ')?'estão':'está'} fora neste momento.`],
-  prOther:[
-    v=>v.isUp&&v.Dn>=2&&`Na outra ponta, o ${v.D} caiu ${v.Dn} posições e está em ${v.Dpos}º.`,
-    v=>!v.isUp&&v.Un>=2&&`Quem mais subiu foi o ${v.U}, que ganhou ${v.Un} posições e agora é ${v.Upos}º.`,
-    v=>`No topo do power ranking está o ${v.L1}.`],
-  prMe:[
-    v=>!v.mine&&`O ${v.meB} aparece em ${v.mePos}º${v.meMv>0?`, ${v.meMv} acima da semana passada`:v.meMv<0?`, ${-v.meMv} abaixo da semana passada`:', a mesma posição da semana passada'}.`,
-    v=>!v.mine&&`E o ${v.meB}? ${v.mePos}º no power ranking, ${v.meReal}º na classificação.`],
-  prHow:[
-    v=>`O power ranking do Courtside mede a fase de cada time nas 9 categorias das três últimas semanas, sem depender de quem cada um pegou na tabela.`],
   prVerdict:[
-    v=>v.isUp&&v.pos<v.real&&`O ${v.T} joga melhor do que a tabela mostra. Quem pegar ele nas próximas semanas que se cuide.`,
-    v=>v.isUp&&`Fase boa é isso: o ${v.T} chega embalado.`,
-    v=>v.isUp&&v.trIn&&`A troca já está pagando. Agora é ver se dura.`,
-    v=>v.isUp&&v.adds&&`As apostas na waiver deram certo. Quem ficou parado viu o ${v.T} passar.`,
-    v=>!v.isUp&&v.pos>v.real&&`A classificação ainda protege o ${v.T}, mas a fase acende o alerta.`,
-    v=>!v.isUp&&`Três semanas ruins já aparecem na conta. O ${v.T} precisa reagir.`,
-    v=>!v.isUp&&v.cold&&`Se ${v.cold} voltar ao normal, a queda para por aqui.`,
-    v=>v.mine&&v.isUp&&`O elenco do ${v.T} está rendendo. Agora é manter o ritmo.`,
-    v=>`Power ranking não dá vitória, mas costuma antecipar quem vai brigar lá em cima.`],
+    v=>v.isUp&&v.pos<v.real&&`O ${v.T} joga melhor do que a tabela mostra: é ${v.pos}º pela fase das três últimas semanas e ${v.real}º na classificação.`,
+    v=>!v.isUp&&v.pos>v.real&&`A fase do ${v.T} está pior do que a tabela mostra: ${v.pos}º nas três últimas semanas e ${v.real}º na classificação.`],
   // ---- previsão: as próximas semanas
   pvH:[
     v=>`Tabela das próximas ${v.n} semanas: caminho livre pro ${v.EZ}, pedreira pro ${v.HD}`,
@@ -8806,16 +8711,9 @@ Object.assign(NWB,{
     v=>`Ninguém tem projeção melhor que o ${v.EZB} nas próximas ${v.n} semanas: ${v.ezE} vitórias esperadas. No outro extremo, o ${v.HDB} soma ${v.hdE}.`,
     v=>`Somando a chance de cada confronto até a semana ${v.k2}, o ${v.EZB} aparece no topo (${v.ezE}) e o ${v.HDB} fecha a lista (${v.hdE}).`],
   pvMe:[
-    v=>v.myL&&`O ${v.meB} tem pela frente ${v.myL}. São ${v.meE} vitórias esperadas, a ${v.mePos}ª melhor projeção entre ${v.nT}.`,
-    v=>v.hard&&`Pro ${v.meB}, o jogo mais difícil é contra o ${v.hard}, com ${v.hardP}% de chance. No total, ${v.meE} vitórias esperadas.`],
-  pvHow:[
-    v=>`A chance de cada confronto sai da média recente dos elencos de hoje e dos jogos de cada time da NBA em cada semana.`,
-    v=>`A conta usa os elencos atuais, a fase de cada jogador e quantos jogos cada um tem em cada semana. Uma troca muda tudo.`],
+    v=>v.myL&&`O ${v.meB} tem pela frente ${v.myL}. São ${v.meE} vitórias esperadas, a ${v.mePos}ª melhor projeção entre ${v.nT}.`],
   pvVerdict:[
-    v=>`Tabela fácil não ganha semana sozinha, mas ajuda. Vale planejar as contratações olhando pra ela.`,
-    v=>`Quem tem a sequência dura precisa somar agora. Quem tem a fácil não pode desperdiçar.`,
-    v=>v.hard&&`O jogo contra o ${v.hard} é o que pede mais preparo. Vale guardar contratação pra essa semana.`,
-    v=>`Projeção muda com uma lesão ou uma troca. Vale conferir de novo na segunda.`],
+    v=>v.hard&&`O jogo mais difícil do ${v.me} é contra o ${v.hard}, com ${v.hardP}% de chance. Vale guardar contratação pra essa semana.`],
   // ---- rivalidade
   rvH:[
     v=>`Revanche: ${v.A} e ${v.Z} se reencontram`,
@@ -8829,41 +8727,14 @@ Object.assign(NWB,{
   rvLede:[
     v=>`É o ${v.n+1}º encontro dos dois na temporada. Até aqui, ${v.lead?`o ${v.lead} leva vantagem, ${v.rec}`:`está tudo igual, ${v.rec}`}. Da última vez, na semana ${v.lmp}, ${v.lwin?`deu o ${v.lwin} por ${v.lw} a ${v.ll}`:`foi empate em ${v.lw} a ${v.ll}`}.`,
     v=>`${v.AB} e ${v.ZB} já se enfrentaram ${v.n===1?'uma vez':v.n+' vezes'} nesta temporada (${v.rec}). Na semana ${v.lmp}, ${v.lwin?`o ${v.lwin} venceu por ${v.lw} a ${v.ll}`:`ficou ${v.lw} a ${v.ll}`}.`,
-    v=>`${v.AB} x ${v.ZB} tem história nesta temporada: ${v.rec} no confronto direto. O último capítulo foi na semana ${v.lmp}, ${v.lw} a ${v.ll}.`,
-    v=>`Quando ${v.AB} e ${v.ZB} se cruzaram na semana ${v.lmp}, ${v.lwin?`o ${v.lwin} levou a melhor, ${v.lw} a ${v.ll}`:`ninguém saiu na frente, ${v.lw} a ${v.ll}`}. Agora tem mais um capítulo.`],
-  rvCats:[
-    v=>v.domA&&`O ${v.AB} venceu todas as vezes em ${v.domA}.${v.domZ?` O ${v.ZB} manda em ${v.domZ}.`:''}`,
-    v=>v.domZ&&`Em ${v.domZ}, o ${v.ZB} nunca perdeu esse confronto.`],
-  rvNow:[
-    v=>`Nesta semana, ${v.now?`o ${v.now} está na frente, ${Math.max(v.a,v.b)} a ${Math.min(v.a,v.b)}`:`está ${v.a} a ${v.b}`}.`,
-    v=>`O placar de agora: ${v.AB} ${v.a} x ${v.b} ${v.ZB}.`],
-  rvLast:[
-    v=>v.lA&&v.lZ&&`Naquele jogo, o ${v.AB} levou ${v.lA}. O ${v.ZB} ficou com ${v.lZ}.`,
-    v=>v.lA&&v.lZ&&`O primeiro encontro foi decidido assim: ${v.lA} pro ${v.AB}; ${v.lZ} pro ${v.ZB}.`,
-    v=>v.lwin&&(v.lA||v.lZ)&&`Na semana ${v.lmp}, as categorias que fizeram a diferença foram ${v.lwin===v.AB?v.lA:v.lZ}, todas pro ${v.lwin}.`],
-  rvWeek:[
-    v=>v.nA&&v.nZ&&`Nesta semana, o ${v.AB} está na frente em ${v.nA}, e o ${v.ZB} em ${v.nZ}.`,
-    v=>v.nA&&v.nZ&&`Categoria por categoria, a semana está assim: ${v.nA} com o ${v.AB}; ${v.nZ} com o ${v.ZB}.`,
-    v=>v.cl&&`O que ainda está em aberto: ${v.cl}, com diferença pequena${v.left?` e ${v.left>1?`${v.left} dias`:'um dia'} de jogos pela frente`:''}.`],
-  rvTurn:[
-    v=>v.turned&&`Em relação ao último encontro, o jogo virou em ${v.turned}.`,
-    v=>v.turned&&`Tem categoria trocando de dono: ${v.turned} ${v.turned.includes(' e ')?'mudaram':'mudou'} de lado desde a semana ${v.lmp}.`],
+    v=>`${v.AB} x ${v.ZB} está em ${v.rec} no confronto direto desta temporada. O último jogo foi na semana ${v.lmp}, ${v.lw} a ${v.ll}.`,
+    v=>`Quando ${v.AB} e ${v.ZB} se cruzaram na semana ${v.lmp}, ${v.lwin?`o ${v.lwin} venceu por ${v.lw} a ${v.ll}`:`deu empate em ${v.lw} a ${v.ll}`}.`],
   rvStars:[
     v=>v.sA&&v.sZ&&`Os destaques da semana: ${v.sA}, com ${v.sAl}, pelo ${v.AB}; ${v.sZ}, com ${v.sZl}, pelo ${v.ZB}.`,
     v=>v.sA&&v.sZ&&`Quem carrega cada lado: ${v.sA} (${v.sAl}) e ${v.sZ} (${v.sZl}).`,
     v=>v.sA&&`O nome da semana do ${v.AB} é ${v.sA}, que soma ${v.sAl}.${v.sZ?` Do outro lado, ${v.sZ} responde com ${v.sZl}.`:''}`],
-  rvTable:[
-    v=>`Na classificação, o ${v.AB} é ${v.pA}º (${v.rA}) e o ${v.ZB} é ${v.pZ}º (${v.rZ}).${v.ppA!=null?` As chances de playoff: ${v.ppA}% e ${v.ppZ}%.`:''}`,
-    v=>v.prA&&`No power ranking do Courtside, o ${v.AB} aparece em ${v.prA}º e o ${v.ZB} em ${v.prZ}º. Na tabela oficial, ${v.pA}º contra ${v.pZ}º.`,
-    v=>v.ppA!=null&&`O resultado mexe na briga por vaga: o ${v.AB}, ${v.pA}º, tem ${v.ppA}% de chance de playoff; o ${v.ZB}, ${v.pZ}º, ${v.ppZ}%.`],
   rvChance:[
-    v=>v.pw!=null&&`Pelas simulações do Courtside, a chance do ${v.AB} vencer a semana está em ${v.pw}%.`,
-    v=>v.pw!=null&&`A conta do Courtside dá ${v.pw}% pro ${v.AB} e ${100-v.pw}% pro ${v.ZB} nesta semana.`],
-  rvVerdict:[
-    v=>v.lead&&v.now&&`Se o placar segue, ${v.now===v.lead?`o ${v.lead} aumenta a vantagem na rivalidade`:`a diferença na rivalidade diminui`}.`,
-    v=>`Confronto repetido tem gosto diferente. Esse vale a tabela e o orgulho.`,
-    v=>`Ganhar do rival vale o mesmo na tabela, mas pesa mais na resenha do grupo.`,
-    v=>v.even&&`Rivalidade empatada pede desempate. Esta semana pode dar a primeira vantagem pra alguém.`],
+    v=>v.pw!=null&&`Pelas simulações do Courtside, a chance do ${v.AB} vencer a semana está em ${v.pw}%.`],
   rjH:[
     v=>`Duelo na vida real: ${v.N1} x ${v.N2}${v.live?' agora':' hoje'}`,
     v=>`${v.N1} contra ${v.N2}: o jogo da NBA que mexe no confronto do fantasy`,
@@ -8875,17 +8746,8 @@ Object.assign(NWB,{
     v=>`${v.live?'Está rolando':`Às ${v.hr}`}, ${v.P1} (${v.pro1}) encara ${v.P2} (${v.pro2}). O primeiro joga pelo ${v.T1}, o segundo pelo ${v.T2}, e os dois times se enfrentam nesta semana no fantasy.`,
     v=>`O ${v.T1} conta com ${v.P1} e o ${v.T2} com ${v.P2}. ${v.live?'Agora':`Hoje, às ${v.hr}`}, os dois estão na mesma quadra, ${v.pro1} contra ${v.pro2}.`,
     v=>`Um jogo da NBA com torcida dupla no fantasy: ${v.P1}, do ${v.T1}, contra ${v.P2}, do ${v.T2}. ${v.live?'A bola já subiu.':`Começa às ${v.hr}.`}`],
-  rjCtx:[
-    v=>v.l1&&v.l2&&`Na fase recente, ${v.P1} tem ${v.l1}; ${v.P2}, ${v.l2}.`,
-    v=>v.c1&&v.c2&&`${v.P1} se destaca em ${v.c1}. ${v.P2}, em ${v.c2}.`],
   rjScore:[
-    v=>`No fantasy, o ${v.T1} está ${v.a>v.b?'na frente':v.a<v.b?'atrás':'empatado'}, ${v.a} a ${v.b}.`,
-    v=>`O placar entre ${v.T1} e ${v.T2} está ${v.a} a ${v.b}, e cada rebote dessa noite conta.`],
-  rjVerdict:[
-    v=>`Quem ganhar o duelo particular dá um empurrão no seu time do fantasy.`,
-    v=>`Um jogo da NBA, dois times do fantasy torcendo. Vale acompanhar.`,
-    v=>v.mine&&`Esse é o jogo pra assistir hoje. O resultado do seu confronto passa por ali.`,
-    v=>`No fim da noite, a linha de estatística dos dois vale mais que o placar do jogo.`],
+    v=>`No fantasy, o ${v.T1} está ${v.a>v.b?'na frente':v.a<v.b?'atrás':'empatado'}, ${v.a} a ${v.b}.`],
   // ---- parágrafos extras
   confStars:[
     v=>v.sA&&`Do lado do ${v.B}, o destaque da semana é ${v.sA} (${v.sAl}).${v.sB?` Pelo ${v.O}, quem puxa é ${v.sB} (${v.sBl}).`:''}`,
@@ -8905,19 +8767,9 @@ Object.assign(NWB,{
   duelH2H:[
     v=>v.h2&&`Na temporada, os dois já se enfrentaram: ${v.h2}.`,
     v=>v.h2==null&&`É o primeiro duelo entre eles na temporada.`],
-  duelWins:[
-    v=>v.wc&&`O ${v.WB} vence em ${v.wc}${v.lc?`; o ${v.LB} reage em ${v.lc}`:''}.`,
-    v=>v.wc&&`As categorias do ${v.WB} até aqui: ${v.wc}.${v.lc?` As do ${v.LB}: ${v.lc}.`:''}`],
   duelPO:[
     v=>v.ppW!=null&&`Pelas simulações, a chance de playoff do ${v.WB} é de ${v.ppW}%, e a do ${v.LB}, ${v.ppL}%.`,
-    v=>v.ppW!=null&&`Na corrida pelos playoffs, o ${v.WB} tem ${v.ppW}% e o ${v.LB}, ${v.ppL}%. Esse resultado mexe nos dois números.`],
-  txCtx:[
-    v=>v.score&&`O ${v.TB} é ${v.pos}º (${v.rec}) e está ${v.score} nesta semana.`,
-    v=>v.score&&`O movimento chega com o ${v.TB} ${v.score} no confronto da semana.`,
-    v=>`Na tabela, o ${v.TB} é ${v.pos}º, com ${v.rec}.`],
-  txTrend:[
-    v=>v.l15&&`Nos últimos 15 dias, ${v.AP} tem ${v.l15}, ${v.hotA?'acima':'abaixo'} da média da temporada.`,
-    v=>v.l15&&`A fase recente ${v.hotA?'ajuda a explicar a aposta':'não é das melhores'}: ${v.l15} nos últimos 15 dias.`],
+    v=>v.ppW!=null&&`Na corrida pelos playoffs, o ${v.WB} tem ${v.ppW}% e o ${v.LB}, ${v.ppL}%.`],
   opCats:[
     v=>v.cats&&`O ganho vem principalmente em ${v.cats}.`,
     v=>v.cats&&`Onde a troca faz diferença: ${v.cats}.`],
@@ -8925,21 +8777,15 @@ Object.assign(NWB,{
     v=>v.score&&`O ${v.meB} está ${v.score} nesta semana${v.left?`, com ${v.left>1?v.left+' dias':'um dia'} de jogos pela frente`:''}.`,
     v=>`Com o placar em ${v.a} a ${v.b} contra o ${v.opB}, cada ponto de chance conta.`],
   starCtx:[
-    v=>v.sPts&&`Na temporada, a média dele é de ${v.sPts} pontos por jogo. Nesta semana, está em ${v.pg}.`,
-    v=>v.score&&`E não é produção vazia: o ${v.TB} está ${v.score} no confronto da semana.`,
-    v=>v.score&&`O ${v.TB}, aliás, está ${v.score} nesta semana.`],
+    v=>v.sPts&&v.pg&&`Na temporada, a média dele é de ${v.sPts} pontos por jogo. Nesta semana, está em ${v.pg}.`,
+    v=>v.score&&`No confronto da semana, o ${v.TB} está ${v.score}.`],
   flopCtx:[
-    v=>v.score&&`E o ${v.TB} sente: está ${v.score} no confronto da semana.`,
-    v=>v.score&&`Pra piorar, o ${v.TB} está ${v.score} nesta semana.`],
+    v=>v.score&&`O ${v.TB} está ${v.score} nesta semana.`],
   numCtx:[
-    v=>v.score&&`No confronto da semana, o ${v.TB} está ${v.score}.`,
-    v=>v.score&&`A estatística ajuda a explicar o placar: o ${v.TB} está ${v.score}.`],
+    v=>v.score&&`No confronto da semana, o ${v.TB} está ${v.score}.`],
   poDec:[
     v=>v.dmp&&`Pro ${v.meB}, a semana mais decisiva é ${v.dmp}, contra o ${v.dopp}: uma vitória ali vale cerca de ${v.dd} pontos de chance.`,
-    v=>v.dmp&&`As simulações apontam ${v.dmp}, contra o ${v.dopp}, como o duelo que mais pesa pro ${v.meB}.`],
-  poMe:[
-    v=>`O ${v.meB} é ${v.pos}º, com ${v.rme}, e tem ${v.pp}% de chance de ir aos playoffs.`,
-    v=>`Pro ${v.meB}, ${v.pos}º colocado, a conta dá ${v.pp}%.`]
+    v=>v.dmp&&`As simulações apontam ${v.dmp}, contra o ${v.dopp}, como o duelo que mais pesa pro ${v.meB}.`]
 });
 function leagueNews(m,{H,O,pj,rd,rdo,bs}){
   const out=[];const T=id=>m.teams[id];const DAY=S.baseDate||new Date().toISOString().slice(0,10);const used={};
@@ -8992,14 +8838,11 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
     const zebra=d>0&&pos(Wt.id)>pos(Lt.id)+2;
     const ww=(m.wk||[]).find(z=>z.id===Wt.id),wl=(m.wk||[]).find(z=>z.id===Lt.id);
     let cl=[];if(ww&&wl)cl=m.catIds.filter(id=>ww.sb[id]!=null&&wl.sb[id]!=null).map(id=>{const u=+ww.sb[id],z=+wl.sb[id];return {id,c:id===19||id===20?Math.abs(u-z)*10:Math.abs(u-z)/Math.max(1,u,z)}}).filter(z=>z.c<.08).sort((a2,b2)=>a2.c-b2.c).slice(0,3);
-    const top=w2=>w2?.pl?.slice().sort((p1,p2)=>formIdx(p2.st)-formIdx(p1.st))[0]||null;const tW=top(ww),tL=top(wl);
-    const v={W:N(Wt),L:N(Lt),WB:B(Wt),LB:B(Lt),W2:`o ${B(Wt)}`,w,l,d,pW:pos(Wt.id),pL:pos(Lt.id),rW:rec(Wt),rL:rec(Lt),left,cl:cl.length?nwList(cl.map(z=>CAT[z.id])):null,clN:cl.length,
-      sW:tW&&formIdx(tW.st)>0?P(tW.id,tW.name):null,sWl:tW?line(tW.st):'',sL:tL&&formIdx(tL.st)>0?P(tL.id,tL.name):null,sLl:tL?line(tL.st):''};
-    {const winC=(a2,b2)=>a2&&b2?m.catIds.filter(id=>a2.sb[id]!=null&&b2.sb[id]!=null&&(id===11?+a2.sb[id]<+b2.sb[id]:+a2.sb[id]>+b2.sb[id])).map(id=>CAT[id]):[];const wc=winC(ww,wl),lc=winC(wl,ww);
-      Object.assign(v,{wc:wc.length?nwList(wc):null,lc:lc.length?nwList(lc):null,ppW:ppOf(Wt.id),ppL:ppOf(Lt.id),h2:h2s(Wt.id,Lt.id)})}
+    const v={W:N(Wt),L:N(Lt),WB:B(Wt),LB:B(Lt),w,l,d,pW:pos(Wt.id),pL:pos(Lt.id),rW:rec(Wt),rL:rec(Lt),left,cl:cl.length?nwList(cl.map(z=>CAT[z.id])):null,
+      ppW:ppOf(Wt.id),ppL:ppOf(Lt.id),h2:h2s(Wt.id,Lt.id)};
     const box=ww&&wl?tbl(['Cat.',N(Wt),N(Lt)],m.catIds.filter(id=>ww.sb[id]!=null).map(id=>[`<b>${CAT[id]}</b>`,fv(id,ww.sb[id]),fv(id,wl.sb[id])])):'';
     push({k:'duel',w:50+(d<=1?10:0)+(zebra?8:0)+(d>=5?4:0),teams:[Wt.id,Lt.id],img:{vs:[Wt.id,Lt.id],score:[w,l]},when:live?'esta semana':'',h:say(zebra?'duelZebra':d===0?'duelTie':d>=5?'duelBlow':d<=2?'duelClose':'duelLead',v,s),
-      lede:say('duelLede',v,s),body:[say('duelCats',v,s),say('duelWins',v,s),say('duelStar',v,s),say('duelStar',v,s+'b'),say('duelStakes',v,s),say('duelPO',v,s),say('duelH2H',v,s)].filter(Boolean),box,verdict:say('duelVerdict',v,s)})}
+      lede:say('duelLede',v,s),body:[say('duelPO',v,s)||say('duelH2H',v,s)],box})}
   // 4) movimentações (últimos 3 dias)
   const own=pid=>S.txP[pid]?.own!=null?Math.round(+S.txP[pid].own):null;const nmP=pid=>txName(pid);
   for(const t of (S.tx||[]).filter(t=>Date.now()-t.date<72*3600*1000).slice(0,4)){
@@ -9008,20 +8851,17 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       const got=to=>nwList(t.items.filter(i=>i.to===to).map(i=>esc(nmP(i.pid))));
       const v={T1:N(T(tos[0])),T2:N(T(tos[1])),G1:got(tos[1]),G2:got(tos[0])};
       const box=tbl(['Time','Recebe'],tos.map(to=>[B(T(to)),nwList(t.items.filter(i=>i.to===to).map(i=>{const a2=S.txP[i.pid]?.avg;return `${P(i.pid,nmP(i.pid))}${a2?` <small>(${avgL(a2)})</small>`:''}`}))]));
-      push({k:'trade',w:95,teams:tos,img:{pids:tos.map(to=>t.items.filter(i=>i.to===to).sort((x,y)=>(own(y.pid)??0)-(own(x.pid)??0))[0]?.pid).filter(Boolean),teams:tos},when:nwAgo(t.date),h:say('trade',v,s),lede:tos.map(to=>`O ${B(T(to))} recebe ${nwList(t.items.filter(i=>i.to===to).map(i=>P(i.pid,nmP(i.pid))))}`).join('; ')+'.',body:[],box,verdict:say('tradeVerdict',v,s)});continue}
+      push({k:'trade',w:95,teams:tos,img:{pids:tos.map(to=>t.items.filter(i=>i.to===to).sort((x,y)=>(own(y.pid)??0)-(own(x.pid)??0))[0]?.pid).filter(Boolean),teams:tos},when:nwAgo(t.date),h:say('trade',v,s),lede:tos.map(to=>`O ${B(T(to))} recebe ${nwList(t.items.filter(i=>i.to===to).map(i=>P(i.pid,nmP(i.pid))))}`).join('; ')+'.',body:[],box});continue}
     const tm=T(t.teamId);if(!tm)continue;const ad=t.items.filter(i=>i.type==='ADD'),dr=t.items.filter(i=>i.type==='DROP');const a0=ad[0],d0=dr[0];if(!a0&&!d0)continue;
     const oA=a0?own(a0.pid):null,oD=d0?own(d0.pid):null;const k0=d0&&S.txP[d0.pid];
     const hot=!!(k0&&oD>=50&&['FREEAGENT','WAIVERS'].includes(k0.status));
     const both=!!(a0&&d0);const up=both&&oA!=null&&oD!=null&&oA>oD+15,bold=both&&oA!=null&&oD!=null&&oD>oA+15,lat=both&&!up&&!bold&&oA!=null&&oD!=null;
-    const aAv=a0?S.txP[a0.pid]?.avg:null;
     const v={T:N(tm),TB:B(tm),A:a0?esc(nwList(ad.map(i=>nmP(i.pid)))):null,D:d0?esc(nwList(dr.map(i=>nmP(i.pid)))):null,AP:a0?P(a0.pid,nmP(a0.pid)):'',DP:d0?P(d0.pid,nmP(d0.pid)):'',
-      oA,oD,hot,both,up,bold,lat,ago:'há '+nwAgo(t.date),aA:aAv?avgL(aAv):null,wv:k0?.status==='WAIVERS'?'na waiver':'livre',
-      score:scoreS(tm.id),pos:pos(tm.id),rec:rec(tm)};
-    {const l15=a0?S.txP[a0.pid]?.l15?.avg:null;if(l15&&aAv){v.l15=avgL(l15);v.hotA=formIdx(l15)>=formIdx(aAv)}}
-    const body=[a0?say('txStats',v,s):'',up?say('txUp',v,s):bold?say('txBold',v,s):lat?say('txLat',v,s):'',hot?say('txHot',v,s):(d0&&!a0&&oD!=null?`${v.DP} era escalado em ${oD}% das ligas da ESPN.`:''),a0?say('txTrend',v,s):'',say('txCtx',v,s)].filter(Boolean);
+      oA,oD,hot,both,up,bold,lat,ago:'há '+nwAgo(t.date),wv:k0?.status==='WAIVERS'?'na waiver':'livre'};
+    const body=[[up?say('txUp',v,s):bold?say('txBold',v,s):lat?say('txLat',v,s):'',hot?say('txHot',v,s):(d0&&!a0&&oD!=null?`${v.DP} era escalado em ${oD}% das ligas da ESPN.`:'')].filter(Boolean).join(' ')];
     const prow=(i,lab)=>{const k=S.txP[i.pid];const a2=k?.avg;return [lab,P(i.pid,nmP(i.pid)),esc(k?.pro||''),a2?nwF1(a2[0]):'–',a2?nwF1(a2[6]):'–',a2?nwF1(a2[3]):'–',k?.own!=null?Math.round(+k.own)+'%':'–']};
     const box=tbl(['','Jogador','Time','PTS','REB','AST','Escalado'],[...ad.map(i=>prow(i,'Entra')),...dr.map(i=>prow(i,'Sai'))]);
-    push({k:a0?'add':'drop',w:36+recency+(hot?6:0),teams:[tm.id],img:{pid:(a0||d0).pid,team:tm.id},when:nwAgo(t.date),h:say(both?'txBoth':a0?'txAdd':'txDrop',v,s),lede:say('txLede',v,s),body,box,verdict:say('txVerdict',v,s)})}
+    push({k:a0?'add':'drop',w:36+recency+(hot?6:0),teams:[tm.id],img:{pid:(a0||d0).pid,team:tm.id},when:nwAgo(t.date),h:say(both?'txBoth':a0?'txAdd':'txDrop',v,s),lede:say('txLede',v,s),body,box})}
   // 5) destaque e em baixa da semana
   const allPl=(m.wk||[]).flatMap(t=>(t.pl||[]).map(p=>({...p,team:t.id})));
   {const mvp=allPl.slice().sort((a2,b2)=>formIdx(b2.st)-formIdx(a2.st))[0];
@@ -9029,13 +8869,13 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       const v={me:N(T(m.my)),meB:B(T(m.my)),N:esc(mvp.name),NP:P(mvp.id,mvp.name),T:N(tm),TB:B(tm),pts:r(0),reb:r(6),ast:r(3),line:line(st),mine:mvp.team===m.my,opp:mvp.team===O.teamId,score:scoreS(mvp.team),
         sPts:S.avg[mvp.id]?.avg?nwF1(S.avg[mvp.id].avg[0]):null,pg:r(42)?nwF1(r(0)/r(42)):null};
       const box=tbl(['PTS','REB','AST','STL','BLK','3PM','Jogos'],[[r(0),r(6),r(3),r(2),r(1),r(17),r(42)||'–']]);
-      push({k:'star',w:55,teams:[mvp.team],img:{pid:mvp.id,team:mvp.team},when:live?'Parcial':'',h:say('star',v,s),lede:say('starLede',v,s),body:[v.pg?say('starCtx',v,s):'',say('starCtx',v,s+'b')].filter(Boolean),box,verdict:say('starVerdict',v,s)})}}
+      push({k:'star',w:55,teams:[mvp.team],img:{pid:mvp.id,team:mvp.team},when:live?'Parcial':'',h:say('star',v,s),lede:say('starLede',v,s),body:[say('starCtx',v,s)],box})}}
   {const cand=allPl.filter(p=>(+p.st[42]||0)>=2&&S.avg[p.id]?.avg).map(p=>{const sa=S.avg[p.id].avg,gp=+p.st[42];const si=formIdx(sa);return {p,gp,si,ratio:si>0?(formIdx(p.st)/gp)/si:1,sa}}).filter(x=>x.si>0);
     const top40=cand.slice().sort((a2,b2)=>b2.si-a2.si).slice(0,40);const fl=top40.filter(x=>x.ratio<.7).sort((a2,b2)=>a2.ratio-b2.ratio)[0];
     if(fl){const tm=T(fl.p.team);const s='f'+fl.p.id+m.mp;
       const v={N:esc(fl.p.name),NP:P(fl.p.id,fl.p.name),T:N(tm),TB:B(tm),gp:fl.gp,pg:nwF1((+fl.p.st[0]||0)/fl.gp),sPts:nwF1(fl.sa[0]),line:line(fl.p.st),mine:fl.p.team===m.my,score:scoreS(fl.p.team)};
       const box=tbl(['','PTS','REB','AST','STL','BLK'],[['Na semana (por jogo)',...[0,6,3,2,1].map(k=>nwF1((+fl.p.st[k]||0)/fl.gp))],['Na temporada',...[0,6,3,2,1].map(k=>nwF1(fl.sa[k]))]]);
-      push({k:'flop',w:44,teams:[fl.p.team],img:{pid:fl.p.id,team:fl.p.team},when:live?'Parcial':'',h:say('flop',v,s),lede:say('flopLede',v,s),body:[say('flopCtx',v,s)].filter(Boolean),box,verdict:say('flopVerdict',v,s)})}}
+      push({k:'flop',w:44,teams:[fl.p.team],img:{pid:fl.p.id,team:fl.p.team},when:live?'Parcial':'',h:say('flop',v,s),lede:say('flopLede',v,s),body:[say('flopCtx',v,s)],box,verdict:say('flopVerdict',v,s)})}}
   // 6) número da semana: uma categoria em que um time sobra (muda a cada dia)
   {const wk=(m.wk||[]).filter(t=>T(t.id));const cats=m.catIds.filter(id=>wk.every(t=>t.sb[id]!=null));
     // semana no começo: um time "sobrar" numa categoria com poucos jogos é acaso, então a notícia espera (ver weekSample)
@@ -9044,81 +8884,73 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       const LAB={0:'pontos',6:'rebotes',3:'assistências',2:'roubos',1:'tocos',17:'bolas de três',11:'turnovers (o menor da liga)',19:'de aproveitamento nos arremessos',20:'de aproveitamento nos lances livres'};
       const v={T:N(T(t1.id)),TB:B(T(t1.id)),T2B:B(T(t2.id)),val:fv(id,t1.sb[id]),val2:fv(id,t2.sb[id]),lab:LAB[id]||CAT[id],cat:CAT[id],score:scoreS(t1.id)};const s='n'+id+t1.id;
       const box=tbl(['','Time',CAT[id]],ord.map((t,i)=>[i+1+'º',B(T(t.id)),fv(id,t.sb[id])]));
-      push({k:'num',w:40,teams:[t1.id],img:{big:v.val,label:CAT[id]+' na semana',team:t1.id},when:live?'Parcial':'',h:say('num',v,s),lede:say('numLede',v,s),body:[say('numCtx',v,s)].filter(Boolean),box,verdict:''})}}
+      push({k:'num',w:40,teams:[t1.id],img:{big:v.val,label:CAT[id]+' na semana',team:t1.id},when:live?'Parcial':'',h:say('num',v,s),lede:say('numLede',v,s),body:[say('numCtx',v,s)],box})}}
   // 7) lesões e retornos na liga inteira: o app anota no navegador o status de cada jogador escalado e,
   //    quando muda, vira notícia por 3 dias. Mais o boletim do departamento médico (quem está fora hoje).
   {const SEV={OUT:3,INJURY_RESERVE:3,SUSPENSION:3,DOUBTFUL:2,QUESTIONABLE:1,DAY_TO_DAY:1};const norm=x=>!x||x==='NORMAL'?'ACTIVE':x;
     const STS={OUT:'fora',INJURY_RESERVE:'na lista de lesionados (IR)',SUSPENSION:'suspenso',DOUBTFUL:'duvidoso',QUESTIONABLE:'questionável',DAY_TO_DAY:'no dia a dia (DTD)',ACTIVE:'ativo'};
     let log={};try{log=JSON.parse(LS.getItem('fc-injlog')||'{}')||{}}catch(e){}
     const lk=(S.cfg?.leagueId||'')+'-'+(S.cfg?.season||'');if(log.k!==lk||!log.p)log={k:lk,p:{}};
-    const now=Date.now();let dirty=false;const ev=[];
+    // a ESPN não diz quando o status mudou: a hora só vale se o app tinha conferido há menos de 10 minutos (log.v). Com o app
+    // fechado antes disso, a mudança pode ter sido a qualquer momento: o texto diz "desde a sua última visita" e, passada uma hora, "há mais de X"
+    const now=Date.now(),certa=now-(log.v||0)<6e5;let dirty=!(now-(log.v||0)<6e4);const ev=[];
     for(const t of Object.values(m.teams))for(const p of t.roster||[]){if(!p.id)continue;const s2=norm(p.inj);const o=log.p[p.id];
       if(!o){log.p[p.id]={s:s2,t:0};dirty=true;continue}
-      if(o.s!==s2){log.p[p.id]={s:s2,f:o.s,t:now};dirty=true}
+      if(o.s!==s2){log.p[p.id]={s:s2,f:o.s,t:now,...(certa?{ok:1}:{})};dirty=true}
       const c=log.p[p.id];if(c.t&&c.f&&now-c.t<72*3600*1000)ev.push({p,t,c})}
-    if(dirty)try{LS.setItem('fc-injlog',JSON.stringify(log))}catch(e){}
+    if(dirty)try{log.v=now;LS.setItem('fc-injlog',JSON.stringify(log))}catch(e){}
     const rkOf=(t,p)=>(t.roster||[]).slice().sort((x,y)=>formIdx(avgOf(y))-formIdx(avgOf(x))).findIndex(x=>x.id===p.id)+1;
     const items=ev.map(({p,t,c})=>{const a=avgOf(p);const rk=rkOf(t,p);const ret=c.s==='ACTIVE';
       const v={N:esc(p.name),NP:P(p.id,p.name),T:N(t),TB:B(t),pro:esc(p.pro||''),st:STS[c.s]||injLab(c.s),stS:STS[c.s]||injLab(c.s),from:STS[c.f]||injLab(c.f),hard:(SEV[c.s]||0)>=3,rk,
-        pts:a?nwF1(a[0]):null,line:a?avgL(a):null,cats:bestCats(a),score:scoreS(t.id),ago:'há '+nwAgo(c.t),mine:t.id===m.my,oppMine:t.id===O.teamId,me:N(T(m.my)),meB:B(T(m.my))};
+        pts:a?nwF1(a[0]):null,line:a?avgL(a):null,cats:bestCats(a),score:scoreS(t.id),ago:c.ok?' há '+nwAgo(c.t):now-c.t<36e5?'':' há mais de '+nwAgo(c.t),mine:t.id===m.my,oppMine:t.id===O.teamId,me:N(T(m.my)),meB:B(T(m.my))};
       const w=(ret?44:50)+(rk<=3?15:rk<=6?8:0)+(v.mine||v.oppMine?12:0)+Math.max(0,8-Math.round((now-c.t)/(3600*1000*9)));
-      return {ret,v,w,t,p,a,s:'j'+p.id+c.s+c.t}}).sort((x,y)=>y.w-x.w).slice(0,4);
+      return {ret,v,w,t,p,a,when:c.ok?nwAgo(c.t):now-c.t<36e5?'desde a sua última visita':'há mais de '+nwAgo(c.t),s:'j'+p.id+c.s+c.t}}).sort((x,y)=>y.w-x.w).slice(0,4);
     for(const it of items){const {v,a,s}=it;const st6=a?[0,6,3,2,1,17].map(k=>nwF1(a[k])):['–','–','–','–','–','–'];
       const box=tbl(['Status','PTS','REB','AST','STL','BLK','3PM'],[[`${esc(v.from)} → <b>${esc(v.st)}</b>`,...st6]]);
-      if(it.ret)push({k:'ret',w:it.w,teams:[it.t.id],img:{pid:it.p.id,team:it.t.id},when:nwAgo(log.p[it.p.id].t),h:say('retH',v,s),lede:say('retLede',v,s),body:[say('retCtx',v,s),say('retCtx',v,s+'b'),say('retCtx',v,s+'c')].filter(Boolean),box,verdict:say('retVerdict',v,s)});
-      else push({k:'inj',w:it.w,teams:[it.t.id],img:{pid:it.p.id,team:it.t.id},when:nwAgo(log.p[it.p.id].t),h:say('injH',v,s),lede:say('injLede',v,s),body:[say('injCats',v,s),say('injSev',v,s),say('injCtx',v,s)].filter(Boolean),box,verdict:say('injVerdict',v,s)})}
+      if(it.ret)push({k:'ret',w:it.w,teams:[it.t.id],img:{pid:it.p.id,team:it.t.id},when:it.when,h:say('retH',v,s),lede:say('retLede',v,s),body:[say('retCtx',v,s)],box,verdict:say('retVerdict',v,s)});
+      else push({k:'inj',w:it.w,teams:[it.t.id],img:{pid:it.p.id,team:it.t.id},when:it.when,h:say('injH',v,s),lede:say('injLede',v,s),body:[say('injCats',v,s)||say('injCtx',v,s)],box,verdict:say('injVerdict',v,s)})}
     const outs=[];for(const t of Object.values(m.teams))for(const p of t.roster||[]){const s2=norm(p.inj);if(SEV[s2])outs.push({p,t,s:s2,si:formIdx(avgOf(p))})}
     if(outs.length){const byT={};for(const o of outs)(byT[o.t.id]=byT[o.t.id]||[]).push(o);
       const tw=Object.keys(byT).map(Number).sort((x,y)=>byT[y].length-byT[x].length||byT[y].reduce((q,o)=>q+o.si,0)-byT[x].reduce((q,o)=>q+o.si,0))[0];
-      const top=outs.slice().sort((x,y)=>y.si-x.si);const clean=Object.values(m.teams).filter(t=>!byT[t.id]).map(t=>N(t));
+      const top=outs.slice().sort((x,y)=>y.si-x.si);
       const v={n:outs.length,Tw:N(T(tw)),TwB:B(T(tw)),nw:byT[tw].length,top:top[0]?esc(top[0].p.name):null,
-        list:nwList(top.slice(0,4).map(o=>`${P(o.p.id,o.p.name)} (${N(o.t)}, ${esc(STS[o.s]||injLab(o.s))})`)),meB:B(T(m.my)),mineN:(byT[m.my]||[]).length,oppN:(byT[O.teamId]||[]).length,clean:clean.length?nwList(clean):null};
+        list:nwList(top.slice(0,4).map(o=>`${P(o.p.id,o.p.name)} (${N(o.t)}, ${esc(STS[o.s]||injLab(o.s))})`)),meB:B(T(m.my)),mineN:(byT[m.my]||[]).length,oppN:(byT[O.teamId]||[]).length};
       const box=tbl(['Time','Jogador','Status','PTS'],outs.slice().sort((x,y)=>pos(x.t.id)-pos(y.t.id)||y.si-x.si).map(o=>[B(o.t),P(o.p.id,o.p.name),esc(injLab(o.s)),avgOf(o.p)?nwF1(avgOf(o.p)[0]):'–']));
       const s='m'+DAY+outs.length;
-      push({k:'dm',w:items.length?42:52,teams:[tw],img:top[0]?{pid:top[0].p.id,team:top[0].t.id}:{big:v.n,label:'fora hoje',team:tw},when:'hoje',h:say('dmH',v,s),lede:say('dmLede',v,s),body:[say('dmMore',v,s),say('dmMore',v,s+'b'),say('dmMore',v,s+'c')].filter(Boolean),box,verdict:say('dmVerdict',v,s)})}}
+      push({k:'dm',w:items.length?42:52,teams:[tw],img:top[0]?{pid:top[0].p.id,team:top[0].t.id}:{big:v.n,label:'fora hoje',team:tw},when:'hoje',h:say('dmH',v,s),lede:say('dmLede',v,s),body:[say('dmMore',v,s)],box})}}
   // 8) corrida pelos playoffs
   if(po&&ts.length){const me=po.teams[m.my];const L1=ts[0],Lz=ts[ts.length-1];const ids=Object.keys(po.teams).map(Number).filter(id=>T(id)).sort((a2,b2)=>po.teams[b2].p-po.teams[a2].p);
-    const v={me:N(T(m.my)),meB:B(T(m.my)),pp:pc(me.p),pos:pos(m.my),L1:N(L1),L1B:B(L1),r1:rec(L1),l1p:pc(po.teams[L1.id].p),Lz:N(Lz),LzB:B(Lz),rz:rec(Lz),lzp:pc(po.teams[Lz.id].p),rank:ids.slice(0,5).map(id=>`${N(T(id))} ${pc(po.teams[id].p)}%`).join(', ')};const s='p'+m.mp+v.pp;
-    {v.rme=rec(T(m.my));const d=(po.dec||[]).slice().sort((x,y)=>y.delta-x.delta)[0];if(d&&d.delta>.02){v.dmp=d.mp===m.curMp?'esta semana':'a semana '+d.mp;v.dopp=B(T(d.opp));v.dd=Math.round(d.delta*100)}}
+    const v={me:N(T(m.my)),meB:B(T(m.my)),pp:pc(me.p),pos:pos(m.my),L1:N(L1),L1B:B(L1),r1:rec(L1),l1p:pc(po.teams[L1.id].p),Lz:N(Lz),lzp:pc(po.teams[Lz.id].p),rank:ids.slice(0,5).map(id=>`${N(T(id))} ${pc(po.teams[id].p)}%`).join(', ')};const s='p'+m.mp+v.pp;
+    {const d=(po.dec||[]).slice().sort((x,y)=>y.delta-x.delta)[0];if(d&&d.delta>.02){v.dmp=d.mp===m.curMp?'esta semana':'a semana '+d.mp;v.dopp=B(T(d.opp));v.dd=Math.round(d.delta*100)}}
     const box=tbl(['','Time','Campanha','Chance de playoff'],ts.map((t,i)=>[i+1+'º',B(t),rec(t),pc(po.teams[t.id].p)+'%']));
-    push({k:'exp',w:45,teams:[L1.id],img:{big:v.pp+'%',label:'sua chance de playoff',team:m.my},h:say('po',v,s),lede:say('poLede',v,s),body:[say('poMe',v,s),say('poDec',v,s)].filter(Boolean),box,verdict:say('poVerdict',v,s)})}
+    push({k:'exp',w:45,teams:[L1.id],img:{big:v.pp+'%',label:'sua chance de playoff',team:m.my},h:say('po',v,s),lede:say('poLede',v,s),body:[say('poDec',v,s)],box})}
   // 9) semana que vem
   const nx=T(m.next?.[m.my]);
   if(live&&nx){const hh=h2h(m,m.my,nx.id);let stS=null,wkS=null;
     {const rk=leagueWeekly(m),n=rk.n;if(rk.weeks&&rk.rk[nx.id]){const st=m.catIds.filter(id=>rk.rk[nx.id][id]<=2).map(id=>CAT[id]),wk=m.catIds.filter(id=>rk.rk[nx.id][id]>=n-1).map(id=>CAT[id]);stS=st.length?nwList(st):null;wkS=wk.length?nwList(wk):null}}
     const v={me:N(T(m.my)),nx:N(nx),nxB:B(nx),pos:pos(nx.id),rec:rec(nx),mp1:m.mp+1,hw:hh.games.length?hh.w:null,h2:hh.games.length?`${hh.w}-${hh.l}${hh.t?'-'+hh.t:''} pro ${B(T(m.my))}`:'',st:stS,wk:wkS};const s='x'+nx.id;
-    push({k:'next',w:35,teams:[nx.id],img:{vs:[m.my,nx.id],label:'semana '+(m.mp+1)},h:say('next',v,s),lede:say('nextLede',v,s),body:[stS?`Pontos fortes do ${v.nxB}: ${stS}.`:'',wkS?`Pontos fracos: ${wkS}.`:'',hh.games.length?`Histórico: ${h2s(m.my,nx.id)}.`:'',
-      `Neste momento, o ${v.nxB} está ${scoreS(nx.id)||'em jogo'} na semana ${m.mp}${ppOf(nx.id)!=null?`, com ${ppOf(nx.id)}% de chance de playoff`:''}.`].filter(Boolean),verdict:say('nextVerdict',v,s)})}
+    push({k:'next',w:35,teams:[nx.id],img:{vs:[m.my,nx.id],label:'semana '+(m.mp+1)},h:say('next',v,s),lede:say('nextLede',v,s),body:[[stS?`Pontos fortes do ${v.nxB}: ${stS}.`:'',wkS?`Pontos fracos: ${wkS}.`:''].filter(Boolean).join(' ')],verdict:say('nextVerdict',v,s)})}
   // power ranking: quem mais subiu ou caiu desde a semana anterior (fase das últimas 3 semanas encerradas, explicada pelas mexidas e pelos jogadores)
   {const pr=powerRank(m,m.curMp-1),pv=powerRank(m,m.curMp-2);
     if(pr&&pv){const mv=id=>pv.pos[id]-pr.pos[id],ids=pr.order,up=ids.slice().sort((a,b)=>mv(b)-mv(a))[0],dn=ids.slice().sort((a,b)=>mv(a)-mv(b))[0];
       if(mv(up)>=2||mv(dn)<=-2){const big=mv(up)>=-mv(dn)?up:dn,arrow=d=>d>0?`▲${d}`:d<0?`▼${-d}`:'=';
-        const v={T:N(T(big)),TB:B(T(big)),n:Math.abs(mv(big)),pos:pr.pos[big],from:pv.pos[big],real:pos(big),U:B(T(up)),Un:mv(up),Upos:pr.pos[up],D:B(T(dn)),Dn:-mv(dn),Dpos:pr.pos[dn],
-          L1:B(T(ids[0])),meB:B(T(m.my)),mePos:pr.pos[m.my],meMv:mv(m.my),meReal:pos(m.my),isUp:big===up,mine:big===m.my},s='pr'+m.curMp+big;
-        // o porquê da mudança: mexidas no elenco (3 semanas), fase dos jogadores (15 dias contra a temporada) e categorias em que o time melhorou ou piorou
+        const v={T:N(T(big)),TB:B(T(big)),n:Math.abs(mv(big)),pos:pr.pos[big],from:pv.pos[big],real:pos(big),isUp:big===up},s='pr'+m.curMp+big;
+        // o porquê da mudança: mexidas no elenco (3 semanas) e fase dos jogadores (15 dias contra a temporada)
         const since=Date.now()-21*24*3600*1000,txs=(S.tx||[]).filter(t=>t.date>=since),nmP2=pid=>txName(pid);
         const movN=id=>txs.filter(t=>t.teamId===id||t.items.some(i=>i.to===id)).length;
         {const tr=txs.find(t=>t.items.some(i=>i.type==='TRADE')&&t.items.some(i=>i.to===big));
           if(tr){const inn=tr.items.filter(i=>i.to===big),out=tr.items.filter(i=>i.to!==big),pt=out[0]?.to;
             Object.assign(v,{trIn:nwList(inn.map(i=>P(i.pid,nmP2(i.pid)))),trOut:out.length?nwList(out.map(i=>P(i.pid,nmP2(i.pid)))):null,trP:T(pt)?B(T(pt)):null})}
           const mine2=txs.filter(t=>t.teamId===big&&!t.items.some(i=>i.type==='TRADE')),ad=[...new Set(mine2.flatMap(t=>t.items.filter(i=>i.type==='ADD').map(i=>i.pid)))],dr=[...new Set(mine2.flatMap(t=>t.items.filter(i=>i.type==='DROP').map(i=>i.pid)))];
-          Object.assign(v,{adds:ad.length?nwList(ad.slice(0,3).map(pid=>P(pid,nmP2(pid)))):null,addN:ad.length,drops:dr.length?nwList(dr.slice(0,3).map(pid=>P(pid,nmP2(pid)))):null,movN:movN(big)})}
+          Object.assign(v,{adds:ad.length?nwList(ad.slice(0,3).map(pid=>P(pid,nmP2(pid)))):null,addN:ad.length,drops:dr.length?nwList(dr.slice(0,3).map(pid=>P(pid,nmP2(pid)))):null})}
         {const ro=(T(big).roster||[]).map(p=>({p,t:trendOf(p.id),x:S.avg[p.id]})).filter(z=>z.t&&z.x?.l15);
           const hot=ro.filter(z=>z.t.d>0).sort((a,b)=>b.t.d-a.t.d)[0],cold=ro.filter(z=>z.t.d<0).sort((a,b)=>a.t.d-b.t.d)[0];
           const fl=z=>`${avgL(z.x.l15.avg)} nos últimos 15 dias, contra ${nwF1(z.x.avg[0])} pontos de média na temporada`;
           if(hot)Object.assign(v,{hot:P(hot.p.id,hot.p.name),hotL:fl(hot),hotD:Math.round(hot.t.d*100)});
-          if(cold)Object.assign(v,{cold:P(cold.p.id,cold.p.name),coldL:fl(cold),coldD:Math.round(-cold.t.d*100)});
-          const outs=(T(big).roster||[]).filter(p=>p.slotId!==13&&isOutP(p)&&formIdx(avgOf(p))>20).map(p=>P(p.id,p.name));if(outs.length)v.outs=nwList(outs.slice(0,3))}
-        {const rk=(id,k,c)=>{const vals=Object.keys(m.teams).map(t=>({t:+t,x:(m.hist?.[t]||[]).find(z=>z.mp===k)?.sc?.[c]})).filter(z=>z.x!=null);if(!vals.some(z=>z.t===id))return null;
-            const mine3=vals.find(z=>z.t===id).x;return 1+vals.filter(z=>c===11?z.x<mine3:z.x>mine3).length};
-          const avgRk=(c,ks)=>{const r=ks.map(k=>rk(big,k,c)).filter(x=>x!=null);return r.length?r.reduce((a,b)=>a+b,0)/r.length:null};
-          const u=m.curMp-1,nw=[u-2,u-1,u],od=[u-5,u-4,u-3].filter(k=>k>=1);
-          const ch=od.length?m.catIds.map(c=>{const a=avgRk(c,od),b=avgRk(c,nw);return a!=null&&b!=null?{c,d:a-b}:null}).filter(Boolean):[];
-          const cu=ch.filter(z=>z.d>=1.5).sort((a,b)=>b.d-a.d).slice(0,3).map(z=>CAT[z.c]),cd=ch.filter(z=>z.d<=-1.5).sort((a,b)=>a.d-b.d).slice(0,3).map(z=>CAT[z.c]);
-          if(cu.length)v.catUp=nwList(cu);if(cd.length)v.catDn=nwList(cd)}
+          if(cold)Object.assign(v,{cold:P(cold.p.id,cold.p.name),coldL:fl(cold),coldD:Math.round(-cold.t.d*100)});}
         const box=tbl(['#','Time','Semana passada','Mexidas (21 dias)'],ids.map(id=>[pr.pos[id]+'º',id===m.my?`<b>${N(T(id))}</b>`:N(T(id)),`${pv.pos[id]}º ${arrow(mv(id))}`,movN(id)||'–']));
         push({k:'pr',w:56+Math.min(10,v.n*3),teams:[big],img:{big:arrow(mv(big)),label:'no power ranking',team:big},when:'semana '+(m.curMp-1),h:say(v.isUp?'prUp':'prDown',v,s),lede:say('prLede',v,s),
-          body:[say('prMoves',v,s),say('prForm',v,s),say('prForm2',v,s),say('prCats',v,s),say('prInj',v,s),say('prOther',v,s),say('prMe',v,s),say('prHow',v,s)].filter(Boolean),box,verdict:say('prVerdict',v,s)})}}}
+          body:[[say('prMoves',v,s),say('prForm',v,s)].filter(Boolean).join(' ')],box,verdict:say('prVerdict',v,s)})}}}
   // previsão: a tabela das próximas semanas (até 3, sem passar da temporada regular), pela chance de cada confronto
   {const nx=(po?.fut||[]).filter(x=>x.mp>m.curMp&&x.mp<=m.curMp+3&&x.mp<=(m.po?.regEnd||99)),wks=[...new Set(nx.map(x=>x.mp))].sort((a,b)=>a-b);
     if(wks.length>=2){const E={},row={};for(const t of Object.keys(m.teams).map(Number)){E[t]=0;row[t]={}}
@@ -9128,33 +8960,23 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
       const v={n:wks.length,k1:wks[0],k2:wks[wks.length-1],EZ:N(T(ez)),EZB:B(T(ez)),ezE:fc(E[ez]),HD:N(T(hd)),HDB:B(T(hd)),hdE:fc(E[hd]),me:N(T(m.my)),meB:B(T(m.my)),meE:fc(E[m.my]),
         mePos:ids.indexOf(m.my)+1,nT:ids.length,myL:myL.length?nwList(myL):null,hard:hard?B(T(hard.o)):null,hardP:hard?pc(hard.p):null,meEz:ez===m.my,meHd:hd===m.my},s='pv'+m.curMp;
       const box=tbl(['Time',...wks.map(k=>'S'+k),'Vitórias esperadas'],ids.map(id=>[id===m.my?`<b>${N(T(id))}</b>`:N(T(id)),...wks.map(k=>{const r=row[id][k];return r?`${esc(T(r.o)?.abbrev||'')} ${pc(r.p)}%`:'–'}),fc(E[id])]));
-      push({k:'prev',w:47,teams:[ez,hd],img:{big:v.meE,label:`vitórias esperadas do seu time nas próximas ${wks.length} semanas`,team:m.my},h:say('pvH',v,s),lede:say('pvLede',v,s),body:[say('pvMe',v,s),say('pvHow',v,s)].filter(Boolean),box,verdict:say('pvVerdict',v,s)})}}
+      push({k:'prev',w:47,teams:[ez,hd],img:{big:v.meE,label:`vitórias esperadas do seu time nas próximas ${wks.length} semanas`,team:m.my},h:say('pvH',v,s),lede:say('pvLede',v,s),body:[say('pvMe',v,s)],box,verdict:say('pvVerdict',v,s)})}}
   // rivalidade entre times: confronto desta semana que já aconteceu antes na temporada (revanche), o mais disputado
   {const c=m.matchups.map(x=>({x,h:h2h(m,x.home,x.away)})).filter(z=>z.h.games.length&&T(z.x.home)&&T(z.x.away))
       .map(z=>({...z,sc:z.h.games.length*2+z.h.games.filter(g=>Math.abs(g.w-g.l)<=2).length+(z.x.home===m.my||z.x.away===m.my?3:0)})).sort((a,b)=>b.sc-a.sc)[0];
     if(c){const {x,h}=c,A=T(x.home),Z=T(x.away),last=h.games[h.games.length-1];
-      const dom=m.catIds.filter(id=>h.cats[id]&&h.games.length>=2&&(h.cats[id].w===h.games.length||h.cats[id].l===h.games.length)).map(id=>({id,a:h.cats[id].w===h.games.length}));
       const v={A:N(A),AB:B(A),Z:N(Z),ZB:B(Z),n:h.games.length,rec:`${h.w}-${h.l}${h.t?'-'+h.t:''}`,lead:h.w>h.l?B(A):h.l>h.w?B(Z):null,even:h.w===h.l,lw:Math.max(last.w,last.l),ll:Math.min(last.w,last.l),lmp:last.mp,
-        lwin:last.w>last.l?B(A):last.w<last.l?B(Z):null,a:x.hs,b:x.as,now:x.hs>x.as?B(A):x.hs<x.as?B(Z):null,mine:x.home===m.my||x.away===m.my,
-        domA:dom.filter(d=>d.a).map(d=>CAT[d.id]),domZ:dom.filter(d=>!d.a).map(d=>CAT[d.id])},s='rv'+m.curMp+x.home+x.away;
-      v.domA=v.domA.length?nwList(v.domA):null;v.domZ=v.domZ.length?nwList(v.domZ):null;
-      // o que decidiu o último encontro, as categorias desta semana, os destaques, a tabela e a chance da semana
-      {const lr=last.res||{},lA=m.catIds.filter(id=>lr[id]==='WIN').map(id=>CAT[id]),lZ=m.catIds.filter(id=>lr[id]==='LOSS').map(id=>CAT[id]);
-        const wa=(m.wk||[]).find(z=>z.id===A.id),wz=(m.wk||[]).find(z=>z.id===Z.id),bt=(p1,p2,id)=>id===11?+p1<+p2:+p1>+p2;
-        const cs=wa&&wz?m.catIds.filter(id=>wa.sb[id]!=null&&wz.sb[id]!=null):[];
-        const nA=cs.filter(id=>bt(wa.sb[id],wz.sb[id],id)).map(id=>CAT[id]),nZ=cs.filter(id=>bt(wz.sb[id],wa.sb[id],id)).map(id=>CAT[id]);
-        const cl=cs.map(id=>{const u=+wa.sb[id],z=+wz.sb[id];return {id,c:id===19||id===20?Math.abs(u-z)*10:Math.abs(u-z)/Math.max(1,u,z)}}).filter(z=>z.c<.08).sort((q1,q2)=>q1.c-q2.c).slice(0,3).map(z=>CAT[z.id]);
-        const tA=wkTop(A.id),tZ=wkTop(Z.id),prk=powerRank(m,m.curMp-1);
-        const turned=m.catIds.filter(id=>lr[id]&&wa&&wz&&wa.sb[id]!=null&&wz.sb[id]!=null&&((lr[id]==='WIN'&&bt(wz.sb[id],wa.sb[id],id))||(lr[id]==='LOSS'&&bt(wa.sb[id],wz.sb[id],id)))).map(id=>CAT[id]);
+        lwin:last.w>last.l?B(A):last.w<last.l?B(Z):null,mine:x.home===m.my||x.away===m.my},s='rv'+m.curMp+x.home+x.away;
+      // as categorias da última vez e desta semana (tabela), os destaques de cada lado e a chance da semana
+      {const lr=last.res||{},wa=(m.wk||[]).find(z=>z.id===A.id),wz=(m.wk||[]).find(z=>z.id===Z.id);
+        const cs=wa&&wz?m.catIds.filter(id=>wa.sb[id]!=null&&wz.sb[id]!=null):[],tA=wkTop(A.id),tZ=wkTop(Z.id);
         let pw=null;if(v.mine&&pj&&!semanaCedo(m))pw=pc(x.home===m.my?pj.pWeek:1-pj.pWeek);
-        Object.assign(v,{lA:lA.length?nwList(lA):null,lZ:lZ.length?nwList(lZ):null,nA:nA.length?nwList(nA):null,nZ:nZ.length?nwList(nZ):null,cl:cl.length?nwList(cl):null,
-          turned:turned.length?nwList(turned):null,sA:tA?P(tA.id,tA.name):null,sAl:tA?line(tA.st):'',sZ:tZ?P(tZ.id,tZ.name):null,sZl:tZ?line(tZ.st):'',
-          pA:pos(A.id),pZ:pos(Z.id),rA:rec(A),rZ:rec(Z),ppA:ppOf(A.id),ppZ:ppOf(Z.id),prA:prk?.pos[A.id],prZ:prk?.pos[Z.id],pw,left,live});
+        Object.assign(v,{sA:tA?P(tA.id,tA.name):null,sAl:tA?line(tA.st):'',sZ:tZ?P(tZ.id,tZ.name):null,sZl:tZ?line(tZ.st):'',pw});
         v.catRows=cs.map(id=>[`<b>${CAT[id]}</b>`,fv(id,wa.sb[id]),fv(id,wz.sb[id]),lr[id]==='WIN'?esc(A.abbrev||A.name):lr[id]==='LOSS'?esc(Z.abbrev||Z.name):'empate'])}
       const box=tbl(['Semana',N(A),N(Z)],[...h.games.map(g=>[`Semana ${g.mp}`,g.w,g.l]),[`<b>Semana ${m.curMp}</b> (agora)`,`<b>${x.hs}</b>`,`<b>${x.as}</b>`]])+
         (v.catRows.length?tbl(['Cat.',N(A),N(Z),`Semana ${last.mp}`],v.catRows):'');
       push({k:'riv',w:50+(v.mine?8:0)+(h.games.length>=2?4:0),teams:[A.id,Z.id],img:{vs:[A.id,Z.id],score:[x.hs,x.as],label:'revanche'},when:live?'esta semana':'',h:say('rvH',v,s),lede:say('rvLede',v,s),
-        body:[say('rvLast',v,s),say('rvCats',v,s),say('rvNow',v,s),say('rvWeek',v,s),say('rvTurn',v,s),say('rvStars',v,s),say('rvTable',v,s),say('rvChance',v,s)].filter(Boolean),box,verdict:say('rvVerdict',v,s)})}}
+        body:[say('rvChance',v,s)||say('rvStars',v,s)],box})}}
   // rivalidade entre jogadores: hoje, num jogo da NBA, um jogador de cada lado de um confronto do fantasy (o seu primeiro)
   if(m.sp===m.spToday){let best=null;
     for(const x of m.matchups){const ta=T(x.home),tb=T(x.away);if(!ta||!tb)continue;const mine=x.home===m.my||x.away===m.my;
@@ -9164,10 +8986,10 @@ function leagueNews(m,{H,O,pj,rd,rdo,bs}){
           for(const p of pa)for(const q of pb){const sc=(formIdx(avgOf(p))+formIdx(avgOf(q)))*(mine?1.3:1);if(!best||sc>best.sc)best={sc,p,q,ta,tb,g,mine,x}}}}}
     if(best&&best.sc>0){const {p,q,ta,tb,g,x}=best,ap=avgOf(p),aq=avgOf(q);
       const v={P1:P(p.id,p.name),P2:P(q.id,q.name),N1:esc(p.name),N2:esc(q.name),T1:B(ta),T2:B(tb),pro1:esc(p.pro),pro2:esc(q.pro),hr:esc(g.detail||''),live:g.state==='in',
-        l1:avgL(ap),l2:avgL(aq),c1:bestCats(ap),c2:bestCats(aq),a:x.home===ta.id?x.hs:x.as,b:x.home===ta.id?x.as:x.hs,mine:best.mine},s='rj'+p.id+q.id+DAY;
+        a:x.home===ta.id?x.hs:x.as,b:x.home===ta.id?x.as:x.hs,mine:best.mine},s='rj'+p.id+q.id+DAY;
       const st6=a=>a?[0,6,3,2,1,17].map(k=>nwF1(a[k])):['–','–','–','–','–','–'];
       const box=tbl(['','PTS','REB','AST','STL','BLK','3PM'],[[`${P(p.id,p.name)} (${N(ta)})`,...st6(ap)],[`${P(q.id,q.name)} (${N(tb)})`,...st6(aq)]]);
-      push({k:'riv',w:49+(v.mine?8:0),teams:[ta.id,tb.id],img:{pids:[p.id,q.id],teams:[ta.id,tb.id],duel:1},when:v.live?'Agora':'hoje',h:say('rjH',v,s),lede:say('rjLede',v,s),body:[say('rjCtx',v,s),say('rjScore',v,s)].filter(Boolean),box,verdict:say('rjVerdict',v,s)})}}
+      push({k:'riv',w:49+(v.mine?8:0),teams:[ta.id,tb.id],img:{pids:[p.id,q.id],teams:[ta.id,tb.id],duel:1},when:v.live?'Agora':'hoje',h:say('rjH',v,s),lede:say('rjLede',v,s),body:[say('rjScore',v,s)],box})}}
   // recap do seu confronto que acabou: manchete na segunda e na terça (os 2 primeiros dias do confronto novo); depois segue na lista
   if(m.curMp>1){const d0=m.weeks?.find(w=>w.mp===m.curMp)?.sps?.[0];const n=recapNews(m,m.curMp-1,d0!=null&&m.spToday-d0<=1);if(n)out.push(n)}
   return out.sort((a2,b2)=>b2.w-a2.w);
@@ -9178,8 +9000,8 @@ function newsArticleHTML(n){
   const day=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
   const more=(S.nwFeed||[]).filter(x=>x!==n).slice(0,4);
   return `<article class="nart">${n.img?`<div class="nart-img">${nwArt(n)}</div>`:''}<div class="hnw-k">${(n.teams||[]).filter(id=>m.teams[id]).map(id=>`<span class="hnw-lg" data-tid="${id}">${lgHTML(m.teams[id],30)}</span>`).join('')}<span class="hnw-tag t-${n.k}">${NW_TAG[n.k]}</span>${n.when?`<small>${cap(n.when)}</small>`:''}</div>
-    <h2>${n.h}</h2><div class="nart-by">Por ${n.k==='op'?'Coluna do Courtside':'Redação Courtside'} · ${day} · ${esc(m.leagueName||'')}</div>
-    <p class="nart-lede">${n.lede||''}</p>${(n.body||[]).map(p=>`<p>${p}</p>`).join('')}
+    <h2>${n.h}</h2><div class="nart-by">${cap(day)}</div>
+    <p class="nart-lede">${n.lede||''}</p>${(n.body||[]).filter(Boolean).map(p=>`<p>${p}</p>`).join('')}
     ${n.box?`<div class="nart-box">${n.box}</div>`:''}
     ${n.verdict?`<div class="nart-v"><b>${n.k==='op'?'Veredito':'A opinião do Courtside'}</b><p>${n.verdict}</p></div>`:''}
     ${n.nav||''}
@@ -10340,6 +10162,8 @@ document.addEventListener('visibilitychange',wakeSync);
 function renderCore(m){
   S.model=m;
   if(!viewOk(S.view))S.view='home';
+  // o título da página acompanha a aba: "Mercado · Courtside"
+  document.title=(S.view==='home'?'':VIEWS.find(([k])=>k===S.view)[1]+' · ')+'Courtside'+(STAGING?' (teste)':'');
   if(S.view!=='jog')S.open.need=S.open.punt=false;
   if(S.pc?.mk&&S.view!=='jog')closePlayer();conta('/aba/'+S.view,VIEWS.find(([k])=>k===S.view)[1]);
   wakeSync();
@@ -10801,206 +10625,197 @@ $('#fSave').onclick=async()=>{
      (a página confere de tempos em tempos o id da primeira entrada no index.html publicado). */
 const RELEASES=[
   {id:'2026-12-31',v:'2.8.0',nome:'Pré-jogo',data:'31 de dezembro de 2026',itens:[
-    {ic:'tabela',t:'Próxima semana no Mercado',d:'O Mercado ganhou uma terceira visão, pra planejar as contratações da semana seguinte. Ela mostra o seu próximo adversário, a sua chance hoje e os livres que mais aumentam essa chance, com quem soltar e quantos jogos cada um tem.'},
-    {ic:'troca',t:'De olho no limite',d:'Contratar antes de segunda gasta o limite desta semana. A visão nova avisa isso e diz quantas movimentações você vai ter na próxima.'},
+    {t:'Próxima semana no Mercado',d:'O Mercado ganhou uma terceira visão, pra planejar as contratações da semana seguinte. Ela mostra o seu próximo adversário, a sua chance hoje e os livres que mais aumentam essa chance, com quem soltar e quantos jogos cada um tem.'},
+    {t:'De olho no limite',d:'Contratar antes de segunda gasta o limite desta semana. A visão nova avisa isso e diz quantas movimentações você vai ter na próxima.'},
   ]},
   {id:'2026-12-30.3',v:'2.7.1',nome:'Telão',data:'30 de dezembro de 2026',itens:[
-    {ic:'ordem',t:'Mercado em monitor ultrawide',d:'Em Contra a liga, os livres agora ficam numa coluna só, ao lado das trocas, e as linhas crescem pra ocupar a altura da tela. Se a janela for baixa, eles voltam pras duas colunas.'},
-    {ic:'tabela',t:'Nesta semana, categoria por categoria',d:'No ultrawide, a visão Nesta semana ganhou uma tabela ao lado da lista. Ela mostra a sua chance de vencer cada categoria hoje e com cada livre, e marca o que muda mais de 2 pontos.'},
-    {ic:'placar',t:'Porcentagem de playoff sem corte',d:'Na Liga, em monitor alto, a porcentagem da coluna Playoffs saía cortada embaixo. Agora o número aparece inteiro, no meio da barra.'},
+    {t:'Mercado em monitor ultrawide',d:'Em Contra a liga, os livres agora ficam numa coluna só, ao lado das trocas, e as linhas crescem pra ocupar a altura da tela. Se a janela for baixa, eles voltam pras duas colunas.'},
+    {t:'Nesta semana, categoria por categoria',d:'No ultrawide, a visão Nesta semana ganhou uma tabela ao lado da lista. Ela mostra a sua chance de vencer cada categoria hoje e com cada livre, e marca o que muda mais de 2 pontos.'},
+    {t:'Porcentagem de playoff sem corte',d:'Na Liga, em monitor alto, a porcentagem da coluna Playoffs saía cortada embaixo. Agora o número aparece inteiro, no meio da barra.'},
   ]},
   {id:'2026-12-30',v:'2.7.0',nome:'Jogada ensaiada',data:'30 de dezembro de 2026',video:'novidades/2026-12-30.mp4',poster:'novidades/2026-12-30.jpg',itens:[
-    {ic:'tabela',t:'Planejamento em três visões',d:'No computador, o Planejamento ganhou um seletor ao lado do título. A Grade põe um jogador por linha e um dia por coluna, o Dia mostra a escalação de um dia por vez e a Trilha desenha a chance da semana em degraus, com cada jogada do plano. No celular e no tablet fica a visão Dia.'},
-    {ic:'estrela',t:'Próxima jogada na Home',d:'Embaixo da chance da semana aparece uma faixa com a próxima contratação do seu plano de streaming: quem entra, quem sai e quanto a chance sobe com o plano inteiro. Um clique leva pro Planejamento.'},
-    {ic:'placar',t:'Streaming olha 100 livres',d:'O plano de streaming testava só os 6 livres de maior valor geral em cada dia. Agora ele monta um segundo plano com até 100 livres e fica com o que termina com a maior chance. No Mercado, a visão Nesta semana passou a olhar os mesmos 100.'},
-    {ic:'ordem',t:'Mercado na tela inteira',d:'A lista ocupa a tela toda e mostra até 10 livres e até 10 trocas, o dobro de antes. No computador, livres e trocas ficam lado a lado. No celular e no tablet, vêm em páginas de 5.'},
-    {ic:'troca',t:'Montar a troca numa janela',d:'Clicar numa sugestão, livre ou troca, abre uma janela com as cartas de quem sai e de quem chega e os dois elencos pra mudar a escolha. O botão Montar troca do título abre a janela vazia.'},
-    {ic:'troca',t:'Trocas boas pros dois lados',d:'O Mercado passou a escolher as trocas em que os dois times ganham bem, e mostra na ordem do seu ganho, do maior pro menor.'},
-    {ic:'ordem',t:'Filtros numa linha só',d:'No computador, a barra do Mercado cabe numa linha. Quando o espaço aperta, Abro mão e Preciso de viram botões que abrem as 9 categorias num painel, e cada botão mostra o que está marcado.'},
-    {ic:'tabela',t:'Liga e Análise arrumadas',d:'Na Liga, a classificação e a chance de playoff viraram uma tabela só, com a Corrida MVP e o GM do ano lado a lado embaixo. O GM do ano agora mostra a nota final de cada jogador. Na Análise, Contra cada time, Sorte e tabela e Ranking da liga dividem um cartão com seletor.'},
-    {ic:'ordem',t:'Monitor grande e celular',d:'Em monitores grandes, o Planejamento e o Mercado usam a largura e a altura inteiras. No celular, os botões de menos e mais ficaram maiores pro dedo e a linha da chance da Home parou de correr feito letreiro.'},
+    {t:'Planejamento em três visões',d:'No computador, o Planejamento ganhou um seletor ao lado do título. A Grade põe um jogador por linha e um dia por coluna, o Dia mostra a escalação de um dia por vez e a Trilha desenha a chance da semana em degraus, com cada jogada do plano. No celular e no tablet fica a visão Dia.'},
+    {t:'Próxima jogada na Home',d:'Embaixo da chance da semana aparece uma faixa com a próxima contratação do seu plano de streaming: quem entra, quem sai e quanto a chance sobe com o plano inteiro. Um clique leva pro Planejamento.'},
+    {t:'Streaming olha 100 livres',d:'O plano de streaming testava só os 6 livres de maior valor geral em cada dia. Agora ele monta um segundo plano com até 100 livres e fica com o que termina com a maior chance. No Mercado, a visão Nesta semana passou a olhar os mesmos 100.'},
+    {t:'Mercado na tela inteira',d:'A lista ocupa a tela toda e mostra até 10 livres e até 10 trocas, o dobro de antes. No computador, livres e trocas ficam lado a lado. No celular e no tablet, vêm em páginas de 5.'},
+    {t:'Montar a troca numa janela',d:'Clicar numa sugestão, livre ou troca, abre uma janela com as cartas de quem sai e de quem chega e os dois elencos pra mudar a escolha. O botão Montar troca do título abre a janela vazia.'},
+    {t:'Trocas boas pros dois lados',d:'O Mercado passou a escolher as trocas em que os dois times ganham bem, e mostra na ordem do seu ganho, do maior pro menor.'},
+    {t:'Filtros numa linha só',d:'No computador, a barra do Mercado cabe numa linha. Quando o espaço aperta, Abro mão e Preciso de viram botões que abrem as 9 categorias num painel, e cada botão mostra o que está marcado.'},
+    {t:'Liga e Análise arrumadas',d:'Na Liga, a classificação e a chance de playoff viraram uma tabela só, com a Corrida MVP e o GM do ano lado a lado embaixo. O GM do ano agora mostra a nota final de cada jogador. Na Análise, Contra cada time, Sorte e tabela e Ranking da liga dividem um cartão com seletor.'},
+    {t:'Monitor grande e celular',d:'Em monitores grandes, o Planejamento e o Mercado usam a largura e a altura inteiras. No celular, os botões de menos e mais ficaram maiores pro dedo e a linha da chance da Home parou de correr feito letreiro.'},
   ]},
   {id:'2026-12-29',v:'2.6.5',nome:'Coletiva de imprensa',data:'29 de dezembro de 2026',itens:[
-    {ic:'ordem',t:'Notícias do jogador em português',d:'Na ficha, as notícias às vezes ficavam em inglês ou saíam com tradução estranha, tipo "levou um tiro no olho". Agora a manchete vem com os termos do basquete e o resumo ficou mais claro. Se o tradutor sair do ar, quase toda manchete continua em português.'},
+    {t:'Notícias do jogador em português',d:'Na ficha, as notícias às vezes ficavam em inglês ou saíam com tradução estranha, tipo "levou um tiro no olho". Agora a manchete vem com os termos do basquete e o resumo ficou mais claro. Se o tradutor sair do ar, quase toda manchete continua em português.'},
   ]},
   {id:'2026-12-28',v:'2.6.4',nome:'Sétimo jogo',data:'28 de dezembro de 2026',itens:[
-    {ic:'troca',t:'Sete contratações por semana',d:'O app achava que a liga só deixava uma contratação por dia. Agora ele conta 7 por semana, em qualquer dia. O Streaming pode sugerir mais de um jogador no mesmo dia, e o Mercado mostra quantas ainda restam.'},
+    {t:'Sete contratações por semana',d:'O app achava que a liga só deixava uma contratação por dia. Agora ele conta 7 por semana, em qualquer dia. O Streaming pode sugerir mais de um jogador no mesmo dia, e o Mercado mostra quantas ainda restam.'},
   ]},
   {id:'2026-12-27',v:'2.6.3',nome:'Dono da bola',data:'27 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Gráfico da chance com o nome certo',d:'No gráfico da semana, cada ponto agora leva o nome do lance que mais pesou naquela subida ou queda. Se a chance andou só porque o tempo passou, aparece Ritmo dos jogos. Os pontos antigos ficam com o nome que já tinham.'},
+    {t:'Gráfico da chance com o nome certo',d:'No gráfico da semana, cada ponto agora leva o nome do lance que mais pesou naquela subida ou queda. Se a chance andou só porque o tempo passou, aparece Ritmo dos jogos. Os pontos antigos ficam com o nome que já tinham.'},
   ]},
   {id:'2026-12-26.4',v:'2.6.2',nome:'Revisão de lance',data:'26 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Cada lance com o seu número',d:'Nos eventos do Ao vivo, o número ao lado do jogador agora é só o que aquele lance mexeu na sua chance. Antes, um roubo de bola seu podia aparecer com −2 porque o adversário pontuou na mesma atualização.'},
+    {t:'Cada lance com o seu número',d:'Nos eventos do Ao vivo, o número ao lado do jogador agora é só o que aquele lance mexeu na sua chance. Antes, um roubo de bola seu podia aparecer com −2 porque o adversário pontuou na mesma atualização.'},
   ]},
   {id:'2026-12-26.3',v:'2.6.1',nome:'Luz do ginásio',data:'26 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Tela acesa também no Safari',d:'No Mac, a tela ainda apagava com o Ao vivo aberto no Safari. Agora ela fica acesa. Se você abrir o app direto no Ao vivo, dê um clique na página: o Safari só libera depois disso.'},
+    {t:'Tela acesa também no Safari',d:'No Mac, a tela ainda apagava com o Ao vivo aberto no Safari. Agora ela fica acesa. Se você abrir o app direto no Ao vivo, dê um clique na página: o Safari só libera depois disso.'},
   ]},
   {id:'2026-12-26.2',v:'2.6.0',nome:'Prorrogação',data:'26 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Tela acesa no Ao vivo',d:'No computador, a tela não apaga sozinha enquanto o Ao vivo estiver aberto e à vista, como num vídeo. Em outra aba ou com a janela minimizada, o computador volta a descansar no tempo de sempre.'},
+    {t:'Tela acesa no Ao vivo',d:'No computador, a tela não apaga sozinha enquanto o Ao vivo estiver aberto e à vista, como num vídeo. Em outra aba ou com a janela minimizada, o computador volta a descansar no tempo de sempre.'},
   ]},
   {id:'2026-12-26',v:'2.5.1',nome:'Mesma régua',data:'26 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Gráfico da chance igual ao placar',d:'No Ao vivo, o gráfico da semana agora termina na mesma porcentagem que aparece no topo. Antes ele podia ficar alguns pontos atrás até a próxima atualização.'},
+    {t:'Gráfico da chance igual ao placar',d:'No Ao vivo, o gráfico da semana agora termina na mesma porcentagem que aparece no topo. Antes ele podia ficar alguns pontos atrás até a próxima atualização.'},
   ]},
   {id:'2026-12-25',v:'2.5.0',nome:'Sexto homem',data:'25 de dezembro de 2026',itens:[
-    {ic:'estrela',t:'Jogador OUT agora entra na conta',d:'Quem está OUT pesa pela chance de voltar, medida com os jogos desta temporada. Quanto mais tempo fora, menos ele conta. E o Mercado parou de sugerir que você solte uma estrela machucada.'},
-    {ic:'placar',t:'Segunda-feira em palavra',d:'No primeiro dia da semana, a chance aparece como semana equilibrada ou com o nome do favorito. A porcentagem abre na terça, quando ela acerta mais.'},
-    {ic:'troca',t:'Trocas mais equilibradas',d:'As sugestões juntam jogadores do mesmo nível e respeitam o limite por posição da liga. Se você montar uma troca desigual ou que passa do limite, o comparador avisa. Ele também conta de onde vem o ganho.'},
-    {ic:'tabela',t:'All-Star e prazo de trocas',d:'A semana do All-Star conta os 14 dias, na chance da semana e na de playoff. Depois do prazo de trocas da ESPN, as sugestões de troca somem.'},
-    {ic:'aviso',t:'Jogo adiado e placar fora do ar',d:'Jogo adiado aparece como Adiado e sai da conta. Se o placar da NBA cair, os jogos do dia continuam na tela. Quando a ESPN corrige um número, o app mostra que foi correção.'},
-    {ic:'ordem',t:'Mais leve no celular',d:'O app baixa bem menos dados e, com a aba escondida, atualiza só de vez em quando. As linhas da Liga ficaram maiores pro dedo.'},
-    {ic:'tabela',t:'Contagem de uso',d:'O app passou a contar quantas pessoas abrem por dia e quais abas usam, sem nome, time ou liga. Dá pra desligar em Ajustes.'},
+    {t:'Jogador OUT agora entra na conta',d:'Quem está OUT pesa pela chance de voltar, medida com os jogos desta temporada. Quanto mais tempo fora, menos ele conta. E o Mercado parou de sugerir que você solte uma estrela machucada.'},
+    {t:'Segunda-feira em palavra',d:'No primeiro dia da semana, a chance aparece como semana equilibrada ou com o nome do favorito. A porcentagem abre na terça, quando ela acerta mais.'},
+    {t:'Trocas mais equilibradas',d:'As sugestões juntam jogadores do mesmo nível e respeitam o limite por posição da liga. Se você montar uma troca desigual ou que passa do limite, o comparador avisa. Ele também conta de onde vem o ganho.'},
+    {t:'All-Star e prazo de trocas',d:'A semana do All-Star conta os 14 dias, na chance da semana e na de playoff. Depois do prazo de trocas da ESPN, as sugestões de troca somem.'},
+    {t:'Jogo adiado e placar fora do ar',d:'Jogo adiado aparece como Adiado e sai da conta. Se o placar da NBA cair, os jogos do dia continuam na tela. Quando a ESPN corrige um número, o app mostra que foi correção.'},
+    {t:'Mais leve no celular',d:'O app baixa bem menos dados e, com a aba escondida, atualiza só de vez em quando. As linhas da Liga ficaram maiores pro dedo.'},
+    {t:'Contagem de uso',d:'O app passou a contar quantas pessoas abrem por dia e quais abas usam, sem nome, time ou liga. Dá pra desligar em Ajustes.'},
   ]},
   {id:'2026-12-24',v:'2.4.0',nome:'Tempo técnico',data:'24 de dezembro de 2026',itens:[
-    {ic:'estrela',t:'Dicas no canto da tela',d:'A cada 45 minutos aparece uma dica: como usar algo do app ou um número do seu time, tipo a posição na liga em REB. O botão leva direto pro lugar, e dá pra desligar em Ajustes.'},
-    {ic:'aviso',t:'Menos aviso em cima da tela',d:'Viradas, lesões, contratações e começo de jogo agora ficam nos eventos do Ao vivo, nas movimentações da Liga e em De olho. No canto só avisa titular fora e escalação que rende mais jogos, com o link pra ESPN.'},
+    {t:'Dicas no canto da tela',d:'A cada 45 minutos aparece uma dica: como usar algo do app ou um número do seu time, tipo a posição na liga em REB. O botão leva direto pro lugar, e dá pra desligar em Ajustes.'},
+    {t:'Menos aviso em cima da tela',d:'Viradas, lesões, contratações e começo de jogo agora ficam nos eventos do Ao vivo, nas movimentações da Liga e em De olho. No canto só avisa titular fora e escalação que rende mais jogos, com o link pra ESPN.'},
   ]},
   {id:'2026-12-23.4',v:'2.3.0',nome:'Ponte aérea',data:'23 de dezembro de 2026',itens:[
-    {ic:'estrela',t:'Lances em tela cheia',d:'No Ao vivo, quando um jogador mexe numa categoria apertada, o lance toma a tela por uns 4 segundos: quem fez, quanto a categoria mudou e quanto a sua chance andou. Um toque pula, e dá pra desligar em Ajustes.'},
+    {t:'Lances em tela cheia',d:'No Ao vivo, quando um jogador mexe numa categoria apertada, o lance toma a tela por uns 4 segundos: quem fez, quanto a categoria mudou e quanto a sua chance andou. Um toque pula, e dá pra desligar em Ajustes.'},
   ]},
   {id:'2026-12-23.3',v:'2.2.0',nome:'Câmera lenta',data:'23 de dezembro de 2026',itens:[
-    {ic:'placar',t:'A semana evento por evento',d:'Clique no gráfico dos Eventos do confronto pra abrir a semana em tamanho grande, com um botão por dia. Cada evento mostra as categorias que mexeram na sua chance, o placar antes e depois e quem fez o quê. O detalhe completo vale pros eventos a partir desta versão.'},
-    {ic:'tabela',t:'O que mudou enquanto você estava fora',d:'Ficou um tempo sem abrir o Courtside? O mesmo gráfico mostra quais categorias mudaram nesse intervalo e quanto a sua chance andou.'},
+    {t:'A semana evento por evento',d:'Clique no gráfico dos Eventos do confronto pra abrir a semana em tamanho grande, com um botão por dia. Cada evento mostra as categorias que mexeram na sua chance, o placar antes e depois e quem fez o quê. O detalhe completo vale pros eventos a partir desta versão.'},
+    {t:'O que mudou enquanto você estava fora',d:'Ficou um tempo sem abrir o Courtside? O mesmo gráfico mostra quais categorias mudaram nesse intervalo e quanto a sua chance andou.'},
   ]},
   {id:'2026-12-23.2',v:'2.1.2',nome:'Quadra livre',data:'23 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Ao vivo de ponta a ponta',d:'No computador, a seta no alto da coluna da esquerda agora esconde tudo que está nela, inclusive os jogos do dia, os dias e o botão Figurinhas / Mesa. O placar e os jogadores ocupam a largura toda, e a mesma seta traz a coluna de volta.'},
+    {t:'Ao vivo de ponta a ponta',d:'No computador, a seta no alto da coluna da esquerda agora esconde tudo que está nela, inclusive os jogos do dia, os dias e o botão Figurinhas / Mesa. O placar e os jogadores ocupam a largura toda, e a mesma seta traz a coluna de volta.'},
   ]},
   {id:'2026-12-23',v:'2.1.1',nome:'Tira-teima',data:'23 de dezembro de 2026',itens:[
-    {ic:'estrela',t:'Corrida MVP recalculada',d:'Agora só conta o jogo em que o jogador entrou em quadra e estava no elenco de algum time da liga. A campanha do time fantasy pesa na nota já com a semana atual.'},
-    {ic:'tabela',t:'GM do ano recalculado',d:'Os pickups agora vêm da lista oficial da ESPN, com quem chegou e quem foi cortado. As notas de campanha, trocas, escalação e draft foram refeitas, então o ranking pode ter mudado.'},
+    {t:'Corrida MVP recalculada',d:'Agora só conta o jogo em que o jogador entrou em quadra e estava no elenco de algum time da liga. A campanha do time fantasy pesa na nota já com a semana atual.'},
+    {t:'GM do ano recalculado',d:'Os pickups agora vêm da lista oficial da ESPN, com quem chegou e quem foi cortado. As notas de campanha, trocas, escalação e draft foram refeitas, então o ranking pode ter mudado.'},
   ]},
   {id:'2026-12-22.4',v:'2.1.0',nome:'Prancheta',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.4.mp4',poster:'novidades/2026-12-22.4.jpg',itens:[
-    {ic:'ordem',t:'Menu na lateral',d:'No computador, as abas saíram do topo e foram pra uma barra à esquerda. O botão do alto abre a barra com os nomes ou recolhe pra só ícone, e a tela ganhou altura.'},
-    {ic:'placar',t:'Ao vivo com mais espaço',d:'As figurinhas crescem e encolhem com a janela. Os jogos do dia, os dias e o botão Figurinhas / Mesa foram pro canto de baixo, à esquerda, e cada bloco da coluna recolhe com um clique. O banco abre pela seta no fim da fileira.'},
-    {ic:'ordem',t:'Mesa nova no celular',d:'Cada jogador virou um cartão, com a sigla em cima de cada número. Quem não joga no dia fica só com o nome.'},
-    {ic:'tabela',t:'Seus playoffs',d:'No Planejamento, a visão Playoffs abre com a leitura do que importa: sua chance de entrar e de levar o título, os adversários mais prováveis em cada fase e as trocas e os livres que mais ajudam.'},
-    {ic:'aviso',t:'Menos aviso ao abrir',d:'Ao abrir o app, só aparece o que pede ação no dia: escalação e titular fora. O resto continua nas telas de sempre.'},
-    {ic:'estrela',t:'Fichas refeitas',d:'A ficha do jogador e a do time ficaram mais largas no computador, com os últimos jogos e as notícias já abertos. O elenco do time mostra as 9 categorias, e o (i) abre com um toque.'},
-    {ic:'tabela',t:'Análise que ocupa a tela',d:'Em Esta semana, Forças e Régua usam o cartão inteiro e mostram o escudo de cada time ao lado do número. O ranking da liga ganhou um menu de categoria no título.'},
-    {ic:'ordem',t:'Telas menores',d:'No notebook, os filtros do Mercado cabem numa linha e a faixa de Streaming do Planejamento ficou mais baixa. No iPhone, a página parou de pular quando o conteúdo atualiza.'},
+    {t:'Menu na lateral',d:'No computador, as abas saíram do topo e foram pra uma barra à esquerda. O botão do alto abre a barra com os nomes ou recolhe pra só ícone, e a tela ganhou altura.'},
+    {t:'Ao vivo com mais espaço',d:'As figurinhas crescem e encolhem com a janela. Os jogos do dia, os dias e o botão Figurinhas / Mesa foram pro canto de baixo, à esquerda, e cada bloco da coluna recolhe com um clique. O banco abre pela seta no fim da fileira.'},
+    {t:'Mesa nova no celular',d:'Cada jogador virou um cartão, com a sigla em cima de cada número. Quem não joga no dia fica só com o nome.'},
+    {t:'Seus playoffs',d:'No Planejamento, a visão Playoffs abre com a leitura do que importa: sua chance de entrar e de levar o título, os adversários mais prováveis em cada fase e as trocas e os livres que mais ajudam.'},
+    {t:'Menos aviso ao abrir',d:'Ao abrir o app, só aparece o que pede ação no dia: escalação e titular fora. O resto continua nas telas de sempre.'},
+    {t:'Fichas refeitas',d:'A ficha do jogador e a do time ficaram mais largas no computador, com os últimos jogos e as notícias já abertos. O elenco do time mostra as 9 categorias, e o (i) abre com um toque.'},
+    {t:'Análise que ocupa a tela',d:'Em Esta semana, Forças e Régua usam o cartão inteiro e mostram o escudo de cada time ao lado do número. O ranking da liga ganhou um menu de categoria no título.'},
+    {t:'Telas menores',d:'No notebook, os filtros do Mercado cabem numa linha e a faixa de Streaming do Planejamento ficou mais baixa. No iPhone, a página parou de pular quando o conteúdo atualiza.'},
   ]},
   {id:'2026-12-22.3',v:'2.0.0',nome:'Jogo honesto',data:'22 de dezembro de 2026',video:'novidades/2026-12-22.mp4',poster:'novidades/2026-12-22.jpg',itens:[
-    {ic:'placar',t:'Chances mais honestas',d:'A chance de vencer a semana foi conferida contra as semanas já jogadas e refeita. Os números ficaram menos extremos e acertam mais. Antes dos primeiros jogos da semana, ela fica mais perto de 50%.'},
-    {ic:'estrela',t:'O costume de cada time',d:'A conta agora sabe quem contrata muito e quem deixa vaga vazia, e projeta os jogos de cada time por isso.'},
-    {ic:'placar',t:'Chance de cada categoria',d:'Embaixo de cada categoria, uma barrinha mostra a chance de levar. Na Home, a chance da semana virou um cabo de guerra entre você e o adversário, com o motivo da projeção numa linha.'},
-    {ic:'ordem',t:'Ao vivo em mesa',d:'O botão Figurinhas / Mesa mostra os dois elencos lado a lado, em linhas compactas. As figurinhas se ajustam à janela sem cortar nada.'},
-    {ic:'placar',t:'A semana em gráfico',d:'No Ao vivo, a chance aparece ao longo da semana, desde segunda, e cada evento do confronto mostra quanto mexeu nela. Os outros confrontos também ganharam a chance.'},
-    {ic:'aviso',t:'O adversário contratou',d:'Quando o adversário da semana contrata alguém, chega um aviso com quem entrou, quem saiu e quanto isso mexeu na sua chance.'},
-    {ic:'tabela',t:'Chance de título',d:'A Liga ganhou a coluna Campeão. A chance de playoff passou a levar em conta o que cada time já fez na temporada.'},
-    {ic:'estrela',t:'Recap da semana',d:'Na segunda, a Home abre com a matéria do confronto que acabou: onde você ganhou, onde perdeu, quem carregou o time e quem ficou devendo.'},
-    {ic:'tabela',t:'Sorte e tabela',d:'Na Análise, veja quem é o mais sortudo e o mais azarado da liga e a dificuldade dos adversários que faltam. Na ficha e no Mercado, um aviso mostra quem ganhou ou perdeu minutos.'},
-    {ic:'ordem',t:'Todas as novidades num lugar',d:'O megafone na barra de cima abre o histórico do Courtside. Cada versão agora tem número e nome, da 0.1.0 Bola ao alto até esta.'},
+    {t:'Chances mais honestas',d:'A chance de vencer a semana foi conferida contra as semanas já jogadas e refeita. Os números ficaram menos extremos e acertam mais. Antes dos primeiros jogos da semana, ela fica mais perto de 50%.'},
+    {t:'O costume de cada time',d:'A conta agora sabe quem contrata muito e quem deixa vaga vazia, e projeta os jogos de cada time por isso.'},
+    {t:'Chance de cada categoria',d:'Embaixo de cada categoria, uma barrinha mostra a chance de levar. Na Home, a chance da semana virou um cabo de guerra entre você e o adversário, com o motivo da projeção numa linha.'},
+    {t:'Ao vivo em mesa',d:'O botão Figurinhas / Mesa mostra os dois elencos lado a lado, em linhas compactas. As figurinhas se ajustam à janela sem cortar nada.'},
+    {t:'A semana em gráfico',d:'No Ao vivo, a chance aparece ao longo da semana, desde segunda, e cada evento do confronto mostra quanto mexeu nela. Os outros confrontos também ganharam a chance.'},
+    {t:'O adversário contratou',d:'Quando o adversário da semana contrata alguém, chega um aviso com quem entrou, quem saiu e quanto isso mexeu na sua chance.'},
+    {t:'Chance de título',d:'A Liga ganhou a coluna Campeão. A chance de playoff passou a levar em conta o que cada time já fez na temporada.'},
+    {t:'Recap da semana',d:'Na segunda, a Home abre com a matéria do confronto que acabou: onde você ganhou, onde perdeu, quem carregou o time e quem ficou devendo.'},
+    {t:'Sorte e tabela',d:'Na Análise, veja quem é o mais sortudo e o mais azarado da liga e a dificuldade dos adversários que faltam. Na ficha e no Mercado, um aviso mostra quem ganhou ou perdeu minutos.'},
+    {t:'Todas as novidades num lugar',d:'O megafone na barra de cima abre o histórico do Courtside. Cada versão agora tem número e nome, da 0.1.0 Bola ao alto até esta.'},
   ]},
   {id:'2026-12-18.3',v:'1.5.1',nome:'Mão quente',data:'18 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Em quadra ou no banco',d:'No Ao vivo, quem está com jogo rolando ganha uma tarja na foto, verde quando está em quadra e neutra quando está no banco. A informação é a mesma do Fantasycast da ESPN.'},
-    {ic:'estrela',t:'Quente e frio no jogo',d:'Depois de 8 minutos jogados, a tarja vira fogo 🔥 quando o jogador rende acima da média dele nos mesmos minutos, e gelo 🧊 quando rende abaixo, com a porcentagem.'},
-    {ic:'ordem',t:'Setinhas nos números',d:'Cada número da figurinha ganha ▲ quando está acima do ritmo do jogador e ▼ quando está abaixo. Os números ficam todos na mesma cor, pra seta aparecer.'},
+    {t:'Em quadra ou no banco',d:'No Ao vivo, quem está com jogo rolando ganha uma tarja na foto, verde quando está em quadra e neutra quando está no banco. A informação é a mesma do Fantasycast da ESPN.'},
+    {t:'Quente e frio no jogo',d:'Depois de 8 minutos jogados, a tarja vira fogo 🔥 quando o jogador rende acima da média dele nos mesmos minutos, e gelo 🧊 quando rende abaixo, com a porcentagem.'},
+    {t:'Setinhas nos números',d:'Cada número da figurinha ganha ▲ quando está acima do ritmo do jogador e ▼ quando está abaixo. Os números ficam todos na mesma cor, pra seta aparecer.'},
   ]},
   {id:'2026-12-18.2',v:'1.5.0',nome:'Manchete',data:'18 de dezembro de 2026',itens:[
-    {ic:'estrela',t:'Notícias novas',d:'A Home ganhou notícias de power ranking (quem subiu, quem caiu e por quê), previsão das próximas semanas e rivalidade, com revanche entre times e duelo de jogadores no mesmo jogo da NBA.'},
-    {ic:'ordem',t:'Notícias mais variadas',d:'A manchete e os destaques trazem assuntos diferentes, com no máximo uma lesão e nunca na manchete. As matérias ganharam 50 frases novas.'},
-    {ic:'placar',t:'Dias que já foram',d:'No Planejamento, os dias passados mostram como foi o seu time contra o adversário, com as categorias que você venceu e perdeu.'},
-    {ic:'aviso',t:'Aviso de dia fraco',d:'No celular, O que fazer agora avisa quando um dia tem poucos jogos no seu time e quantas contratações cabem até lá.'},
-    {ic:'troca',t:'Mercado mais claro',d:'Jogador que você soltou ganha o selo "você soltou", e o livre que tira chance nesta semana avisa pra trocar na segunda.'},
-    {ic:'placar',t:'Recomendações alinhadas',d:'O streaming da Home e o do Planejamento sugerem as mesmas contratações, e o Pela chance avisa quando falta mudar a escalação de hoje na ESPN.'},
-    {ic:'tabela',t:'Histórico mais rápido',d:'O histórico da temporada, usado na Corrida MVP e nos dias passados, vem pronto do site, sem esperar o download da ESPN.'},
-    {ic:'ordem',t:'Home mais enxuta',d:'As notícias deixaram de repetir o seu confronto. No celular, as últimas movimentações saíram da Home, e dá pra ligar de volta em Ajustes.'},
+    {t:'Notícias novas',d:'A Home ganhou notícias de power ranking (quem subiu, quem caiu e por quê), previsão das próximas semanas e rivalidade, com revanche entre times e duelo de jogadores no mesmo jogo da NBA.'},
+    {t:'Notícias mais variadas',d:'A manchete e os destaques trazem assuntos diferentes, com no máximo uma lesão e nunca na manchete. As matérias ganharam 50 frases novas.'},
+    {t:'Dias que já foram',d:'No Planejamento, os dias passados mostram como foi o seu time contra o adversário, com as categorias que você venceu e perdeu.'},
+    {t:'Aviso de dia fraco',d:'No celular, O que fazer agora avisa quando um dia tem poucos jogos no seu time e quantas contratações cabem até lá.'},
+    {t:'Mercado mais claro',d:'Jogador que você soltou ganha o selo "você soltou", e o livre que tira chance nesta semana avisa pra trocar na segunda.'},
+    {t:'Recomendações alinhadas',d:'O streaming da Home e o do Planejamento sugerem as mesmas contratações, e o Pela chance avisa quando falta mudar a escalação de hoje na ESPN.'},
+    {t:'Histórico mais rápido',d:'O histórico da temporada, usado na Corrida MVP e nos dias passados, vem pronto do site, sem esperar o download da ESPN.'},
+    {t:'Home mais enxuta',d:'As notícias deixaram de repetir o seu confronto. No celular, as últimas movimentações saíram da Home, e dá pra ligar de volta em Ajustes.'},
   ]},
   {id:'2026-12-18',v:'1.4.1',nome:'Placar do dia',data:'18 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Placar do dia',d:'No Ao vivo, com Hoje ligado (ou outro dia aberto), o placar grande e o placar pequeno do celular contam só as categorias daquele dia.'},
-    {ic:'estrela',t:'Arremessos com porcentagem',d:'Nas figurinhas do Ao vivo, FG e FT mostram a porcentagem no canto e os acertos/tentativas dentro da barra.'},
-    {ic:'tabela',t:'Ver como de volta',d:'Na Análise, os botões Forças, Régua, Teia e Tabela do cartão Esta semana voltaram a funcionar.'},
+    {t:'Placar do dia',d:'No Ao vivo, com Hoje ligado (ou outro dia aberto), o placar grande e o placar pequeno do celular contam só as categorias daquele dia.'},
+    {t:'Arremessos com porcentagem',d:'Nas figurinhas do Ao vivo, FG e FT mostram a porcentagem no canto e os acertos/tentativas dentro da barra.'},
+    {t:'Ver como de volta',d:'Na Análise, os botões Forças, Régua, Teia e Tabela do cartão Esta semana voltaram a funcionar.'},
   ]},
   {id:'2026-12-17',v:'1.4.0',nome:'Plano de jogo',data:'17 de dezembro de 2026',itens:[
-    {ic:'aviso',t:'O que fazer agora',d:'No celular, a Home ganhou um bloco logo abaixo do placar com até 3 tarefas do momento, a mais urgente primeiro: escalação, contratação, streaming e a categoria que decide a semana.'},
-    {ic:'estrela',t:'Seus jogadores primeiro',d:'Na noite em que o seu time joga, "Seus jogadores" sobe pra cima das notícias no celular. As notícias ficaram mais curtas, com a manchete e 2 destaques.'},
-    {ic:'placar',t:'Semana ou só hoje',d:'No Ao vivo, o botão Semana / Hoje, embaixo das categorias, troca o acumulado da semana pela soma dos titulares só naquele dia.'},
-    {ic:'placar',t:'Placar sempre à vista',d:'No celular e no tablet, um placar pequeno aparece ao rolar o Ao vivo, e os eventos ficam numa linha, com o último e "ver todos". Ao lado da semana aparece há quanto tempo os dados chegaram.'},
-    {ic:'troca',t:'Mercado mais limpo',d:'No celular, os filtros ficam atrás do botão Filtros. O ganho aparece em pontos de chance, e Preciso de mostra a posição do seu time na liga em cada categoria.'},
-    {ic:'ordem',t:'Mais fácil de ler',d:'Cada cor tem um sentido só, a letra ficou mais legível, os botões ficaram mais fáceis de tocar e os títulos estão em maiúsculo. Em monitores largos, a letra fica maior.'},
-    {ic:'estrela',t:'Tema automático',d:'Em Ajustes, o tema pode seguir o claro ou o escuro do aparelho.'},
+    {t:'O que fazer agora',d:'No celular, a Home ganhou um bloco logo abaixo do placar com até 3 tarefas do momento, a mais urgente primeiro: escalação, contratação, streaming e a categoria que decide a semana.'},
+    {t:'Seus jogadores primeiro',d:'Na noite em que o seu time joga, "Seus jogadores" sobe pra cima das notícias no celular. As notícias ficaram mais curtas, com a manchete e 2 destaques.'},
+    {t:'Semana ou só hoje',d:'No Ao vivo, o botão Semana / Hoje, embaixo das categorias, troca o acumulado da semana pela soma dos titulares só naquele dia.'},
+    {t:'Placar sempre à vista',d:'No celular e no tablet, um placar pequeno aparece ao rolar o Ao vivo, e os eventos ficam numa linha, com o último e "ver todos". Ao lado da semana aparece há quanto tempo os dados chegaram.'},
+    {t:'Mercado mais limpo',d:'No celular, os filtros ficam atrás do botão Filtros. O ganho aparece em pontos de chance, e Preciso de mostra a posição do seu time na liga em cada categoria.'},
+    {t:'Mais fácil de ler',d:'Cada cor tem um sentido só, a letra ficou mais legível, os botões ficaram mais fáceis de tocar e os títulos estão em maiúsculo. Em monitores largos, a letra fica maior.'},
+    {t:'Tema automático',d:'Em Ajustes, o tema pode seguir o claro ou o escuro do aparelho.'},
   ]},
   {id:'2026-12-15.2',v:'1.3.1',nome:'Replay',data:'15 de dezembro de 2026',itens:[
-    {ic:'aviso',t:'Eventos que não somem',d:'No Ao vivo, trocar de confronto não apaga mais a lista de eventos. Cada confronto guarda a sua, e o seu continua sendo acompanhado enquanto você olha outro: viradas de categoria, estatísticas novas e lesões do seu time estão lá quando você volta.'},
-    {ic:'estrela',t:'Nome no meio',d:'Nas figurinhas do Ao vivo, o nome do jogador agora fica centralizado.'},
+    {t:'Eventos que não somem',d:'No Ao vivo, trocar de confronto não apaga mais a lista de eventos. Cada confronto guarda a sua, e o seu continua sendo acompanhado enquanto você olha outro: viradas de categoria, estatísticas novas e lesões do seu time estão lá quando você volta.'},
+    {t:'Nome no meio',d:'Nas figurinhas do Ao vivo, o nome do jogador agora fica centralizado.'},
   ]},
   {id:'2026-12-15',v:'1.3.0',nome:'Dois por dois',data:'15 de dezembro de 2026',itens:[
-    {ic:'troca',t:'Mercado mais enxuto',d:'O Mercado agora mostra só as 10 melhores opções: 5 livres e 5 trocas.'},
-    {ic:'troca',t:'Trocas de dois jogadores',d:'Além de 1 por 1, aparecem trocas de 2 por 2, 2 por 1 e 1 por 2, só as que são boas pros dois times. Quem recebe mais jogadores do que dá já entra na conta soltando quem menos faz falta.'},
-    {ic:'estrela',t:'Montar a troca maior',d:'As cartas de quem sai e quem chega ficaram maiores. Quando um lado tem mais de um jogador, aparece a soma das médias de cada lado. Em telas largas, o Mercado ocupa a tela toda.'},
-    {ic:'tabela',t:'Esta semana do seu jeito',d:'Na Análise, o cartão Esta semana tem quatro visões: Forças, Régua, Teia e Tabela. Todas mostram o placar contra todos os times, e a escolha fica salva.'},
-    {ic:'ordem',t:'Mais fácil de ler',d:'Em Preciso de, as duas piores categorias aparecem em vermelho. Seletores, filtros e abas estão em maiúsculas e legíveis no tema escuro.'},
+    {t:'Mercado mais enxuto',d:'O Mercado agora mostra só as 10 melhores opções: 5 livres e 5 trocas.'},
+    {t:'Trocas de dois jogadores',d:'Além de 1 por 1, aparecem trocas de 2 por 2, 2 por 1 e 1 por 2, só as que são boas pros dois times. Quem recebe mais jogadores do que dá já entra na conta soltando quem menos faz falta.'},
+    {t:'Montar a troca maior',d:'As cartas de quem sai e quem chega ficaram maiores. Quando um lado tem mais de um jogador, aparece a soma das médias de cada lado. Em telas largas, o Mercado ocupa a tela toda.'},
+    {t:'Esta semana do seu jeito',d:'Na Análise, o cartão Esta semana tem quatro visões: Forças, Régua, Teia e Tabela. Todas mostram o placar contra todos os times, e a escolha fica salva.'},
+    {t:'Mais fácil de ler',d:'Em Preciso de, as duas piores categorias aparecem em vermelho. Seletores, filtros e abas estão em maiúsculas e legíveis no tema escuro.'},
   ]},
   {id:'2026-12-14.2',v:'1.2.1',nome:'Bolinhas',data:'14 de dezembro de 2026',itens:[
-    {ic:'aviso',t:'Avisos em bolinhas',d:'Os avisos da Home (titular fora, escalação, categoria que decide, movimentação e streaming) saíram do meio das notícias e viraram bolinhas no canto de baixo da tela. A linha em volta conta os 10 segundos até ela sumir, e o meio dá a dica do que é: a foto do jogador ou um emoji.'},
-    {ic:'estrela',t:'Toque pra ler',d:'Toque na bolinha (no computador, passe o mouse) pra abrir o texto com o botão da ESPN. Enquanto ele está aberto, o tempo para. O X fecha o aviso.'},
-    {ic:'ordem',t:'Mouse em cima, tempo parado',d:'No computador, com o mouse em cima de qualquer aviso, nenhum deles some até você tirar o mouse.'},
+    {t:'Avisos em bolinhas',d:'Os avisos da Home (titular fora, escalação, categoria que decide, movimentação e streaming) saíram do meio das notícias e viraram bolinhas no canto de baixo da tela. A linha em volta conta os 10 segundos até ela sumir, e o meio dá a dica do que é: a foto do jogador ou um emoji.'},
+    {t:'Toque pra ler',d:'Toque na bolinha (no computador, passe o mouse) pra abrir o texto com o botão da ESPN. Enquanto ele está aberto, o tempo para. O X fecha o aviso.'},
+    {t:'Mouse em cima, tempo parado',d:'No computador, com o mouse em cima de qualquer aviso, nenhum deles some até você tirar o mouse.'},
   ]},
   {id:'2026-12-14',v:'1.2.0',nome:'Uma chance só',data:'14 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Uma chance só',d:'A chance de vencer a semana agora é a mesma na Home, no Ao vivo, na Análise, no Mercado e no Planejamento. Todas usam a fase recente de cada jogador: a média dos últimos 15 dias.'},
-    {ic:'estrela',t:'Quem ficou parado',d:'Quem não jogou nos últimos 15 dias (lesão, por exemplo) entra com a média dos últimos 30. Se não jogou nem nesses, vale a da temporada; e, se jogou muito pouco na temporada, a projeção da ESPN.'},
-    {ic:'tabela',t:'Chance de playoff',d:'A chance de playoff também passou a usar a fase recente de cada jogador nas semanas que faltam.'},
-    {ic:'aviso',t:'Mais estável',d:'Uma proposta de troca recusada não trava mais a Home e não aparece mais no mural da Liga como movimentação.'},
+    {t:'Uma chance só',d:'A chance de vencer a semana agora é a mesma na Home, no Ao vivo, na Análise, no Mercado e no Planejamento. Todas usam a fase recente de cada jogador: a média dos últimos 15 dias.'},
+    {t:'Quem ficou parado',d:'Quem não jogou nos últimos 15 dias (lesão, por exemplo) entra com a média dos últimos 30. Se não jogou nem nesses, vale a da temporada; e, se jogou muito pouco na temporada, a projeção da ESPN.'},
+    {t:'Chance de playoff',d:'A chance de playoff também passou a usar a fase recente de cada jogador nas semanas que faltam.'},
+    {t:'Mais estável',d:'Uma proposta de troca recusada não trava mais a Home e não aparece mais no mural da Liga como movimentação.'},
   ]},
   {id:'2026-12-05.4',v:'1.1.0',nome:'Prancheta',data:'5 de dezembro de 2026',itens:[
-    {ic:'ordem',t:'Planejamento novo',d:'Cada dia mostra o banco: arraste um jogador pra uma vaga e veja, antes de soltar, como fica a sua chance da semana. Embaixo, a produção esperada do dia contra a do adversário. Simular troca testa um livre ou uma troca, e o ↗ abre aquele dia na ESPN.'},
-    {ic:'troca',t:'Streaming até domingo',d:'O Planejamento mostra, dia a dia, o livre que mais sobe a sua chance de vencer a semana, respeitando o limite de 1 contratação por dia. Também sugere trocas entre banco e titular que aumentam a chance. Um toque põe tudo no plano.'},
-    {ic:'tabela',t:'Calendário dos playoffs',d:'O botão Playoffs do Planejamento mostra quantos jogos cada jogador faz em cada rodada dos playoffs, do seu time e dos outros, e quais times da NBA jogam mais.'},
-    {ic:'estrela',t:'"E se?" dos playoffs',d:'Na Análise, em O que falta, toque numa semana pra marcar vitória (1 toque) ou derrota (2 toques) e veja como fica a sua chance de playoff. No computador, a Análise cabe numa tela só, e o seu time por categoria e o ranking da liga passaram pra lá.'},
-    {ic:'troca',t:'Mercado mais esperto',d:'Duas visões: Contra a liga (a temporada toda) e Nesta semana (quanto cada livre muda a chance do confronto). Os livres vêm agrupados por quem você soltaria. Em Abro mão, escolha categorias pra deixar de lado (punt) e a lista se ajusta.'},
-    {ic:'aviso',t:'Home mais direta',d:'No topo das notícias aparecem a categoria que decide a semana (e quem ajuda nela), se sobra contratação hoje e o resumo do streaming. Os avisos somem sozinhos depois de 10 segundos. Jogador bom na waiver mostra quanto falta pra ela rodar.'},
-    {ic:'placar',t:'Chances mais certas',d:'A chance de vencer a semana agora sai de milhares de semanas simuladas e leva em conta quem está machucado ou em dúvida. A chance de playoff usa os jogos de verdade de cada semana e desempata pelo confronto direto, como a liga.'},
-    {ic:'tabela',t:'Visual mais limpo',d:'Médias com vírgula (8,0 por jogo) e porcentagens com ponto (FG% 48.2). No computador, as abas ocupam a barra de cima. O topo ficou com busca, eventos, Ajustes e atualizar, e a liga agora fica em Ajustes. O modo daltônico usa violeta e dourado.'},
-    {ic:'aviso',t:'Mais estável',d:'O app não trava mais quando a ESPN demora a responder, e a final da NBA Cup, que não conta no fantasy, fica fora das contas.'},
+    {t:'Planejamento novo',d:'Cada dia mostra o banco: arraste um jogador pra uma vaga e veja, antes de soltar, como fica a sua chance da semana. Embaixo, a produção esperada do dia contra a do adversário. Simular troca testa um livre ou uma troca, e o ↗ abre aquele dia na ESPN.'},
+    {t:'Streaming até domingo',d:'O Planejamento mostra, dia a dia, o livre que mais sobe a sua chance de vencer a semana, respeitando o limite de 1 contratação por dia. Também sugere trocas entre banco e titular que aumentam a chance. Um toque põe tudo no plano.'},
+    {t:'Calendário dos playoffs',d:'O botão Playoffs do Planejamento mostra quantos jogos cada jogador faz em cada rodada dos playoffs, do seu time e dos outros, e quais times da NBA jogam mais.'},
+    {t:'"E se?" dos playoffs',d:'Na Análise, em O que falta, toque numa semana pra marcar vitória (1 toque) ou derrota (2 toques) e veja como fica a sua chance de playoff. No computador, a Análise cabe numa tela só, e o seu time por categoria e o ranking da liga passaram pra lá.'},
+    {t:'Mercado mais esperto',d:'Duas visões: Contra a liga (a temporada toda) e Nesta semana (quanto cada livre muda a chance do confronto). Os livres vêm agrupados por quem você soltaria. Em Abro mão, escolha categorias pra deixar de lado (punt) e a lista se ajusta.'},
+    {t:'Home mais direta',d:'No topo das notícias aparecem a categoria que decide a semana (e quem ajuda nela), se sobra contratação hoje e o resumo do streaming. Os avisos somem sozinhos depois de 10 segundos. Jogador bom na waiver mostra quanto falta pra ela rodar.'},
+    {t:'Chances mais certas',d:'A chance de vencer a semana agora sai de milhares de semanas simuladas e leva em conta quem está machucado ou em dúvida. A chance de playoff usa os jogos de verdade de cada semana e desempata pelo confronto direto, como a liga.'},
+    {t:'Visual mais limpo',d:'Médias com vírgula (8,0 por jogo) e porcentagens com ponto (FG% 48.2). No computador, as abas ocupam a barra de cima. O topo ficou com busca, eventos, Ajustes e atualizar, e a liga agora fica em Ajustes. O modo daltônico usa violeta e dourado.'},
+    {t:'Mais estável',d:'O app não trava mais quando a ESPN demora a responder, e a final da NBA Cup, que não conta no fantasy, fica fora das contas.'},
   ]},
   {id:'2026-12-05.3',v:'1.0.2',nome:'Prancheta de bolso',data:'5 de dezembro de 2026',itens:[
-    {ic:'ordem',t:'Planejamento no celular',d:'Uma fileira com os dias fica em cima da escalação: toque num dia pra ver quem joga. "Seu time por categoria" virou uma lista mais fácil de ler, com a posição, a média por semana e a chance contra o adversário de cada categoria.'},
-    {ic:'tabela',t:'Liga e escalação mais limpas',d:'O botão Prêmios da semana fica ao lado da classificação. Na escalação, aparece só a foto do jogador, e cada vaga vazia mostra a posição que falta preencher.'},
+    {t:'Planejamento no celular',d:'Uma fileira com os dias fica em cima da escalação: toque num dia pra ver quem joga. "Seu time por categoria" virou uma lista mais fácil de ler, com a posição, a média por semana e a chance contra o adversário de cada categoria.'},
+    {t:'Liga e escalação mais limpas',d:'O botão Prêmios da semana fica ao lado da classificação. Na escalação, aparece só a foto do jogador, e cada vaga vazia mostra a posição que falta preencher.'},
   ]},
   {id:'2026-12-05.2',v:'1.0.1',nome:'Ajuste fino',data:'5 de dezembro de 2026',itens:[
-    {ic:'placar',t:'Celular mais caprichado',d:'Nomes de times e jogadores aparecem inteiros, as janelas ficaram mais fáceis de ler e os botões pequenos cresceram pro dedo. O topo e a ficha do jogador não ficam mais com uma coisa por cima da outra.'},
+    {t:'Celular mais caprichado',d:'Nomes de times e jogadores aparecem inteiros, as janelas ficaram mais fáceis de ler e os botões pequenos cresceram pro dedo. O topo e a ficha do jogador não ficam mais com uma coisa por cima da outra.'},
   ]},
   {id:'2026-12-05',v:'1.0.0',nome:'Quadra inteira',data:'5 de dezembro de 2026',itens:[
-    {ic:'tabela',t:'Aba Liga liberada',d:'Classificação, chance de playoff, corrida de MVP e de GM do ano e todas as movimentações da liga. O botão Prêmios da semana abre uma janela com o MVP da semana e os outros prêmios.'},
-    {ic:'ordem',t:'Aba Planejamento liberada',d:'A escalação de cada dia com os destaques de cada jogador, seu time por categoria contra o resto da liga e o ranking da liga por categoria.'},
-    {ic:'estrela',t:'Home nova',d:'Notícias da liga com manchete e ilustração, as últimas movimentações com foto de quem entrou e saiu (e as categorias que mais mudaram) e a classificação junto.'},
-    {ic:'placar',t:'Celular mais confortável',d:'Abas no rodapé, topo mais limpo, placar da Home igual ao do Ao vivo, letras maiores e cada aba abrindo no topo. Deslize pro lado pra trocar o dia, e o botão voltar fecha janelas em vez de sair do site.'},
-    {ic:'aviso',t:'Ajustes, busca e De olho',d:'A engrenagem no topo junta tema, cores, tamanho da letra, aba inicial e avisos. A lupa acha jogadores, times e abas. Toque na ★ da ficha pra acompanhar um jogador na Home.'},
-    {ic:'estrela',t:'Fichas novas',d:'A ficha do jogador ficou mais curta, na cor do time de quem tem ele (verde se está livre), com as notícias em português. A ficha do time mostra a campanha em quadradinhos e o elenco com foto.'},
-    {ic:'troca',t:'Compartilhe o placar',d:'O botão ao lado do placar gera uma imagem do seu confronto pra mandar no grupo.'},
+    {t:'Aba Liga liberada',d:'Classificação, chance de playoff, corrida de MVP e de GM do ano e todas as movimentações da liga. O botão Prêmios da semana abre uma janela com o MVP da semana e os outros prêmios.'},
+    {t:'Aba Planejamento liberada',d:'A escalação de cada dia com os destaques de cada jogador, seu time por categoria contra o resto da liga e o ranking da liga por categoria.'},
+    {t:'Home nova',d:'Notícias da liga com manchete e ilustração, as últimas movimentações com foto de quem entrou e saiu (e as categorias que mais mudaram) e a classificação junto.'},
+    {t:'Celular mais confortável',d:'Abas no rodapé, topo mais limpo, placar da Home igual ao do Ao vivo, letras maiores e cada aba abrindo no topo. Deslize pro lado pra trocar o dia, e o botão voltar fecha janelas em vez de sair do site.'},
+    {t:'Ajustes, busca e De olho',d:'A engrenagem no topo junta tema, cores, tamanho da letra, aba inicial e avisos. A lupa acha jogadores, times e abas. Toque na ★ da ficha pra acompanhar um jogador na Home.'},
+    {t:'Fichas novas',d:'A ficha do jogador ficou mais curta, na cor do time de quem tem ele (verde se está livre), com as notícias em português. A ficha do time mostra a campanha em quadradinhos e o elenco com foto.'},
+    {t:'Compartilhe o placar',d:'O botão ao lado do placar gera uma imagem do seu confronto pra mandar no grupo.'},
   ]},
   {id:'2026-11-30',v:'0.3.0',nome:'No bolso',data:'30 de novembro de 2026',itens:[
-    {ic:'estrela',t:'Courtside mais fácil no celular',d:'O topo ficou mais limpo, as abas viraram ícones que cabem todas na tela e a Home ficou mais curta: placar no centro, as 3 categorias mais disputadas em destaque e as notícias resumidas, com um botão pra ver mais.'},
-    {ic:'tabela',t:'Tabelas que cabem na tela',d:'No celular, a tabela "Essa semana" da Análise agora cabe inteira na tela, sem precisar arrastar pro lado.'},
-    {ic:'ordem',t:'Posição na liga pelo que já aconteceu',d:'A posição de cada time em cada categoria agora vem da média do que ele fez por semana na temporada, e não mais da força do elenco atual. Vale pro relatório do adversário, pro Mercado e pro raio-x dos times.'},
-    {ic:'tabela',t:'Ranking da liga com números',d:'O ranking por categoria do Planejamento mostra quanto cada time faz por semana, e no celular dá pra escolher a categoria.'},
+    {t:'Courtside mais fácil no celular',d:'O topo ficou mais limpo, as abas viraram ícones que cabem todas na tela e a Home ficou mais curta: placar no centro, as 3 categorias mais disputadas em destaque e as notícias resumidas, com um botão pra ver mais.'},
+    {t:'Tabelas que cabem na tela',d:'No celular, a tabela "Essa semana" da Análise agora cabe inteira na tela, sem precisar arrastar pro lado.'},
+    {t:'Posição na liga pelo que já aconteceu',d:'A posição de cada time em cada categoria agora vem da média do que ele fez por semana na temporada, e não mais da força do elenco atual. Vale pro relatório do adversário, pro Mercado e pro raio-x dos times.'},
+    {t:'Ranking da liga com números',d:'O ranking por categoria do Planejamento mostra quanto cada time faz por semana, e no celular dá pra escolher a categoria.'},
   ]},
   {id:'2026-11-29.4',v:'0.2.2',nome:'Puxa e solta',data:'29 de novembro de 2026',itens:[
-    {ic:'aviso',t:'Puxe pra atualizar no app',d:'Se você colocou o Courtside na tela inicial do celular, agora é só puxar a página pra baixo pra atualizar, igual no navegador. O botão Atualizar do aviso de versão nova também passa a abrir sempre a versão mais recente.'},
+    {t:'Puxe pra atualizar no app',d:'Se você colocou o Courtside na tela inicial do celular, agora é só puxar a página pra baixo pra atualizar, igual no navegador. O botão Atualizar do aviso de versão nova também passa a abrir sempre a versão mais recente.'},
   ]},
   {id:'2026-11-29.3',v:'0.2.1',nome:'Camisa nova',data:'29 de novembro de 2026',itens:[
-    {ic:'estrela',t:'Logo nova',d:'O Courtside ganhou cara própria: um "c" com um ponto laranja, que aparece na aba do navegador, na tela inicial do celular e no topo do app. O ponto pulsa quando tem jogo rolando.'},
+    {t:'Logo nova',d:'O Courtside ganhou cara própria: um "c" com um ponto laranja, que aparece na aba do navegador, na tela inicial do celular e no topo do app. O ponto pulsa quando tem jogo rolando.'},
   ]},
   {id:'2026-11-29.2',v:'0.2.0',nome:'Mercado aberto',data:'29 de novembro de 2026',itens:[
-    {ic:'troca',t:'Aba Mercado liberada',d:'Veja os livres e os jogadores dos outros times que mais ajudariam o seu, com as categorias que melhoram e as que pioram. Dá pra montar uma troca e comparar quem sai e quem chega.'},
-    {ic:'tabela',t:'Aba Análise liberada',d:'Sua temporada, todos os times em todas as categorias da semana com a sua posição em cada uma, e o relatório do seu adversário.'},
+    {t:'Aba Mercado liberada',d:'Veja os livres e os jogadores dos outros times que mais ajudariam o seu, com as categorias que melhoram e as que pioram. Dá pra montar uma troca e comparar quem sai e quem chega.'},
+    {t:'Aba Análise liberada',d:'Sua temporada, todos os times em todas as categorias da semana com a sua posição em cada uma, e o relatório do seu adversário.'},
   ]},
   {id:'2026-11-29',v:'0.1.0',nome:'Bola ao alto',data:'29 de novembro de 2026',itens:[
-    {ic:'placar',t:'Placar do jogo na figurinha',d:'Quem está em quadra agora mostra o placar do jogo da NBA no canto da figurinha.'},
-    {ic:'ordem',t:'Quem está acabando aparece primeiro',d:'No Ao vivo, entre os jogadores em quadra, o jogo mais perto do fim fica à esquerda.'},
-    {ic:'aviso',t:'Aviso de versão nova',d:'Se sair uma atualização com o site aberto, aparece um aviso com o botão Atualizar. Depois, esta janela conta o que mudou.'},
-    {ic:'tabela',t:'"Essa semana" na Análise',d:'Uma tabela com todos os times em todas as categorias da semana, com a sua posição em cada uma. Clique no nome de uma coluna pra ordenar.'},
+    {t:'Placar do jogo na figurinha',d:'Quem está em quadra agora mostra o placar do jogo da NBA no canto da figurinha.'},
+    {t:'Quem está acabando aparece primeiro',d:'No Ao vivo, entre os jogadores em quadra, o jogo mais perto do fim fica à esquerda.'},
+    {t:'Aviso de versão nova',d:'Se sair uma atualização com o site aberto, aparece um aviso com o botão Atualizar. Depois, esta janela conta o que mudou.'},
+    {t:'"Essa semana" na Análise',d:'Uma tabela com todos os times em todas as categorias da semana, com a sua posição em cada uma. Clique no nome de uma coluna pra ordenar.'},
   ]},
 ];
 // ícones dos itens (ic:'...'); sem ícone, usa a estrela
-const NOV_IC={
-  estrela:'<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>',
-  placar:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M12 5v14M7 10v4M15.5 10h2v2h-2v2h2"/>',
-  ordem:'<path d="M4 7h16M4 12h10M4 17h6"/><path d="M17 14l3 3-3 3"/>',
-  aviso:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
-  tabela:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M3 15h18M9 4v16"/>',
-  troca:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
-};
-const novIco=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${NOV_IC[k]||NOV_IC.estrela}</svg>`;
 const NOV_KEY='fc-novidades';
 // compara versões pelos números ('2026-12-05.10' vem depois de '2026-12-05.9', o que a comparação de texto errava)
 const novCmp=(a,b)=>{const x=String(a).split(/[-.]/).map(Number),y=String(b).split(/[-.]/).map(Number);
@@ -11009,26 +10824,44 @@ function novSeen(){try{return LS.getItem(NOV_KEY)}catch(e){return null}}
 function novMark(){try{LS.setItem(NOV_KEY,RELEASES[0].id)}catch(e){}}
 // o que mudou desde a última versão vista (quem nunca viu nenhuma vê só a última)
 function novRels(){const seen=novSeen();return RELEASES.filter((r,i)=>seen?novCmp(r.id,seen)>0:i===0).filter(r=>r.itens.length)}
-// todas=true: o histórico inteiro, aberto pelo botão "Ver versões anteriores", pelos Ajustes ou pela busca
+// todas=true: o histórico inteiro, aberto pelo botão "Ver versões anteriores", pelos Ajustes ou pela busca. A janela do que
+// não foi visto para em NOV_MAX mudanças, das mais novas pras mais antigas; o resto fica no histórico
+const NOV_MAX=5;
+// camisa da versão. Grande: nome e número, cortada na altura da barra; pequena (histórico): inteira, só com o número.
+// 2.8.0 vira 2.8; os ajustes (2.7.1) mostram os três números
+function novCamisa(r,grande){
+  const v=r.v.replace(/\.0$/,''),t=r.nome.toUpperCase(),fim=grande?212:300;
+  const corpo=`M104 20L160 12Q210 40 260 12L316 20Q312 84 366 112L370 ${fim}H50L54 112Q108 84 104 20Z`;
+  const viv='<path class="cm-v" d="M160 12Q210 40 260 12M104 20Q108 84 54 112M316 20Q312 84 366 112"/>';
+  return grande?`<svg class="novcm" viewBox="0 0 420 212" role="img" aria-label="${esc('Versão '+r.v+', '+r.nome)}"><path class="cm-c" d="${corpo}"/>${viv}<text class="cm-t" x="210" y="72" style="font-size:${t.length>16?15:t.length>11?18:22}px">${esc(t)}</text><text class="cm-n" x="210" y="178">${esc(v)}</text></svg>`
+    :`<svg viewBox="40 0 340 310" role="img" aria-label="Versão ${esc(r.v)}"><path class="cm-c" d="${corpo}"/><text class="cm-n" x="210" y="225">${esc(v)}</text></svg>`;
+}
 function novShow(todas){
-  const cheias=RELEASES.filter(r=>r.itens.length),rels=todas===true?cheias:novRels();
-  if(!rels.length)return;
-  let n=0;
-  const lista=r=>`<ul class="novl">${r.itens.map(x=>`<li style="animation-delay:${.15+.07*Math.min(n++,8)}s"><div class="novic">${novIco(x.ic)}</div><div><b>${esc(x.t)}</b><span>${esc(x.d)}</span></div></li>`).join('')}</ul>`;
+  const cheias=RELEASES.filter(r=>r.itens.length),vistas=todas===true?cheias:novRels();
+  if(!vistas.length)return;
+  let n=todas===true?Infinity:NOV_MAX;
+  const cortadas=vistas.map(r=>{const itens=r.itens.slice(0,n);n-=itens.length;return {...r,itens}});
+  // passou do limite: das versões que sobraram, a mais nova com vídeo ainda entra, só com ele
+  const comVid=vistas.length>1&&cortadas.find(r=>!r.itens.length&&r.video),rels=cortadas.filter(r=>r.itens.length||r===comVid);
+  const lista=(r,some)=>`<ul class="novl"${some?' hidden':''}>${r.itens.map(x=>`<li><b>${esc(x.t)}</b><p>${esc(x.d)}</p></li>`).join('')}</ul>`;
   // cada versão pode ter o seu vídeo: mudo e em repetição (com "reduzir animações", parado e com os controles). Com mais
   // de uma versão na janela, o vídeo de cada uma fica em cima da lista dela. Só toca o que está à vista (novWatch), e um por
   // vez. Tocar nele pausa ou retoma; se o arquivo não carregar, o espaço some
   const rm=document.documentElement.classList.contains('rm');
-  const vidH=(r,cls)=>r&&r.video?`<div class="novvid ${cls||''}"><video src="${esc(r.video)}"${r.poster?` poster="${esc(r.poster)}"`:''} ${rm?'controls':'loop'} muted playsinline preload="metadata" aria-label="Vídeo de 30 segundos com as novidades da versão ${esc(r.v)}"></video></div>`:'';
-  const vid=rels.length>1?'':vidH(rels[0]);
-  const mais=todas!==true&&cheias.length>rels.length;
-  $('#novBody').innerHTML=`<div class="novhd"><span class="novtag"><i></i>${todas===true?'Histórico':'Nova versão'}</span><h2>${todas===true?'Todas as novidades':'O que mudou no Courtside'}</h2>`+
-    `<div class="novdt">${esc(todas===true?rels.length+(rels.length>1?' versões, da mais nova para a mais antiga':' versão'):rels.length>1?'Tudo desde a sua última visita':'Versão '+rels[0].v+' · '+rels[0].nome+' · '+rels[0].data)}</div></div>`+vid+
-    `<div class="novbd">${rels.length>1?rels.map(r=>`<h5 class="novv"><span>${esc(r.v)}</span>${esc(r.nome)}<small>${esc(r.data)}</small></h5>${vidH(r,'in')}${lista(r)}`).join(''):lista(rels[0])}`+
-    `</div><div class="novft"><button class="novok" id="novOk">${todas===true?'Fechar':'Entendi'}</button>${mais?'<button type="button" class="novall" id="novAll">Ver versões anteriores</button>':''}</div>`;
+  const vidH=r=>r.video?`<div class="novvid"><video src="${esc(r.video)}"${r.poster?` poster="${esc(r.poster)}"`:''} ${rm?'controls':'loop'} muted playsinline preload="metadata" aria-label="Vídeo de 30 segundos com as novidades da versão ${esc(r.v)}"></video></div>`:'';
+  const mais=todas!==true&&(cheias.length>rels.length||vistas.some((r,i)=>r.itens.length>cortadas[i].itens.length));
+  const r0=rels[0];
+  $('#novBody').innerHTML=(todas===true
+    ?`<div class="novhd tx"><h2>Todas as versões</h2><p class="novdt">${rels.length}, da mais nova pra mais antiga</p></div><div class="novh">`+
+      rels.map((r,i)=>`<section class="${/\.0$/.test(r.v)?'':'aj'}"><button type="button" class="novr" aria-expanded="${!i}">${novCamisa(r)}<b>${esc(r.nome)}</b><small>${esc(r.data.replace(/ de (\w{3})\w* de \d+$/,' $1'))}</small></button>${vidH(r)}${lista(r,i>0)}</section>`).join('')+'</div>'
+    :`<div class="novhd">${novCamisa(r0,true)}</div><div class="novbd"><p class="novdt">Versão ${esc(r0.v)}, ${esc(r0.data)}</p>${vidH(r0)}${lista(r0)}`+
+      rels.slice(1).map(r=>`<h3>${esc(r.v+' '+r.nome)}<small>${esc(r.data)}</small></h3>${vidH(r)}${r.itens.length?lista(r):''}`).join('')+'</div>')+
+    `<div class="novft">${mais?'<button type="button" class="novall" id="novAll">Versões anteriores</button>':''}<button class="novok" id="novOk">${todas===true?'Fechar':'Entendi'}</button></div>`;
   $('#novOv').classList.add('on');$('.modal.novm').scrollTop=0;
   $('#novOk').onclick=novClose;
   if(mais)$('#novAll').onclick=()=>{novStop();novShow(true)};
+  // histórico: o vídeo fica sempre à vista, e tocar na linha abre o texto da versão
+  document.querySelectorAll('#novBody .novr').forEach(b=>b.onclick=()=>{const l=b.parentNode.querySelector('.novl');l.hidden=!l.hidden;b.setAttribute('aria-expanded',!l.hidden)});
   novWatch(rm);
 }
 // vídeos da janela: toca só o que tem mais da metade à vista dentro da janela, e nunca dois ao mesmo tempo (ganha o mais
